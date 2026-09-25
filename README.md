@@ -24,7 +24,7 @@ The local dataset paths for the first run are listed in [`config/medium_baseline
 | `notes/` | Decisions, validation findings, and protocols |
 | `sources/` | Read-only project references, excluded from Git |
 
-The `src/` folders are a package scaffold. They do not yet implement parsing, estimation, or evaluation.
+The input readers, audit, and GNSS-only reference evaluation are implemented. Satellite prediction and factor graph estimation remain to be built.
 
 ## Set up the Python environment
 
@@ -45,7 +45,7 @@ Run the first data check with:
 uv run python -m gnss_imu_fgo.audit
 ```
 
-It writes `results/medium_baseline/input_audit.json` locally. The separate `config/medium_f9p_outage.yaml` preserves the original F9P receiver file for an outage experiment. The findings and open modeling checks are summarized in [`notes/baseline-input-audit.md`](notes/baseline-input-audit.md). This audit validates the inputs; it does not produce a position solution.
+It writes `results/medium_baseline/input_audit.json` locally. The separate `config/medium_f9p_outage.yaml` preserves the original F9P receiver file for an outage experiment. The findings and open modeling checks are summarized in [`notes/baseline-input-audit.md`](notes/baseline-input-audit.md). This audit validates the inputs; it does not produce a position solution. An independent RTKLIB GPS-only reference, including its measured coverage and errors, is documented in [`notes/gnss-only-reference.md`](notes/gnss-only-reference.md).
 
 ## Experiment order
 
