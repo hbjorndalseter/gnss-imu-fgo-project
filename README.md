@@ -6,7 +6,7 @@ Experimental workspace for studying per-satellite GNSS measurement uncertainty i
 
 Build and validate one baseline trajectory on **UrbanNav-HK-Medium-Urban-1** using u-blox F9P observations, the Xsens IMU, and ground truth. Check timestamps, units, coordinate frames, data gaps, and satellite navigation data before interpreting position error.
 
-The local dataset paths for the first run are listed in [`config/medium_baseline.yaml`](config/medium_baseline.yaml). The existing dataset inventory is in `UrbanNav-HK-Medium-Urban-1.manifest.yaml` when that file is available. A matching navigation file is still needed; the config marks it as `null`.
+The local dataset paths for the first run are listed in [`config/medium_baseline.yaml`](config/medium_baseline.yaml). The dataset inventory is in [`data/UrbanNav-HK-Medium-Urban-1.manifest.yaml`](data/UrbanNav-HK-Medium-Urban-1.manifest.yaml). It records the original OneDrive source path; the baseline config uses paths in this local repository. A matching navigation file is still needed; the config marks it as `null`.
 
 ## Layout
 
@@ -19,7 +19,7 @@ The local dataset paths for the first run are listed in [`config/medium_baseline
 | `src/gnss_imu_fgo/evaluation/` | Position metrics and plots |
 | `src/gnss_imu_fgo/time.py`, `coordinates.py` | Time and frame conversions when implemented |
 | `tests/` | Focused validation tests |
-| `data/` | Local raw and processed datasets, excluded from Git |
+| `data/` | Local raw and processed datasets; only the small inventory manifest and placeholders are versioned |
 | `results/` | Generated experiment outputs, excluded from Git |
 | `notes/` | Decisions, validation findings, and protocols |
 | `sources/` | Read-only project references, excluded from Git |
@@ -31,11 +31,11 @@ The `src/` folders are a package scaffold. They do not yet implement parsing, es
 Install `uv`, then from this repository run:
 
 ```sh
-uv sync
+uv sync --locked
 uv run python -c "import georinex, gtsam, numpy, pyproj; print('Environment ready')"
 ```
 
-`uv sync` creates the local `.venv/` and the first `uv.lock`. Commit `uv.lock` after it is generated so later runs use the same resolved versions. Select `.venv/bin/python` as the interpreter in VS Code.
+`uv sync --locked` creates or updates the local `.venv/` using the committed `uv.lock`. Select `.venv/bin/python` as the interpreter in VS Code.
 
 ## Experiment order
 
