@@ -1,0 +1,63 @@
+dataset: UrbanNav-HK-Medium-Urban-1
+root: /Users/hjalmarbjorndalseter/Library/CloudStorage/OneDrive-NTNU/Semester 9/Prosjektoppgave/Data/UrbanNav-HK-Medium-Urban-1
+
+gnss:
+  format: RINEX 3.03
+  observation_rate_hz: 1  # Nominal epoch spacing; some receivers have missing epochs.
+  navigation_file: null   # No RINEX navigation file is present in this directory.
+  receivers:
+    - id: novatel.flexpak6
+      observation_file: gnss/UrbanNav-HK-Medium-Urban-1.novatel.flexpak6.obs
+    - id: ublox.f9p
+      observation_file: gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.obs
+      nmea_file: gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.nmea
+    - id: ublox.f9p.splitter
+      observation_file: gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs
+      nmea_file: gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.nmea
+    - id: ublox.m8t.GC
+      observation_file: gnss/UrbanNav-HK-Medium-Urban-1.ublox.m8t.GC.obs
+      nmea_file: gnss/UrbanNav-HK-Medium-Urban-1.ublox.m8t.GC.nmea
+    - id: ublox.m8t.GEJ
+      observation_file: gnss/UrbanNav-HK-Medium-Urban-1.ublox.m8t.GEJ.obs
+      nmea_file: gnss/UrbanNav-HK-Medium-Urban-1.ublox.m8t.GEJ.nmea
+    - id: ublox.m8t.GR
+      observation_file: gnss/UrbanNav-HK-Medium-Urban-1.ublox.m8t.GR.obs
+      nmea_file: gnss/UrbanNav-HK-Medium-Urban-1.ublox.m8t.GR.nmea
+    - id: google.pixel4
+      observation_file: gnss/UrbanNav-HK-Medium-Urban-1.google.pixel4.obs
+      nmea_file: gnss/UrbanNav-HK-Medium-Urban-1.google.pixel4.nmea
+    - id: huawei.p40pro
+      observation_file: gnss/UrbanNav-HK-Medium-Urban-1.huawei.p40pro.obs
+      nmea_file: gnss/UrbanNav-HK-Medium-Urban-1.huawei.p40pro.nmea
+    - id: samsung.note8
+      observation_file: gnss/UrbanNav-HK-Medium-Urban-1.samsung.note8.obs
+      nmea_file: gnss/UrbanNav-HK-Medium-Urban-1.samsung.note8.nmea
+    - id: xiaomi.mi8
+      observation_file: gnss/UrbanNav-HK-Medium-Urban-1.xiaomi.mi8.obs
+      nmea_file: gnss/UrbanNav-HK-Medium-Urban-1.xiaomi.mi8.nmea
+
+imu:
+  primary:
+    file: imu/xsense_imu_medium_urban1_update.txt
+    raw_ros_csv: imu/xsense_imu_medium_urban1.csv
+    sensor: Xsens  # Exact model is not identified by the inspected files.
+    nominal_rate_hz: 400
+    samples: 314194
+  phone:
+    file: imu/phone_imu_medium_urban1.csv
+    approximate_rate_hz: 250
+    samples: 188336
+
+ground_truth:
+  file: ground_truth/UrbanNav_TST_GT_raw.txt
+  rate_hz: 1
+  samples: 787
+
+skymask:
+  file: skymask/UrbanNav-HK-Medium-Urban-TSTE.csv
+
+time_system:
+  gnss_observations: GPS  # RINEX TIME OF FIRST/LAST OBS headers.
+  ground_truth: [UTC_unix_seconds, GPS_week, GPS_seconds_of_week]
+  xsens_updated: [UTC_unix_seconds, GPS_week, GPS_seconds_of_week]
+  imu_csv: unix_nanoseconds  # ROS %time and field.header.stamp columns.
