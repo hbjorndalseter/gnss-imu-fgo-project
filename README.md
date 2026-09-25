@@ -6,7 +6,7 @@ Experimental workspace for studying per-satellite GNSS measurement uncertainty i
 
 Build and validate one baseline trajectory on **UrbanNav-HK-Medium-Urban-1** using u-blox F9P observations, the Xsens IMU, and ground truth. Check timestamps, units, coordinate frames, data gaps, and satellite navigation data before interpreting position error.
 
-The local dataset paths for the first run are listed in [`config/medium_baseline.yaml`](config/medium_baseline.yaml). The dataset inventory is in [`data/UrbanNav-HK-Medium-Urban-1.manifest.yaml`](data/UrbanNav-HK-Medium-Urban-1.manifest.yaml). It records the original OneDrive source path; the baseline config uses paths in this local repository. A matching navigation file is still needed; the config marks it as `null`.
+The local dataset paths for the first run are listed in [`config/medium_baseline.yaml`](config/medium_baseline.yaml). The dataset inventory is in [`data/UrbanNav-HK-Medium-Urban-1.manifest.yaml`](data/UrbanNav-HK-Medium-Urban-1.manifest.yaml). The baseline config gives the paths used for this experiment. The matching broadcast navigation file is listed in the config, with source and validation details in [`notes/navigation-data.md`](notes/navigation-data.md).
 
 ## Layout
 
@@ -39,7 +39,7 @@ uv run python -c "import georinex, gtsam, numpy, pyproj; print('Environment read
 
 ## Experiment order
 
-1. Validate and synchronize one receiver's GNSS observations, Xsens IMU, and ground truth; obtain matching navigation data.
+1. Validate and synchronize one receiver's GNSS observations, Xsens IMU, ground truth, and the downloaded navigation data.
 2. Produce and check a GNSS-only reference, then a tightly coupled FGO baseline.
 3. Compare constant, elevation, and C/N₀ measurement covariance models.
 4. Add a robust loss as a separate experiment dimension.
