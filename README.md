@@ -4,34 +4,49 @@ Experimental workspace for studying per-satellite GNSS measurement uncertainty i
 
 ## First milestone
 
-Build and validate one baseline trajectory on **UrbanNav-HK-Medium-Urban-1** using one low-cost GNSS receiver, the Xsens IMU, and ground truth. Confirm timestamps, units, coordinate frames, data gaps, and navigation/orbit data before interpreting position error. The current dataset inventory is in `UrbanNav-HK-Medium-Urban-1.manifest.yaml`.
+Build and validate one baseline trajectory on **UrbanNav-HK-Medium-Urban-1** using u-blox F9P observations, the Xsens IMU, and ground truth. Check timestamps, units, coordinate frames, data gaps, and satellite navigation data before interpreting position error.
+
+The local dataset paths for the first run are listed in [`config/medium_baseline.yaml`](config/medium_baseline.yaml). The existing dataset inventory is in `UrbanNav-HK-Medium-Urban-1.manifest.yaml` when that file is available. A matching navigation file is still needed; the config marks it as `null`.
 
 ## Layout
 
 | Path | Purpose |
 | --- | --- |
-| `code/` | Parsers, processing, estimation, evaluation, and reusable scripts |
-| `data/UrbanNav/HK-Medium-Urban-1/raw/` | Local, immutable input data; never commit or edit in place |
-| `data/UrbanNav/HK-Medium-Urban-1/processed/` | Derived data with recorded inputs and parameters |
-| `results/` | Generated figures, metrics, and experiment runs |
-| `notes/` | Version-controlled decisions, protocols, and findings |
-| `sources/` | Read-only ChatGPT project references, excluded from Git |
+| `config/` | Version-controlled experiment inputs |
+| `src/gnss_imu_fgo/io/` | Observation, IMU, and ground-truth readers |
+| `src/gnss_imu_fgo/gnss/` | Satellite states and measurement corrections |
+| `src/gnss_imu_fgo/estimation/` | Pseudorange factors, IMU integration, and graph construction |
+| `src/gnss_imu_fgo/evaluation/` | Position metrics and plots |
+| `src/gnss_imu_fgo/time.py`, `coordinates.py` | Time and frame conversions when implemented |
+| `tests/` | Focused validation tests |
+| `data/` | Local raw and processed datasets, excluded from Git |
+| `results/` | Generated experiment outputs, excluded from Git |
+| `notes/` | Decisions, validation findings, and protocols |
+| `sources/` | Read-only project references, excluded from Git |
 
-The existing Medium dataset is stored outside this repository in the NTNU OneDrive folder named in the manifest. Do not duplicate the large raw dataset into Git. The `data/` layout is ready for local data or links when the first pipeline is implemented.
+The `src/` folders are a package scaffold. They do not yet implement parsing, estimation, or evaluation.
+
+## Set up the Python environment
+
+Install `uv`, then from this repository run:
+
+```sh
+uv sync
+uv run python -c "import georinex, gtsam, numpy, pyproj; print('Environment ready')"
+```
+
+`uv sync` creates the local `.venv/` and the first `uv.lock`. Commit `uv.lock` after it is generated so later runs use the same resolved versions. Select `.venv/bin/python` as the interpreter in VS Code.
 
 ## Experiment order
 
-1. Baseline tightly coupled FGO and ground-truth evaluation on HK-Medium-Urban-1.
-2. Fixed, elevation, and C/N₀-based weighting.
-3. Robust loss.
-4. Adaptive per-satellite covariance or reliability.
-5. Held-out evaluation on HK-Deep-Urban-1.
+1. Validate and synchronize one receiver's GNSS observations, Xsens IMU, and ground truth; obtain matching navigation data.
+2. Produce and check a GNSS-only reference, then a tightly coupled FGO baseline.
+3. Compare constant, elevation, and C/N₀ measurement covariance models.
+4. Add a robust loss as a separate experiment dimension.
+5. Add adaptive per-satellite covariance/reliability and evaluate on held-out HK-Deep-Urban-1.
 
-Use the same trajectory segments and metrics across methods. See `PROJECT_REFERENCE.md` for the agreed scope and further dataset guidance.
+Use the same trajectory segments and metrics across methods. See `PROJECT_REFERENCE.md` for the agreed scope.
 
 ## Data handling
 
-- Keep raw observations, IMU records, ground truth, and skymasks immutable.
-- Write conversions and synchronized data to `processed/`, with source paths and parameters recorded for each run.
-- Keep raw data, generated data, and results out of Git; commit code, configuration, documentation, and small reproducibility assets.
-- A RINEX navigation file is not listed in the Medium inventory. Locate suitable navigation/orbit data before implementing pseudorange positioning.
+Keep raw observations, IMU records, ground truth, and skymasks immutable. Write derived data under `processed/`, recording its inputs and parameters. Do not commit raw data or generated results.

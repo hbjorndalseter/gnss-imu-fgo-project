@@ -1,0 +1,12 @@
+# Dataset paths are relative to the repository root.
+# This is an input inventory, not a runnable FGO experiment yet.
+dataset: UrbanNav-HK-Medium-Urban-1
+receiver: ublox.f9p
+inputs:
+  observations: data/UrbanNav/HK-Medium-Urban-1/raw/gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.obs
+  imu: data/UrbanNav/HK-Medium-Urban-1/raw/imu/xsense_imu_medium_urban1_update.txt
+  ground_truth: data/UrbanNav/HK-Medium-Urban-1/raw/ground_truth/UrbanNav_TST_GT_raw.txt
+  navigation: null  # Locate and verify a matching broadcast navigation file.
+outputs:
+  processed: data/UrbanNav/HK-Medium-Urban-1/processed
+  results: results/medium_baseline

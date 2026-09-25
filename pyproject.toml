@@ -1,0 +1,36 @@
+[project]
+name = "gnss-imu-fgo-project"
+version = "0.1.0"
+description = "Reproducible GNSS/IMU factor graph experiments on UrbanNav"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "georinex>=1.16.2,<2",
+    "gtsam>=4.3,<5",
+    "matplotlib>=3.8,<4",
+    "numpy>=1.26,<3",
+    "pandas>=2.2,<3",
+    "pyproj>=3.6,<4",
+    "pyyaml>=6,<7",
+    "scipy>=1.13,<2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8,<10",
+    "ruff>=0.13,<1",
+]
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gnss_imu_fgo"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

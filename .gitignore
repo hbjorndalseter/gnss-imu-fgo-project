@@ -27,3 +27,11 @@ venv/
 .env
 .env.*
 !.env.example
+
+# Packaging and local analysis
+dist/
+build/
+*.egg-info/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
