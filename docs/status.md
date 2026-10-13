@@ -4,7 +4,7 @@ Updated: 13 October 2026. Maintained at meaningful checkpoints under [AGENTS.md]
 
 ## Current milestone
 
-[Sprint 01: baseline readiness](sprints/01-baseline-readiness.md). Assessment deliverable complete; next gate: decide the proposed implementation direction before implementing or replacing the estimator. No tightly coupled baseline or weighting experiment is accepted as complete.
+[Sprint 01: baseline readiness](sprints/01-baseline-readiness.md). Bounded feasibility complete; controlled GNSS solution and real sensor calibration remain before a real tightly coupled baseline. No tightly coupled baseline or weighting experiment is accepted as complete.
 
 ## Accepted state and evidence
 
@@ -15,17 +15,16 @@ Updated: 13 October 2026. Maintained at meaningful checkpoints under [AGENTS.md]
 
 ## Active work / handoff
 
-- Previous workflow update merged by user via [PR #2](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/2); this assessment starts from main `30596b0`.
-- Task: Sprint 01 gate 1 implementation-foundation assessment. Comparison deliverable complete; direction decision remains open. No implementation/baseline gate completed.
-- Branch: `codex/implementation-foundation-assessment`. Pushed and open for review in [PR #3](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/3) at handoff; see PR for live merge state. Assessment commit: `be300da4e75e0e6a54324722a77643f759fce13b` plus this handoff link update.
-- Evidence: [comparison, pinned sources and file-level proposal](../notes/2026-10-13-implementation-foundation.md).
-- Recommendation: established GNSS components + small GTSAM graph. RTKLIB-py is a feasibility candidate, not an adopted dependency. D09 is proposed in [decisions](decisions.md).
-- Checks: candidate source/license inspection and installed GTSAM API probe; documentation links/whitespace checked. No candidate builds or real-data experiments. Code/config/dependencies/data unchanged.
+- Assessment PR #3 merged by user. D09 authorized explicitly for bounded feasibility; no blanket production adoption.
+- Task: component and synthetic-fusion feasibility completed. Evidence: [findings](../notes/2026-10-13-foundation-feasibility.md), [compact metrics/hashes](../notes/2026-10-13-feasibility-summary.json), [reproduction](../experiments/feasibility/README.md).
+- Branch: `codex/foundation-feasibility`; proposed PR delivery will be linked at handoff. Source/config/dependencies unchanged; isolated experimental scripts and focused tests added. No data deletion.
+- Outcome: adapted GNSS primitives pass on 200 records/30 Medium epochs; synthetic lever-arm fusion/Jacobians/marginals pass. Stock Python SPP is not accepted: 23.49 m median difference from C on 11 shared solutions. D10 is a conditional-go recommendation, not acceptance of a baseline.
+- Checks: seven tests, Ruff, repeated component/synthetic runs and C reference build passed. Full local artifacts ignored under results/feasibility, reproducible commands and hashes retained in Git.
 
 ## Open questions and blockers
 
-User direction decision is needed before dependency adoption or substantial implementation changes. GNSS-component integration, correction ownership, lever-arm factor handling, input access and calibration remain unverified. Existing data/results are not accepted progress merely because they exist. The assessment recommends no immediate deletions.
+Mixed GPS/QZSS ionosphere-header defect is handled explicitly in prototype boundary. Native pntpos mapping/variance/validity discrepancies remain unresolved; do not use it as an accepted initializer/baseline. Real IMU calibration, reference points, controlled standalone model, Earth-scale graph and uncertainty credibility remain open.
 
 ## Next executable task
 
-Discuss D09 and approve/revise the implementation direction. If approved, run the bounded component feasibility gate described in the assessment: pinned GNSS adapter with satellite/correction comparisons and a synthetic raw-GNSS/IMU graph including lever arm and marginals. Record approval before dependent changes; no adaptive tuning or large stack migration is authorized by this assessment.
+Review D10 and agree the controlled code-only adapter/estimator scope (exclude native Python pntpos or select a narrow C boundary). Then extend failure-mode tests and resolve sensor calibration before real fused graph work. No adaptive tuning or full baseline completion is claimed.
