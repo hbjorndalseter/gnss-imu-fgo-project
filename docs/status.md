@@ -17,7 +17,7 @@ Updated: 13 October 2026. Maintained at meaningful checkpoints under [AGENTS.md]
 
 - Previous workflow update merged by user via [PR #2](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/2); this assessment starts from main `30596b0`.
 - Task: Sprint 01 gate 1 implementation-foundation assessment. Comparison deliverable complete; direction decision remains open. No implementation/baseline gate completed.
-- Branch: `codex/implementation-foundation-assessment`. Assessment is proposed on this branch; PR review/merge state will be linked at delivery.
+- Branch: `codex/implementation-foundation-assessment`. Pushed and open for review in [PR #3](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/3) at handoff; see PR for live merge state. Assessment commit: `be300da4e75e0e6a54324722a77643f759fce13b` plus this handoff link update.
 - Evidence: [comparison, pinned sources and file-level proposal](../notes/2026-10-13-implementation-foundation.md).
 - Recommendation: established GNSS components + small GTSAM graph. RTKLIB-py is a feasibility candidate, not an adopted dependency. D09 is proposed in [decisions](decisions.md).
 - Checks: candidate source/license inspection and installed GTSAM API probe; documentation links/whitespace checked. No candidate builds or real-data experiments. Code/config/dependencies/data unchanged.
