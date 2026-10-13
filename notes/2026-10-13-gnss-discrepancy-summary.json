@@ -1,0 +1,171 @@
+{
+  "selection": "epochs 0..29 and 300..329, selected before evaluating fixes",
+  "forced_one_iteration_native_status": 5,
+  "c_rejection_reasons": {
+    "discovery": {
+      "chi-square error nv=10 vv=170.0 cs=16.3": 1,
+      "chi-square error nv=10 vv=202.8 cs=16.3": 1,
+      "chi-square error nv=10 vv=234.9 cs=16.3": 1,
+      "chi-square error nv=10 vv=267.7 cs=16.3": 1,
+      "chi-square error nv=10 vv=294.6 cs=16.3": 1,
+      "chi-square error nv=10 vv=382.7 cs=16.3": 1,
+      "chi-square error nv=10 vv=425.9 cs=16.3": 1,
+      "chi-square error nv=10 vv=449.6 cs=16.3": 1,
+      "chi-square error nv=10 vv=49.8 cs=16.3": 1,
+      "chi-square error nv=10 vv=515.5 cs=16.3": 1,
+      "chi-square error nv=10 vv=99.6 cs=16.3": 1,
+      "chi-square error nv=11 vv=308.8 cs=18.5": 1,
+      "chi-square error nv=11 vv=317.1 cs=18.5": 1,
+      "chi-square error nv=11 vv=346.9 cs=18.5": 1,
+      "chi-square error nv=11 vv=486.9 cs=18.5": 1,
+      "chi-square error nv=9 vv=141.1 cs=13.8": 1,
+      "chi-square error nv=9 vv=18.0 cs=13.8": 1,
+      "chi-square error nv=9 vv=19.8 cs=13.8": 1,
+      "chi-square error nv=9 vv=74.4 cs=13.8": 1
+    },
+    "verification": {
+      "chi-square error nv=10 vv=17.2 cs=16.3": 1,
+      "chi-square error nv=10 vv=26.1 cs=16.3": 1,
+      "chi-square error nv=11 vv=92.2 cs=18.5": 1,
+      "chi-square error nv=9 vv=30.6 cs=13.8": 1
+    }
+  },
+  "measurement_records": 377,
+  "fixed_state_max_difference": {
+    "raw_code": 0.0,
+    "corrected_code": 0.0,
+    "range": 1.1175870895385742e-08,
+    "clock": 5.421010862427522e-19,
+    "iono": 4.984759272019801e-10,
+    "trop": 4.992002367032455e-10,
+    "residual": 1.1641532182693481e-08,
+    "variance": 4.981224321909394e-10
+  },
+  "native_fixed_state_max_difference": {
+    "residual": 24.058069207239896,
+    "variance": 23.063563539090485
+  },
+  "summary": [
+    {
+      "segment": "discovery",
+      "stage": "native",
+      "reported_solutions": 30,
+      "c_accepted": 11,
+      "shared": 11,
+      "median_difference_m": 23.485650977314258,
+      "max_difference_m": 29.167208687249442,
+      "acceptance_mismatches": null
+    },
+    {
+      "segment": "discovery",
+      "stage": "single_trop_mapping",
+      "reported_solutions": 30,
+      "c_accepted": 11,
+      "shared": 11,
+      "median_difference_m": 0.9545956532216735,
+      "max_difference_m": 7.679011450917015,
+      "acceptance_mismatches": null
+    },
+    {
+      "segment": "discovery",
+      "stage": "explicit_model_native_weights",
+      "reported_solutions": 30,
+      "c_accepted": 11,
+      "shared": 11,
+      "median_difference_m": 0.9545956757519481,
+      "max_difference_m": 7.6790113759570815,
+      "acceptance_mismatches": null
+    },
+    {
+      "segment": "discovery",
+      "stage": "explicit_model_C_weights",
+      "reported_solutions": 30,
+      "c_accepted": 11,
+      "shared": 11,
+      "median_difference_m": 0.2620961986305824,
+      "max_difference_m": 1.0771004326928064,
+      "acceptance_mismatches": null
+    },
+    {
+      "segment": "discovery",
+      "stage": "explicit_model_C_weights_correct_URA",
+      "reported_solutions": 30,
+      "c_accepted": 11,
+      "shared": 11,
+      "median_difference_m": 7.2887520503711554e-09,
+      "max_difference_m": 1.6821913298394943e-08,
+      "acceptance_mismatches": 0
+    },
+    {
+      "segment": "verification",
+      "stage": "native",
+      "reported_solutions": 30,
+      "c_accepted": 26,
+      "shared": 26,
+      "median_difference_m": 26.259174984749773,
+      "max_difference_m": 32.08355210633728,
+      "acceptance_mismatches": null
+    },
+    {
+      "segment": "verification",
+      "stage": "single_trop_mapping",
+      "reported_solutions": 30,
+      "c_accepted": 26,
+      "shared": 26,
+      "median_difference_m": 2.100890908660395,
+      "max_difference_m": 4.507049101845237,
+      "acceptance_mismatches": null
+    },
+    {
+      "segment": "verification",
+      "stage": "explicit_model_native_weights",
+      "reported_solutions": 30,
+      "c_accepted": 26,
+      "shared": 26,
+      "median_difference_m": 2.100890959228236,
+      "max_difference_m": 4.50704912772789,
+      "acceptance_mismatches": null
+    },
+    {
+      "segment": "verification",
+      "stage": "explicit_model_C_weights",
+      "reported_solutions": 30,
+      "c_accepted": 26,
+      "shared": 26,
+      "median_difference_m": 0.7005870247900925,
+      "max_difference_m": 1.8885757547414093,
+      "acceptance_mismatches": null
+    },
+    {
+      "segment": "verification",
+      "stage": "explicit_model_C_weights_correct_URA",
+      "reported_solutions": 30,
+      "c_accepted": 26,
+      "shared": 26,
+      "median_difference_m": 7.700305675282213e-09,
+      "max_difference_m": 1.8089008144619904e-08,
+      "acceptance_mismatches": 0
+    }
+  ],
+  "base_commit": "69fa969a1853267a29cd906ebdf2439bb8246a30",
+  "component_revisions": {
+    "RTKLIB-py": "5d8968d85902b94e29e5b221e5f7ba35b22ca8a4",
+    "C-RTKLIB": "71db0ffa0d9735697c6adfd06fdf766d0e5ce807"
+  },
+  "input_sha256": {
+    "UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+    "BRDM00DLR_S_20211370000_01D_MN.rnx": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915"
+  },
+  "artifact_sha256": {
+    "results/gnss_discrepancy/report.json": "5d9e126e0ae8e102cff8f8773ce8ed1ec9250b8139a5b78212d11fb0e3f3e8f1",
+    "results/gnss_discrepancy/c-measurements.csv": "b60fc79ca0e5f774c2dbb8a6721c426842bd5641c5a9c4cd50ecaab74e222e6a",
+    "results/gnss_discrepancy/c-solutions.csv": "2c99fdd9efdef2064f9e3d10ca5c6c6d89f22f5956b4277b084282557c04faef"
+  },
+  "source_sha256": {
+    "experiments/gnss_discrepancy/run.py": "a90c43ee7a6884a4e218849127cdfcdc32f0f28848a148f3b9fc66454c105afc",
+    "experiments/gnss_discrepancy/investigate.py": "dc98ad4d5682e38a96df43ff47fc282a8749c3c0a32ccc93685ddf22f6fa4764",
+    "experiments/gnss_discrepancy/c_probe.c": "ad5d1c681da41256bad2e86e27e4c167eb5b3c17964e34f7bc68b2d6d8706330",
+    "tests/test_gnss_discrepancy.py": "eccf1533c8eacf79eb54aef9dfba6e7c0e987609404f3457b70c2d54d5133fc4"
+  },
+  "artifact_access": "Local-only ignored output; regenerate with experiment README. Metrics are implementation agreement, not ground-truth accuracy."
+}

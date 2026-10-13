@@ -4,7 +4,7 @@ Updated: 13 October 2026. Maintained at meaningful checkpoints under [AGENTS.md]
 
 ## Current milestone
 
-[Sprint 01: baseline readiness](sprints/01-baseline-readiness.md). Bounded feasibility complete; controlled GNSS solution and real sensor calibration remain before a real tightly coupled baseline. No tightly coupled baseline or weighting experiment is accepted as complete.
+[Sprint 01: baseline readiness](sprints/01-baseline-readiness.md). Two-segment GNSS model/solution discrepancy resolved; production adapter and real sensor calibration remain before a real tightly coupled baseline. No tightly coupled baseline or weighting experiment is accepted as complete.
 
 ## Accepted state and evidence
 
@@ -15,16 +15,16 @@ Updated: 13 October 2026. Maintained at meaningful checkpoints under [AGENTS.md]
 
 ## Active work / handoff
 
-- Assessment PR #3 merged by user. D09 authorized explicitly for bounded feasibility; no blanket production adoption.
-- Task: component and synthetic-fusion feasibility completed. Evidence: [findings](../notes/2026-10-13-foundation-feasibility.md), [compact metrics/hashes](../notes/2026-10-13-feasibility-summary.json), [reproduction](../experiments/feasibility/README.md).
-- Branch: `codex/foundation-feasibility`; pushed and open for review in [PR #4](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/4) at handoff; see PR for live merge state. Feasibility commit `614cec92e3a7954be8a65e329aead28fc2810fe6` plus this handoff-link update. Source/config/dependencies unchanged; isolated experimental scripts and focused tests added. No data deletion.
-- Outcome: adapted GNSS primitives pass on 200 records/30 Medium epochs; synthetic lever-arm fusion/Jacobians/marginals pass. Stock Python SPP is not accepted: 23.49 m median difference from C on 11 shared solutions. D10 is a conditional-go recommendation, not acceptance of a baseline.
-- Checks: seven tests, Ruff, repeated component/synthetic runs and C reference build passed. Full local artifacts ignored under results/feasibility, reproducible commands and hashes retained in Git.
+- Feasibility PR #4 merged by user; user authorized resolving the GNSS discrepancy while avoiding fragile dependencies/forced fixes.
+- Task complete: two-segment measurement/weight/validity diagnosis. [Evidence](../notes/2026-10-13-gnss-discrepancy.md), [metrics/hashes](../notes/2026-10-13-gnss-discrepancy-summary.json), [reproduction](../experiments/gnss_discrepancy/README.md).
+- Branch: `codex/gnss-discrepancy`; pushed and open for review in [PR #5](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/5) at handoff; see PR for live state. Investigation commit `e897e36adf6a683da9ee60c8322a060571216c7c` plus this handoff-link update. Experimental diagnostics/tests and documentation only; no upstream edits, production-source/config/dependency changes or data deletion.
+- Outcome: double troposphere mapping and different weighting explain native solution shifts; RINEX accuracy interpretation also needed alignment for reference variance. Explicit model agrees with C on 377 satellite records and 37 accepted solutions in two predetermined segments; all 60 acceptance decisions match. Native success reporting is not trusted.
+- Checks: 12 tests, Ruff, end-to-end reproduction and documentation/diff checks pass. Full diagnostic outputs remain local/ignored with persistent compact metrics/hashes. No real fused baseline accepted.
 
 ## Open questions and blockers
 
-Mixed GPS/QZSS ionosphere-header defect is handled explicitly in prototype boundary. Native pntpos mapping/variance/validity discrepancies remain unresolved; do not use it as an accepted initializer/baseline. Real IMU calibration, reference points, controlled standalone model, Earth-scale graph and uncertainty credibility remain open.
+Standalone discrepancy is resolved for the two tested segments. Native pntpos is excluded from the proposed runtime path; production adapter/initializer still must be scoped and validated. Real sensor calibration, time/frame/reference points, input failure modes, full-drive behavior and uncertainty credibility remain open. See D11 for the minimal-component recommendation.
 
 ## Next executable task
 
-Review D10 and agree the controlled code-only adapter/estimator scope (exclude native Python pntpos or select a narrow C boundary). Then extend failure-mode tests and resolve sensor calibration before real fused graph work. No adaptive tuning or full baseline completion is claimed.
+Inspect Medium receiver/IMU calibration and document the time/frame/reference-point contract; define the minimal explicit GPS measurement/validity adapter and its failure-mode tests from the resolved findings. Keep C as offline reference and diagnostic code isolated. Promote only necessary tested components, then freeze a short real fused sequence. No adaptive tuning or stack migration is needed from this evidence.

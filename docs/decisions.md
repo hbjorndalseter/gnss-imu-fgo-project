@@ -16,4 +16,6 @@ Status labels: **accepted** = adopted by the user; **proposed** = agent recommen
 
 | D10 / 2026-10-13 | Component direction conditionally feasible; stock RTKLIB-py SPP not accepted | Proposed conclusion from [feasibility evidence](../notes/2026-10-13-foundation-feasibility.md) | Adapted primitive checks and synthetic graph pass; real-data fusion, calibration and controlled standalone model remain open |
 
+| D11 / 2026-10-13 | Avoid native pntpos/fork patching; explicit GPS measurement/validity contract over checked primitives, C offline reference | Proposed from [resolved discrepancy](../notes/2026-10-13-gnss-discrepancy.md); user authorized bounded diagnosis and simplest-solution assessment | Two-segment solution/acceptance agreement achieved; no new dependencies. Calibration and minimal production adapter remain next, not full stack migration |
+
 When resolving an open choice, append or update an entry with evidence link, explicit authority and consequences. Preserve the former rationale and point to the replacing entry when superseded. Update `status.md` for execution impact; do not duplicate the full decision there.
