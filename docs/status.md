@@ -4,7 +4,7 @@ Updated: 13 October 2026. Maintained at meaningful checkpoints under [AGENTS.md]
 
 ## Current milestone
 
-[Sprint 01: baseline readiness](sprints/01-baseline-readiness.md). Next gate: assess and recommend the implementation foundation before implementing or replacing the estimator. No tightly coupled baseline or weighting experiment is accepted as complete.
+[Sprint 01: baseline readiness](sprints/01-baseline-readiness.md). Assessment deliverable complete; next gate: decide the proposed implementation direction before implementing or replacing the estimator. No tightly coupled baseline or weighting experiment is accepted as complete.
 
 ## Accepted state and evidence
 
@@ -15,16 +15,17 @@ Updated: 13 October 2026. Maintained at meaningful checkpoints under [AGENTS.md]
 
 ## Active work / handoff
 
-- Task: establish persistent agent workflow and reopen premature implementation commitments.
-- Branch: `codex/persistent-agent-workflow`, based on main merge `9d34cebd9d2a5d8a713c2a08ec690888c8ea7f54`.
-- Delivery: pushed and open for review in [PR #2](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/2) as of this handoff; workflow changes are in commit `cb298ad9d7d9896eae9c7e2478bfdf52551322fd` plus this handoff-link update. Consult the PR for live review/merge state. Presence of this file on a branch does not mean its changes are merged. After merge, the next session should close this handoff and record its own task.
-- Changes: status record, session protocol, document ownership, decision authority, outcome-based sprint and evidence format. No code/data deletion or stack replacement.
-- Validation: see [workflow update evidence](../notes/2026-10-13-agent-workflow.md). No data runs or scientific conclusions added.
+- Previous workflow update merged by user via [PR #2](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/2); this assessment starts from main `30596b0`.
+- Task: Sprint 01 gate 1 implementation-foundation assessment. Comparison deliverable complete; direction decision remains open. No implementation/baseline gate completed.
+- Branch: `codex/implementation-foundation-assessment`. Pushed and open for review in [PR #3](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/3) at handoff; see PR for live merge state. Assessment commit: `be300da4e75e0e6a54324722a77643f759fce13b` plus this handoff link update.
+- Evidence: [comparison, pinned sources and file-level proposal](../notes/2026-10-13-implementation-foundation.md).
+- Recommendation: established GNSS components + small GTSAM graph. RTKLIB-py is a feasibility candidate, not an adopted dependency. D09 is proposed in [decisions](decisions.md).
+- Checks: candidate source/license inspection and installed GTSAM API probe; documentation links/whitespace checked. No candidate builds or real-data experiments. Code/config/dependencies/data unchanged.
 
 ## Open questions and blockers
 
-Implementation foundation is undecided: adapt an existing tightly coupled implementation, combine established GNSS components with a custom graph, or build the required pipeline. Language/solver choice, receiver/IMU pair, calibration and covariance interpretation depend on that assessment. Raw-data availability on the next execution machine must be checked; this checkout has placeholders. These limit implementation readiness but do not block a documented options assessment.
+User direction decision is needed before dependency adoption or substantial implementation changes. GNSS-component integration, correction ownership, lever-arm factor handling, input access and calibration remain unverified. Existing data/results are not accepted progress merely because they exist. The assessment recommends no immediate deletions.
 
 ## Next executable task
 
-Prepare a versioned comparison note under `notes/` for the three approaches in Sprint 01 gate 1. Inspect candidate implementations and existing repo assets against per-satellite weighting access, covariance extraction, UrbanNav compatibility, licensing, reproducibility and effort. Deliver one recommendation, uncertainties and a file-level keep/replace/remove proposal for user discussion. Do not delete code, change the stack or treat the recommendation as approved.
+Discuss D09 and approve/revise the implementation direction. If approved, run the bounded component feasibility gate described in the assessment: pinned GNSS adapter with satellite/correction comparisons and a synthetic raw-GNSS/IMU graph including lever arm and marginals. Record approval before dependent changes; no adaptive tuning or large stack migration is authorized by this assessment.
