@@ -18,4 +18,6 @@ Status labels: **accepted** = adopted by the user; **proposed** = agent recommen
 
 | D12 / 2026-10-13 | Data/time/navigation coverage verified; real calibration not yet accepted | Verified audit with open physical/noise/reference gates; user authorized audit | See [contract](calibration-contract.md) and [evidence](../notes/2026-10-13-calibration-readiness.md). Splitter is geodetic-antenna debugging candidate; do not assume low-cost antenna or executable lever-arm/noise defaults |
 
+| D13 / 2026-10-13 | Minimal normalized GPS C1C residual/variance/rejection boundary; no implicit mounting defaults | Implemented within user-authorized adapter scope, not full provider/estimator adoption | [Adapter contract](gnss-adapter.md); checked against 377 C records. Calibration/receiver policies in the [resolution note](../notes/2026-10-13-calibration-resolution.md) remain proposed, not accepted |
+
 When resolving an open choice, append or update an entry with evidence link, explicit authority and consequences. Preserve the former rationale and point to the replacing entry when superseded. Update `status.md` for execution impact; do not duplicate the full decision there.
