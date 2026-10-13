@@ -16,7 +16,7 @@ Updated: 13 October 2026. Maintained at meaningful checkpoints under [AGENTS.md]
 ## Active work / handoff
 
 - User merged [PR #7](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/7); fetched main `3d42078b6493f66d273993c20760de477bb20ec4`. The normalized GPS measurement boundary is implemented; full provider and fusion estimator remain incomplete.
-- User authorized parameter investigation and confirmed public data only. Branch `codex/parameter-findings`; documentation prepared for PR (link added at publication).
+- User authorized parameter investigation and confirmed public data only. Branch `codex/parameter-findings`; pushed and open for review in [PR #8](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/8), findings commit `e7dcdcc0c49bbc91d914ed745390b118c4d65a2e` plus this handoff update. Consult PR for live state.
 - [Parameter findings](../notes/2026-10-13-parameter-findings.md) recover original-paper Allan methodology, likely noise-export behavior and manufacturer Q definitions. They expose IMU-model and lever-arm-precision source conflicts. No physical mapping or calibrated noise defaults adopted.
 - Updated [calibration contract](calibration-contract.md), prior resolution note and D14. Four specific author questions are ready; no external messages sent.
 - Checks: source revisions/hashes, historical tool comparison, PDF text/visual review, local file links and diff checks. Documentation only; no estimator/scientific tests rerun. Prior adapter validation remains at its recorded revision.
