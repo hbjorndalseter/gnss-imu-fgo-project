@@ -1,5 +1,7 @@
 # Targeted calibration resolution and proposed policy — 13 October 2026
 
+**Follow-up:** [Parameter recovery](2026-10-13-parameter-findings.md) partially supersedes this search outcome: original-paper calibration method, source conflicts, likely noise-export formulas and manufacturer Q definitions are now documented. Its evidence limits still apply; sensitivity options below are proposals, not calibrated defaults.
+
 **Bounded source review complete; physical/exporter-specific gaps remain open.** This is a proposed way to proceed, not new calibration evidence or authorization to claim a validated baseline. The user's instruction authorizes adapter work and targeted investigation while keeping progress persistent.
 
 Re-read pinned Medium extrinsic/noise sources and public source searches for splitter/lever-arm mapping, noise-density definitions and truth-quality export semantics. No further primary source was found that closes these questions. [Issue #11](https://github.com/IPNL-POLYU/UrbanNavDataset/issues/11) establishes splitter geodetic antenna use; [#89](https://github.com/IPNL-POLYU/UrbanNavDataset/issues/89) clarifies u-blox front/below direction in a Deep Urban question. Neither identifies the Medium splitter's physical antenna with a signed offset. Generic gyro coefficient naming in third-party estimators is not proof of this export's units. No author contact, data-bag download or extra dependency was initiated.

@@ -7,7 +7,7 @@
 | Item | Contract / evidence | Readiness |
 | --- | --- | --- |
 | GNSS | F9P splitter GPS C1C/S1C at 1 Hz, GPS week 2158; GPS seconds-of-week retained explicitly | Verified file/time stream; receiver/antenna scope unresolved |
-| IMU | Xsens MTi-10 per upstream; `/imu` CSV message-header timestamps; text fields gyro rad/s and accel m/s²; quaternion x/y/z/w | Original/text values agree; raw gyro/accel are primary fusion inputs |
+| IMU | Xsens (Medium README: MTi-10; paper: MTi-30 — identity unresolved); `/imu` CSV message-header timestamps; text fields gyro rad/s and accel m/s²; quaternion x/y/z/w | Original/text values agree; raw gyro/accel are primary fusion inputs |
 | UTC conversion | UTC epoch seconds = GPS epoch offset + week*604800 + SOW −18 s for this May 2021 recording | Verified paired timestamps; not a universal leap-second constant |
 | Full overlap | GPS SOW 95593.548635–96378.006; 785 GNSS epochs inside overlap | First GNSS epoch precedes IMU; do not extrapolate/preintegrate before IMU begins |
 | Matching | Integrate actual IMU intervals and interpolate reference at GNSS epochs; retain original timestamps | Proposed runtime policy; audit measured cadence/overlap, not resampling implementation |
@@ -29,17 +29,21 @@ Pinned source values: `ANTENNA_T_IMU` identity rotation and translation `[0, 0.8
 
 [Issue #11](https://github.com/IPNL-POLYU/UrbanNavDataset/issues/11) explicitly identifies the continuous splitter receiver as another F9P connected to a **geodetic antenna**. It does not assign that antenna to the published u-blox vector or document the splitter connection/reference point. Do not apply `[0,0.86,-0.31]` to the splitter observations merely because the receiver is F9P. Opposite vector signs move the antenna by approximately 1.83 m, so the ambiguity is material.
 
-`body_T_SPAN` lists identity rotation and `[0,0,0.14]` m. Upstream truth-to-SLAM tooling applies a separate 0.42 m LiDAR transform; it is not a substitute for the IMU transform. Confirm whether the raw truth is at SPAN's IMU center or an exported offset point and confirm the signed SPAN/IMU relation before applying any correction. Generic manufacturer defaults suggest IMU-center output, but dataset-specific IE export settings are not proved by those defaults.
+`body_T_SPAN` lists identity rotation and `[0,0,0.14]` m. Upstream truth-to-SLAM tooling applies a separate 0.42 m LiDAR transform; it is not a substitute for the IMU transform. Confirm whether the raw truth is at SPAN's IMU center or an exported offset point and confirm the signed SPAN/IMU relation before applying any correction. The IE manual explicitly permits transferring exported coordinates to another sensor point. Generic IMU-center defaults therefore cannot prove this dataset’s export settings.
 
 **Scope recommendation:** retain splitter data for debugging with an explicitly labelled geodetic-antenna setup. A continuous interval of the other F9P may better represent the intended low-cost antenna experiment, once its antenna/mounting is identified; its known outage must be handled rather than hidden by switching receivers. Receiver and antenna grade are separate properties. Do not change the chosen dataset/config or main experimental receiver silently.
 
+## Parameter recovery update
+
+[Targeted source findings](../notes/2026-10-13-parameter-findings.md) add the original paper and IE manual. The paper reports two-hour static Allan calibration, but does not close coefficient semantics. It names MTi-30 while the Medium README names MTi-10, and reports better-than-5-cm mechanical lever-arm precision versus the YAML’s approximately ±0.1 m. Preserve these conflicts; do not choose model-specific noise specifications or tighten uncertainty silently. Published host-arrival IMU timestamping also leaves device latency open.
+
 ## Noise and reference credibility
 
-The pinned noise file provides average-axis values `gyr_n=0.010270904839480961`, `gyr_w=0.000091355383994881894`, `acc_n=0.011197412605492375`, `acc_w=0.00011751767903346351`. It lists gyro rad/s and accel m/s² but does not explicitly document density bandwidth, sampled versus continuous noise, bias-walk dimensions or estimation method. Preserve these as source coefficients, not ready-made GTSAM covariances.
+The pinned noise file provides average-axis values `gyr_n=0.010270904839480961`, `gyr_w=0.000091355383994881894`, `acc_n=0.011197412605492375`, `acc_w=0.00011751767903346351`. It lists gyro rad/s and accel m/s² but does not explicitly document density bandwidth, sampled versus continuous noise, bias-walk dimensions or estimation method. Preserve these as source coefficients, not ready-made GTSAM covariances. Matching imu_utils export code includes sampling-frequency scaling in `_n` and exports minimum fitted Allan deviation for `_w` (bias instability), rather than a bias random-walk coefficient. Provenance remains inferred; neither direct squaring nor automatic division by sqrt(400) is justified. See the source findings before designing noise conversion.
 
 GTSAM preintegration requires continuous-time noise covariance; if a coefficient is confirmed as a white-noise density, its square supplies the corresponding PSD. A per-sample standard deviation requires different time scaling. Bias random-walk conversion needs its own definition. [GTSAM documentation](https://borglab.github.io/gtsam/preintegrationparams/) supports the continuous-time requirement, not the meaning of UrbanNav's coefficients. CSV covariance arrays and first-five-second sample variability do not settle that ambiguity; the vehicle has vibration even at low speed.
 
-Raw reference `Q` values are 1–4, but their exporter-specific meanings and per-epoch uncertainty are not established. They must not be mapped to generic receiver INS status codes or centimetre covariance. Keep Q for stratified diagnostics; determine a justified inclusion/sensitivity policy before final scoring. Generic advertised SPAN accuracy is not an epoch covariance for NEES/coverage calibration.
+Raw reference `Q` values are 1–4. The IE 8.70 manual supplies a plausible interpretation: Q1 fixed integer, Q2 converged float/noisy fixed, Q3–4 converging float. Dataset-specific profile/version confirmation and per-epoch uncertainty remain missing; the manual’s rough accuracy ranges are not covariances. They must not be mapped to generic receiver INS status codes or centimetre covariance. Keep Q for stratified diagnostics; determine a justified inclusion/sensitivity policy before final scoring. Generic advertised SPAN accuracy is not an epoch covariance for NEES/coverage calibration.
 
 ## Gate to real baseline
 

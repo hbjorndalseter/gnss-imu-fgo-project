@@ -15,11 +15,11 @@ Updated: 13 October 2026. Maintained at meaningful checkpoints under [AGENTS.md]
 
 ## Active work / handoff
 
-- Calibration audit PR #6 merged by user. User authorized the minimal adapter and targeted calibration-resolution work, with persistent progress tracking.
-- Branch: `codex/minimal-gnss-adapter`; pushed and open for review in [PR #7](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/7) at handoff; consult PR for live state. Implementation commit `e71d6264fb65a49c9071d3d4ca7ca127bb1df125` plus this handoff-link update. [Adapter contract](gnss-adapter.md), [implementation evidence](../notes/2026-10-13-adapter-progress.md), [metrics/hashes](../notes/2026-10-13-adapter-summary.json), [calibration resolution/policy proposal](../notes/2026-10-13-calibration-resolution.md).
-- Completed: runtime normalized GPS C1C measurement boundary, explicit correction/variance terms and rejection reasons, constant-variance separation and focused failure-mode tests. Independent provider/C comparison passes for 377 records in the previously selected segments.
-- Source clarification: bounded targeted review did not resolve physical antenna mapping, SPAN point/sign or noise/Q semantics. Four precise clarification questions and a proposed sensitivity policy are recorded; none became a silent default.
-- Checks: 29 tests, Ruff, source/reference hash and documentation/diff checks pass. No new dependencies, upstream patches, raw-data changes, receiver switch or author messages. Full local validation output is ignored; compact evidence is versioned.
+- User merged [PR #7](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/7); fetched main `3d42078b6493f66d273993c20760de477bb20ec4`. The normalized GPS measurement boundary is implemented; full provider and fusion estimator remain incomplete.
+- User authorized parameter investigation and confirmed public data only. Branch `codex/parameter-findings`; documentation prepared for PR (link added at publication).
+- [Parameter findings](../notes/2026-10-13-parameter-findings.md) recover original-paper Allan methodology, likely noise-export behavior and manufacturer Q definitions. They expose IMU-model and lever-arm-precision source conflicts. No physical mapping or calibrated noise defaults adopted.
+- Updated [calibration contract](calibration-contract.md), prior resolution note and D14. Four specific author questions are ready; no external messages sent.
+- Checks: source revisions/hashes, historical tool comparison, PDF text/visual review, local file links and diff checks. Documentation only; no estimator/scientific tests rerun. Prior adapter validation remains at its recorded revision.
 
 ## Open questions and blockers
 
@@ -27,4 +27,4 @@ Production ephemeris-provider wiring/initializer and full-drive failure coverage
 
 ## Next executable task
 
-Resolve or explicitly approve a defensible exploratory calibration/receiver policy using the four targeted questions and sensitivity proposal. Provider wiring and dimensional-noise conversion tests can progress independently; keep the verified correction contract and explicit rejected observations. After calibration policy is justified, freeze a short real GNSS/IMU interval and validate a constant-weight graph. Do not silently adopt ambiguous vectors, tune on held-out truth or claim covariance credibility.
+Seek the four dataset-specific clarifications in the parameter findings: signed antenna/truth-point mapping, IMU identity and calibration/export definitions, IE profile and reference uncertainty. Contact requires user authorization; draft questions are already prepared. Independently, implement provider wiring and initialization checks against the verified GPS correction/rejection contract, then synthetic preintegration/noise scaling checks with explicitly declared units. Missing provenance does not block these engineering checks. Real fusion acceptance still requires justified calibration/receiver policy and a frozen short segment; exploratory runs must be labelled and cannot open weighting experiments.
