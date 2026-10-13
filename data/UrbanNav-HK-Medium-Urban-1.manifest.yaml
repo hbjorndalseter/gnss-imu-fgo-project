@@ -40,7 +40,7 @@ imu:
   primary:
     file: imu/xsense_imu_medium_urban1_update.txt
     raw_ros_csv: imu/xsense_imu_medium_urban1.csv
-    sensor: Xsens # Exact model is not identified by the inspected files.
+    sensor: Xsens MTi-10 # Model per pinned UrbanNav documentation; serial/driver configuration unconfirmed.
     nominal_rate_hz: 400
     samples: 314194
   phone:
