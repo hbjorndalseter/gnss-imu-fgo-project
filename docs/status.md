@@ -17,7 +17,7 @@ Updated: 13 October 2026. Maintained at meaningful checkpoints under [AGENTS.md]
 
 - Assessment PR #3 merged by user. D09 authorized explicitly for bounded feasibility; no blanket production adoption.
 - Task: component and synthetic-fusion feasibility completed. Evidence: [findings](../notes/2026-10-13-foundation-feasibility.md), [compact metrics/hashes](../notes/2026-10-13-feasibility-summary.json), [reproduction](../experiments/feasibility/README.md).
-- Branch: `codex/foundation-feasibility`; proposed PR delivery will be linked at handoff. Source/config/dependencies unchanged; isolated experimental scripts and focused tests added. No data deletion.
+- Branch: `codex/foundation-feasibility`; pushed and open for review in [PR #4](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/4) at handoff; see PR for live merge state. Feasibility commit `614cec92e3a7954be8a65e329aead28fc2810fe6` plus this handoff-link update. Source/config/dependencies unchanged; isolated experimental scripts and focused tests added. No data deletion.
 - Outcome: adapted GNSS primitives pass on 200 records/30 Medium epochs; synthetic lever-arm fusion/Jacobians/marginals pass. Stock Python SPP is not accepted: 23.49 m median difference from C on 11 shared solutions. D10 is a conditional-go recommendation, not acceptance of a baseline.
 - Checks: seven tests, Ruff, repeated component/synthetic runs and C reference build passed. Full local artifacts ignored under results/feasibility, reproducible commands and hashes retained in Git.
 
