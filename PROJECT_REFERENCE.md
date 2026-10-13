@@ -1,5 +1,7 @@
 # Project Assignment — working reference
 
+> Current execution guidance (13 October 2026): see [project overview](docs/project-overview.md) and [Sprint 01](docs/sprints/01-baseline-readiness.md). This reference preserves earlier scope and storage context. Navigation data has since been acquired and documented in [navigation provenance](notes/navigation-data.md); older acquisition statements below describe the original inventory, not the current repository status.
+
 ## Scope
 
 This project assignment investigates how per-satellite GNSS measurement uncertainty affects tightly coupled GNSS/IMU Factor Graph Optimization (FGO) in difficult urban conditions. Build a validated experimental framework and compare conventional, robust, and adaptive weighting against reference trajectories. Evaluate positioning error, behavior during degraded GNSS, measurement consistency, and computational cost. This is the project assignment, not a commitment to a later master's thesis method. Machine learning is optional; the adaptive method can be statistical or rule based.
