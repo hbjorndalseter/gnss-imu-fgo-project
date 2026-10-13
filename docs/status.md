@@ -15,16 +15,16 @@ Updated: 13 October 2026. Maintained at meaningful checkpoints under [AGENTS.md]
 
 ## Active work / handoff
 
-- Feasibility PR #4 merged by user; user authorized resolving the GNSS discrepancy while avoiding fragile dependencies/forced fixes.
-- Task complete: two-segment measurement/weight/validity diagnosis. [Evidence](../notes/2026-10-13-gnss-discrepancy.md), [metrics/hashes](../notes/2026-10-13-gnss-discrepancy-summary.json), [reproduction](../experiments/gnss_discrepancy/README.md).
-- Branch: `codex/gnss-discrepancy`; pushed and open for review in [PR #5](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/5) at handoff; see PR for live state. Investigation commit `e897e36adf6a683da9ee60c8322a060571216c7c` plus this handoff-link update. Experimental diagnostics/tests and documentation only; no upstream edits, production-source/config/dependency changes or data deletion.
-- Outcome: double troposphere mapping and different weighting explain native solution shifts; RINEX accuracy interpretation also needed alignment for reference variance. Explicit model agrees with C on 377 satellite records and 37 accepted solutions in two predetermined segments; all 60 acceptance decisions match. Native success reporting is not trusted.
-- Checks: 12 tests, Ruff, end-to-end reproduction and documentation/diff checks pass. Full diagnostic outputs remain local/ignored with persistent compact metrics/hashes. No real fused baseline accepted.
+- GNSS discrepancy PR #5 merged by user. User authorized calibration/data-readiness audit before baseline implementation.
+- Audit completed on branch `codex/calibration-readiness`; review PR will be linked at handoff. [Contract](calibration-contract.md), [evidence](../notes/2026-10-13-calibration-readiness.md), [metrics/provenance](../notes/2026-10-13-calibration-summary.json), [reproduction](../experiments/calibration_readiness/README.md).
+- Verified: raw/text IMU consistency, GPS/UTC pairs, full recording cadence/overlap, all selected GPS navigation health/age coverage, coarse motion consistency. Calibration files retrieved at pinned revision with unchanged local snapshots and persistent source hashes.
+- Material qualification: splitter F9P uses a geodetic antenna. Its mapping to the published lever arm is unresolved. AHRS attitude is not reference truth; noise density/walk semantics and ground-truth Q/covariance are unconfirmed. D12 does not accept a calibrated baseline.
+- Validation: 16 tests, Ruff, documentation/diff checks and raw-input before/after hashes pass. No raw data, production source or dependencies changed. Local report/snapshots remain ignored; evidence persists in Git.
 
 ## Open questions and blockers
 
-Standalone discrepancy is resolved for the two tested segments. Native pntpos is excluded from the proposed runtime path; production adapter/initializer still must be scoped and validated. Real sensor calibration, time/frame/reference points, input failure modes, full-drive behavior and uncertainty credibility remain open. See D11 for the minimal-component recommendation.
+Resolve physical splitter antenna/lever-arm assignment; SPAN export reference point and signed offset; IMU noise conversion; reference-quality/covariance policy and AHRS initialization dependence. Core data is available, but validated real-fusion readiness is false. The initial geodetic-antenna sequence is not an unqualified low-cost antenna experiment.
 
 ## Next executable task
 
-Inspect Medium receiver/IMU calibration and document the time/frame/reference-point contract; define the minimal explicit GPS measurement/validity adapter and its failure-mode tests from the resolved findings. Keep C as offline reference and diagnostic code isolated. Promote only necessary tested components, then freeze a short real fused sequence. No adaptive tuning or stack migration is needed from this evidence.
+Target the unresolved calibration/source questions and agree a documented uncertainty/sensitivity policy where direct evidence is unavailable. Minimal GPS adapter work can proceed independently using the resolved correction contract; do not apply ambiguous extrinsics/noise defaults. Once calibration policy and receiver choice are justified, freeze a short real GNSS/IMU segment and validate fusion. No author messages, large ROS-bag download, receiver switch or adaptive tuning is implied.
