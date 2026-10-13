@@ -1,6 +1,6 @@
 # Project Assignment — working reference
 
-> Current execution guidance (13 October 2026): see [project overview](docs/project-overview.md) and [Sprint 01](docs/sprints/01-baseline-readiness.md). This reference preserves earlier scope and storage context. Navigation data has since been acquired and documented in [navigation provenance](notes/navigation-data.md); older acquisition statements below describe the original inventory, not the current repository status.
+> Current execution guidance (13 October 2026): see [current status](docs/status.md), [project overview](docs/project-overview.md) and [Sprint 01](docs/sprints/01-baseline-readiness.md). Execution choices in this historical reference are candidates for reassessment, not current implementation constraints. This reference preserves earlier scope and storage context. Navigation data has since been acquired and documented in [navigation provenance](notes/navigation-data.md); older acquisition statements below describe the original inventory, not the current repository status.
 
 ## Scope
 

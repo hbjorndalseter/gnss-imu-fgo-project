@@ -2,19 +2,17 @@
 
 Experimental workspace for studying per-satellite GNSS measurement uncertainty in tightly coupled GNSS/IMU factor graph optimization (FGO) under urban conditions.
 
-## Current status and handoff
+## Start here
 
-Research direction reconciled on 13 October 2026: low-cost GNSS + MEMS IMU, a validated tightly coupled baseline first, then controlled weighting experiments assessing accuracy and covariance credibility. GSDC is a later cross-device validation candidate; learned weighting is optional and novelty remains provisional.
+Read [current execution state](docs/status.md) first, then [Sprint 01](docs/sprints/01-baseline-readiness.md). [AGENTS.md](AGENTS.md) defines session start, checkpoint and handoff rules. The repository owns execution state; Notion holds literature notes and Miro provides the visual roadmap.
 
-Start with [project overview](docs/project-overview.md), [Sprint 01 execution workflow](docs/sprints/01-baseline-readiness.md), [architecture](docs/architecture.md), and [decision log](docs/decisions.md). Agent working rules are in [AGENTS.md](AGENTS.md). See the [repository review](docs/repository-review.md) for verified checks and remaining blockers.
+[Project overview](docs/project-overview.md) defines research scope, [architecture](docs/architecture.md) defines capabilities to assess, and [decisions](docs/decisions.md) distinguishes accepted choices from proposals. [Evidence notes](notes/README.md) explain how findings and artifacts persist across sessions. Current progress belongs in status.md rather than duplicated summaries here.
 
-Existing code supports input audit and GNSS-only reference evaluation. The prior notes record completed data/navigation checks and an RTKLIB run; these results require reproduction on a new machine. There is no tightly coupled FGO trajectory yet. The Miro sprint is less specific than the repository evidence; the sprint document preserves both the useful progress and unresolved calibration gates.
+## Research milestone
 
-## First milestone
+Establish a reproducible tightly coupled low-cost GNSS/MEMS IMU baseline on **UrbanNav-HK-Medium-Urban-1**, then compare weighting methods for accuracy and covariance credibility. First assess the implementation foundation: existing code, stack, configurations and tests are candidates for reuse or replacement. Substantial changes follow a separate reviewed decision.
 
-Build and validate one baseline trajectory on **UrbanNav-HK-Medium-Urban-1** using the continuous u-blox F9P splitter observations, the Xsens IMU, and ground truth. Check timestamps, units, coordinate frames, data gaps, and satellite navigation data before interpreting position error.
-
-The local dataset paths for the first run are listed in [`config/medium_baseline.yaml`](config/medium_baseline.yaml). The dataset inventory is in [`data/UrbanNav-HK-Medium-Urban-1.manifest.yaml`](data/UrbanNav-HK-Medium-Urban-1.manifest.yaml). The baseline config gives the paths used for this experiment. The matching broadcast navigation file is listed in the config, with source and validation details in [`notes/navigation-data.md`](notes/navigation-data.md).
+The [dataset inventory](data/UrbanNav-HK-Medium-Urban-1.manifest.yaml) and [navigation provenance](notes/navigation-data.md) identify prior inputs. The existing [baseline config](config/medium_baseline.yaml) is one candidate path mapping; confirm machine access and calibration before use.
 
 ## Layout
 
@@ -29,12 +27,12 @@ The local dataset paths for the first run are listed in [`config/medium_baseline
 | `tests/` | Focused validation tests |
 | `data/` | Local raw and processed datasets; only the small inventory manifest and placeholders are versioned |
 | `results/` | Generated experiment outputs, excluded from Git |
-| `notes/` | Decisions, validation findings, and protocols |
+| `notes/` | Dated evidence, validation findings, and protocols; accepted choices live in docs/decisions.md |
 | `sources/` | Read-only project references, excluded from Git |
 
-The input readers, audit, and GNSS-only reference evaluation are implemented. Satellite prediction and factor graph estimation remain to be built.
+This table describes existing assets, not an approved implementation design. See status.md for accepted progress and the sprint for reassessment.
 
-## Set up the Python environment
+## Existing Python candidate setup
 
 Install `uv`, then from this repository run:
 
@@ -47,9 +45,9 @@ uv run python -c "import georinex, gtsam, numpy, pyproj; print('Environment read
 
 Validate the installed environment with `uv run pytest` and `uv run ruff check .`; an import check alone does not prove GTSAM optimization works. Python is constrained to 3.12 by `pyproject.toml`. RTKLIB is external to the Python lockfile; see its build instructions in the reference note. Raw datasets and RTKLIB outputs are not bundled, so setup alone cannot reproduce the data run.
 
-## Baseline input audit
+## Existing audit candidate
 
-Run the first data check with:
+If the existing audit is selected for reuse, run:
 
 ```sh
 uv run python -m gnss_imu_fgo.audit
@@ -68,7 +66,7 @@ It writes `results/medium_baseline/input_audit.json` locally. The separate `conf
 
 Keep robust loss as a controlled dimension; report common-epoch error and full-run coverage, runtime, and statistically justified covariance diagnostics. No accuracy gain, calibrated covariance or cross-device transfer has been demonstrated by this repository.
 
-Use the same trajectory segments and metrics across methods. See `PROJECT_REFERENCE.md` for the agreed scope.
+Use the same trajectory segments and metrics across methods. The project overview owns scope; `PROJECT_REFERENCE.md` retains historical storage context.
 
 ## Data handling
 
