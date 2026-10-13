@@ -13,7 +13,6 @@
 
 # Synced, read-only ChatGPT project files and local machine state
 /sources/
-/AGENTS.md
 .DS_Store
 .vscode/*.log
 
