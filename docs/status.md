@@ -17,7 +17,7 @@ Updated: 13 October 2026. Maintained at meaningful checkpoints under [AGENTS.md]
 
 - Feasibility PR #4 merged by user; user authorized resolving the GNSS discrepancy while avoiding fragile dependencies/forced fixes.
 - Task complete: two-segment measurement/weight/validity diagnosis. [Evidence](../notes/2026-10-13-gnss-discrepancy.md), [metrics/hashes](../notes/2026-10-13-gnss-discrepancy-summary.json), [reproduction](../experiments/gnss_discrepancy/README.md).
-- Branch: `codex/gnss-discrepancy`; review PR will be linked at handoff. Experimental diagnostics/tests and documentation only; no upstream edits, production-source/config/dependency changes or data deletion.
+- Branch: `codex/gnss-discrepancy`; pushed and open for review in [PR #5](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/5) at handoff; see PR for live state. Investigation commit `e897e36adf6a683da9ee60c8322a060571216c7c` plus this handoff-link update. Experimental diagnostics/tests and documentation only; no upstream edits, production-source/config/dependency changes or data deletion.
 - Outcome: double troposphere mapping and different weighting explain native solution shifts; RINEX accuracy interpretation also needed alignment for reference variance. Explicit model agrees with C on 377 satellite records and 37 accepted solutions in two predetermined segments; all 60 acceptance decisions match. Native success reporting is not trusted.
 - Checks: 12 tests, Ruff, end-to-end reproduction and documentation/diff checks pass. Full diagnostic outputs remain local/ignored with persistent compact metrics/hashes. No real fused baseline accepted.
 
