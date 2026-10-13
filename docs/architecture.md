@@ -6,6 +6,8 @@ Implementation foundation is open under D03/D04/D06 in [decisions](decisions.md)
 
 `io/medium.py` reads Xsens and truth text and converts DMS coordinates; `io/rinex.py` loads GPS C1C/S1C and indexes navigation record times. `time.py` makes GPS calendar and UTC distinctions explicit. `audit.py` checks input existence, cadence, overlap and broad navigation coverage. The navigation scan does not propagate satellite states or establish ephemeris validity. `evaluation/rtklib_reference.py` matches GPST XYZ solutions to truth within 0.5 s and computes position errors; it does not assess covariance credibility. `config/medium_baseline.yaml` is an input inventory, not a runnable estimator.
 
+The [GPS C1C adapter](gnss-adapter.md) now implements normalized observation validation, explicit correction/residual/variance accounting and rejection reasons. Ephemeris loading, initialization and real fusion remain separate; no ambiguous mounting values are applied.
+
 ## Proposed minimum pipeline (not implemented)
 
 Raw inputs → explicit time/frame conversion → GPS satellite position/clock and corrections → per-satellite pseudorange factors + IMU preintegration/bias factors → short batch graph → trajectory, residuals and covariance → independent evaluation. Assess whether to reuse, adapt or replace existing components. Batch/window strategy depends on the chosen foundation and demonstrated runtime needs.

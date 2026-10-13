@@ -6,7 +6,7 @@ Experimental workspace for studying per-satellite GNSS measurement uncertainty i
 
 Read [current execution state](docs/status.md) first, then [Sprint 01](docs/sprints/01-baseline-readiness.md). [AGENTS.md](AGENTS.md) defines session start, checkpoint and handoff rules. The repository owns execution state; Notion holds literature notes and Miro provides the visual roadmap.
 
-[Project overview](docs/project-overview.md) defines research scope, [architecture](docs/architecture.md) defines capabilities to assess, and [decisions](docs/decisions.md) distinguishes accepted choices from proposals. [Sensor calibration contract](docs/calibration-contract.md) records verified conventions and open readiness gates. [Evidence notes](notes/README.md) explain how findings and artifacts persist across sessions. Current progress belongs in status.md rather than duplicated summaries here.
+[Project overview](docs/project-overview.md) defines research scope, [architecture](docs/architecture.md) defines capabilities to assess, and [decisions](docs/decisions.md) distinguishes accepted choices from proposals. [GNSS adapter contract](docs/gnss-adapter.md) describes the implemented measurement boundary. [Sensor calibration contract](docs/calibration-contract.md) records verified conventions and open readiness gates. [Evidence notes](notes/README.md) explain how findings and artifacts persist across sessions. Current progress belongs in status.md rather than duplicated summaries here.
 
 ## Research milestone
 

@@ -1,0 +1,28 @@
+{
+  "matched": 377,
+  "reference_records": 377,
+  "reasons": {
+    "usable": 377
+  },
+  "max_difference": {
+    "residual_m": 1.1641532182693481e-08,
+    "variance_m2": 4.981224321909394e-10,
+    "corrected_code_m": 0.0
+  },
+  "constant_variance_changes_only_weight": true,
+  "base_commit": "131516cc550f1a692acf0357395832a7970273a6",
+  "source_sha256": {
+    "src/gnss_imu_fgo/gnss/code_measurement.py": "a41c4e300104b8efb835e0183832e7490d2cc5a270429f8dadfbd6a56fba729d",
+    "tests/test_code_measurement.py": "7b724120a977a2bf16a307e06899ee1d5d3e2759e9a6edb98089a16302b2a6b3",
+    "experiments/adapter_validation/check.py": "dcf7cc1c2cdc283d09952c3e3ab2e434fc7a87a23d12cb69d03bd78ceee4fef1"
+  },
+  "reference_csv_sha256": "b60fc79ca0e5f774c2dbb8a6721c426842bd5641c5a9c4cd50ecaab74e222e6a",
+  "input_sha256": {
+    "imu_text": "5c329bcafd781e9d00aca41b42d7e5822a8861f3b9d439666ea005f8613e802d",
+    "imu_csv": "6a3e0ab0209e032296dc750a491e27a4919473c875c5ec8f2dcd1bd3d796537d",
+    "truth": "9d48bb497878aafbd17290789560394c72ecafec20c9e0eaff448418695d92bf",
+    "observations": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+    "navigation": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915"
+  },
+  "interpretation": "Two-segment runtime-boundary agreement; no calibration default, real fusion or uncertainty-credibility acceptance."
+}
