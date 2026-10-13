@@ -2,13 +2,9 @@
 
 Status reconciled on 13 October 2026. Objective: study per-satellite GNSS measurement uncertainty in tightly coupled low-cost GNSS + MEMS IMU FGO, assessing both positioning accuracy and covariance credibility.
 
-## Evidence and current state
+## Execution and evidence
 
-Repository inspection establishes that readers, time conversion, input audit and RTKLIB reference evaluation exist. `gnss/` and `estimation/` contain placeholders; there is no implemented tightly coupled estimator. Python 3.12, uv lockfile and GTSAM dependency already exist; solver import and operation must be checked on the execution machine.
-
-Prior repository notes record a continuous F9P splitter sequence (786 epochs), Xsens inputs, GPS/UTC offset checks, downloaded broadcast navigation provenance and an RTKLIB GPS-only reference (406/787 matched epochs; median horizontal error 7.31 m). These are recorded prior results, not a newly reproduced FGO result. Preserve [input audit](../notes/baseline-input-audit.md), [navigation provenance](../notes/navigation-data.md) and [reference protocol](../notes/gnss-only-reference.md).
-
-Miro still labels the sprint as data audit and the sensor pair unresolved. The repository has progressed further: use its splitter configuration as the provisional first input pair, but verify mounting, timing and calibration before accepting fusion readiness. The older `PROJECT_REFERENCE.md` statement that navigation data must be located is superseded by the repository's navigation note; verify availability on each machine.
+[Current status](status.md) owns accepted progress, active work and next action. Existing code and prior results do not constrain the implementation foundation; [Sprint 01](sprints/01-baseline-readiness.md) begins with an options assessment. [Evidence notes](../notes/README.md) retain data provenance and historical findings for selective reuse. Verify any evidence before relying on it in the selected pipeline.
 
 ## Research conclusions versus hypotheses
 
@@ -26,4 +22,4 @@ Use HK-Deep as a later held-out environment; GSDC is later cross-device smartpho
 
 ## Documentation responsibilities
 
-[README](../README.md) is the entry point; [sprint](sprints/01-baseline-readiness.md) is the executable handoff; [architecture](architecture.md) describes existing versus proposed components; [decisions](decisions.md) records adopted choices and open gates. Existing `notes/` retain detailed evidence. [Miro](https://miro.com/app/board/uXjVHi9FIME=/) remains the visual roadmap; no Miro/Notion changes are implied by this repository update.
+[README](../README.md) is the entry point; [status](status.md) owns execution state; [sprint](sprints/01-baseline-readiness.md) owns task outcomes and acceptance criteria; [architecture](architecture.md) describes existing versus proposed components; [decisions](decisions.md) records adopted choices and open gates. Existing `notes/` retain detailed evidence. [Miro](https://miro.com/app/board/uXjVHi9FIME=/) remains the visual roadmap; no Miro/Notion changes are implied by this repository update.
