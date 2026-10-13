@@ -17,7 +17,7 @@ Updated: 13 October 2026. Maintained at meaningful checkpoints under [AGENTS.md]
 
 - Task: establish persistent agent workflow and reopen premature implementation commitments.
 - Branch: `codex/persistent-agent-workflow`, based on main merge `9d34cebd9d2a5d8a713c2a08ec690888c8ea7f54`.
-- Delivery: documentation proposal on this branch; see the branch's linked GitHub PR for live review/merge state. Presence of this file on a branch does not mean its changes are merged. After merge, the next session should close this handoff and record its own task.
+- Delivery: pushed and open for review in [PR #2](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/2) as of this handoff; workflow changes are in commit `cb298ad9d7d9896eae9c7e2478bfdf52551322fd` plus this handoff-link update. Consult the PR for live review/merge state. Presence of this file on a branch does not mean its changes are merged. After merge, the next session should close this handoff and record its own task.
 - Changes: status record, session protocol, document ownership, decision authority, outcome-based sprint and evidence format. No code/data deletion or stack replacement.
 - Validation: see [workflow update evidence](../notes/2026-10-13-agent-workflow.md). No data runs or scientific conclusions added.
 
