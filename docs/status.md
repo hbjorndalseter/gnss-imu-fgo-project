@@ -16,7 +16,7 @@ Updated: 20 October 2026. Maintained at meaningful checkpoints under [AGENTS.md]
 ## Active work / handoff
 
 - PR #8 merged on 13 October; current base main `d34f14a`. Prior references to #8 as open are superseded.
-- User authorized next provider/initialization and synthetic work on 20 October. Branch `codex/gnss-provider-initialization`; implementation and evidence committed for PR review. This is proposed branch progress, not accepted main state.
+- User authorized next provider/initialization and synthetic work on 20 October. Branch `codex/gnss-provider-initialization`; implementation and evidence pushed and open for review in [PR #9](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/9). This is proposed branch progress, not accepted main state.
 - [Provider evidence](../notes/2026-10-20-provider-initialization.md): explicit pinned external loader, GPS C1C provider, refreshed corrections and antenna position/clock initializer implemented. All 377 retained C rows match; full 786-epoch diagnostic yields 753 numerically converged and 33 insufficient-satellite epochs. These are not accuracy-accepted fixes.
 - 37 tests and Ruff pass, including synthetic recovery/failure, rollover, stationary preintegration and continuous-density/rate scaling. Existing two-node synthetic fusion also passes. No raw/dependency/calibration-default changes.
 - [Parameter findings](../notes/2026-10-13-parameter-findings.md) and [calibration contract](calibration-contract.md) still govern physical/noise/reference gates. Four author questions remain prepared; no external messages sent.
