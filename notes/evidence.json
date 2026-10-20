@@ -936,11 +936,12 @@
       "historical C reference rebuild/evaluation"
     ],
     "notes_prose_words_before": 10354,
-    "notes_prose_words_after_at_check": 1243,
+    "notes_prose_words_after_at_check": 1262,
     "local_artifact_sha256": {
       "results/docs_alignment/prepared.json": "bbf0ed2651aaa04114fd89268987ad6b99a68399c81b11e35b79ff9f100ef1aa",
       "results/docs_alignment/graph.json": "b6b18e58384dee52982a51ea38ac232f9ffbc984f5187f945287a510aa00a5ee"
     },
-    "limitation": "Documentation handoff verification and ideal synthetic results; no new real fused baseline or calibration acceptance"
+    "limitation": "Documentation handoff verification and ideal synthetic results; no new real fused baseline or calibration acceptance",
+    "integrated_user_commit": "1cdae7f"
   }
 }
