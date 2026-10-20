@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. Read this and [AGENTS](../AGENTS.md) to resume; retrieve detailed evidence only when needed. PRs #13–#18 are merged; main `1c8e035` includes the audit-results handoff. Doppler inventory/mechanics work is on `codex/doppler-initialization-investigation`; local commit/push/PR state is recorded at completion.
+Updated 20 October 2026. Read this and [AGENTS](../AGENTS.md) to resume; retrieve detailed evidence only when needed. PRs #13–#18 are merged; main `1c8e035` includes the audit-results handoff. Doppler inventory/mechanics implementation is committed as `278d1d5` and pushed on `codex/doppler-initialization-investigation` in [PR #19](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/19), pending user merge.
 
 ## Implemented and checked
 
