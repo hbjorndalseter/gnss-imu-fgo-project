@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. PRs #13–#30 are merged. Main `ccb9f51` was the base of PR #30, not a fresh main-head check. [PR #30](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/30) merged the literature comparison; branch `codex/documentation-handoff` contains the subsequent documentation alignment and continuation plan for separate review. Verify remote/PR state before continuing, since the user merges independently.
+Updated 20 October 2026. Verified remote main `8d5deec` includes merged PRs #13–#31. Steps 1–2 are complete on `codex/development-validation-plan`: bounded compatibility audit and frozen additional development protocol. Delivery is committed separately for review; the user merges. Historical scientific outputs are preserved.
 
 ## Resume here
 
@@ -35,7 +35,9 @@ The user-supplied [CredibleDFGO review](observation-quality.md#credibledfgo-lite
 4. **Execute only the declared, feasible development comparison**, save graphs/repeats/failures, commands, source/config/input hashes and separate post-fit reference reports. Keep truth out of fitting/features and preserve original artifacts. Do not search new thresholds, seed scales or solver budgets until a favorable result appears. Diagnose convergence as engineering behavior without silently replacing the frozen results.
 5. **Resolve or explicitly bound physical/reference/noise uncertainty before acceptance.** Only then consider full-drive scientific acceptance, adaptive reliability or independent held-out evaluation. Proper scoring/coverage diagnostics may be planned, but NLL/ES or local marginals alone do not establish calibration or integrity.
 
-Steps 1–2 are the immediate task. Steps 3–5 are the planned sequence, not completed work or a new acceptance decision. No additional fits, reserved scoring, dataset change or learning were performed during the paper/documentation handoff.
+Steps 1–2 are complete: [compatibility audit and frozen validation protocol](protocols/development-validation.md), with exact interval/hash bindings in [the manifest](../config/development_validation_plan.json). Public material did not recover the exact paper protocol; comparisons remain contextual. The saved inventory supplies 46 additional development windows (460 epochs); the six completed windows and 16 reserved windows are preserved. All six unchanged policies, two repeats, original 30-iteration budget, reference/failure/coverage/runtime reporting are frozen. No new fitting or truth scoring ran. Documentation/manifest checks pass; the 202-test runtime result above remains historical.
+
+Next task is step 3: specify the matching GPS-only arm and implement a bound runner for the new cohort before step 4 execution. The historical runner cannot execute the new plan without that work. Steps 3–5 remain planned, not completed work or a new acceptance decision. No additional fits, reserved scoring, dataset change or learning were performed during the paper/documentation handoff.
 
 ## Artifacts and provenance
 
