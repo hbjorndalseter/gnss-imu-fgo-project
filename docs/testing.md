@@ -124,3 +124,7 @@ The [selection-impact guide](selection-impact.md) gives the new user command and
 ## Staged GNSS bootstrap
 
 [Staged bootstrap](staged-bootstrap.md) gives the truth-free fitting and separate post-fit evaluation commands. `uv run pytest -q tests/test_bootstrap.py` checks independent known-acceleration position/velocity/clock recovery, atmospheric/rate/motion derivatives, initial rank loss, four-satellite redundancy, frozen-admission failure, invalid policy/timing, archived seed/source/hash binding and common-support post-fit metrics. The user authorized complete agent-run testing; full results and validation logs are retained. This adds no runtime initializer, adaptive weighting or calibrated covariance.
+
+## Controlled fusion seeds
+
+[Controlled seed comparison](fusion-seed-comparison.md) supplies complete fitting and separate reference commands. `uv run pytest -q tests/test_graph_controls.py` checks unchanged default behavior, fixed-objective warm starts, controlled support/code-free epochs, integration-bias coverage, original artifact binding and paired/failure metric support. Full real cases retain all sensitivities and repeat each executable fit twice. Commands, graphs, failures and validation logs are stored under `results/fusion_seed_comparison/`.

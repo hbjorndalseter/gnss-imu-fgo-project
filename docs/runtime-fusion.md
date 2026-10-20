@@ -56,3 +56,7 @@ Graph output includes `covariance_diagnostics`; successful default calls report 
 ## Admission and artifact integrity
 
 Graph outputs now declare `code_admission_schema: 1`; every epoch carries its original `admitted_satellites` as well as `code_residuals_m`. Their sets must match before a graph is returned. Code-free epochs have empty lists/dictionaries and a null clock. The baseline runner binds `preparation.json` and every repeated `graph-N.json` by SHA-256 in the case metadata retained in `summary.json`. These hashes are recorded before evaluation and are checked by the post-run audit against the original summary. Current audits count expected and actual replayed measurements and reject missing/extra residuals; final-position usability is not substituted for the original seed admission. Existing unbound historical runs are not retroactively upgraded.
+
+## Controlled starting-point experiments
+
+`solve_batch(..., controls=GraphControls(...))` explicitly pins first prior means, per-epoch code admission and per-edge IMU integration biases independently of starting states. Default callers retain their existing seed-based behavior and output. Missing/invalid controlled admissions fail; code-free epochs retain no clock. Controlled output records the applied priors/support/bias points. The [fusion seed comparison](fusion-seed-comparison.md) uses this to distinguish warm-start changes from recentered prior means without changing noise or adding factors. It does not provide calibrated priors or certify historical graphs.
