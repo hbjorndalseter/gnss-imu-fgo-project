@@ -1,0 +1,33 @@
+# Short batch GNSS/IMU graph
+
+**Implemented and synthetic-tested; not an accepted real-data baseline.** Runtime API is `gnss_imu_fgo.estimation.fusion.solve_batch`. [Runnable example](../experiments/synthetic_fusion/run.py) constructs all inputs. No new library or sensor-calibration defaults are introduced.
+
+## Input and frame contract
+
+- `Frame`: caller-supplied ECEF origin, proper ENU-to-ECEF rotation and signed IMU-origin-to-antenna vector in IMU body axes. Caller must establish that rotation actually defines ENU at that origin; a matrix check alone cannot establish physical frame provenance.
+- `Epoch`: strictly increasing continuous GPS seconds and a deterministic `records_at(antenna_ecef)` callback returning normalized GPS records. A real caller can use the checked `GpsProvider.records`. Every record's receive time must match the epoch within 1 µs. No bare seconds-of-week or UTC accepted implicitly.
+- `ImuSample`: actual duration, specific force in body m/s², body angular rate in rad/s. Samples are ordered, nonoverlapping zero-order-held intervals partitioned by the caller, with durations summing to the exact GNSS interval within 1 µs. Gaps above an explicit maximum are errors. This API does not read timestamps or discover duplicated samples; timestamp-boundary splitting and time-alignment validation remain caller work.
+- `Seed`: Pose3 mapping IMU body to local ENU, ENU velocity, accel/gyro bias, clock metres at each epoch, plus a required initialization-provenance string for the run. Seed generation, heading/velocity observability and real initialization policy are not implemented here.
+- `Settings`: positive continuous accel/gyro densities, GTSAM integration covariance, accel/gyro bias-walk densities, prior sigmas, fixed code variance, gravity magnitude, maximum IMU gap and optimizer iteration limit. Real UrbanNav coefficient conversion remains unresolved. No AHRS measurement or truth enters the graph API.
+
+## States and factors
+
+Each epoch has IMU pose, ENU velocity and accel/gyro bias. Epochs with admitted code also have an independent clock bias in metres; code-free epochs return `clock_m: null`. There is no clock drift/evolution prior, Doppler or interpolation of missing clocks.
+
+First pose, velocity and bias receive explicit Gaussian priors centred on their supplied seeds. Between epochs, GTSAM `ImuFactor` uses continuous accel/gyro PSDs (density squared), fixed up gravity, the actual sample durations and the interval's bias linearization seed. `BetweenFactorConstantBias` uses zero mean increments and per-axis sigma `bias_walk_density * sqrt(elapsed_seconds)`. The bias order is accelerometer then gyroscope. This is a discrete Brownian-bias model, not a translation of published bias-instability coefficients. One bias is assumed over each IMU preintegration interval; GTSAM supplies its bias correction at optimization.
+
+For each admitted satellite:
+
+`antenna_ECEF = origin_ECEF + R_ECEF_ENU * (position_IMU_ENU + R_ENU_BODY * lever_BODY)`.
+
+The factor uses prediction minus corrected observation from the existing measurement boundary, with constant Gaussian code variance. Clock, group delay, Earth rotation and atmosphere stay under that boundary's correction contract. Every factor evaluation refreshes its provider at the trial antenna position. Pose derivatives use central differences (rotation step 1e-4 rad, translation 0.1 m), including refreshed atmosphere. Clock derivative is +1. An independent analytic derivative test covers geometric range, lever arm, Earth rotation and a position-dependent atmosphere field. Finite differences and repeated provider evaluations are intentionally simple and potentially expensive; no full-drive throughput claim is made.
+
+Satellite admission is frozen at each seed and rejection reasons are retained. A selected measurement disappearing, duplicating or becoming invalid aborts explicitly; it does not silently change the cost function. Previously rejected observations are not admitted during optimization. Seeds near elevation-policy boundaries may therefore require a separately justified admission policy before real use.
+
+## Output and limitations
+
+Levenberg–Marquardt uses explicit absolute/relative error tolerances 1e-8 and the supplied iteration limit. `status: optimized` records completion of numerical optimization, **not navigation quality acceptance**. Iteration count, limit flag, initial/final cost, per-epoch trajectory/rotation/velocity/bias/clock, final code residuals and seed rejection reasons are returned. Solver, provider and singular-marginal exceptions propagate; they do not produce a successful result.
+
+Marginal position covariance is the IMU-origin ENU covariance: rotate the Pose3 local translation block into ENU. It is not antenna-point covariance, and it is not calibrated uncertainty. Proper antenna covariance would also include lever-arm/attitude terms. Finite positive IMU-position marginals and finite final cost are required. Short fixed local gravity and a nonrotating local frame omit Earth-rate/Coriolis/gravity variation; their acceptability on a chosen real segment is still untested.
+
+Run `uv run python experiments/synthetic_fusion/run.py --output results/synthetic_fusion/report.json`, `uv run pytest`, and `uv run ruff check .`. The experiment includes acceleration, a tilted body, nonzero antenna offset, known nonzero sensor biases, changing clocks and one code-free epoch; it repeats the outage case and compares the full numerical output excluding runtime. Separate tests check yaw rotation, bias whitening/time scaling, invalid gaps/coverage, code Jacobians and increased marginal covariance with larger code noise. Ideal noiseless data and known first pose/velocity/bias make this a mechanics check, not a bias-identification, Monte Carlo consistency or real positioning result.

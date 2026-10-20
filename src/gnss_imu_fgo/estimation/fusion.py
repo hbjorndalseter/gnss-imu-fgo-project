@@ -1,0 +1,327 @@
+"""Short batch GNSS/IMU graph with explicit calibration and initialization.
+
+Local navigation axes are ENU; Pose3 maps IMU body vectors to ENU. All
+continuous densities and priors must be supplied, never inferred from YAML.
+"""
+
+from dataclasses import dataclass
+
+import gtsam
+import numpy as np
+
+from gnss_imu_fgo.gnss.code_measurement import evaluate_code
+
+
+def vector(value, size, name, *, positive=False):
+    value = np.asarray(value, dtype=float)
+    if value.shape != (size,) or not np.all(np.isfinite(value)):
+        raise ValueError(f"{name} must be a finite {size}-vector")
+    if positive and np.any(value <= 0):
+        raise ValueError(f"{name} must be positive")
+    return value
+
+
+@dataclass(frozen=True)
+class Frame:
+    origin_ecef_m: np.ndarray
+    enu_to_ecef: np.ndarray
+    lever_imu_to_antenna_body_m: np.ndarray
+
+    def __post_init__(self):
+        vector(self.origin_ecef_m, 3, "origin")
+        vector(self.lever_imu_to_antenna_body_m, 3, "lever arm")
+        rotation = np.asarray(self.enu_to_ecef)
+        if (
+            rotation.shape != (3, 3)
+            or not np.all(np.isfinite(rotation))
+            or not np.allclose(rotation.T @ rotation, np.eye(3), atol=1e-10, rtol=0)
+            or not np.isclose(np.linalg.det(rotation), 1.0, atol=1e-10, rtol=0)
+        ):
+            raise ValueError("ENU-to-ECEF must be a proper rotation")
+
+    def antenna(self, pose):
+        return np.asarray(self.origin_ecef_m) + np.asarray(self.enu_to_ecef) @ pose.transformFrom(
+            np.asarray(self.lever_imu_to_antenna_body_m)
+        )
+
+
+@dataclass(frozen=True)
+class ImuSample:
+    dt_s: float
+    acceleration_body_mps2: np.ndarray
+    angular_rate_body_radps: np.ndarray
+
+
+@dataclass(frozen=True)
+class Epoch:
+    gps_s: float
+    records_at: object  # callable(antenna_ecef) -> iterable[GpsCode]
+
+
+@dataclass(frozen=True)
+class Seed:
+    pose: gtsam.Pose3
+    velocity_enu_mps: np.ndarray
+    bias: gtsam.imuBias.ConstantBias
+    clock_m: float
+
+
+@dataclass(frozen=True)
+class Settings:
+    gravity_mps2: float
+    accel_density: float  # (m/s^2)/sqrt(Hz)
+    gyro_density: float  # (rad/s)/sqrt(Hz)
+    integration_covariance: float  # GTSAM integration covariance, not sensor density
+    bias_walk_density: np.ndarray  # accel then gyro bias units / sqrt(s)
+    pose_prior_sigmas: np.ndarray  # local rotation rad then translation m
+    velocity_prior_sigmas: np.ndarray
+    bias_prior_sigmas: np.ndarray  # accel then gyro
+    code_variance_m2: float
+    max_imu_dt_s: float
+    max_iterations: int
+
+    def __post_init__(self):
+        for name in (
+            "gravity_mps2",
+            "accel_density",
+            "gyro_density",
+            "integration_covariance",
+            "code_variance_m2",
+            "max_imu_dt_s",
+        ):
+            if not np.isfinite(getattr(self, name)) or getattr(self, name) <= 0:
+                raise ValueError(f"{name} must be finite and positive")
+        for name, size in (
+            ("bias_walk_density", 6),
+            ("pose_prior_sigmas", 6),
+            ("velocity_prior_sigmas", 3),
+            ("bias_prior_sigmas", 6),
+        ):
+            vector(getattr(self, name), size, name, positive=True)
+        if not isinstance(self.max_iterations, int) or self.max_iterations < 1:
+            raise ValueError("max_iterations must be a positive integer")
+
+
+def preintegrate(samples, duration, bias, settings):
+    if not np.isfinite(duration) or duration <= 0:
+        raise ValueError("Interval must have positive duration")
+    params = gtsam.PreintegrationParams.MakeSharedU(settings.gravity_mps2)
+    params.setAccelerometerCovariance(np.eye(3) * settings.accel_density**2)
+    params.setGyroscopeCovariance(np.eye(3) * settings.gyro_density**2)
+    params.setIntegrationCovariance(np.eye(3) * settings.integration_covariance)
+    pim = gtsam.PreintegratedImuMeasurements(params, bias)
+    total = 0.0
+    for sample in samples:
+        if not np.isfinite(sample.dt_s) or not 0 < sample.dt_s <= settings.max_imu_dt_s:
+            raise ValueError("Invalid IMU interval or data gap")
+        accel = vector(sample.acceleration_body_mps2, 3, "acceleration")
+        gyro = vector(sample.angular_rate_body_radps, 3, "angular rate")
+        pim.integrateMeasurement(accel, gyro, sample.dt_s)
+        total += sample.dt_s
+    if abs(total - duration) > 1e-6:
+        raise ValueError("IMU samples must cover the exact graph interval")
+    return pim
+
+
+def bias_walk_sigmas(density, duration):
+    density = vector(density, 6, "bias walk density", positive=True)
+    if not np.isfinite(duration) or duration <= 0:
+        raise ValueError("Bias interval must be positive")
+    return density * np.sqrt(duration)
+
+
+def code_factor(epoch, satellite, pose_key, clock_key, frame, variance):
+    """Refresh corrections even at trial poses; finite-difference pose derivative.
+
+    Admission is frozen at the seed. A selected observation becoming invalid
+    aborts the solve explicitly rather than silently changing graph topology.
+    """
+
+    def residual(pose, clock):
+        antenna = frame.antenna(pose)
+        records = [r for r in epoch.records_at(antenna) if r.satellite == satellite]
+        if len(records) != 1:
+            raise ValueError("Selected satellite disappeared or was duplicated")
+        record = records[0]
+        if abs(record.receive_gps_s - epoch.gps_s) > 1e-6:
+            raise ValueError("Measurement epoch does not match graph time")
+        result = evaluate_code(record, antenna, clock, constant_variance_m2=variance)
+        if not result.usable:
+            raise ValueError(f"Selected measurement became invalid: {result.reason}")
+        return -result.terms["residual_m"]
+
+    def error(this, values, jacobians):
+        pose, clock = values.atPose3(pose_key), values.atDouble(clock_key)
+        value = residual(pose, clock)
+        if jacobians is not None:
+            derivative = np.empty((1, 6), order="F")
+            # Rotation step rad; translation step m. Include position-dependent
+            # atmosphere/elevation through the same provider callback.
+            for k in range(6):
+                step = 1e-4 if k < 3 else 0.1
+                tangent = np.eye(6)[k] * step
+                derivative[0, k] = (
+                    residual(pose.retract(tangent), clock) - residual(pose.retract(-tangent), clock)
+                ) / (2 * step)
+            jacobians[0], jacobians[1] = derivative, np.ones((1, 1), order="F")
+        return np.array([value])
+
+    return gtsam.CustomFactor(
+        gtsam.noiseModel.Isotropic.Variance(1, variance), [pose_key, clock_key], error
+    )
+
+
+def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenance):
+    """Optimize supplied states. No truth access, automatic attitude or tuning.
+
+    Independent epoch clocks have no drift/evolution factor. At code-free epochs
+    no clock variable exists; inertial propagation still supplies pose/velocity.
+    Numerical optimization/marginals do not certify physical accuracy.
+    """
+    if not seed_provenance or not isinstance(seed_provenance, str):
+        raise ValueError("Explicit initialization provenance is required")
+    n = len(epochs)
+    if n < 2 or len(seeds) != n or len(imu_intervals) != n - 1:
+        raise ValueError("Need at least two epochs, seeds and one IMU interval per edge")
+    times = np.array([e.gps_s for e in epochs])
+    if not np.all(np.isfinite(times)) or np.any(np.diff(times) <= 0):
+        raise ValueError("Epoch GPS times must be finite and strictly increasing")
+    graph, initial = gtsam.NonlinearFactorGraph(), gtsam.Values()
+    keys = {name: [gtsam.symbol(name, i) for i in range(n)] for name in ("x", "v", "b", "c")}
+    admitted, rejected = [], []
+    for i, (epoch, seed) in enumerate(zip(epochs, seeds, strict=True)):
+        vector(seed.velocity_enu_mps, 3, "seed velocity")
+        vector(seed.bias.vector(), 6, "seed bias")
+        if not np.all(np.isfinite(seed.pose.matrix())) or not np.isfinite(seed.clock_m):
+            raise ValueError("Seed pose and clock must be finite")
+        initial.insert(keys["x"][i], seed.pose)
+        initial.insert(keys["v"][i], np.asarray(seed.velocity_enu_mps))
+        initial.insert(keys["b"][i], seed.bias)
+        usable, failures, seen = [], {}, set()
+        for record in epoch.records_at(frame.antenna(seed.pose)):
+            if record.satellite in seen:
+                raise ValueError("Duplicate satellite in graph epoch")
+            seen.add(record.satellite)
+            if abs(record.receive_gps_s - epoch.gps_s) > 1e-6:
+                raise ValueError("Measurement epoch does not match graph time")
+            result = evaluate_code(
+                record,
+                frame.antenna(seed.pose),
+                seed.clock_m,
+                constant_variance_m2=settings.code_variance_m2,
+            )
+            if result.usable:
+                usable.append(record.satellite)
+                graph.add(
+                    code_factor(
+                        epoch,
+                        record.satellite,
+                        keys["x"][i],
+                        keys["c"][i],
+                        frame,
+                        settings.code_variance_m2,
+                    )
+                )
+            else:
+                failures[result.reason] = failures.get(result.reason, 0) + 1
+        admitted.append(usable)
+        rejected.append(failures)
+        if usable:
+            initial.insert(keys["c"][i], seed.clock_m)
+    graph.add(
+        gtsam.PriorFactorPose3(
+            keys["x"][0],
+            seeds[0].pose,
+            gtsam.noiseModel.Diagonal.Sigmas(np.asarray(settings.pose_prior_sigmas)),
+        )
+    )
+    graph.add(
+        gtsam.PriorFactorVector(
+            keys["v"][0],
+            np.asarray(seeds[0].velocity_enu_mps),
+            gtsam.noiseModel.Diagonal.Sigmas(np.asarray(settings.velocity_prior_sigmas)),
+        )
+    )
+    graph.add(
+        gtsam.PriorFactorConstantBias(
+            keys["b"][0],
+            seeds[0].bias,
+            gtsam.noiseModel.Diagonal.Sigmas(np.asarray(settings.bias_prior_sigmas)),
+        )
+    )
+    for i, samples in enumerate(imu_intervals):
+        duration = times[i + 1] - times[i]
+        pim = preintegrate(samples, duration, seeds[i].bias, settings)
+        graph.add(
+            gtsam.ImuFactor(
+                keys["x"][i], keys["v"][i], keys["x"][i + 1], keys["v"][i + 1], keys["b"][i], pim
+            )
+        )
+        graph.add(
+            gtsam.BetweenFactorConstantBias(
+                keys["b"][i],
+                keys["b"][i + 1],
+                gtsam.imuBias.ConstantBias(),
+                gtsam.noiseModel.Diagonal.Sigmas(
+                    bias_walk_sigmas(settings.bias_walk_density, duration)
+                ),
+            )
+        )
+    params = gtsam.LevenbergMarquardtParams()
+    params.setMaxIterations(settings.max_iterations)
+    params.setRelativeErrorTol(1e-8)
+    params.setAbsoluteErrorTol(1e-8)
+    optimizer = gtsam.LevenbergMarquardtOptimizer(graph, initial, params)
+    values = optimizer.optimize()
+    if not np.isfinite(graph.error(values)):
+        raise ValueError("Nonfinite optimized graph cost")
+    marginal = gtsam.Marginals(graph, values)
+    output = []
+    for i, epoch in enumerate(epochs):
+        pose = values.atPose3(keys["x"][i])
+        covariance = marginal.marginalCovariance(keys["x"][i])
+        rotation = pose.rotation().matrix()
+        position_covariance = rotation @ covariance[3:, 3:] @ rotation.T
+        if (
+            not np.all(np.isfinite(position_covariance))
+            or np.min(np.linalg.eigvalsh(position_covariance)) <= 0
+        ):
+            raise ValueError("Nonfinite or nonpositive IMU-position marginal")
+        clock = values.atDouble(keys["c"][i]) if admitted[i] else None
+        residuals = {}
+        if clock is not None:
+            for record in epoch.records_at(frame.antenna(pose)):
+                if record.satellite in admitted[i]:
+                    result = evaluate_code(
+                        record,
+                        frame.antenna(pose),
+                        clock,
+                        constant_variance_m2=settings.code_variance_m2,
+                    )
+                    if not result.usable:
+                        raise ValueError("Final measurement invalid")
+                    residuals[record.satellite] = result.terms["residual_m"]
+        output.append(
+            {
+                "gps_s": epoch.gps_s,
+                "imu_position_enu_m": pose.translation().tolist(),
+                "rotation_enu_body": rotation.tolist(),
+                "antenna_ecef_m": frame.antenna(pose).tolist(),
+                "velocity_enu_mps": values.atVector(keys["v"][i]).tolist(),
+                "bias_accel_gyro": values.atConstantBias(keys["b"][i]).vector().tolist(),
+                "clock_m": clock,
+                "code_residuals_m": residuals,
+                "seed_rejections": rejected[i],
+                "imu_position_covariance_enu_m2": position_covariance.tolist(),
+            }
+        )
+    return {
+        "status": "optimized",
+        "iterations": optimizer.iterations(),
+        "iteration_limit_reached": optimizer.iterations() >= settings.max_iterations,
+        "initial_cost": graph.error(initial),
+        "final_cost": graph.error(values),
+        "factors": graph.size(),
+        "seed_provenance": seed_provenance,
+        "epochs": output,
+    }
