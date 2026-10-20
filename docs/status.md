@@ -16,7 +16,7 @@ Updated: 20 October 2026. Maintained at meaningful checkpoints under [AGENTS.md]
 ## Active work / handoff
 
 - PR #9 merged; current base main `ae41720`. Provider and antenna position/clock initialization are now on main. Previous references to #9 as open are superseded.
-- User authorized continuing on 20 October. Branch `codex/synthetic-runtime-fusion`; runtime graph and evidence prepared for PR review. Branch progress is not accepted main state.
+- User authorized continuing on 20 October. Branch `codex/synthetic-runtime-fusion`; runtime graph and evidence pushed and open for review in [PR #10](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/10). Branch progress is not accepted main state.
 - [Runtime fusion evidence](../notes/2026-10-20-runtime-fusion.md): short batch pose/velocity/bias/clock graph, explicit frame/lever/noise/priors, refreshed GNSS corrections, IMU preintegration and elapsed-time bias walk. Code-free epochs retain motion states with null clock.
 - Synthetic accelerating/outage cases optimize in three iterations, recover known ideal motion within 0.001 m and repeat identically excluding runtime. Known starting pose/velocity/bias disclosed. 43 pytest tests and Ruff pass, including turning, bias scaling/whitening and independent code derivative checks. No real fusion or uncertainty calibration claimed.
 - [Provider evidence](../notes/2026-10-20-provider-initialization.md) retains full-recording and 377-row C comparisons; not rerun for this graph-only change.
