@@ -112,3 +112,7 @@ For the actual pinned selector on disposable transition fixtures, run the [repos
 ## Frozen selection-impact comparison
 
 The [selection-impact guide](selection-impact.md) gives the new user command and smoke scope. `uv run pytest -q tests/test_selection_impact.py` covers exact historical source loading, model/source/input bindings, fixed call schedules, cursor isolation, failure retention, output integrity and incomplete/canonical-failure reporting. The agent ran only indices 100–101 with `--smoke`; the full 60-epoch command is left for the user. This comparison does not solve position/velocity or rerun any existing workflow.
+
+## Research reference comparison
+
+[Reference comparison](reference-comparison.md) documents the complete bounded C/Python run authorized for agent execution. `uv run pytest -q tests/test_reference_comparison.py` checks the analytic rotating/accelerating IMU oracle, exact-rotation rate oracle, frozen epoch coverage/time guards and separate native quality/rejection accounting. The full test suite and real comparison logs are retained under `results/reference_comparison/`; this adds no runtime initializer or fusion changes.

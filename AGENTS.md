@@ -8,7 +8,7 @@
 
 ## Work and validate
 
-- User preference: **script-first**. Implement the full reproducible workflow, unit tests and small smoke checks; let the user run substantial real-data computations locally. Review compact reports first. Do not rerun completed user batches or load large epoch/graph outputs unless a specific unresolved question requires them.
+- User preference: **script-first**. Implement the full reproducible workflow, unit tests and small smoke checks; let the user run substantial real-data computations locally. The user may explicitly authorize complete agent-run testing; store all commands/results when doing so. Review compact reports first. Do not rerun completed user batches or load large epoch/graph outputs unless a specific unresolved question requires them.
 
 - User preference: keep documentation aligned in every implementation change. Update affected contracts/run guides, current status and evidence with the code; distinguish historical results from checks of the changed revision.
 
