@@ -18,6 +18,12 @@ A completed run is still **diagnostic only**, with `accepted_real_baseline: fals
 
 Signed antenna/truth-point mapping, IMU/noise definitions, actual initial-state uncertainty, truth quality/export/covariance, and short local-frame/model suitability remain open in the [calibration contract](calibration-contract.md). Four author questions are prepared, not sent. Initial seed priors reuse GNSS information; no independent-posterior calibration claim follows. The diagnostic protocol is frozen for reproducibility, not accepted as a scientific calibration policy.
 
+## Real-run investigation
+
+User runs on merged main `31a2018` reproduced exactly, with five-iteration convergence and ten truth matches. [Investigation](medium-investigation.md) records a mean -31.143 m vertical discrepancy, independently checked coordinate conversion and large G07 differential residuals at low CN0. A read-only saved-run investigation command now retains correction terms, elevations, CN0, height checks and hashes. It changes no observations or physical settings.
+
+The separate manufacturer-white-noise hypothesis failed during marginal covariance extraction after optimization, near bias `b2`; an experimental QR attempt also failed and was not adopted. Failure reporting now distinguishes marginal covariance extraction from optimization. Original diagnostic settings/results remain intact. This work is on `codex/medium-residual-investigation`, targeting main via PR; no scientific acceptance follows.
+
 ## Next task
 
-The planned runnable testing workflow is complete. User can reproduce preflight, base/repeat and the four declared sensitivity cases using [the guide](real-baseline.md). Inspect reports/plots and retain failures. Establish or bound physical/calibration/initialization/reference assumptions before accepting a short baseline or extending to full Medium and weighting comparisons. Do not tune calibration by held-out truth error or select the lowest-error sensitivity case as truth.
+Diagnose linearized rank/scaling and observability in the manufacturer-noise marginal failure. Audit G07 observations/correction terms independently, without truth-selected exclusions. Obtain signed geometry/truth-export/calibration clarification, then freeze defensible assumptions before a separate held-out evaluation. Full-drive extension and weighting comparisons remain gated.

@@ -1044,6 +1044,45 @@
         }
       },
       "checks": "59 tests and Ruff pass; real four-case repeated runs; no calibrated baseline accepted"
+    },
+    "medium-real-run-investigation": {
+      "base_revision": "31a20184387a8380cdceabebb35ccdff9bb540a8",
+      "tested_state": "base revision plus source_sha256 below; changes committed with this record",
+      "source_sha256": {
+        "src/gnss_imu_fgo/evaluation/investigate.py": "bc9f236b7c59dc6a1b7e9f3e0185dbc5778711b5b488b5234baa07d3a1101752",
+        "src/gnss_imu_fgo/estimation/fusion.py": "99915057fc6d9bf4fd5e2ac3a6f11c12a683c84f9d30b100fcbaf8edd90aeda1",
+        "config/medium_manufacturer_noise.yaml": "d9f15097054308b8e9a491fb4a9788066fa640f9f8b2c3b5e2a78ed326258d23"
+      },
+      "original_user_results": "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results",
+      "checks": {
+        "tests": 64,
+        "ruff": "passed",
+        "base_regression_identical_to_user_graph": true,
+        "base_repeat_identical": true
+      },
+      "artifacts": {
+        "medium_investigation/investigation.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_investigation/investigation.json",
+          "sha256": "12f2303ae8ed03d61c45efe4034ed0c645875d75d7855fd10e83863e5ef60b2b"
+        },
+        "medium_base_review_check/summary.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_base_review_check/summary.json",
+          "sha256": "ab1c2012c7541f51e9a769a2ac42244cc1953d39f34bae161f8268458f42095e"
+        },
+        "medium_manufacturer_noise/summary.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_manufacturer_noise/summary.json",
+          "sha256": "836f1d5f6f94f9eaa6d2f554d746fe60d5a9bde4d2d627226182b085ecdc40db"
+        },
+        "medium_manufacturer_qr/summary.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_manufacturer_qr/summary.json",
+          "sha256": "7ff14c9d188e2de9346dbb7b91fcaf0760897026eaef9ea697af8d3ce3d72bc3"
+        },
+        "medium_manufacturer_failure_final/summary.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_manufacturer_failure_final/summary.json",
+          "sha256": "8f28c5355e15ebc4cf6c3b4486956d29c92086fa021345f22543a31eb9b4f910"
+        }
+      },
+      "interpretation": "diagnostic only; independent coordinate conversion agrees; G07 differential discrepancy persists at raw reference; manufacturer white-noise hypothesis fails in covariance extraction after six optimizer iterations; no physical settings tuned or satellite excluded"
     }
   },
   "original_documents": {

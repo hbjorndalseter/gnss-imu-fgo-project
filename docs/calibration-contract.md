@@ -59,3 +59,10 @@ For **UrbanNav-HK-Medium-Urban-1, 2021-05-17**:
 4. Does Q mean IE Quality Number? Supply per-epoch position/attitude standard deviations/covariance, confidence scaling, forward/reverse separation and processing report at the export point; if unavailable, state reference-uncertainty limitations.
 
 No message has been sent. If records remain unavailable, explicitly justify/bound diagnostic assumptions and freeze sensitivities before outcomes; do not fit lever/noise to held-out truth. Simple density-vs-sample-sigma cases remain hypotheses, and bias instability requires a separate model from Brownian evolution.
+
+
+## Manufacturer nominal sensitivity and real-run review
+
+The user-supplied 2020 Xsens MTi 10-series brochure lists MTi-10/20/30 in the same series, without proving the recorded unit. Page 2 supplies typical white-noise densities: gyro 0.03 deg/s/sqrt(Hz), accel 60 micro-g/sqrt(Hz). The separate [manufacturer-noise configuration](../config/medium_manufacturer_noise.yaml) treats their SI conversions as continuous-density hypotheses; it does not resolve spectral conventions, filtering or per-unit calibration. In-run stability 18 deg/hour and 15 micro-g is not a Brownian bias-walk density. Original settings remain unchanged.
+
+The [real-run investigation](medium-investigation.md) rules out a straightforward coordinate-conversion error but retains source datum/export uncertainty. G07 has low CN0 and large clock-centered reference residuals; no truth-selected exclusion is applied. The manufacturer-noise case fails during marginal covariance extraction after optimization, so it supplies no accepted error comparison. Scientific gates above remain open.
