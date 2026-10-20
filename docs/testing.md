@@ -134,3 +134,7 @@ The [selection-impact guide](selection-impact.md) preserves the reproduction com
 ## Classical observation quality
 
 [Observation-quality baselines](observation-quality.md) documents the repository review, fixed six-policy protocol and separate reference evaluation. `uv run pytest -q tests/test_observation_quality.py` checks variance versus sigma scaling, fallbacks/caps, standardized Huber cost, unchanged uniform solutions, fixed support and known-outlier influence. Full outputs and command logs are retained; no adaptive reliability or calibrated uncertainty claim is made.
+
+## Saved fusion-contribution audit
+
+The [metric-only audit](fusion-contribution.md#reproduce-the-metric-audit-only) aggregates existing paired code/fused reports without raw truth or optimization. Run `.venv/bin/pytest -q tests/test_fusion_contribution.py` for five focused provenance/pairing/failure tests. The real audit command completed on saved artifacts; it does not replace or rerun the original workflows. [Status](status.md) records the next vertical objective-balance diagnosis.

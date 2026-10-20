@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. Verified remote main `6a85876` includes merged PRs #13–#32. The user agreed to pause paper replication and the 46-window expansion, preserve the completed evidence, and prioritize diagnosing what IMU fusion contributes relative to matching GPS-only estimates. This documentation/Miro alignment is on `codex/focus-fusion-diagnosis`; the user merges the review PR.
+Updated 20 October 2026. Verified main `03f9cc9` includes merged PRs #13–#33. The saved-artifact fusion-contribution audit is complete on `codex/fusion-contribution-audit`; no fits or historical workflows reran. The next task is vertical objective-balance replay on saved windows 0300 and 0480. Paper replication and 46-window execution remain paused; the user merges the review PR.
 
 ## Resume here
 
@@ -33,16 +33,19 @@ The user-supplied [CredibleDFGO review](observation-quality.md#credibledfgo-lite
 
 **Question: what does IMU fusion contribute relative to a matching GPS-only solution on the existing six development windows, and what unresolved assumptions limit interpretation?** This is a diagnostic question, not a paper replication or a new method comparison.
 
-1. Inventory the compact saved GPS-only/per-epoch code, staged bootstrap and uniform/L2 fusion reports. Check original epoch IDs, admission/corrections, initialization/priors, convergence and reference matching. Distinguish the code-only comparator from bootstrap results that include Doppler/motion; neither should silently stand in for the other.
-2. Use existing bound artifacts wherever supports and conventions permit a defensible paired comparison. Declare what can be answered from them, what remains confounded, and the smallest missing computation before adding a new arm. Do not rerun historical workflows or start by implementing the 46-window runner.
-3. If a new GPS-only arm is necessary, specify a bounded protocol on the existing development support first: same GPS observations/corrections/reference policy, explicit priors and factors removed/retained, paired and full-selected coverage, convergence/budget and failures. Keep geometry failure in 0210 visible. No new fitting is claimed or performed by this cleanup.
-4. Use the findings to prioritize physical/reference/timing/noise questions in the [calibration contract](calibration-contract.md). Resolve or explicitly bound material uncertainty before acceptance, expansion, adaptive weighting or held-out claims. Stop when the evidence identifies a concrete next repair or a specific unresolved measurement/provenance requirement; do not add seed/threshold searches.
+The [saved-artifact audit](fusion-contribution.md) answers the descriptive comparison without a new GPS-only fit: 50/60 paired epochs, code-only versus fusion H/V RMSE 71.45/166.14 versus 25.70/73.37 m. The reduction is dominated by 0540; on the other 40 epochs H/V changes from 27.33/62.62 to 26.24/62.77 m. This contrasts complete systems, not IMU influence alone. Exact final initializer satellite identities are missing, although counts agree.
+
+1. Diagnose persistent vertical motion in **0300 and 0480** using saved original and recentered-prior graphs/preparations. In 0480 vertical error changes by about -216 m over nine seconds, and prior recentering does not remove the large trend. Do not reopen seed-only searches.
+2. Implement read-only factor replay only if the saved outputs lack the necessary residual breakdown. Reproduce saved objective costs, then report code, first priors, preintegration and bias-walk contributions and vertical sensitivities with source/input/admission bindings. Retain both windows and stop on replay mismatch; do not refit or change settings to obtain agreement.
+3. Use that evidence to identify a concrete implementation/model issue or a specific unresolved physical/timing/noise requirement. No broader scoring, new comparator fit or adaptive method is the next step. A causal IMU-only ablation would require a separately frozen factor/prior/support protocol.
+
+Current validation: five new metric-audit tests and Ruff pass; the saved-artifact CLI reproduces stored RMSE. No raw truth was loaded or new reference scoring performed. Full historical runtime validation remains 202 tests/Ruff/synthetic checks at its recorded revision; the complete suite was not rerun for this audit.
 
 ### Preserved but paused
 
 The [bounded compatibility audit and broader validation protocol](protocols/development-validation.md) and [46-window manifest](../config/development_validation_plan.json) remain intact as completed planning work from PR #32. Exact paper epochs/preprocessing/reference conventions were not recovered; the literature comparison remains contextual. The additional 460-epoch execution, dedicated broader runner, paper-facing GPS-only arm and multi-constellation replication are paused. Resuming them requires an explicit scope decision after the diagnosis; the frozen plan is not an execution instruction.
 
-The six completed development windows and all 16 reserved windows remain protected. No new fits, truth scoring, historical reruns, reserved evaluation, dataset change or learning ran during this cleanup. The 202-test/Ruff/synthetic results remain historical runtime validation; current checks cover documentation, evidence and Miro alignment only.
+The six completed development windows and all 16 reserved windows remain protected. No new fits, truth scoring, historical reruns, reserved evaluation, dataset change or learning ran during the cleanup or subsequent saved-artifact audit. The 202-test/Ruff/synthetic results remain historical runtime validation; the latest audit adds only saved-artifact aggregation and focused engineering checks.
 
 ## Artifacts and provenance
 

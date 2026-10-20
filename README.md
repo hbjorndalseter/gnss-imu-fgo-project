@@ -17,7 +17,7 @@ uv run python experiments/prepared_fusion/run.py --output results/prepared_fusio
 
 Python 3.12 is required. The synthetic command needs no UrbanNav data or external GNSS checkout and exercises timestamp slicing → initialization → GNSS/IMU graph, including an outage. It checks ideal-data mechanics, not real accuracy. [Testing guide](docs/testing.md) explains expected outputs, real-data diagnostics and troubleshooting.
 
-Current priority: diagnose what IMU fusion contributes relative to matching GPS-only estimates, starting from saved development artifacts. Paper replication and the frozen 46-window expansion are paused. See [status](docs/status.md#planned-steps-for-the-next-conversation) before launching any real-data command. The [real-baseline](docs/real-baseline.md) and [multi-interval](docs/medium-workflow.md) guides preserve reproduction procedures; completed workflows do not need rerunning. `config/medium_diagnostic.yaml` freezes the diagnostic assumptions separately from input inventories.
+The [saved comparison](docs/fusion-contribution.md) shows that pooled fusion gains are dominated by one window, while large vertical drift remains. Current priority: explain the vertical objective balance from saved states. Paper replication and the frozen 46-window expansion are paused. See [status](docs/status.md#planned-steps-for-the-next-conversation) before launching any real-data command. The [real-baseline](docs/real-baseline.md) and [multi-interval](docs/medium-workflow.md) guides preserve reproduction procedures; completed workflows do not need rerunning. `config/medium_diagnostic.yaml` freezes the diagnostic assumptions separately from input inventories.
 
 ## Code and documents
 
