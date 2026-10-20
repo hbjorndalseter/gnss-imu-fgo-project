@@ -162,3 +162,22 @@ unchanged classical policies, including convergence/coverage and both axes,
 before additional truth scoring. Resolve physical/reference and noise gates
 before acceptance, adaptive weighting or final held-out evaluation. No new
 threshold search or seed-only diagnostic is justified by this comparison.
+
+## CredibleDFGO literature comparison
+
+[CredibleDFGO v2](https://arxiv.org/html/2605.06100v2), §§2.1, 2.4 and 3, uses UrbanNav TST (2021-05-17, 558 test epochs), multi-constellation pseudoranges, five-epoch batches and no inter-epoch factors. Table 3 reports horizontal mean/median/P95, not RMSE. TST values (m): elevation 10.82/7.58/36.76; GoGPS 7.73/5.40/20.02; CDFGO-ES 4.71/3.70/11.86. NLL/ES assess EN covariance credibility.
+
+Our GPS/IMU estimator and 50 computed epochs from six selected development windows differ; ten selected epochs fail geometry. Matching recording/date alone does not establish identical epochs, preprocessing, reference-point handling or constellation support. Treat the published values as context, not a ranking. Our frozen policies give:
+
+| Policy | Mean horizontal m | Median m | P95 m |
+| --- | ---: | ---: | ---: |
+| uniform_l2 | 19.59 | 15.47 | 58.72 |
+| elevation_l2 | 16.45 | 11.08 | 49.94 |
+| cn0_l2 | 19.55 | 10.08 | 70.04 |
+| uniform_huber | 18.34 | 13.91 | 49.04 |
+| elevation_huber | 16.25 | 11.65 | 47.86 |
+| cn0_huber | 19.16 | 10.08 | 69.25 |
+
+These values use `hypot(east,north)` from saved matched discrepancy rows. Iteration-limited cases remain included and flagged in the preceding table; no trajectory was recomputed. `results/observation_quality/paper-comparison.json` binds the source rows by SHA256 and records exact values/counts. A metric-only recomputation reproduces the existing pooled RMSE.
+
+Next comparison requirements: establish the exact TST epoch list, processing/admission rules, reference interpolation and antenna/export-point convention; evaluate a matching GNSS-only arm alongside our fused arm. Keep current development results distinct from an independent held-out benchmark. The paper does not resolve our calibration gates, and its classical model names do not establish identical variance formulas.
