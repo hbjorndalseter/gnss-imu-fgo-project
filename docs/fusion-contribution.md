@@ -64,8 +64,43 @@ The output must be fresh and outside the input trees. This command aggregates sa
 
 Five focused tests cover paired/full coverage, empty support, duplicate/nonfinite epochs, unmatched reference errors, failed-window retention, bound-graph tampering and report/epoch mismatch. They pass, and Ruff passes. The real saved-artifact CLI ran successfully. No new fit, raw-data processing, reference scoring, reserved evaluation or historical workflow ran.
 
-## Next bounded task
+## Saved-state factor replay: why vertical drift is accepted
 
-Inspect the **objective's vertical constraint balance** on existing 0300 (near-stationary reference) and 0480 (largest persistent vertical drift), retaining both windows. First use saved original and already-recentered graphs/preparations; if residual terms are absent, implement a read-only factor replay at those saved states. Report whitened residual/cost contributions and vertical sensitivities for code, first pose/velocity/bias priors, preintegration and bias walk, with input/model/admission bindings and finite-difference checks. Reproduce saved total costs before interpreting a decomposition; stop on replay mismatch rather than refitting.
+The four declared objectives (0300 and 0480, original and already-recentered motion-sigma-1 priors) replay successfully using the bound saved states, original raw GPS/IMU inputs and pinned provider. Maximum recorded/replayed cost difference is below 6e-14. No optimization or truth loading occurs. This checks objective construction at those states, not physical calibration or global optimality.
 
-This is a declared diagnostic replay, not a new seed or noise sensitivity search. It should determine whether persistent vertical motion is explained by the current model's information balance or exposes an implementation/convention mismatch. Any new ablation fit requires a separate bounded protocol after that result. No new GPS-only estimator or 46-window execution is needed for the present finding.
+| Window / prior | Code cost | IMU cost | Velocity prior cost | Total cost |
+| --- | ---: | ---: | ---: | ---: |
+| 0300 original | 0.860577 | 0.000228 | 0.033053 | 0.924804 |
+| 0300 recentered | 0.846609 | 0.000107 | 0.009689 | 0.868624 |
+| 0480 original | 251.989831 | 0.025750 | 0.374656 | 253.101445 |
+| 0480 recentered | 252.787844 | 0.030033 | 3.863622 | 261.953875 |
+
+Costs are half the squared whitened residual norm. The report also retains first pose/bias priors and bias-walk costs and every factor residual. Small IMU cost means consistency with the IMU motion model, not small velocity error.
+
+The diagnostic applies two fixed perturbation families: (a) common ENU Up translation, and (b) a constant Up-velocity increment with coherent position increments `delta_p_i = delta_v * (t_i-t_0)`. For the latter, the preintegrated motion residual is unchanged: a constant added velocity cancels between the position and velocity transitions. Both an independent synthetic test and the real saved-state probes verify this to numerical precision. This is expected inertial observability, not evidence of an IMU-factor implementation defect.
+
+At the saved solutions, code and velocity-prior derivatives balance to below 2e-7 along this constant-velocity direction. IMU and bias-walk derivatives are effectively zero. The graph therefore has no inertial evidence against a *constant* descent; its absolute velocity is anchored by the code trajectory and initial prior. Relative acceleration/rotation consistency can coexist with an implausible absolute velocity.
+
+Independent receiver clocks matter. The replay also analytically removes the mean code residual at each epoch (uniform variance and independent clocks), without changing trajectory/attitude/bias or optimizing them. Conditional Up-velocity code-cost curvature falls from 7.777 to 0.5645 in 0300 and from 8.174 to 0.9173 in 0480; the velocity-prior curvature is 0.01. These are conditional directional curvatures, not marginal information or calibrated uncertainty. Horizontal motion, position offsets and attitudes are held fixed, so full correlated observability can be weaker. Central differences at 0.1 and 0.05 give curvature agreement within 5e-6 in these probes.
+
+**Diagnosis:** the saved objective accepts code-driven vertical velocity under weak initial-velocity information; the IMU cannot independently reject its constant component. This explains why replacing starts does nothing and why first-prior recentering helps only modestly. It does not prove which individual pseudorange errors, geometry or physical/timing conventions caused the preferred trajectory, nor does it rule out other implementation errors. Repeatedly adjusting seeds or arbitrary height/velocity priors is not a justified correction.
+
+### Replay command and checks
+
+```sh
+.venv/bin/python experiments/vertical_replay/run.py \
+  --comparison results/fusion_seed_comparison/final \
+  --component /absolute/path/to/RTKLIB-py \
+  --raw /absolute/path/to/HK-Medium-Urban-1/raw \
+  --output results/vertical_replay/new-replay
+```
+
+The output must be fresh. The runner binds original/controlled graph and preparation hashes, raw GPS/navigation/IMU hashes, selected epoch times, satellite admission, factor counts and saved costs. It checks whitened-cost equality, then retains fixed finite differences at both step sizes and ±1 m or m/s probes. It stops with a failure record on cost mismatch. It does not construct an optimizer, parse truth, score reference or fit a new state. Only the original selected 0300/0480 windows are evaluated; the loader may decode preceding observations to address their original indices.
+
+`results/vertical_replay/guarded/review.json` holds the final replay; earlier `run01` and `final` outputs are retained as engineering iterations. Five new tests check runtime/replay agreement while prohibiting optimizer construction, constant-velocity invariance versus an inconsistent velocity-only perturbation, analytic clock profiling, and cost/admission mismatch refusal, and refusal to write into original artifact trees. Commands/logs/source/input hashes are in the evidence record.
+
+### Next correction decision
+
+The missing information is an independently justified absolute-velocity constraint. Existing Doppler diagnostics make actual pseudorange-rate factors the concrete candidate to assess; a changed starting velocity or recycled tight prior is not equivalent. Before fitting a correction, specify its rate/sign/clock-drift model, robust/noise assumptions, antenna velocity convention, exact original development support and paired failures. Reuse the completed rate-model tests and saved artifacts; do not rerun the Doppler inventory or select a favorable noise setting using reference errors.
+
+Adding Doppler changes the declared pseudorange/IMU model and is not silently implemented by this replay. If the intended baseline must remain strictly code+IMU, report its demonstrated velocity-information limitation and obtain independent initialization/calibration evidence instead of assuming IMU alone fixes it. Physical/reference/noise gates remain open. [Status](status.md#planned-steps-for-the-next-conversation) is the sole assignment of current work; historical next-step prose elsewhere is not a queue.

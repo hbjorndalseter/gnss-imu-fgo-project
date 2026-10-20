@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. Verified main `03f9cc9` includes merged PRs #13–#33. The saved-artifact fusion-contribution audit is complete on `codex/fusion-contribution-audit`; no fits or historical workflows reran. The next task is vertical objective-balance replay on saved windows 0300 and 0480. Paper replication and 46-window execution remain paused; the user merges the review PR.
+Updated 20 October 2026. Main `95d5284` includes merged PRs #13–#34. Saved vertical factor replay is complete on `codex/vertical-factor-replay`: all four declared objectives match to <6e-14 without optimization. The concrete issue is code-driven absolute vertical velocity that IMU factors cannot independently constrain. No runtime correction or scientific acceptance is claimed; the user merges the review PR.
 
 ## Resume here
 
@@ -17,7 +17,7 @@ The editable checkout used in this conversation is `/Users/hjalmarbjorndalseter/
 - The bounded GSDC assessment supports retaining UrbanNav; the inspected smartphone fixture has no IMU data. No dataset migration or full GSDC estimator run occurred. [Assessment](dataset-assessment.md).
 - Repository-informed classical policies are complete: uniform/elevation/CN0 × L2/Huber, original non-quality controls fixed. Of 36 attempts, 25 optimized, five hit the fixed iteration budget and six retain geometry failure. All 30 executable cases have identical repeats; each policy supplies 50/60 selected epochs. Uniform/L2 graphs were reused, not refitted. [Full protocol/results](observation-quality.md).
 
-Latest runtime validation: **202 tests and Ruff pass**, plus prepared and synthetic CLI checks. Tests establish engineering behavior, not scientific acceptance. Optional variance maps/Huber preserve default behavior; runtime initialization and physical/noise defaults are unchanged.
+Latest engineering validation: **212 tests and Ruff pass**, including five new replay tests. The earlier 202-test/prepared/synthetic CLI validation remains historical; those CLI workflows were not repeated. Tests establish engineering behavior, not scientific acceptance. Optional variance maps/Huber preserve default behavior; runtime initialization and physical/noise defaults are unchanged.
 
 ## Current findings and limits
 
@@ -35,11 +35,13 @@ The user-supplied [CredibleDFGO review](observation-quality.md#credibledfgo-lite
 
 The [saved-artifact audit](fusion-contribution.md) answers the descriptive comparison without a new GPS-only fit: 50/60 paired epochs, code-only versus fusion H/V RMSE 71.45/166.14 versus 25.70/73.37 m. The reduction is dominated by 0540; on the other 40 epochs H/V changes from 27.33/62.62 to 26.24/62.77 m. This contrasts complete systems, not IMU influence alone. Exact final initializer satellite identities are missing, although counts agree.
 
-1. Diagnose persistent vertical motion in **0300 and 0480** using saved original and recentered-prior graphs/preparations. In 0480 vertical error changes by about -216 m over nine seconds, and prior recentering does not remove the large trend. Do not reopen seed-only searches.
-2. Implement read-only factor replay only if the saved outputs lack the necessary residual breakdown. Reproduce saved objective costs, then report code, first priors, preintegration and bias-walk contributions and vertical sensitivities with source/input/admission bindings. Retain both windows and stop on replay mismatch; do not refit or change settings to obtain agreement.
-3. Use that evidence to identify a concrete implementation/model issue or a specific unresolved physical/timing/noise requirement. No broader scoring, new comparator fit or adaptive method is the next step. A causal IMU-only ablation would require a separately frozen factor/prior/support protocol.
+**Completed diagnosis:** [factor replay](fusion-contribution.md#saved-state-factor-replay-why-vertical-drift-is-accepted) reproduces saved objectives for original/recentered 0300 and 0480. A coherent constant vertical velocity leaves IMU residuals unchanged; code and initial-velocity prior derivatives balance at the recorded solution. Clock-profiled probes confirm that nominal fixed-clock code sensitivity overstates the conditional vertical constraint. This is an information/model limitation, not a demonstrated gravity-sign or optimizer bug.
 
-Current validation: five new metric-audit tests and Ruff pass; the saved-artifact CLI reproduces stored RMSE. No raw truth was loaded or new reference scoring performed. Full historical runtime validation remains 202 tests/Ruff/synthetic checks at its recorded revision; the complete suite was not rerun for this audit.
+**One next decision:** specify a physically justified velocity constraint before corrective fitting. Actual Doppler factors are the concrete candidate because standalone rate diagnostics already exist; declare rate/sign/clock-drift, noise/robust assumptions and antenna-velocity conventions on the original development support. A tight guessed velocity/height prior or another seed search is not a correction. Adding Doppler is an explicit model extension, not an unreported change to the pseudorange/IMU baseline. If strict code+IMU scope is retained, independent initialization/calibration evidence is required instead.
+
+**Workflow:** reproduce saved objective → identify factor residual/sensitivity cause → specify one justified correction → regression-check and evaluate only its frozen support. This file alone assigns current tasks. Old next-step prose in run guides is historical unless activated here. No paper search, weighting experiment, 46-window run, dataset expansion or held-out scoring while baseline work remains open.
+
+Current replay validation and provenance are recorded in [the audit](fusion-contribution.md#replay-command-and-checks) and `records.vertical-factor-replay`. No optimizer, raw truth or new reference scoring was used. Historical experiments and their source revisions remain separate from these replay checks.
 
 ### Preserved but paused
 
