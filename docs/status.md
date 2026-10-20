@@ -15,17 +15,16 @@ Updated: 20 October 2026. Maintained at meaningful checkpoints under [AGENTS.md]
 
 ## Active work / handoff
 
-- PR #9 merged; current base main `ae41720`. Provider and antenna position/clock initialization are now on main. Previous references to #9 as open are superseded.
-- User authorized continuing on 20 October. Branch `codex/synthetic-runtime-fusion`; runtime graph and evidence pushed and open for review in [PR #10](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/10). Branch progress is not accepted main state.
-- [Runtime fusion evidence](../notes/2026-10-20-runtime-fusion.md): short batch pose/velocity/bias/clock graph, explicit frame/lever/noise/priors, refreshed GNSS corrections, IMU preintegration and elapsed-time bias walk. Code-free epochs retain motion states with null clock.
-- Synthetic accelerating/outage cases optimize in three iterations, recover known ideal motion within 0.001 m and repeat identically excluding runtime. Known starting pose/velocity/bias disclosed. 43 pytest tests and Ruff pass, including turning, bias scaling/whitening and independent code derivative checks. No real fusion or uncertainty calibration claimed.
-- [Provider evidence](../notes/2026-10-20-provider-initialization.md) retains full-recording and 377-row C comparisons; not rerun for this graph-only change.
-- [Parameter findings](../notes/2026-10-13-parameter-findings.md) and [calibration contract](calibration-contract.md) still govern open physical/noise/reference gates. Author questions remain prepared, not sent.
+- PR #10 merged at base main `dae94d8`; runtime fusion graph is on main. Previous references to #10 as open are superseded.
+- User requested finishing the remaining engineering points before broader document/repository alignment. Branch `codex/imu-slicing-initialization`, pushed and open in [PR #11](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/11), implements timestamp slicing, explicit seed policy and end-to-end preparation. This checkpoint records evidence only; consolidated handoff/docs are deferred as requested.
+- [Preparation evidence](../notes/2026-10-20-preparation.md): original timestamps strictly validated; exact GNSS boundaries split with left-held samples; no extrapolation; original gaps checked before clipping. Explicit attitude/velocity/bias/antenna provenance required; first GNSS fix required; subsequent insufficient fixes retain inertial seed with status; other numerical failures stop.
+- Full Medium read-only diagnostic: 314194 IMU rows, 786 GNSS epochs, 784 valid intervals, first edge rejected for missing initial IMU support, zero duration error. Maximum source gap 0.010218 s under the declared 0.02 s diagnostic policy. No real fusion or latency acceptance.
+- Synthetic timestamp-to-seed-to-graph run repeats identically and meets 0.001 m position criterion including outage. 53 pytest tests, Ruff and diff checks pass. No raw/dependency/calibration changes or external messages.
 
 ## Open questions and blockers
 
-Runtime graph mechanics are synthetic-tested. Timestamp-based IMU interval splitting, real velocity/attitude/bias initialization and a justified short segment remain incomplete. The graph assumes a short fixed local frame/gravity, independent clock per observed epoch and fixed seed admission; real-segment suitability and performance remain untested. Antenna/receiver choice, SPAN reference point, noise definitions and truth quality/covariance still block a claimed calibrated real-fusion baseline. Calibration defaults remain absent.
+Engineering APIs for provider, initialization, graph, exact slicing and explicit preparation are implemented and tested. Real attitude/velocity/bias estimation and their uncertainty are not established by requiring supplied initial conditions. Signed antenna/truth offsets, noise conversion and reference quality still prevent a validated real baseline. The gap threshold is diagnostic, not calibrated timing tolerance. No real fusion has been accepted and weighting experiments remain gated.
 
 ## Next executable task
 
-Implement timestamp-based IMU slicing with exact GNSS boundaries and gap accounting, plus a documented initialization policy. Establish or justify/bound calibration/receiver/reference policy and freeze a versioned short segment before accepting real fusion. Author clarification can proceed with existing questions when sending is authorized. Exploratory real runs must be labelled and cannot open weighting experiments.
+The planned engineering batch is complete on this branch. Next phase is consolidated document/repository alignment and a reproducible testing handoff, as requested by the user. Keep synthetic self-tests distinct from any explicitly qualified real-data diagnostic. A real run still requires a frozen segment and justified or bounded calibration, initialization and reference policy.

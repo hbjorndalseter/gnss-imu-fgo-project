@@ -30,7 +30,7 @@ def settings():
     )
 
 
-def scenario(*, outage=True, sigma_scale=1.0):
+def build_scenario(*, outage=True, sigma_scale=1.0):
     # Equatorial origin: ENU -> ECEF maps east to Y, north to Z and up to X.
     frame = Frame(
         np.array([6378137.0, 0.0, 0.0]),
@@ -106,6 +106,13 @@ def scenario(*, outage=True, sigma_scale=1.0):
             )
             intervals.append([sample] * 100)
     policy = replace(settings(), code_variance_m2=25.0 * sigma_scale**2)
+    return epochs, intervals, seeds, frame, policy, truth, velocity, acceleration, bias
+
+
+def scenario(*, outage=True, sigma_scale=1.0):
+    epochs, intervals, seeds, frame, policy, truth, velocity, acceleration, bias = build_scenario(
+        outage=outage, sigma_scale=sigma_scale
+    )
     start = time.perf_counter()
     report = solve_batch(
         epochs,

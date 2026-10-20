@@ -1,0 +1,53 @@
+{
+  "base_commit": "dae94d8",
+  "classification": "Engineering checks; real slicing only, synthetic fusion only",
+  "synthetic": {
+    "max_position_error_m": 5.086884673664979e-09,
+    "iterations": 1,
+    "repeat_identical": true,
+    "initialization_modes": [
+      "gnss_position_supplied_attitude_velocity_bias",
+      "gnss_position_inertial_attitude_velocity_bias",
+      "inertial_prediction_clock_seed_carried",
+      "gnss_position_inertial_attitude_velocity_bias"
+    ]
+  },
+  "medium_slicing": {
+    "imu_rows": 314194,
+    "gnss_epochs": 786,
+    "valid_intervals": 784,
+    "failed_intervals": [
+      {
+        "edge": 0,
+        "start_gps_s": 1305253993.006,
+        "end_gps_s": 1305253994.006,
+        "reason": "Requested interval is outside IMU support; extrapolation forbidden"
+      }
+    ],
+    "max_gap_policy_s": 0.02,
+    "max_source_gap_in_valid_s": 0.010217905044555664,
+    "max_full_stream_gap_s": 0.010217905044555664,
+    "max_duration_error_s": 0.0,
+    "split_pieces": 314388,
+    "imu_support_gps_s": [
+      1305253993.548635,
+      1305254779.021895
+    ],
+    "input_sha256": {
+      "imu": "5c329bcafd781e9d00aca41b42d7e5822a8861f3b9d439666ea005f8613e802d",
+      "observations": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+      "navigation": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915"
+    },
+    "interpretation": "Boundary coverage only; no latency, calibration or real fusion claim"
+  },
+  "artifact_sha256": {
+    "results/prepared_fusion/synthetic.json": "bbf0ed2651aaa04114fd89268987ad6b99a68399c81b11e35b79ff9f100ef1aa",
+    "results/prepared_fusion/medium_slicing.json": "49d5e81f8e3486415680fd6ec4507ebcb4821050468820ffcb277075c5d355ce"
+  },
+  "source_sha256": {
+    "src/gnss_imu_fgo/io/imu.py": "3c40f53cbf1fe95d262b49d4590d50029abc0d3068d321c739c9bbc5303a1108",
+    "src/gnss_imu_fgo/estimation/prepare.py": "af05e0bbd3dcf5e40db054bfdffbcaf04ae502a1aebe5914ae10c0fe125ce2d7",
+    "experiments/prepared_fusion/run.py": "38556cf3500563116260530b1550cd875308f17052d99cda930d581eb5d23dfc",
+    "experiments/prepared_fusion/check_medium_slicing.py": "ec890b9557e53940fe6c707efd6b72357a0b9d7d3c0ea34ef6b4e51073873e42"
+  }
+}
