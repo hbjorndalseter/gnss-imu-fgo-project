@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. PRs #13–#29 are merged. GitHub reported main `ccb9f51` when PR #30 was opened. [PR #30](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/30) is open, not merged; branch `codex/credibledfgo-comparison` contains the literature comparison and this documentation handoff. Verify remote/PR state before continuing, since the user merges independently.
+Updated 20 October 2026. PRs #13–#30 are merged. Main `ccb9f51` was the base of PR #30, not a fresh main-head check. [PR #30](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/30) merged the literature comparison; branch `codex/documentation-handoff` contains the subsequent documentation alignment and continuation plan for separate review. Verify remote/PR state before continuing, since the user merges independently.
 
 ## Resume here
 
