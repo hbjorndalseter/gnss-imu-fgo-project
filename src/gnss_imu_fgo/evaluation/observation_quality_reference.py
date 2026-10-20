@@ -23,6 +23,28 @@ def bound_file(root, relative, expected):
     return path
 
 
+def load_case_artifacts(root, case):
+    """Verify partial failed attempts without requiring unwritten final products."""
+    loaded = []
+    for artifact in case["graphs"]:
+        path = bound_file(root, artifact["path"], artifact["sha256"])
+        loaded.append(json.loads(path.read_text()))
+    directory = (
+        Path(case["graphs"][0]["path"]).parent
+        if case["graphs"]
+        else Path(case["window"] + "-" + case["case"])
+    )
+    if "weights_sha256" not in case:
+        if loaded:
+            raise ValueError("Controlled graph has no bound weights")
+        return loaded, None
+    path = bound_file(root, directory / "weights.json", case["weights_sha256"])
+    weights = json.loads(path.read_text())
+    if "residual_quality_sha256" in case:
+        bound_file(root, directory / "residual-quality.json", case["residual_quality_sha256"])
+    return loaded, weights
+
+
 def summarize_groups(results, policies):
     groups = []
     for policy in policies:
@@ -102,21 +124,7 @@ def main():
         for case in review["cases"]:
             if not case["graphs"]:
                 continue
-            loaded = []
-            for artifact in case["graphs"]:
-                path = bound_file(args.comparison, artifact["path"], artifact["sha256"])
-                loaded.append(json.loads(path.read_text()))
-            directory = Path(case["graphs"][0]["path"]).parent
-            weights_path = bound_file(
-                args.comparison, directory / "weights.json", case["weights_sha256"]
-            )
-            if "residual_quality_sha256" in case:
-                bound_file(
-                    args.comparison,
-                    directory / "residual-quality.json",
-                    case["residual_quality_sha256"],
-                )
-            weights = json.loads(weights_path.read_text())
+            loaded, weights = load_case_artifacts(args.comparison, case)
             frames[case["window"]] = np.asarray(
                 weights["fixed_nonquality_controls"]["controls"]["frame"]["enu_to_ecef"]
             )

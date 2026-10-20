@@ -190,3 +190,32 @@ def test_iteration_limited_trajectories_remain_in_all_results_not_converged_supp
     assert group["converged_paired_policy"]["horizontal_m"]["rmse"] == pytest.approx(1.0)
     assert group["converged_paired_uniform_l2"]["horizontal_m"]["rmse"] == pytest.approx(2.0)
     assert group["paired_policy"]["horizontal_m"]["rmse"] > 50.0
+
+
+def test_partial_failed_attempt_verifies_saved_graph_without_requiring_unwritten_diagnostics(
+    tmp_path,
+):
+    import json
+
+    from gnss_imu_fgo.baseline import sha
+    from gnss_imu_fgo.evaluation.observation_quality_reference import load_case_artifacts
+
+    directory = tmp_path / "window_0000-uniform_huber"
+    directory.mkdir()
+    graph = directory / "graph-1.json"
+    graph.write_text(json.dumps({"epochs": []}))
+    weights = directory / "weights.json"
+    weights.write_text(json.dumps({"frozen": True}))
+    case = {
+        "window": "window_0000",
+        "case": "uniform_huber",
+        "status": "failed",
+        "graphs": [{"path": str(graph.relative_to(tmp_path)), "sha256": sha(graph)}],
+        "weights_sha256": sha(weights),
+    }
+    loaded, metadata = load_case_artifacts(tmp_path, case)
+    assert len(loaded) == 1 and metadata == {"frozen": True}
+    assert not (directory / "residual-quality.json").exists()
+    graph.write_text("changed")
+    with pytest.raises(ValueError, match="hash/path"):
+        load_case_artifacts(tmp_path, case)
