@@ -157,11 +157,11 @@ outputs are `results/observation_quality/final`, `reference`, `research`,
 `validation` and `plots` (PNG/PDF). `execution.json` and the evidence record bind
 commands, inputs, sources and reports.
 
-The broader development plan is now [frozen](protocols/development-validation.md)
-for 46 additional windows, before new fitting/scoring. Next: specify the matching
-GPS-only arm and implement the dedicated bound runner. Resolve physical/reference and noise gates
-before acceptance, adaptive weighting or final held-out evaluation. No new
-threshold search or seed-only diagnostic is justified by this comparison.
+The broader development plan remains [frozen but paused](protocols/development-validation.md)
+for 46 additional windows. The [active priority](status.md#planned-steps-for-the-next-conversation)
+is to diagnose fusion's contribution against matching GPS-only evidence on the
+existing development support. Physical/reference and noise gates remain open;
+no new threshold search or seed-only diagnostic is justified.
 
 ## CredibleDFGO literature comparison
 
@@ -180,6 +180,6 @@ Our GPS/IMU estimator and 50 computed epochs from six selected development windo
 
 These values use `hypot(east,north)` from saved matched discrepancy rows. Iteration-limited cases remain included and flagged in the preceding table; no trajectory was recomputed. `results/observation_quality/paper-comparison.json` binds the source rows by SHA256 and records exact values/counts. A metric-only recomputation reproduces the existing pooled RMSE.
 
-Next comparison requirements: establish the exact TST epoch list, processing/admission rules, reference interpolation and antenna/export-point convention; evaluate a matching GNSS-only arm alongside our fused arm. Keep current development results distinct from an independent held-out benchmark. The paper does not resolve our calibration gates, and its classical model names do not establish identical variance formulas.
+A future matched paper comparison would require exact epochs, admission/correction and reference-point conventions, plus an appropriate GNSS-only estimator. These requirements remain unmet. The completed compatibility audit is preserved in the [paused protocol](protocols/development-validation.md); no further replication work is the current priority. Classical model names do not establish identical formulas or resolve our calibration gates.
 
-Continuation authority and ordering are recorded in [current status](status.md#planned-steps-for-the-next-conversation): protocol compatibility, frozen development coverage, a feasible matching GNSS-only arm, declared execution, then physical acceptance gates. This is a plan, not a completed paper replication.
+[Current status](status.md#planned-steps-for-the-next-conversation) and [D22](decisions.md#d22--oct-20--diagnose-fusion-contribution-before-expansion) record the accepted change of direction: explain fusion's contribution using existing evidence before expanding coverage.

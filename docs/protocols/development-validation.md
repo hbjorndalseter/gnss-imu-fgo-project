@@ -1,5 +1,7 @@
 # Development validation protocol
 
+**Paused under [D22](../decisions.md#d22--oct-20--diagnose-fusion-contribution-before-expansion).** Preserve this protocol and its manifest as planning provenance; do not execute or implement its broader runner from this document. [Current status](../status.md#planned-steps-for-the-next-conversation) prioritizes fusion-contribution diagnosis on existing support. The original steps below describe the deferred sequence.
+
 Frozen 20 October 2026 before additional fitting or reference scoring. Steps 1–2 of the [continuation plan](../status.md#planned-steps-for-the-next-conversation) are documented here; steps 3–5 remain future work. Machine-readable interval identities, GPS times, original indices and source/config hashes are in the [frozen manifest](../../config/development_validation_plan.json).
 
 ## Bounded compatibility audit
