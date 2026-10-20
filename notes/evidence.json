@@ -7748,7 +7748,93 @@
         "No truth tuning or case selection",
         "Pinned source inspection is not full GraphGNSSLib/Suzuki execution",
         "Initial failed run and source retained; complete rerun uses unchanged policy"
-      ]
+      ],
+      "paper_comparison": {
+        "paper_version": "2605.06100v2",
+        "source_url": "https://arxiv.org/html/2605.06100v2",
+        "artifact": "results/observation_quality/paper-comparison.json",
+        "sha256": "9aaa3e9f58d00dbbbf2367b27fcaf4086207ebedae4e67c346bd2474bff57e69",
+        "source_cases_sha256": "cf67ed2f6e47388b4e57deccbe242ebc5073436ea0312652929ca7c69f390128",
+        "groups": [
+          {
+            "case": "uniform_l2",
+            "epochs": 50,
+            "horizontal_mean_m": 19.58571656115746,
+            "horizontal_median_m": 15.469462739908966,
+            "horizontal_p95_m": 58.71545644176837,
+            "horizontal_rmse_m": 25.703050643190444,
+            "status_counts": {
+              "optimized": 5,
+              "original_geometry_failed": 1
+            }
+          },
+          {
+            "case": "elevation_l2",
+            "epochs": 50,
+            "horizontal_mean_m": 16.446210198152517,
+            "horizontal_median_m": 11.084891505010557,
+            "horizontal_p95_m": 49.941384780878245,
+            "horizontal_rmse_m": 22.085721320872675,
+            "status_counts": {
+              "optimized": 4,
+              "original_geometry_failed": 1,
+              "iteration_limit": 1
+            }
+          },
+          {
+            "case": "cn0_l2",
+            "epochs": 50,
+            "horizontal_mean_m": 19.55125851462711,
+            "horizontal_median_m": 10.081517836768336,
+            "horizontal_p95_m": 70.03913433225681,
+            "horizontal_rmse_m": 28.900814052564833,
+            "status_counts": {
+              "optimized": 4,
+              "original_geometry_failed": 1,
+              "iteration_limit": 1
+            }
+          },
+          {
+            "case": "uniform_huber",
+            "epochs": 50,
+            "horizontal_mean_m": 18.335652628784285,
+            "horizontal_median_m": 13.906393360274311,
+            "horizontal_p95_m": 49.044545591042,
+            "horizontal_rmse_m": 23.722365666021968,
+            "status_counts": {
+              "optimized": 3,
+              "original_geometry_failed": 1,
+              "iteration_limit": 2
+            }
+          },
+          {
+            "case": "elevation_huber",
+            "epochs": 50,
+            "horizontal_mean_m": 16.25185239182524,
+            "horizontal_median_m": 11.653337585336887,
+            "horizontal_p95_m": 47.85856337507912,
+            "horizontal_rmse_m": 21.478597811854478,
+            "status_counts": {
+              "optimized": 5,
+              "original_geometry_failed": 1
+            }
+          },
+          {
+            "case": "cn0_huber",
+            "epochs": 50,
+            "horizontal_mean_m": 19.156175259210865,
+            "horizontal_median_m": 10.081517836768336,
+            "horizontal_p95_m": 69.24986884266775,
+            "horizontal_rmse_m": 28.173333103032142,
+            "status_counts": {
+              "optimized": 4,
+              "original_geometry_failed": 1,
+              "iteration_limit": 1
+            }
+          }
+        ],
+        "limit": "Context only: different epoch support, estimator and preprocessing; no ranking"
+      }
     }
   },
   "original_documents": {
