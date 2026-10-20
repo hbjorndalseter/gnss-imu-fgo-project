@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. Read this and [AGENTS](../AGENTS.md) to resume; retrieve detailed evidence only when needed. PRs #13–#22 are merged; main `f4d9f17` includes the foundation fixes. The bounded selection-impact comparison is implemented on `codex/selection-impact-comparison`; validation and next user action are below.
+Updated 20 October 2026. Read this and [AGENTS](../AGENTS.md) to resume; retrieve detailed evidence only when needed. PRs #13–#22 are merged; main `f4d9f17` includes the foundation fixes. The bounded selection-impact comparison is committed as `f1816a4` and pushed on `codex/selection-impact-comparison` in [PR #23](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/23), pending user merge; validation and next user action are below.
 
 ## Implemented and checked
 
