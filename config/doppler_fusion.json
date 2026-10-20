@@ -1,0 +1,17 @@
+{
+  "classification": "bounded_doppler_fusion_correction",
+  "accepted_real_baseline": false,
+  "windows": ["window_0100", "window_0210", "window_0540", "window_0080", "window_0300", "window_0480"],
+  "baseline": "reuse warm_start_only motion_sigma_1 graph repeats from completed control comparison",
+  "rate_sigma_mps": 1.0,
+  "loss": "l2",
+  "repeats": 2,
+  "max_iterations": 30,
+  "max_reference_gap_s": 1.1,
+  "antenna_policy": "zero lever diagnostic only; IMU and antenna velocities coincide by explicit placeholder",
+  "clock_rate_policy": "independent receiver range-clock rate per epoch with rates, m/s, initialized at zero; no clock-bias coupling or continuity prior",
+  "rate_model": "GPS L1 observed range rate = -c/1575.42e6 * Doppler Hz. Fixed transmit-time satellite position/velocity and central 0.01 s satellite clock derivative. First-order Sagnac derivative. No atmospheric rates or transmit-time derivative.",
+  "admission": "finite nonzero L1 Doppler intersect original frozen code support; report missing measurements, no truth or residual-selected deletion",
+  "frozen_controls": "same warm-arm saved starts, original first priors, code support/variance, IMU samples, bias points, gravity, noise and solver controls; only rate factors and independent clock-rate states added",
+  "interpretation": "One declared engineering sigma reused from prior rate diagnostics, not calibrated or tuned. Keep all failures and iteration limits, both repeats and paired/full-selected coverage. Separate post-fit reference process; no default replacement or acceptance implied."
+}

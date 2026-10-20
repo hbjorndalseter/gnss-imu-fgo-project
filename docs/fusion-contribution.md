@@ -99,8 +99,52 @@ The output must be fresh. The runner binds original/controlled graph and prepara
 
 `results/vertical_replay/guarded/review.json` holds the final replay; earlier `run01` and `final` outputs are retained as engineering iterations. Five new tests check runtime/replay agreement while prohibiting optimizer construction, constant-velocity invariance versus an inconsistent velocity-only perturbation, analytic clock profiling, and cost/admission mismatch refusal, and refusal to write into original artifact trees. Commands/logs/source/input hashes are in the evidence record.
 
-### Next correction decision
+### Correction decision (implemented below)
 
-The missing information is an independently justified absolute-velocity constraint. Existing Doppler diagnostics make actual pseudorange-rate factors the concrete candidate to assess; a changed starting velocity or recycled tight prior is not equivalent. Before fitting a correction, specify its rate/sign/clock-drift model, robust/noise assumptions, antenna velocity convention, exact original development support and paired failures. Reuse the completed rate-model tests and saved artifacts; do not rerun the Doppler inventory or select a favorable noise setting using reference errors.
+The replay identified missing absolute-velocity information and proposed actual pseudorange-rate factors rather than another starting velocity or recycled tight prior. That decision was implemented under D24 below with frozen rate/sign/clock-drift, noise, antenna-velocity and development-support conventions. The completed rate-model tests and saved artifacts were reused; no Doppler inventory or noise search was repeated.
 
-Adding Doppler changes the declared pseudorange/IMU model and is not silently implemented by this replay. If the intended baseline must remain strictly code+IMU, report its demonstrated velocity-information limitation and obtain independent initialization/calibration evidence instead of assuming IMU alone fixes it. Physical/reference/noise gates remain open. [Status](status.md#planned-steps-for-the-next-conversation) is the sole assignment of current work; historical next-step prose elsewhere is not a queue.
+Adding Doppler changes the declared pseudorange/IMU model; the subsequent user-authorized implementation is optional and documented below. The replay itself remains unchanged. If the intended baseline must remain strictly code+IMU, report its demonstrated velocity-information limitation and obtain independent initialization/calibration evidence instead of assuming IMU alone fixes it. Physical/reference/noise gates remain open. [Status](status.md#planned-steps-for-the-next-conversation) is the sole assignment of current work; historical next-step prose elsewhere is not a queue.
+
+## Doppler correction on the original development support
+
+The user authorized continuing with the specific correction proposed after the replay. [D24](decisions.md#d24--oct-20--optional-direct-doppler-correction) records that explicit measurement-model extension. The [policy](../config/doppler_fusion.json) was frozen before new fitting: direct GPS L1 Doppler, sigma 1 m/s, L2, two repeats, 30 iterations, original six selected windows and unchanged code/IMU/priors/starts. One sigma is inherited from the prior diagnostic; no noise/threshold search occurred. Code-only/IMU remains the default.
+
+The archived `warm_start_only / motion_sigma_1` graph repeats are reused as the baseline. Both baseline and candidate use its exact saved starts and original first priors; no bootstrap motion or Doppler-derived prior is added. Direct rate factors and independent per-epoch receiver clock-rate states are the only graph additions. Rates are frozen on finite nonzero L1 Doppler intersected with original admitted code support. Satellite states and central 0.01 s satellite-clock derivatives follow the existing checked fixed-transmit-state rate model. The zero-lever placeholder is retained explicitly; it is not a newly verified physical mounting.
+
+All five executable windows converge within 4–9 iterations; ten new fits have byte-identical pairs. 0210 retains the original three-code geometry failure and is not rescued by invented initialization. There are 292 admitted rate factors across the five windows. Both systems supply 50/60 selected epochs; all-computed and convergence-qualified paired supports therefore coincide in this run. Both repeats and original/new graph/preparation hashes are retained. Recorded optimizer-call times sum to 52.01 s for ten solves (2.46–8.30 s each); an end-to-end pipeline wall time was not recorded, so no throughput claim is made.
+
+| Window | Baseline H RMSE m | With Doppler H RMSE m | Baseline V RMSE m | With Doppler V RMSE m |
+| --- | ---: | ---: | ---: | ---: |
+| 0100 | 14.61 | 8.02 | 38.43 | 36.20 |
+| 0210 | failed | failed | failed | failed |
+| 0540 | 23.43 | 17.37 | 105.63 | 100.35 |
+| 0080 | 16.03 | 12.55 | 22.51 | 20.98 |
+| 0300 | 4.46 | 2.97 | 39.86 | 44.33 |
+| 0480 | 47.58 | 43.70 | 110.41 | 100.78 |
+| All 50 paired epochs | 25.70 | 22.10 | 73.37 | 69.20 |
+
+Horizontal mean changes from 19.59 to 16.82 m. The report retains horizontal/vertical/3D mean, RMSE, median/P95, signed vertical bias, every repeat/window and reference Q rows. All reference categories and the existing 1.1 s ECEF interpolation bound remain fixed. Errors compare estimated antenna against the raw exported truth point; physical acceptance remains open.
+
+The targeted 0480 vertical-error endpoint rate changes from **-23.96 to +0.945 m/s** (nine-second error change approximately -216 m versus +8.5 m). Its estimated Up velocity endpoints change from about -24 m/s to +2.02/-0.51 m/s. In 0300 the rate improves from -3.41 to -1.23 m/s, but vertical RMSE worsens. These are development results: the missing velocity measurement reduces the demonstrated descent failure, while substantial absolute position errors and residual drift remain. No calibrated uncertainty, integrity, full-drive acceptance or default replacement follows.
+
+### Run the declared correction and separate reference evaluation
+
+```sh
+.venv/bin/python experiments/doppler_fusion/run.py fit \
+  --comparison results/fusion_seed_comparison/final \
+  --component /absolute/path/to/RTKLIB-py \
+  --raw /absolute/path/to/HK-Medium-Urban-1/raw \
+  --config config/doppler_fusion.json \
+  --output results/doppler_fusion/new-fit
+
+.venv/bin/python experiments/doppler_fusion/run.py evaluate \
+  --fit results/doppler_fusion/new-fit \
+  --truth /absolute/path/to/HK-Medium-Urban-1/raw/ground_truth/UrbanNav_TST_GT_raw.txt \
+  --output results/doppler_fusion/new-reference
+```
+
+These are reproduction commands, not instructions to rerun completed fits. The completed outputs are `results/doppler_fusion/run01` and `reference-guarded`. Fitting binds raw observations/navigation/IMU, saved controls/starts and source/config hashes before optimization; it never parses truth. Evaluation verifies the frozen graphs and original reference hash before loading truth in a separate process. Per-repeat failure JSONs, preparation/admission exclusions, iteration limits and repeat mismatches remain visible; no successful repeat erases a failure. Original workflows and the 46-window manifest are untouched.
+
+All 223 tests and Ruff pass, including eleven new factor/protocol tests: independent rate/sign and derivative checks, clock/velocity recovery, synthetic code-driven drift correction, default/empty-rate behavior, missing-rate reasons, finite immutable inputs, nonzero-lever/timestamp/support refusal frozen-policy/report semantics, pre-truth artifact binding and protected output trees. The actual fit and evaluate commands ran. The original fit-runner source snapshot and initial reference aggregation are preserved alongside final reports and logs.
+
+The next baseline work must explain remaining absolute vertical discrepancy, particularly the 0300 counterexample, before acceptance. Start with its frozen code/reference residual structure and source conventions; do not tune Doppler sigma or clamp height based on these results. [Status](status.md#planned-steps-for-the-next-conversation) remains the sole assignment of current work.

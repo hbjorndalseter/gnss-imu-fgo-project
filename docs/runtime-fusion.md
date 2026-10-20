@@ -12,7 +12,7 @@
 
 ## States and factors
 
-Each epoch has IMU pose, ENU velocity and accel/gyro bias. Epochs with admitted code also have an independent clock bias in metres; code-free epochs return `clock_m: null`. There is no clock drift/evolution prior, Doppler or interpolation of missing clocks.
+Each epoch has IMU pose, ENU velocity and accel/gyro bias. Epochs with admitted code also have an independent clock bias in metres; code-free epochs return `clock_m: null`. By default there is no clock drift/evolution prior, Doppler or interpolation of missing clocks. The optional direct-rate extension below adds independent clock-rate states only where rates are present.
 
 First pose, velocity and bias receive explicit Gaussian priors centred on their supplied seeds. Between epochs, GTSAM `ImuFactor` uses continuous accel/gyro PSDs (density squared), fixed up gravity, the actual sample durations and the interval's bias linearization seed. `BetweenFactorConstantBias` uses zero mean increments and per-axis sigma `bias_walk_density * sqrt(elapsed_seconds)`. The bias order is accelerometer then gyroscope. This is a discrete Brownian-bias model, not a translation of published bias-instability coefficients. One bias is assumed over each IMU preintegration interval; GTSAM supplies its bias correction at optimization.
 
@@ -64,3 +64,13 @@ Graph outputs now declare `code_admission_schema: 1`; every epoch carries its or
 ## Explicit classical code-noise policies
 
 `GraphControls.code_variances_m2` optionally supplies one positive finite variance per admitted satellite/epoch, with exact support coverage. `GraphControls.huber_k` optionally wraps each scalar code noise model in GTSAM Huber loss on its whitened residual. Default calls retain uniform Gaussian code factors. Controlled metadata records applied maps/loss; code-free epochs remain code-free. The [observation-quality comparison](observation-quality.md) freezes weights independently of final estimates and crosses classical models with robust loss. These variances and robust-weighted local marginals are not calibrated uncertainty.
+
+## Optional direct Doppler measurements
+
+`solve_batch(..., doppler=DopplerControls(...))` adds direct GPS L1 range-rate factors to the existing pose/velocity graph. Omitting the argument preserves the original output/model. `RangeRate` freezes each satellite's transmit-time ECEF position/velocity, satellite clock derivative, receive GPS timestamp and observed range rate `-c/f_L1 * Doppler_Hz`. Predictions use LOS relative velocity, the existing first-order Sagnac derivative and receiver clock rate minus `c * satellite_clock_drift`. Analytic pose-local, ENU-velocity and clock-rate Jacobians are tested against independent differences and the prior standalone observable equation. Atmospheric-rate and transmit-time derivatives remain omitted as in the declared checked diagnostic rate model.
+
+The extension currently **requires an explicit zero IMU-to-antenna lever arm**. It does not pretend IMU velocity is antenna velocity with a nonzero rotating offset. Nonzero lever arms require a separate angular-rate convention/model. Nonfinite observations, duplicate satellites, timestamp mismatches and rate support outside frozen code admissions fail. Missing/zero/nonfinite recorded Doppler is excluded with a retained per-satellite reason by `collect_rates`; no residual- or truth-selected deletion occurs.
+
+Each epoch with rates has an independent receiver range-clock-rate state in m/s, initialized at zero. It has no continuity prior and no artificial coupling to the pseudorange clock bias. Rate-free epochs add no clock-rate variable and report null clock rate. The caller supplies a positive finite sigma explicitly; the bounded correction uses 1 m/s and L2 as an engineering assumption inherited from prior diagnostics, not calibrated noise. Rate/code correlation and physical timing remain unverified.
+
+Outputs add clock rate, Doppler residuals, admitted rate satellites, sigma and schema only when enabled. Position marginals remain local numerical information, not calibrated uncertainty. The [frozen correction protocol/results](fusion-contribution.md#doppler-correction-on-the-original-development-support) retain the unchanged baseline and all failures; no runtime default replacement is made.
