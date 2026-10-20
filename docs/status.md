@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. Read this and [AGENTS](../AGENTS.md) to resume; retrieve detailed evidence only when needed. PRs #13–#20 are merged; main `bfe202c` includes the isolated Doppler solver. The repository-wide foundation review is on `codex/foundation-code-review`; findings and safe reproductions are in the [review report](reviews/foundation-review.md). This checkpoint changes no runtime behavior.
+Updated 20 October 2026. Read this and [AGENTS](../AGENTS.md) to resume; retrieve detailed evidence only when needed. PRs #13–#20 are merged; main `bfe202c` includes the isolated Doppler solver. The repository-wide foundation review is committed as `93dc0d8` and pushed on `codex/foundation-code-review` in [PR #21](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/21), pending user merge; findings and safe reproductions are in the [review report](reviews/foundation-review.md). This checkpoint changes no runtime behavior.
 
 ## Implemented and checked
 
