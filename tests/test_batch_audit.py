@@ -155,7 +155,7 @@ def audit_fixture(tmp_path, monkeypatch, completed=False, tampered=False):
     if completed:
         directory = tmp_path / "batch/window_0000_diagnostic/run/base"
         directory.mkdir(parents=True)
-        graph = {"epochs": [], "initialization": []}
+        graph = {"code_admission_schema": 1, "epochs": [], "initialization": []}
         for o in obs:
             residuals = {
                 r.satellite: evaluate_code(r, p, 0.0, constant_variance_m2=100.0).terms[
@@ -171,6 +171,7 @@ def audit_fixture(tmp_path, monkeypatch, completed=False, tampered=False):
                     "antenna_ecef_m": p.tolist(),
                     "clock_m": 0.0,
                     "code_residuals_m": residuals,
+                    "admitted_satellites": list(residuals),
                 }
             )
             graph["initialization"].append({"converged": True, "antenna_ecef_m": p.tolist()})
@@ -180,6 +181,9 @@ def audit_fixture(tmp_path, monkeypatch, completed=False, tampered=False):
                 {"enu_to_ecef": a.enu_frame(p).tolist(), "seed_velocity_enu_mps": [0.0, 0.0, 1.0]}
             )
         )
+        saved["results"] = {
+            "base": {"artifact_sha256": {"preparation.json": "pin", "graph-1.json": "pin"}}
+        }
     return tmp_path
 
 

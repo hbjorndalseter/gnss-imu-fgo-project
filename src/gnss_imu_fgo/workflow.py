@@ -372,8 +372,8 @@ def compact(batch):
         "",
         "Diagnostic only. Reserved intervals were surveyed but not fused or truth-scored. No calibrated uncertainty or method gain is claimed.",
         "",
-        "| Interval / category | Configuration | Status | H RMSE m | V RMSE m | 3D RMSE m |",
-        "| --- | --- | --- | ---: | ---: | ---: |",
+        "| Interval / category | Configuration | Status | All fused H RMSE m | All fused V RMSE m | All fused 3D RMSE m | Paired epochs | Paired fused H RMSE m | Paired GNSS H RMSE m |",
+        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for job in batch["jobs"]:
         metrics = job.get("metrics", {})
@@ -382,7 +382,10 @@ def compact(batch):
             for k in ("horizontal_m", "vertical_abs_m", "three_d_m")
         ]
         lines.append(
-            f"| {job['interval']} / {job['category']} | {job['template']} | {job['status']} | {' | '.join(values)} |"
+            f"| {job['interval']} / {job['category']} | {job['template']} | {job['status']} | {' | '.join(values)} | "
+            f"{job.get('metric_epoch_counts', {}).get('common', '—')} | "
+            f"{job.get('paired_fused_metrics', {}).get('horizontal_m', '—')} | "
+            f"{job.get('gnss_seed_metrics', {}).get('horizontal_m', '—') if 'paired_fused_metrics' in job else '—'} |"
         )
     counts = {
         s: sum(j["status"] == s for j in batch["jobs"])
@@ -396,8 +399,27 @@ def compact(batch):
         f"Unfilled categories: {', '.join(batch['unfilled_categories']) or 'none'}.",
         "",
         "Failures remain counted. Compare intervals separately; these selected development windows are not a population-average or held-out accuracy estimate.",
+        "All fused metrics include every reference-matched output. Compare methods only using the paired columns. Legacy records without paired metrics/counts are shown as unavailable; they are not reconstructed from aggregate errors.",
     ]
     return review, "\n".join(lines) + "\n"
+
+
+def metric_summary(evaluation):
+    all_fused = evaluation["fused_all_matched"]
+    paired_fused, paired_gnss = (evaluation[k] for k in ("common_epoch_fused", "common_epoch_gnss"))
+    common = paired_fused["epochs"]
+    if common != paired_gnss["epochs"] or not 0 <= common <= all_fused["epochs"]:
+        raise ValueError("Paired metric epoch support is inconsistent")
+
+    def rmse(metrics):
+        return {k: v["rmse"] for k, v in metrics.items() if isinstance(v, dict)}
+
+    return {
+        "metrics": rmse(all_fused),
+        "paired_fused_metrics": rmse(paired_fused),
+        "gnss_seed_metrics": rmse(paired_gnss),
+        "metric_epoch_counts": {"fused_all_matched": all_fused["epochs"], "common": common},
+    }
 
 
 def batch_run(plan, plan_path, raw, component, output, repeat):
@@ -441,6 +463,7 @@ def batch_run(plan, plan_path, raw, component, output, repeat):
     ]
     batch = {
         "schema_version": 1,
+        "metric_schema_version": 2,
         "classification": "development_diagnostic_only",
         "accepted_real_baseline": False,
         "plan_sha256": sha(plan_path),
@@ -474,6 +497,16 @@ def batch_run(plan, plan_path, raw, component, output, repeat):
                     "category": j["category"],
                     "template": j["template"],
                     "status": j["status"],
+                    "all_fused_epochs": j.get("metric_epoch_counts", {}).get("fused_all_matched"),
+                    "paired_epochs": j.get("metric_epoch_counts", {}).get("common"),
+                    "paired_fused_horizontal_rmse_m": j.get("paired_fused_metrics", {}).get(
+                        "horizontal_m"
+                    ),
+                    "paired_gnss_horizontal_rmse_m": j.get("gnss_seed_metrics", {}).get(
+                        "horizontal_m"
+                    )
+                    if "paired_fused_metrics" in j
+                    else None,
                     **{
                         k: j.get("metrics", {}).get(k)
                         for k in ("horizontal_m", "vertical_abs_m", "three_d_m")
@@ -554,16 +587,7 @@ def batch_run(plan, plan_path, raw, component, output, repeat):
                 )
             if job["status"] == "completed":
                 case = result["results"]["base"]
-                job["metrics"] = {
-                    k: v["rmse"]
-                    for k, v in case["evaluation"]["fused_all_matched"].items()
-                    if isinstance(v, dict)
-                }
-                job["gnss_seed_metrics"] = {
-                    k: v["rmse"]
-                    for k, v in case["evaluation"]["common_epoch_gnss"].items()
-                    if isinstance(v, dict)
-                }
+                job.update(metric_summary(case["evaluation"]))
                 job["truth_quality_counts"] = {
                     k: v["epochs"] for k, v in case["evaluation"]["fused_by_quality"].items()
                 }
@@ -578,6 +602,8 @@ def batch_run(plan, plan_path, raw, component, output, repeat):
             job.update(status="failed", error=str(error))
             job.pop("metrics", None)
             job.pop("gnss_seed_metrics", None)
+            job.pop("paired_fused_metrics", None)
+            job.pop("metric_epoch_counts", None)
         checkpoint()
     return batch
 

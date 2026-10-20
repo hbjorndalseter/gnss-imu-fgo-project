@@ -15,6 +15,17 @@ from gnss_imu_fgo.evaluation.fused import enu_frame
 from gnss_imu_fgo.gnss.load import load_gps
 from gnss_imu_fgo.gnss.provider import PIN
 
+LEGACY_INVENTORY_SCRIPT = "c9645f821491c7a702ac7dee734cf74fbef93c3c3bf450864a2c90a3dbfa9c17"
+
+
+def inventory_script_status(inventory):
+    fingerprint = inventory["script_sha256"]
+    if fingerprint == sha256(Path(__file__).with_name("investigate.py")):
+        return "current_inventory_script"
+    if fingerprint == LEGACY_INVENTORY_SCRIPT:
+        return "historical_inventory_only; velocity states recomputed with current deterministic provider"
+    raise ValueError("Unknown inventory script revision; review provenance before proceeding")
+
 
 def validate_binding(inventory, hashes, windows, indices):
     if (
@@ -98,8 +109,7 @@ def main():
     validate_binding(
         inventory, {k: hashes[k] for k in ("observations", "navigation", "plan")}, windows, indices
     )
-    if inventory["script_sha256"] != sha256(Path(__file__).with_name("investigate.py")):
-        raise ValueError("Inventory script revision mismatch; review provenance before proceeding")
+    inventory_status = inventory_script_status(inventory)
     if args.smoke:
         indices = indices[:1]
     # Output cannot overwrite inputs or be inside the raw/component trees.
@@ -172,6 +182,8 @@ def main():
         "seed_changed": False,
         "fusion_run": False,
         "component_revision": PIN,
+        "inventory_script_status": inventory_status,
+        "inventory_script_sha256": inventory["script_sha256"],
         "input_sha256": hashes,
         "source_sha256": {
             "solve.py": sha256(Path(__file__)),

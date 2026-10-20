@@ -24,3 +24,5 @@ Accepted = explicit user direction; implemented = code merged under that scope, 
 | D18 / Oct 20 | User authorized relevant-doc alignment, compressed notes and branch `hjalmar/docs-alignment`; user creates PR | Current documentation work; exact summary objects retained, prose recoverable from Git; no runtime/test removal or new scientific acceptance |
 
 | D19 / Oct 20 | User requested completing runnable real-baseline testing | Implemented real-input diagnostic CLI, frozen discovery segment and explicit unverified assumptions; no fabricated calibration or real-baseline acceptance. Configured sensitivities are reported without truth-based selection; user creates PR |
+
+| D20 / Oct 20 | User agreed to repair the foundational review findings and explicitly required continuous documentation alignment | Implement canonical fresh-cursor upstream selection without changing the pinned component or physical settings; protect immutable inputs, bind original graph admission/artifacts and export paired comparisons explicitly. Preserve old runs and provenance; no retrospective baseline acceptance or automatic real-data reruns. |

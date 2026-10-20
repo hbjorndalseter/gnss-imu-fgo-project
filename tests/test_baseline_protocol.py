@@ -107,3 +107,84 @@ def test_wrong_frozen_input_hash_fails_before_loading_provider(monkeypatch, tmp_
     report = json.loads((output / "summary.json").read_text())
     assert "SHA-256 mismatch" in report["error"]
     assert report["phase"] == "input_integrity" and report["raw_files_unchanged"] is True
+
+
+def test_completed_cli_binds_preparation_and_both_graphs_in_summary(monkeypatch, tmp_path):
+    import runpy
+
+    from gnss_imu_fgo import baseline
+    from gnss_imu_fgo.estimation.prepare import prepare_batch
+    from gnss_imu_fgo.evaluation.batch_audit import verify_fused_artifacts
+
+    build = runpy.run_path(str(CONFIG.parents[1] / "experiments/prepared_fusion/run.py"))[
+        "build_inputs"
+    ]
+    epochs, stream, frame, settings, initial, _ = build()
+    prepared = prepare_batch(epochs, stream, frame, settings, initial)
+    config, _ = baseline.load_config(CONFIG)
+    week = int(epochs[0].gps_s // 604800)
+    config["segment"].update(
+        gps_week=week,
+        start_sow=epochs[0].gps_s - week * 604800,
+        end_sow=epochs[-1].gps_s - week * 604800,
+        expected_epochs=len(epochs),
+    )
+    raw = tmp_path / "raw"
+    paths = {
+        "observations": raw / "gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs",
+        "navigation": raw / "gnss/BRDM00DLR_S_20211370000_01D_MN.rnx",
+        "imu": raw / "imu/xsense_imu_medium_urban1_update.txt",
+        "truth": raw / "ground_truth/UrbanNav_TST_GT_raw.txt",
+    }
+    for p in paths.values():
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("disposable bytes; decoded inputs replaced by synthetic fixture")
+    config["expected_input_sha256"] = {k: baseline.sha(p) for k, p in paths.items()}
+    monkeypatch.setattr(baseline, "load_config", lambda p: (config, settings))
+    monkeypatch.setattr(
+        baseline,
+        "load_gps",
+        lambda *a, **k: (
+            SimpleNamespace(absolute=lambda t: t),
+            SimpleNamespace(obslist=[SimpleNamespace(t=e.gps_s) for e in epochs]),
+        ),
+    )
+    monkeypatch.setattr(baseline, "load_xsens", lambda *a: None)
+    monkeypatch.setattr(baseline, "xsens_stream", lambda *a: stream)
+    monkeypatch.setattr(baseline, "prepare_case", lambda *a: (epochs, prepared, frame, settings))
+    monkeypatch.setattr(baseline, "load_ground_truth", lambda *a: None)
+    monkeypatch.setattr(
+        baseline, "evaluate_fused", lambda *a, **k: {"matched_truth_epochs": len(epochs)}
+    )
+    monkeypatch.setattr(baseline, "save_products", lambda *a: None)
+    output = tmp_path / "run"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "baseline",
+            "--config",
+            str(CONFIG),
+            "--raw",
+            str(raw),
+            "--component",
+            str(tmp_path / "component"),
+            "--output",
+            str(output),
+            "--repeat",
+            "2",
+        ],
+    )
+    baseline.main()
+    summary = json.loads((output / "summary.json").read_text())
+    assert summary["status"] == "completed"
+    case = summary["results"]["base"]
+    assert case["repeat_identical"]
+    assert set(case["artifact_sha256"]) == {"preparation.json", "graph-1.json", "graph-2.json"}
+    verify_fused_artifacts(output / "base", case)
+    graph = json.loads((output / "base/graph-1.json").read_text())
+    assert graph["code_admission_schema"] == 1
+    assert all(set(e["admitted_satellites"]) == set(e["code_residuals_m"]) for e in graph["epochs"])
+    path = output / "base/preparation.json"
+    path.write_text(path.read_text() + "\n")
+    with pytest.raises(ValueError, match="artifact changed"):
+        verify_fused_artifacts(output / "base", case)

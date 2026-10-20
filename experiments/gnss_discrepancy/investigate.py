@@ -12,6 +12,8 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import chi2
 
+from gnss_imu_fgo.io.output import check_new_file, write_new_text
+
 PIN = "5d8968d85902b94e29e5b221e5f7ba35b22ca8a4"
 
 
@@ -132,6 +134,11 @@ def main():
     ]:
         p.add_argument("--" + name.replace("_", "-"), type=Path, required=True)
     args = p.parse_args()
+    args.output = check_new_file(
+        args.output,
+        inputs=[args.observations, args.navigation, args.c_measurements, args.c_solutions],
+        protected=[args.component, args.observations.parent, args.navigation.parent],
+    )
     if (
         subprocess.check_output(
             ["git", "-C", str(args.component), "rev-parse", "HEAD"], text=True
@@ -291,7 +298,7 @@ def main():
         "runs": runs,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2) + "\n")
+    write_new_text(args.output, json.dumps(result, indent=2) + "\n")
     print(json.dumps({k: v for k, v in result.items() if k != "runs"}, indent=2))
     assert len(deltas["residual"]) == len(c_measure)
     assert result["fixed_state_max_difference"]["residual"] < 0.1

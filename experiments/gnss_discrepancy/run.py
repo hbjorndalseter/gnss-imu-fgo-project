@@ -5,12 +5,18 @@ import subprocess
 import sys
 from pathlib import Path
 
+from gnss_imu_fgo.io.output import check_new_file
+
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for name in ["rtklib", "component", "observations", "navigation", "output"]:
         p.add_argument("--" + name, type=Path, required=True)
     a = p.parse_args()
+    a.output = check_new_file(
+        a.output, protected=[a.component, a.rtklib, a.observations.parent, a.navigation.parent]
+    )
+    a.output.mkdir(parents=True, exist_ok=False)
     directory = Path(__file__).resolve().parent
     build = a.output.resolve() / "build"
     subprocess.run(

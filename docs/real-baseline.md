@@ -110,3 +110,7 @@ This changes only the white-noise densities and their explanatory provenance rel
 ## Broader development coverage
 
 After checking the original short diagnostic, use the [multi-interval local workflow](medium-workflow.md) to survey reception/motion indicators and run frozen short graphs across several development periods. It reserves later windows from this workflow, retains poor reception/failures, and creates compact review files. This does not lift the full-drive graph or final-evaluation scientific gates. The full computation is intended for the user to run locally.
+
+## Artifact schema after the foundational repairs
+
+New completed case summaries include `artifact_sha256` for preparation and every repeated graph. Graphs retain the original satellite admission under `code_admission_schema: 1`. Preserve these outputs together with the original summary/configuration. The current audit requires those original bindings; it does not authenticate old artifacts by hashing them for the first time. Historical Medium outputs stay associated with their tested revisions. Changed source hashes intentionally block silently running an old frozen plan under repaired code: do not rerun or reselect the completed workflows merely to satisfy the guard. First assess the selection repair on the existing frozen inputs under an explicit before/after comparison.

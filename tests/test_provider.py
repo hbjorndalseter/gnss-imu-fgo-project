@@ -31,7 +31,12 @@ def test_provider_refresh_and_continuous_week_rollover():
         ephclk=lambda t, e: 1e-5,
         satpos=lambda t, e: (np.array([2e7, 1e7, 2e7, 0, 0, 0]), 0.0, 1e-5),
     )
-    provider = GpsProvider(gn, eph, SimpleNamespace(ion=np.zeros((2, 4))), revision=PIN)
+    provider = GpsProvider(
+        gn,
+        eph,
+        SimpleNamespace(ion=np.zeros((2, 4)), eph_index=np.zeros(200, dtype=int)),
+        revision=PIN,
+    )
     obs = SimpleNamespace(
         t=604800.01, sat=[1, 2], P=np.array([[2.4e7], [2.4e7]]), S=np.array([[35.0], [35.0]])
     )

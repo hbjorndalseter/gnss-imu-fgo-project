@@ -10,6 +10,7 @@ import numpy as np
 from gnss_imu_fgo.gnss.code_measurement import OMEGA_E, C
 from gnss_imu_fgo.gnss.load import load_gps
 from gnss_imu_fgo.gnss.provider import PIN
+from gnss_imu_fgo.io.output import check_new_file
 
 L1_HZ = 1575.42e6
 
@@ -52,9 +53,9 @@ def inventory_epoch(provider, obs, position):
             "code_usable_at_header_position": result.usable,
         }
         if result.usable and present:
-            t = provider.gn.timeadd(obs.t, record.transmit_gps_s - record.receive_gps_s)
-            selected = provider.eph.seleph(provider.nav, t, int(obs.sat[i]))
-            state, _, _ = provider.eph.satpos(t, selected)
+            t, selected, state, _ = provider.satellite_state(obs, i)
+            if selected is None:
+                raise ValueError("Ephemeris disappeared after code usability check")
             clock = lambda dt, t=t, selected=selected: provider.eph.satpos(
                 provider.gn.timeadd(t, dt), selected
             )[2]
@@ -95,6 +96,16 @@ def main():
     parser.add_argument("--smoke", action="store_true", help="Inspect only first selected epoch")
     args = parser.parse_args()
     inputs = {k: getattr(args, k) for k in ("observations", "navigation", "plan")}
+    output = check_new_file(
+        args.output,
+        inputs=inputs.values(),
+        protected=(
+            args.component,
+            args.observations.parent,
+            args.navigation.parent,
+            args.plan.parent,
+        ),
+    )
     hashes = {k: sha256(p) for k, p in inputs.items()}
     windows, indices = selected_indices(json.loads(args.plan.read_text()))
     if args.smoke:
@@ -137,8 +148,9 @@ def main():
         "epochs": epochs,
         "qualification": "Availability/state mechanics only; no velocity solution, fusion or accuracy claim",
     }
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open("x") as stream:
+        stream.write(json.dumps(report, indent=2, allow_nan=False) + "\n")
     print(
         json.dumps(
             {

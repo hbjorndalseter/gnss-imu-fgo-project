@@ -101,8 +101,8 @@ All velocities are also reported in the fixed ENU frame at the RINEX header.
 Both position and velocity reuse GNSS data and are not statistically independent.
 
 The script rejects incomplete inventories, changed raw/navigation/plan hashes,
-changed inventory-script hashes, missing/duplicate epochs and time mismatch.
-It records all Python package source hashes. A complete run inspects only the
+unknown inventory-script hashes, missing/duplicate epochs and time mismatch.
+It records all Python package source hashes. The exact original inventory script fingerprint from PR #19 is also recognized as explicitly historical inventory provenance, so completed inventory work need not be rerun; velocity states are recomputed with the current deterministic provider. Unknown fingerprints are refused. A complete run inspects only the
 same 60 selected epochs, retaining failed windows. Outputs must use a new
 directory outside inputs, prior inventory/plan and synced `sources/`.
 
@@ -152,3 +152,7 @@ any runtime integration or subsequent development truth scoring. The existing
 displacement initializer remains the control. The full transmit-time derivative
 and atmosphere-rate limitations remain open; synthetic success does not resolve
 those physical modeling questions.
+
+## Foundation repair compatibility
+
+Code and Doppler now share canonical zero-cursor ephemeris selection at the raw-code transmit estimate, retaining that record through clock correction/differencing. Inventory and older experiment writers reject output/input aliases and protected trees before loading, refuse existing outputs and create result files exclusively. Do not overwrite the completed inventory or velocity report. The current synthetic/contract suite has 146 passing tests and Ruff passes. A one-epoch repaired-provider smoke at source index 80 accepts the existing inventory with an explicit historical label; this does not establish full-run equivalence or fix physical velocity outliers. The next work is a targeted selection-impact comparison on the same frozen inputs, before any new initialization/fusion run.

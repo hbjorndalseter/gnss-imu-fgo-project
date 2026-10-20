@@ -95,11 +95,9 @@ def solve_epoch(provider, obs, position, *, max_condition):
         if reason:
             rejected[reason] = rejected.get(reason, 0) + 1
             continue
-        t = provider.gn.timeadd(obs.t, record.transmit_gps_s - record.receive_gps_s)
-        eph = provider.eph.seleph(provider.nav, t, int(obs.sat[i]))
+        t, eph, state, _ = provider.satellite_state(obs, i)
         if eph is None:
             raise ValueError("Ephemeris disappeared after code usability check")
-        state, _, _ = provider.eph.satpos(t, eph)
 
         def drift_at(step, t=t, eph=eph):
             plus = provider.eph.satpos(provider.gn.timeadd(t, step), eph)[2]

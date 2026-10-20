@@ -10,6 +10,7 @@ from pathlib import Path
 
 from gnss_imu_fgo.estimation.initialize import initialize_position
 from gnss_imu_fgo.gnss.load import load_gps
+from gnss_imu_fgo.io.output import check_new_file, write_new_text
 
 
 def main():
@@ -17,6 +18,11 @@ def main():
     for name in ("component", "observations", "navigation", "reference", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     args = parser.parse_args()
+    args.output = check_new_file(
+        args.output,
+        inputs=[args.observations, args.navigation, args.reference],
+        protected=[args.component, args.observations.parent, args.navigation.parent],
+    )
     provider, decoder = load_gps(
         args.component, args.observations, args.navigation, max_epochs=100000
     )
@@ -67,7 +73,7 @@ def main():
         },
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    write_new_text(args.output, json.dumps(report, indent=2, allow_nan=False) + "\n")
     print(json.dumps({k: v for k, v in report.items() if k != "solutions"}, indent=2))
     assert len(matched) == len(expected) > 0
     assert maxima["residual_m"] < 0.1 and maxima["variance_m2"] < 0.01

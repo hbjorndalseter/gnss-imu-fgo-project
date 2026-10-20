@@ -12,7 +12,7 @@ uv run python experiments/prepared_fusion/run.py --output results/prepared_fusio
 uv run python experiments/synthetic_fusion/run.py --output results/synthetic_fusion/report.json
 ```
 
-Expected: 115 tests pass; Ruff passes; prepared run prints `optimized`, position error below 0.001 m, the explicitly recorded inertial outage fallback and `repeat_identical: true`. The graph-only experiment checks complete-code, outage and increased-code-noise cases and repeats the outage result excluding wall time. Results are JSON under ignored `results/`; rerunning replaces the named outputs, so choose another `--output` to retain an earlier report.
+Expected: 146 tests pass; Ruff passes; prepared run prints `optimized`, position error below 0.001 m, the explicitly recorded inertial outage fallback and `repeat_identical: true`. The graph-only experiment checks complete-code, outage and increased-code-noise cases and repeats the outage result excluding wall time. Results are JSON under ignored `results/`; outputs must be fresh: rerunning the same output path is refused. Choose another `--output` to preserve earlier reports.
 
 These are ideal synthetic scenarios with known initial attitude/velocity/bias. They validate engineering mechanics and finite local marginals, not real accuracy, initialization observability or calibrated uncertainty. No actual sensor trajectory is loaded by these two commands. Tests import `src/gnss_imu_fgo` and exercise the active package, plus retained historical regression harnesses.
 
@@ -102,3 +102,9 @@ The [post-run GNSS/initialization audit](medium-gnss-audit.md) is tested for clo
 The [Doppler investigation guide](../experiments/doppler_initialization/README.md) supplies the truth-free frozen-window inventory command and a one-epoch smoke option. Seven new tests cover known-motion range derivatives, Doppler/clock signs, clock differencing, reserved-window rejection and missing-observation retention. No Doppler velocity solver or runtime seed change is included.
 
 The isolated `solve.py` command and smoke option are in the same guide. Thirteen additional tests validate known-motion/clock recovery, rank/conditioning failures, residual redundancy, missing/nonfinite inputs, provider clock units, ENU conversion and inventory binding. Run `uv run pytest -q tests/test_doppler_velocity.py` for this subset. Solver success is numerical only; runtime initialization and fusion are unchanged.
+
+## Foundational regression checks
+
+`uv run pytest -q tests/test_foundation_fixes.py tests/test_baseline_protocol.py` checks provider call-order independence, cursor isolation on exceptions, output aliases/protected directories/existing files, older writer preflights, bound artifact hashes, original admission and replay counts, code-free epochs and paired metric support. A completed synthetic baseline CLI test binds preparation and both repeated graphs in its saved summary, then detects a changed artifact.
+
+For the actual pinned selector on disposable transition fixtures, run the [repository regression checker](reviews/foundation-review.md#repair-contract-and-validation). It loads no real raw data. The prepared and synthetic commands above also passed after the repairs. Only a one-epoch real Doppler smoke was run, using the existing inventory as explicitly historical provenance; no full user workflow was repeated. These checks are not physical baseline acceptance.

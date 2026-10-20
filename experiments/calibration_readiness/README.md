@@ -19,3 +19,5 @@ Timing: compare original CSV message-header and receive timestamps with text UTC
 Frames: implement the dataset converter's RFU-to-ENU attitude convention, tested on physical north/east/positive-pitch cases. Quaternion interpolation uses Slerp. Compare Xsens AHRS attitude to the reference convention and check gravity direction in the first-five-second low-speed interval. Do not treat AHRS orientation as ground truth or fuse it automatically. Quiet-window statistics include vibration/motion and are not Allan noise density or calibrated bias estimates.
 
 Read [the contract](../../docs/calibration-contract.md) before using the results. Antenna assignment, SPAN reference-point direction, noise dimensional conventions and truth quality/covariance are intentionally unresolved gates; no executable lever arm/noise default is manufactured from ambiguous metadata.
+
+Choose a fresh output file outside raw data and both checkouts. Source snapshots now use `<output-without-extension>/upstream/`, a new directory, rather than replacing a shared sibling `upstream/` directory. Existing files/directories are preserved.

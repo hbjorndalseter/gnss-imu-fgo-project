@@ -7,6 +7,8 @@ from pathlib import Path
 import gtsam
 import numpy as np
 
+from gnss_imu_fgo.io.output import check_new_file, write_new_text
+
 LEVER = np.array([0.3, 0.8, -0.2])
 
 
@@ -144,10 +146,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    args.output = check_new_file(args.output, inputs=[], protected=[])
     results = [run(sigma) for sigma in [1.0, 10.0]]
     assert results[1]["position_covariance_trace_m2"] > results[0]["position_covariance_trace_m2"]
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(results, indent=2) + "\n")
+    write_new_text(args.output, json.dumps(results, indent=2) + "\n")
     print(json.dumps(results, indent=2))
 
 

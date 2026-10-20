@@ -1,7 +1,6 @@
-"""Reproduce review findings on disposable fixtures, not a scientific acceptance test.
+"""Verify review repairs on disposable fixtures, not a scientific acceptance test.
 
-Expected observations describe defects in the reviewed revision. After fixes,
-replace these demonstrations with regression tests asserting the corrected behavior.
+The original defect demonstrations remain in Git at main bfe202c/PR #21.
 No real observations, sensor files, saved graphs or truth are loaded or changed.
 """
 
@@ -17,13 +16,17 @@ import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 
+import gtsam
 import numpy as np
 import pandas as pd
 import pytest
 
+from gnss_imu_fgo.estimation.fusion import Epoch, Frame, code_factor
 from gnss_imu_fgo.evaluation import batch_audit
 from gnss_imu_fgo.evaluation.fused import enu_frame, evaluate_fused
 from gnss_imu_fgo.gnss.provider import PIN, GpsProvider
+from gnss_imu_fgo.io.output import check_new_file, write_new_text
+from gnss_imu_fgo.workflow import metric_summary, source_hashes
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -72,16 +75,35 @@ def provider_order(component):
 
     position = [6378137, 0, 0]
     first = provider.records(obs(10799), position)[0]
+    epoch = Epoch(provider.absolute(obs(10799).t), lambda p: provider.records(obs(10799), p))
+    keys = [gtsam.symbol("x", 0), gtsam.symbol("c", 0)]
+    factor = code_factor(
+        epoch, "G01", *keys, Frame(np.array(position), np.eye(3), np.zeros(3)), 100
+    )
+    values = gtsam.Values()
+    values.insert(keys[0], gtsam.Pose3())
+    values.insert(keys[1], 0.0)
+
+    def jacobian():
+        linear = factor.linearize(values)
+        return linear.getA().copy()
+
+    initial_error, initial_jacobian = factor.error(values), jacobian()
     provider.records(obs(10801), position)
     repeated = provider.records(obs(10799), position)[0]
     delta = float(np.linalg.norm(np.array(first.satellite_ecef_m) - repeated.satellite_ecef_m))
-    assert first.toe_gps_s != repeated.toe_gps_s and delta == 100
+    assert first == repeated and delta == 0
+    assert factor.error(values) == initial_error
+    np.testing.assert_array_equal(jacobian(), initial_jacobian)
+    np.testing.assert_array_equal(nav.eph_index, np.zeros(200))
     return {
-        "finding_reproduced": True,
+        "regression_passed": True,
         "receive_times_sow": [10799, 10801, 10799],
         "first_toe_sow": first.toe_gps_s - 2200 * 604800,
         "repeated_toe_sow": repeated.toe_gps_s - 2200 * 604800,
         "synthetic_state_change_m": delta,
+        "factor_cost_change": factor.error(values) - initial_error,
+        "factor_jacobian_change_max": float(np.max(abs(jacobian() - initial_jacobian))),
         "qualification": "Real pinned selector, synthetic navigation and satellite states; "
         "does not demonstrate impact on archived Medium results",
     }
@@ -132,15 +154,13 @@ def inventory_output_alias(root):
                 str(obs),
             ],
         )
-        with contextlib.redirect_stdout(io.StringIO()):
+        with contextlib.redirect_stdout(io.StringIO()), pytest.raises(ValueError, match="Output"):
             module["main"]()
-    report = json.loads(obs.read_text())
-    assert obs.read_bytes() != before and report["complete"] is True
+    assert obs.read_bytes() == before
     return {
-        "finding_reproduced": True,
+        "regression_passed": True,
         "output_aliased_input": "disposable observations",
-        "input_overwritten": True,
-        "script_reported_complete": report["complete"],
+        "input_overwritten": False,
         "qualification": "Decoder and inventory loop mocked; production CLI write path used",
     }
 
@@ -157,10 +177,10 @@ def empty_replay(root):
         graph_path.write_text(json.dumps(graph))
         with contextlib.redirect_stdout(io.StringIO()):
             review, _ = batch_audit.audit(root, root / "raw", root / "component")
-    assert review["complete"] is True
-    assert review["windows"][0]["fused_residual_replay_max_difference_m"] is None
+    assert review["complete"] is False
+    assert "residual set" in review["windows"][0]["error"]
     return {
-        "finding_reproduced": True,
+        "regression_passed": True,
         "complete": review["complete"],
         "replayed_measurements": 0,
         "qualification": "Existing synthetic audit fixture; raw/model provenance mocked "
@@ -194,15 +214,18 @@ def unequal_support():
     assert result["fused_all_matched"]["epochs"] == 2
     assert result["common_epoch_gnss"]["epochs"] == 1
     assert result["common_epoch_fused"]["horizontal_m"]["rmse"] == 1
+    exported = metric_summary(result)
+    assert exported["paired_fused_metrics"] == exported["gnss_seed_metrics"]
+    assert exported["metric_epoch_counts"] == {"fused_all_matched": 2, "common": 1}
     return {
-        "finding_reproduced": True,
-        "exported_fused_epochs": 2,
-        "exported_gnss_epochs": 1,
+        "regression_passed": True,
+        "exported_all_fused_epochs": 2,
+        "exported_paired_fused_epochs": 1,
+        "exported_paired_gnss_epochs": 1,
         "fused_all_rmse_m": result["fused_all_matched"]["horizontal_m"]["rmse"],
         "gnss_common_rmse_m": result["common_epoch_gnss"]["horizontal_m"]["rmse"],
         "fused_common_rmse_m": result["common_epoch_fused"]["horizontal_m"]["rmse"],
-        "qualification": "Real evaluator with synthetic outage; exporter fields verified "
-        "by source inspection in workflow.py",
+        "qualification": "Real evaluator and metric exporter with synthetic outage",
     }
 
 
@@ -211,11 +234,7 @@ def main():
     parser.add_argument("--component", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if args.output.exists() or any(
-        args.output.resolve().is_relative_to(p.resolve())
-        for p in (args.component, REPO / "sources")
-    ):
-        raise ValueError("Choose a new output outside the pinned component")
+    args.output = check_new_file(args.output, protected=[args.component])
     with tempfile.TemporaryDirectory(prefix="gnss-review-") as temporary:
         root = Path(temporary)
         findings = {
@@ -225,15 +244,16 @@ def main():
             "unequal_support": unequal_support(),
         }
     report = {
-        "reviewed_revision": subprocess.check_output(
+        "base_revision": subprocess.check_output(
             ["git", "-C", str(REPO), "rev-parse", "HEAD"], text=True
         ).strip(),
         "component_revision": PIN,
         "real_data_loaded": False,
+        "source_sha256": source_hashes(),
         "findings": findings,
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    write_new_text(args.output, json.dumps(report, indent=2, allow_nan=False) + "\n")
     print(json.dumps(report, indent=2))
 
 

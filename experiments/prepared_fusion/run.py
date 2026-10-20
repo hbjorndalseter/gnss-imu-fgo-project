@@ -9,6 +9,7 @@ import numpy as np
 
 from gnss_imu_fgo.estimation.prepare import InitialConditions, prepare_batch, solve_prepared
 from gnss_imu_fgo.io.imu import ImuStream
+from gnss_imu_fgo.io.output import check_new_file, write_new_text
 
 
 def build_inputs():
@@ -58,10 +59,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    args.output = check_new_file(args.output, inputs=[], protected=[])
     result = run()
     assert result == run()
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+    write_new_text(args.output, json.dumps(result, indent=2, allow_nan=False) + "\n")
     print(
         json.dumps(
             {
