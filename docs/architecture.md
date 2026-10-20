@@ -19,3 +19,5 @@ Current graph has constant code variance, independent clocks at observed epochs 
 Older feasibility/discrepancy/calibration and adapter scripts remain reference/reproduction tools; tests and C-reference generation still use them. Their existence does not make them the runtime pipeline. [Evidence](../notes/evidence.md) separates historical checks from present acceptance.
 
 `baseline.py` is the real-data CLI; `evaluation/fused.py` supplies bounded reference interpolation, qualified/common-epoch/Q-stratified metrics. The CLI saves failure evidence and source/input/config provenance, checks repeated outputs and never selects calibration by truth error.
+
+An isolated Doppler velocity/clock diagnostic now lives in `evaluation/doppler.py`, invoked only by [the Doppler experiment](../experiments/doppler_initialization/README.md#isolated-velocity-and-receiver-clock-diagnostic). It is not connected to runtime initialization or the fusion graph. Its first-order rate model, geometry checks and synthetic validation do not establish physical velocity accuracy or calibrated uncertainty.
