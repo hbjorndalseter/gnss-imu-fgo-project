@@ -99,6 +99,10 @@ def evaluate_code(
         return reject("unsupported_satellite")
     if not record.satellite[1:].isdigit() or not 1 <= int(record.satellite[1:]) <= 32:
         return reject("unsupported_satellite")
+    if not np.isfinite(record.pseudorange_m):
+        return reject("nonfinite_input")
+    if record.pseudorange_m <= 0:
+        return reject("missing_code")
     if record.satellite_ecef_m is None:
         return reject("missing_ephemeris")
     receiver = np.asarray(receiver_ecef_m, dtype=float)
@@ -124,8 +128,6 @@ def evaluate_code(
         return reject("nonfinite_cn0")
     if not record.provenance:
         return reject("missing_provenance")
-    if record.pseudorange_m <= 0:
-        return reject("missing_code")
     if record.health != 0:
         return reject("unhealthy_ephemeris")
     travel = record.receive_gps_s - record.transmit_gps_s

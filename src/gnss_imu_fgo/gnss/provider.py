@@ -1,0 +1,89 @@
+"""GPS C1C provider over the previously checked RTKLIB-py primitives.
+
+The caller supplies decoded epochs, navigation and pinned component modules.
+No native pntpos acceptance logic or mounting/noise defaults are imported.
+"""
+
+import numpy as np
+
+from gnss_imu_fgo.gnss.code_measurement import GpsCode, evaluate_code
+
+PIN = "5d8968d85902b94e29e5b221e5f7ba35b22ca8a4"
+
+
+class GpsProvider:
+    def __init__(self, gn, ephemeris, navigation, *, revision):
+        if revision != PIN:
+            raise ValueError("Unverified GNSS component revision")
+        self.gn, self.eph, self.nav = gn, ephemeris, navigation
+        self.provenance = f"RTKLIB-py@{revision}; GPS C1C/S1C; broadcast; GPSA/B"
+
+    def absolute(self, time):
+        week, sow = self.gn.time2gpst(time)
+        return week * 604800.0 + sow
+
+    def records(self, obs, receiver_ecef_m):
+        """Refresh satellite state and position-dependent corrections each call.
+
+        Missing ephemeris is represented explicitly; unexpected component errors
+        propagate to the caller instead of becoming apparently usable records.
+        GPS-only decoded epochs with C1C in column zero are required.
+        """
+        gn, eph = self.gn, self.eph
+        receiver = np.asarray(receiver_ecef_m, dtype=float)
+        if receiver.shape != (3,) or not np.all(np.isfinite(receiver)):
+            raise ValueError("Receiver must be a finite ECEF vector")
+        position = gn.ecef2pos(receiver)
+        records = []
+        for i, sat in enumerate(obs.sat):
+            satellite = int(sat)
+            if not 1 <= satellite <= 32:
+                raise ValueError("Provider requires GPS-only decoded epochs")
+            code = float(obs.P[i, 0])
+            tx = (
+                gn.timeadd(obs.t, -code / gn.rCST.CLIGHT)
+                if np.isfinite(code) and code > 0
+                else obs.t
+            )
+            selected = (
+                eph.seleph(self.nav, tx, satellite) if np.isfinite(code) and code > 0 else None
+            )
+            if selected is not None:
+                tx = gn.timeadd(tx, -eph.ephclk(tx, selected))
+            satellite_state, clock = None, 0.0
+            if selected is not None:
+                satellite_state, _, clock = eph.satpos(tx, selected)
+            available = satellite_state is not None and np.any(satellite_state[:3])
+            elevation, ion, trop = 0.0, 0.0, 0.0
+            if available:
+                _, direction = gn.geodist(satellite_state[:3], receiver)
+                azimuth, elevation = gn.satazel(position, direction)
+                if elevation > 0:
+                    ion = gn.ionmodel(obs.t, position, azimuth, elevation, self.nav.ion)
+                    trop = sum(gn.tropmodel(obs.t, position, elevation, 0.7)[:2])
+            records.append(
+                GpsCode(
+                    f"G{satellite:02}",
+                    self.absolute(obs.t),
+                    self.absolute(tx),
+                    self.absolute(selected.toe) if selected is not None else self.absolute(obs.t),
+                    code,
+                    float(obs.S[i, 0]),
+                    tuple(satellite_state[:3]) if available else None,
+                    float(clock),
+                    float(selected.tgd[0]) if selected is not None else 0.0,
+                    float(selected.sva) if selected is not None else 0.0,
+                    int(selected.svh) if selected is not None else 0,
+                    float(ion),
+                    float(trop),
+                    float(elevation),
+                    self.provenance,
+                )
+            )
+        return records
+
+    def evaluate(self, obs, receiver_ecef_m, receiver_clock_m, **policy):
+        return [
+            evaluate_code(r, receiver_ecef_m, receiver_clock_m, **policy)
+            for r in self.records(obs, receiver_ecef_m)
+        ]
