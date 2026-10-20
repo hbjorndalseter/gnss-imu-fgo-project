@@ -2246,6 +2246,902 @@
       ],
       "interpretation": "The user completed `results/selection_impact_01/review.json`: all six windows/60 epochs and four call schedules are covered; canonical invariants pass. All 2,864 legacy/current satellite comparisons and 1,432 revisits per model show zero selection, usability, state or numerical differences. Report/detail hashes and original plan/batch hashes were verified; recorded current source hashes match the reviewed source. Inputs are reported unchanged; no reserved epochs, truth, IMU, fitting, fusion or seed changes were used. This gives no evidence that the cursor defect explains the frozen-window errors under these schedules; it does not reconstruct archived optimizer calls or validate physical models. Next: independent GNSS forward/rate-model and rotating/accelerating IMU checks before adopting Doppler initialization or another fusion run.",
       "accepted_real_baseline": false
+    },
+    "research-reference-comparison": {
+      "tested_revision": "2ed9a130bcd888e3d6122691c4059c9b2deba8ad",
+      "authorization": "User explicitly authorized complete agent-run testing and storage of all results; no forks or stack replacement.",
+      "final_output": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final",
+      "exploratory_output": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/run01",
+      "review_sha256": "ce6294104fa7e28231f6710ecee3faa4c475ef431b5ec2dcff650e1ef7d4e0db",
+      "review": {
+        "complete": true,
+        "accepted_real_baseline": false,
+        "truth_used": false,
+        "reserved_inspected": false,
+        "runtime_policy_changed": false,
+        "input_files_unchanged": true,
+        "input_sha256": {
+          "plan": "12508c22f40d8eacde3dcae659567f716fb903d1447baf245024eff0dc44dbec",
+          "batch": "47163468ab2f78a58c352852211a7e503140302b16d3f61d0cb4a254e5e1143c",
+          "observations": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+          "navigation": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915"
+        },
+        "source_sha256": {
+          "__init__.py": "8bf3e5f9517686902cabc13991cdf7ded29837af430bd2032bdfa8f65505b223",
+          "audit.py": "46720c7205a94d19d1cbb7284dc070091eb83e540787da92764d698076beb3fe",
+          "baseline.py": "c94615698ea01b68c8ddf605dac343ffc7ba7e98a48f87c2d7bb9f62089fb024",
+          "estimation/__init__.py": "96f7e35af1a5a8d6e232cbc509443e60611d2e76de09be2e85324bd90d69cf4b",
+          "estimation/fusion.py": "1c3aaf15055298192e1f0da5b209eaab1f752d7a4746003152a5ad6d9d23b99b",
+          "estimation/initialize.py": "eda2a404dcab1ddf8716899731e96a321559baf4c756fb24f591a5335cff0ede",
+          "estimation/marginals.py": "c59d4eccb5a9e62f157483ff7d890e9fb8ff3b746c4d9696ea10ea5467ffeb76",
+          "estimation/prepare.py": "af05e0bbd3dcf5e40db054bfdffbcaf04ae502a1aebe5914ae10c0fe125ce2d7",
+          "evaluation/__init__.py": "172b70191f5dd185b19be1d8c9aa780d959972c9b36ef24f6c57a7f4b97aff33",
+          "evaluation/batch_audit.py": "7fb5b1ba5fb4e5ffa4cf1b70617e92f282f5b2ecf26224322afe5f42a0c178c8",
+          "evaluation/doppler.py": "ccc99c257e5abe25e7e3f884acf7ddc7447506e02fe504fdce1999be8f7bef2f",
+          "evaluation/fused.py": "d520e81ee531dec4f0c67f7a3a3a6ff1e6ea45c22438f896b56fc57c9180da5a",
+          "evaluation/investigate.py": "bc9f236b7c59dc6a1b7e9f3e0185dbc5778711b5b488b5234baa07d3a1101752",
+          "evaluation/reference_comparison.py": "1609d754b356e8ebe59fbcf9d0267b4e32e7faa5c607e26960932050f4700284",
+          "evaluation/rtklib_reference.py": "9d8bd2a8cafcc1fa5a4120e7de0701bfa38547428f44ddf03f4918f2fb9273c0",
+          "evaluation/selection_impact.py": "a2a2bae453dc92417e5e3b821e0d597df2b2a1752f4455442c5992bbf737605b",
+          "gnss/__init__.py": "060a212bf64add72db21a0f0203ff18d851144fc00a6aa0a6b0bf8e79cf8c3e9",
+          "gnss/code_measurement.py": "66135c7b58ac3c6a6f67e6b1003471cb4c66e1585e787731e9309f516c626807",
+          "gnss/load.py": "9afd79b244668c0044286e4f7f883190f94e5b48c2824611ef8d7bd1a974282f",
+          "gnss/provider.py": "c8a6d8974f4fd6a2d89f9e69e6b5fdc798dfc1e43822a3a97ea336b7923fd7a4",
+          "io/__init__.py": "04d89ca1172e29f02c54fe7d3ff9f215ad6538c99341880df950431343663363",
+          "io/imu.py": "3c40f53cbf1fe95d262b49d4590d50029abc0d3068d321c739c9bbc5303a1108",
+          "io/medium.py": "4313c11121d1372d17d9be20ab75bd67c1e19be1d14c0d0349356ccc725c3737",
+          "io/output.py": "a5a9ab996c9a6b24b435e520076f4baa68205ca2f116d3fa6de151e7df80be0d",
+          "io/rinex.py": "af269f64dbb3beb5b87f433c17c6c76fa0d4c384b30095ab8ca59f0841057a02",
+          "time.py": "d9ccd98cf43b1c87115107cc0c9743ae25358be5bf60e5e789fa2a5a39aded29",
+          "workflow.py": "6f339b50730e54fefef40a9b587a0e66123f4171a62f96b43da61ab587d72318"
+        },
+        "c_revision": "71db0ffa0d9735697c6adfd06fdf766d0e5ce807",
+        "python_component_revision": "5d8968d85902b94e29e5b221e5f7ba35b22ca8a4",
+        "environment": {
+          "python": "3.12.2",
+          "numpy": "2.5.3"
+        },
+        "command": [
+          "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/src/gnss_imu_fgo/evaluation/reference_comparison.py",
+          "--workflow",
+          "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_workflow_01",
+          "--component",
+          "/private/tmp/gnss-provider-component",
+          "--rtklib",
+          "/private/tmp/gnss-research-rtklib",
+          "--observations",
+          "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs",
+          "--navigation",
+          "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/BRDM00DLR_S_20211370000_01D_MN.rnx",
+          "--output",
+          "results/reference_comparison/final"
+        ],
+        "build_commands": [
+          [
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/.venv/bin/python",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/experiments/feasibility/build_reference.py",
+            "--rtklib",
+            "/private/tmp/gnss-research-rtklib",
+            "--output",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build"
+          ],
+          [
+            "cc",
+            "-O2",
+            "-DENAGLO",
+            "-DENAQZS",
+            "-DENAGAL",
+            "-DNFREQ=3",
+            "-I/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build/rtklib/src",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/experiments/reference_comparison/c_probe.c",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build/rtklib/app/rnx2rtkp/gcc/ephemeris.o",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build/rtklib/app/rnx2rtkp/gcc/geoid.o",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build/rtklib/app/rnx2rtkp/gcc/ionex.o",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build/rtklib/app/rnx2rtkp/gcc/lambda.o",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build/rtklib/app/rnx2rtkp/gcc/options.o",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build/rtklib/app/rnx2rtkp/gcc/ppp.o",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build/rtklib/app/rnx2rtkp/gcc/ppp_ar.o",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build/rtklib/app/rnx2rtkp/gcc/preceph.o",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build/rtklib/app/rnx2rtkp/gcc/qzslex.o",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build/rtklib/app/rnx2rtkp/gcc/rinex.o",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build/rtklib/app/rnx2rtkp/gcc/rtcm.o",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build/rtklib/app/rnx2rtkp/gcc/rtcm2.o",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build/rtklib/app/rnx2rtkp/gcc/rtcm3.o",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build/rtklib/app/rnx2rtkp/gcc/rtcm3e.o",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build/rtklib/app/rnx2rtkp/gcc/rtkcmn.o",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build/rtklib/app/rnx2rtkp/gcc/rtkpos.o",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build/rtklib/app/rnx2rtkp/gcc/sbas.o",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/build/rtklib/app/rnx2rtkp/gcc/solution.o",
+            "-lm",
+            "-o",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/reference-probe"
+          ],
+          [
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/reference-probe",
+            "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs",
+            "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/BRDM00DLR_S_20211370000_01D_MN.rnx",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/selection.txt",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/c-measurements.csv",
+            "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/reference_comparison/final/c-solutions.csv"
+          ]
+        ],
+        "artifact_sha256": {
+          "epochs.json": "3e29ed4521226cf476bf0da4518571576cb1f439d9da2bfcb44a80d424c71c9d",
+          "imu.json": "f2e4fe8883a76cf958ae47a325aad59df15038d59a4b0be08b431db73bce238d",
+          "rate-oracle.json": "3f026dbd84a89470d7c4c183469a8f45badefb326c3f35a0bf20580410c505c5",
+          "c-measurements.csv": "3d0b17d798f9d3ea163f4ca427af7b08eaaaaa737f4b712dbfb21a2d82e4d96c",
+          "c-solutions.csv": "64b7760b8ae5220d0d70a5bfe6864faa531451cb3fdfba24208fc91c4aee0a84",
+          "selection.txt": "79cadea83133167a379d4e0d2fbe0ccc5f19acac38ea4399674433f2015f5e4e",
+          "reference-probe": "62ec68572deb6be272778e0b9feaab2e3b8ce3b32f0880ea7e9ffcaf16cb5a3f"
+        },
+        "harness_sha256": "f6b69e9ba9c19d8ca03b1572bd5b6845e8664d003b0322700bdbbdc9a2ea772f",
+        "overall": {
+          "epochs": 60,
+          "mask_mismatch_epochs": 0,
+          "active_position_solves": 50,
+          "c_controlled_position_solves": 50,
+          "c_native_rejection_reasons": {
+            "chi-square error": 23,
+            "gdop error": 2,
+            "lack of valid sats": 10,
+            "iteration divergent": 0,
+            "lsq error": 0
+          },
+          "c_native_accepted": 25,
+          "active_header_velocity_solves": 50,
+          "c_header_velocity_solves": 50,
+          "measurement_deltas": {
+            "satellite_position_delta_m": {
+              "count": 322,
+              "maximum": 4.788845826753393e-08,
+              "median": 9.313225746154785e-10
+            },
+            "satellite_clock_delta_m": {
+              "count": 322,
+              "maximum": 1.6251781712918467e-10,
+              "median": 6.500712685167387e-11
+            },
+            "raw_code_delta_m": {
+              "count": 322,
+              "maximum": 0.0,
+              "median": 0.0
+            },
+            "corrected_code_delta_m": {
+              "count": 322,
+              "maximum": 0.0,
+              "median": 0.0
+            },
+            "range_delta_m": {
+              "count": 322,
+              "maximum": 1.1175870895385742e-08,
+              "median": 0.0
+            },
+            "ionosphere_delta_m": {
+              "count": 322,
+              "maximum": 4.996980607074875e-10,
+              "median": 2.528621756425764e-10
+            },
+            "troposphere_delta_m": {
+              "count": 322,
+              "maximum": 4.999574088060399e-10,
+              "median": 2.43246311981693e-10
+            },
+            "residual_delta_m": {
+              "count": 322,
+              "maximum": 1.1641532182693481e-08,
+              "median": 4.656612873077393e-10
+            }
+          },
+          "controlled_position_delta_m": {
+            "count": 50,
+            "maximum": 0.00028477805596014116,
+            "median": 7.07122084891331e-06
+          },
+          "native_weighted_position_delta_m": {
+            "count": 25,
+            "maximum": 4.453483299567729,
+            "median": 1.4077994353679812
+          },
+          "header_velocity_delta_mps": {
+            "count": 50,
+            "maximum": 0.09077251644213143,
+            "median": 0.0030441634182603533
+          },
+          "c_inputs_current_rate_velocity_delta_mps": {
+            "count": 50,
+            "maximum": 0.0908510729582096,
+            "median": 0.003045260140113913
+          },
+          "same_rate_model_input_velocity_delta_mps": {
+            "count": 50,
+            "maximum": 0.0003971301770307776,
+            "median": 2.4140285654605753e-05
+          },
+          "absolute_rate_equation_delta_mps": {
+            "count": 322,
+            "maximum": 0.005730519547014978,
+            "median": 0.0022176051036737476
+          }
+        },
+        "windows": {
+          "window_0100": {
+            "epochs": 10,
+            "mask_mismatch_epochs": 0,
+            "active_position_solves": 10,
+            "c_controlled_position_solves": 10,
+            "c_native_rejection_reasons": {
+              "chi-square error": 2,
+              "gdop error": 0,
+              "lack of valid sats": 0,
+              "iteration divergent": 0,
+              "lsq error": 0
+            },
+            "c_native_accepted": 8,
+            "active_header_velocity_solves": 10,
+            "c_header_velocity_solves": 10,
+            "measurement_deltas": {
+              "satellite_position_delta_m": {
+                "count": 59,
+                "maximum": 4.607929615994163e-08,
+                "median": 1.862645149230957e-09
+              },
+              "satellite_clock_delta_m": {
+                "count": 59,
+                "maximum": 1.5032898084449582e-10,
+                "median": 6.500712685167387e-11
+              },
+              "raw_code_delta_m": {
+                "count": 59,
+                "maximum": 0.0,
+                "median": 0.0
+              },
+              "corrected_code_delta_m": {
+                "count": 59,
+                "maximum": 0.0,
+                "median": 0.0
+              },
+              "range_delta_m": {
+                "count": 59,
+                "maximum": 1.1175870895385742e-08,
+                "median": 0.0
+              },
+              "ionosphere_delta_m": {
+                "count": 59,
+                "maximum": 4.99092323025252e-10,
+                "median": 2.531077569756235e-10
+              },
+              "troposphere_delta_m": {
+                "count": 59,
+                "maximum": 4.826974375760074e-10,
+                "median": 2.490461170623348e-10
+              },
+              "residual_delta_m": {
+                "count": 59,
+                "maximum": 1.1641532182693481e-08,
+                "median": 4.656612873077393e-10
+              }
+            },
+            "controlled_position_delta_m": {
+              "count": 10,
+              "maximum": 2.3339711216830436e-05,
+              "median": 8.594952697881697e-06
+            },
+            "native_weighted_position_delta_m": {
+              "count": 8,
+              "maximum": 4.409779421642951,
+              "median": 2.6663556494900615
+            },
+            "header_velocity_delta_mps": {
+              "count": 10,
+              "maximum": 0.004381506759235655,
+              "median": 0.0021179758289256428
+            },
+            "c_inputs_current_rate_velocity_delta_mps": {
+              "count": 10,
+              "maximum": 0.004392455951286261,
+              "median": 0.0021163731527275983
+            },
+            "same_rate_model_input_velocity_delta_mps": {
+              "count": 10,
+              "maximum": 5.3907951419974364e-05,
+              "median": 2.3612586149955782e-05
+            },
+            "absolute_rate_equation_delta_mps": {
+              "count": 59,
+              "maximum": 0.005587283581192537,
+              "median": 0.0022974851931962803
+            }
+          },
+          "window_0210": {
+            "epochs": 10,
+            "mask_mismatch_epochs": 0,
+            "active_position_solves": 0,
+            "c_controlled_position_solves": 0,
+            "c_native_rejection_reasons": {
+              "chi-square error": 0,
+              "gdop error": 0,
+              "lack of valid sats": 10,
+              "iteration divergent": 0,
+              "lsq error": 0
+            },
+            "c_native_accepted": 0,
+            "active_header_velocity_solves": 0,
+            "c_header_velocity_solves": 0,
+            "measurement_deltas": {
+              "satellite_position_delta_m": {
+                "count": 30,
+                "maximum": 2.5334713065503992e-08,
+                "median": 1.862645149230957e-09
+              },
+              "satellite_clock_delta_m": {
+                "count": 30,
+                "maximum": 1.422030899880366e-10,
+                "median": 1.929899078409068e-11
+              },
+              "raw_code_delta_m": {
+                "count": 30,
+                "maximum": 0.0,
+                "median": 0.0
+              },
+              "corrected_code_delta_m": {
+                "count": 30,
+                "maximum": 0.0,
+                "median": 0.0
+              },
+              "range_delta_m": {
+                "count": 30,
+                "maximum": 3.725290298461914e-09,
+                "median": 0.0
+              },
+              "ionosphere_delta_m": {
+                "count": 30,
+                "maximum": 4.967919409182286e-10,
+                "median": 2.8233992921400386e-10
+              },
+              "troposphere_delta_m": {
+                "count": 30,
+                "maximum": 4.749116655489161e-10,
+                "median": 2.5840041217861653e-10
+              },
+              "residual_delta_m": {
+                "count": 30,
+                "maximum": 4.190951585769653e-09,
+                "median": 4.656612873077393e-10
+              }
+            },
+            "controlled_position_delta_m": {
+              "count": 0,
+              "maximum": null,
+              "median": null
+            },
+            "native_weighted_position_delta_m": {
+              "count": 0,
+              "maximum": null,
+              "median": null
+            },
+            "header_velocity_delta_mps": {
+              "count": 0,
+              "maximum": null,
+              "median": null
+            },
+            "c_inputs_current_rate_velocity_delta_mps": {
+              "count": 0,
+              "maximum": null,
+              "median": null
+            },
+            "same_rate_model_input_velocity_delta_mps": {
+              "count": 0,
+              "maximum": null,
+              "median": null
+            },
+            "absolute_rate_equation_delta_mps": {
+              "count": 30,
+              "maximum": 0.005539982174028069,
+              "median": 0.0012028083851376437
+            }
+          },
+          "window_0540": {
+            "epochs": 10,
+            "mask_mismatch_epochs": 0,
+            "active_position_solves": 10,
+            "c_controlled_position_solves": 10,
+            "c_native_rejection_reasons": {
+              "chi-square error": 7,
+              "gdop error": 2,
+              "lack of valid sats": 0,
+              "iteration divergent": 0,
+              "lsq error": 0
+            },
+            "c_native_accepted": 1,
+            "active_header_velocity_solves": 10,
+            "c_header_velocity_solves": 10,
+            "measurement_deltas": {
+              "satellite_position_delta_m": {
+                "count": 51,
+                "maximum": 4.427456976475087e-08,
+                "median": 9.313225746154785e-10
+              },
+              "satellite_clock_delta_m": {
+                "count": 51,
+                "maximum": 1.462660354162662e-10,
+                "median": 6.500712685167387e-11
+              },
+              "raw_code_delta_m": {
+                "count": 51,
+                "maximum": 0.0,
+                "median": 0.0
+              },
+              "corrected_code_delta_m": {
+                "count": 51,
+                "maximum": 0.0,
+                "median": 0.0
+              },
+              "range_delta_m": {
+                "count": 51,
+                "maximum": 7.450580596923828e-09,
+                "median": 0.0
+              },
+              "ionosphere_delta_m": {
+                "count": 51,
+                "maximum": 4.953846222122138e-10,
+                "median": 2.6837199129658984e-10
+              },
+              "troposphere_delta_m": {
+                "count": 51,
+                "maximum": 4.999574088060399e-10,
+                "median": 2.0963053515288266e-10
+              },
+              "residual_delta_m": {
+                "count": 51,
+                "maximum": 7.683411240577698e-09,
+                "median": 4.656612873077393e-10
+              }
+            },
+            "controlled_position_delta_m": {
+              "count": 10,
+              "maximum": 0.00028477805596014116,
+              "median": 7.660928643186244e-06
+            },
+            "native_weighted_position_delta_m": {
+              "count": 1,
+              "maximum": 2.606230971047633e-07,
+              "median": 2.606230971047633e-07
+            },
+            "header_velocity_delta_mps": {
+              "count": 10,
+              "maximum": 0.09077251644213143,
+              "median": 0.00490194340571012
+            },
+            "c_inputs_current_rate_velocity_delta_mps": {
+              "count": 10,
+              "maximum": 0.0908510729582096,
+              "median": 0.004896111889920335
+            },
+            "same_rate_model_input_velocity_delta_mps": {
+              "count": 10,
+              "maximum": 0.0003971301770307776,
+              "median": 1.70128330942884e-05
+            },
+            "absolute_rate_equation_delta_mps": {
+              "count": 51,
+              "maximum": 0.005730519547014978,
+              "median": 0.002217180830172083
+            }
+          },
+          "window_0080": {
+            "epochs": 10,
+            "mask_mismatch_epochs": 0,
+            "active_position_solves": 10,
+            "c_controlled_position_solves": 10,
+            "c_native_rejection_reasons": {
+              "chi-square error": 8,
+              "gdop error": 0,
+              "lack of valid sats": 0,
+              "iteration divergent": 0,
+              "lsq error": 0
+            },
+            "c_native_accepted": 2,
+            "active_header_velocity_solves": 10,
+            "c_header_velocity_solves": 10,
+            "measurement_deltas": {
+              "satellite_position_delta_m": {
+                "count": 68,
+                "maximum": 4.788845826753393e-08,
+                "median": 5.893525667488575e-10
+              },
+              "satellite_clock_delta_m": {
+                "count": 68,
+                "maximum": 1.6251781712918467e-10,
+                "median": 6.500712685167387e-11
+              },
+              "raw_code_delta_m": {
+                "count": 68,
+                "maximum": 0.0,
+                "median": 0.0
+              },
+              "corrected_code_delta_m": {
+                "count": 68,
+                "maximum": 0.0,
+                "median": 0.0
+              },
+              "range_delta_m": {
+                "count": 68,
+                "maximum": 7.450580596923828e-09,
+                "median": 0.0
+              },
+              "ionosphere_delta_m": {
+                "count": 68,
+                "maximum": 4.968461198018304e-10,
+                "median": 2.441522539697871e-10
+              },
+              "troposphere_delta_m": {
+                "count": 68,
+                "maximum": 4.939657571867428e-10,
+                "median": 2.709239499409932e-10
+              },
+              "residual_delta_m": {
+                "count": 68,
+                "maximum": 7.450580596923828e-09,
+                "median": 4.656612873077393e-10
+              }
+            },
+            "controlled_position_delta_m": {
+              "count": 10,
+              "maximum": 1.1391483083342532e-05,
+              "median": 8.245646213329309e-06
+            },
+            "native_weighted_position_delta_m": {
+              "count": 2,
+              "maximum": 3.2456148543417225,
+              "median": 2.979844288236003
+            },
+            "header_velocity_delta_mps": {
+              "count": 10,
+              "maximum": 0.002362290405657263,
+              "median": 0.0020440851606227622
+            },
+            "c_inputs_current_rate_velocity_delta_mps": {
+              "count": 10,
+              "maximum": 0.0023841725080228963,
+              "median": 0.0020352899466584296
+            },
+            "same_rate_model_input_velocity_delta_mps": {
+              "count": 10,
+              "maximum": 3.647708503774524e-05,
+              "median": 2.1450727301590494e-05
+            },
+            "absolute_rate_equation_delta_mps": {
+              "count": 68,
+              "maximum": 0.0055822183906997225,
+              "median": 0.0023089055812022252
+            }
+          },
+          "window_0300": {
+            "epochs": 10,
+            "mask_mismatch_epochs": 0,
+            "active_position_solves": 10,
+            "c_controlled_position_solves": 10,
+            "c_native_rejection_reasons": {
+              "chi-square error": 0,
+              "gdop error": 0,
+              "lack of valid sats": 0,
+              "iteration divergent": 0,
+              "lsq error": 0
+            },
+            "c_native_accepted": 10,
+            "active_header_velocity_solves": 10,
+            "c_header_velocity_solves": 10,
+            "measurement_deltas": {
+              "satellite_position_delta_m": {
+                "count": 48,
+                "maximum": 3.936146471463919e-08,
+                "median": 9.313225746154785e-10
+              },
+              "satellite_clock_delta_m": {
+                "count": 48,
+                "maximum": 1.462660354162662e-10,
+                "median": 3.656650885406655e-11
+              },
+              "raw_code_delta_m": {
+                "count": 48,
+                "maximum": 0.0,
+                "median": 0.0
+              },
+              "corrected_code_delta_m": {
+                "count": 48,
+                "maximum": 0.0,
+                "median": 0.0
+              },
+              "range_delta_m": {
+                "count": 48,
+                "maximum": 3.725290298461914e-09,
+                "median": 0.0
+              },
+              "ionosphere_delta_m": {
+                "count": 48,
+                "maximum": 4.94110530269154e-10,
+                "median": 3.077513799354392e-10
+              },
+              "troposphere_delta_m": {
+                "count": 48,
+                "maximum": 4.833280442539944e-10,
+                "median": 2.7631918975146164e-10
+              },
+              "residual_delta_m": {
+                "count": 48,
+                "maximum": 4.190951585769653e-09,
+                "median": 4.656612873077393e-10
+              }
+            },
+            "controlled_position_delta_m": {
+              "count": 10,
+              "maximum": 1.0668961083123714e-05,
+              "median": 4.117733326595086e-06
+            },
+            "native_weighted_position_delta_m": {
+              "count": 10,
+              "maximum": 3.4695992026056044,
+              "median": 0.5905388483149332
+            },
+            "header_velocity_delta_mps": {
+              "count": 10,
+              "maximum": 0.017549124838954062,
+              "median": 0.015733005516534667
+            },
+            "c_inputs_current_rate_velocity_delta_mps": {
+              "count": 10,
+              "maximum": 0.01739737037088935,
+              "median": 0.015699051075297045
+            },
+            "same_rate_model_input_velocity_delta_mps": {
+              "count": 10,
+              "maximum": 0.00016031377933907253,
+              "median": 6.211115414025379e-05
+            },
+            "absolute_rate_equation_delta_mps": {
+              "count": 48,
+              "maximum": 0.0055930030520414675,
+              "median": 0.0021967067569832466
+            }
+          },
+          "window_0480": {
+            "epochs": 10,
+            "mask_mismatch_epochs": 0,
+            "active_position_solves": 10,
+            "c_controlled_position_solves": 10,
+            "c_native_rejection_reasons": {
+              "chi-square error": 6,
+              "gdop error": 0,
+              "lack of valid sats": 0,
+              "iteration divergent": 0,
+              "lsq error": 0
+            },
+            "c_native_accepted": 4,
+            "active_header_velocity_solves": 10,
+            "c_header_velocity_solves": 10,
+            "measurement_deltas": {
+              "satellite_position_delta_m": {
+                "count": 66,
+                "maximum": 3.936146471463919e-08,
+                "median": 9.313225746154785e-10
+              },
+              "satellite_clock_delta_m": {
+                "count": 66,
+                "maximum": 1.462660354162662e-10,
+                "median": 6.500712685167387e-11
+              },
+              "raw_code_delta_m": {
+                "count": 66,
+                "maximum": 0.0,
+                "median": 0.0
+              },
+              "corrected_code_delta_m": {
+                "count": 66,
+                "maximum": 0.0,
+                "median": 0.0
+              },
+              "range_delta_m": {
+                "count": 66,
+                "maximum": 7.450580596923828e-09,
+                "median": 0.0
+              },
+              "ionosphere_delta_m": {
+                "count": 66,
+                "maximum": 4.996980607074875e-10,
+                "median": 2.1526425086904055e-10
+              },
+              "troposphere_delta_m": {
+                "count": 66,
+                "maximum": 4.984963553056332e-10,
+                "median": 1.889435274904372e-10
+              },
+              "residual_delta_m": {
+                "count": 66,
+                "maximum": 7.683411240577698e-09,
+                "median": 4.656612873077393e-10
+              }
+            },
+            "controlled_position_delta_m": {
+              "count": 10,
+              "maximum": 2.4565325475189632e-05,
+              "median": 9.129825077967679e-06
+            },
+            "native_weighted_position_delta_m": {
+              "count": 4,
+              "maximum": 4.453483299567729,
+              "median": 1.6641746515311922
+            },
+            "header_velocity_delta_mps": {
+              "count": 10,
+              "maximum": 0.0040402835475324235,
+              "median": 0.003225754798081462
+            },
+            "c_inputs_current_rate_velocity_delta_mps": {
+              "count": 10,
+              "maximum": 0.004057528881571762,
+              "median": 0.0032359706806986393
+            },
+            "same_rate_model_input_velocity_delta_mps": {
+              "count": 10,
+              "maximum": 5.396385992827659e-05,
+              "median": 2.7633542476998548e-05
+            },
+            "absolute_rate_equation_delta_mps": {
+              "count": 66,
+              "maximum": 0.00569668445126581,
+              "median": 0.0022014516622590463
+            }
+          }
+        },
+        "imu_pass": true,
+        "exact_rotation_rate_pass": true,
+        "limits": "C/Python implementations share RTKLIB ancestry. Equal-weight controlled C solve differs from native weighted/quality-gated C solve. Header-position Doppler only; no velocity truth. GVINS agrees with our rate Sagnac sign; pinned RTKLIB resdop uses opposite sign. No full stack or trajectory accuracy acceptance."
+      },
+      "imu": {
+        "scenario": "constant body forward force with simultaneous yaw and known sensor biases",
+        "duration_s": 2.0,
+        "omega_radps": 0.4,
+        "body_forward_acceleration_mps2": 1.7,
+        "expected_position_m": [
+          6.819069650191417,
+          -0.20881584730836522,
+          0.4
+        ],
+        "expected_velocity_mps": [
+          4.531670401950406,
+          1.1323965627251211,
+          0.2
+        ],
+        "refinements": [
+          {
+            "dt_s": 0.01,
+            "position_error_m": 0.00666903339752111,
+            "velocity_error_mps": 0.006620113290383643,
+            "rotation_error_rad": 4.203760607191299e-16
+          },
+          {
+            "dt_s": 0.005,
+            "position_error_m": 0.003337250482637804,
+            "velocity_error_mps": 0.00331005609351432,
+            "rotation_error_rad": 4.203760607191299e-16
+          },
+          {
+            "dt_s": 0.0025,
+            "position_error_m": 0.0016693086720725545,
+            "velocity_error_mps": 0.0016550279777973783,
+            "rotation_error_rad": 4.203760607191299e-16
+          }
+        ],
+        "pass": true
+      },
+      "rate_oracle": {
+        "velocity_error_mps": 7.606648811929955e-08,
+        "clock_rate_error_mps": 5.170728911707556e-08,
+        "pass": true,
+        "limits": "Exact rotation of linearly evolving transmit states; not full orbital/atmosphere-rate validation."
+      },
+      "validation": [
+        {
+          "command": [
+            "uv",
+            "run",
+            "pytest",
+            "-q"
+          ],
+          "exit_code": 0,
+          "log": "results/reference_comparison/validation/check-01.log",
+          "sha256": "77fc8aa6fbab68b90b029a0322220c73df843b9d338fc821c30695a2898a35f9"
+        },
+        {
+          "command": [
+            "uv",
+            "run",
+            "ruff",
+            "check",
+            "."
+          ],
+          "exit_code": 0,
+          "log": "results/reference_comparison/validation/check-02.log",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+        },
+        {
+          "command": [
+            "uv",
+            "run",
+            "python",
+            "experiments/prepared_fusion/run.py",
+            "--output",
+            "results/reference_comparison/validation/prepared.json"
+          ],
+          "exit_code": 0,
+          "log": "results/reference_comparison/validation/check-03.log",
+          "sha256": "5c14e69538cbf1e4130b0cdad23164ee3b9c5f7647ed8ee41e4a2a058038a3c3"
+        },
+        {
+          "command": [
+            "uv",
+            "run",
+            "python",
+            "experiments/synthetic_fusion/run.py",
+            "--output",
+            "results/reference_comparison/validation/synthetic.json"
+          ],
+          "exit_code": 0,
+          "log": "results/reference_comparison/validation/check-04.log",
+          "sha256": "84088b753652dcec5f4bf41391cf098ba883061a0ed6d0b3c9feaf2ca059198a"
+        }
+      ],
+      "research_sources": [
+        {
+          "repository": "HKUST-Aerial-Robotics/GVINS",
+          "revision": "d2cf40b49c6eb0e6ad3caa4f613713983be3fd74",
+          "path": "estimator/src/factor/gnss_psr_dopp_factor.cpp",
+          "url": "https://raw.githubusercontent.com/HKUST-Aerial-Robotics/GVINS/d2cf40b49c6eb0e6ad3caa4f613713983be3fd74/estimator/src/factor/gnss_psr_dopp_factor.cpp",
+          "snapshot": "GVINS-gnss_psr_dopp_factor.cpp",
+          "sha256": "ef755b119161c35d236957b654c2199e4a126252107c5bb4adf0532dd1bc0668"
+        },
+        {
+          "repository": "inuex35/tightly-coupled-gnss-imu-fgo",
+          "revision": "31d71c0c8f23504d57fb3ab68ea695fe38d7de14",
+          "path": "README.md",
+          "url": "https://raw.githubusercontent.com/inuex35/tightly-coupled-gnss-imu-fgo/31d71c0c8f23504d57fb3ab68ea695fe38d7de14/README.md",
+          "snapshot": "tightly-coupled-gnss-imu-fgo-README.md",
+          "sha256": "5b06d9394b0f7f7f934d606f845455f2e0d1473b60b8568fc9ba62335051952f"
+        },
+        {
+          "repository": "weisongwen/GraphGNSSLib",
+          "revision": "d861802ce69de420b7d99f4becac44ed85be4c42",
+          "path": "README.md",
+          "url": "https://raw.githubusercontent.com/weisongwen/GraphGNSSLib/d861802ce69de420b7d99f4becac44ed85be4c42/README.md",
+          "snapshot": "GraphGNSSLib-README.md",
+          "sha256": "e7312b79d19668d50a32c1dea30c352ad4db313871a1cc9aefca4d4b1c17a9b4"
+        }
+      ],
+      "artifact_hash_verification": true,
+      "interpretation": "The agent completed the authorized full comparison on the original six windows/60 epochs. Independent C/Python decoding and masks agree; 322 code residuals differ by at most 1.164e-8 m. Both equal-weight position solves complete the same 50 epochs and agree within 0.285 mm. Native weighted RTKLIB accepts 25: 23 residual-test, two GDOP and ten insufficient-satellite rejections remain visible. Accepted weighted versus unweighted positions differ by up to 4.45 m; this is model/quality behavior, not accuracy truth. Header Doppler differences reach 0.091 m/s; applying the same current rate equation to C/Python inputs reduces the maximum difference to 0.000397 m/s. The differing pinned RTKLIB/GVINS Earth-rotation conventions are isolated, not silently reconciled. Exact-rotation geometric rate recovery errors are below 8e-8 m/s; analytic simultaneous turning/acceleration IMU errors decrease with step refinement. All 168 tests, Ruff, prepared and synthetic graph CLIs pass. No runtime policy, raw data, original result, frozen selection or scientific acceptance changed. This narrows the next task to explicit initialization/observation-quality handling for an ordinary reproducible baseline. C/Python share RTKLIB ancestry; actual sensor calibration and Doppler accuracy remain unvalidated.",
+      "accepted_real_baseline": false,
+      "additional_artifacts": {
+        "final/command-01.json": "c61f7136da610701bcb66b3b1a415ac1c8f50d181dc42979349c628e62544da6",
+        "final/command-01.log": "a9bd509d398c34d7e6d1ee2c238a682db8eb5063aa04428f9c374549da09e816",
+        "final/command-02.json": "3bd8a21fd7687aebe08e787405f62481b2f2737220933323c67b49b6456ade06",
+        "final/command-02.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "final/command-03.json": "f785edcb52042dc52219c54bc73ba483e9a9ba3135296034174c2c5e088c5039",
+        "final/command-03.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "final-run.log": "954d10bf3292c502277329ec444e62ed9cdc2d35a65e8601d7e718b7e29d2878",
+        "run01/command-01.json": "4adfb4f1270a1abb21259e7f25dadcb05cae81f83403ce591fd9dc1d7385816b",
+        "run01/command-01.log": "6eb4214b57e21cacbe289cfe93b9b7d73af360f2b62c7d81293633a08a2d2062",
+        "run01/command-02.json": "8e6492e40f4a20775cc5b001c59e38b61282442f45ab5c69ff949c07600e0601",
+        "run01/command-02.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "run01/command-03.json": "d4720e1428becd8993ccf90ba4bee94d9d5810720c12392233e852794f1ac7be",
+        "run01/command-03.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "validation/check-01.log": "77fc8aa6fbab68b90b029a0322220c73df843b9d338fc821c30695a2898a35f9",
+        "validation/check-02.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "validation/check-03.log": "5c14e69538cbf1e4130b0cdad23164ee3b9c5f7647ed8ee41e4a2a058038a3c3",
+        "validation/check-04.log": "84088b753652dcec5f4bf41391cf098ba883061a0ed6d0b3c9feaf2ca059198a",
+        "validation/commands.json": "16b1d1083dc4d0c3e8f0b66714034213454ecacff93a895d75297fbf1580afd8",
+        "validation/prepared.json": "2b09a752aa101989a6bf24243dbdb4ad8d25dcd6c5022c31d7b175cddfda6164",
+        "validation/synthetic.json": "acf567a11ef13292f5afb184a1eba2cf8c69de020e911e7506c9bce54a688870"
+      }
     }
   },
   "original_documents": {

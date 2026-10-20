@@ -1,10 +1,10 @@
 # Current execution state
 
-Updated 20 October 2026. PRs #13–#23 are merged; main `7013253` includes the bounded selection comparison. The completed user result is reviewed below. This documentation checkpoint is on `codex/selection-impact-results`; no runtime code or scientific acceptance changed.
+Updated 20 October 2026. PRs #13–#24 are merged; main `a601398` includes the reviewed user selection result. The research-inspired C/Python reference comparison and analytic motion checks are committed and pushed on `codex/research-reference-check` in [PR #25](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/25), pending user merge. The user explicitly authorized complete agent-run testing for this task, with all outputs stored.
 
 ## Implemented and checked
 
-The active `src/gnss_imu_fgo/` package supplies GPS C1C corrections, exact IMU slicing, explicit initialization, short batch fusion and post-run reference evaluation. [Single-interval guide](real-baseline.md), [multi-interval workflow](medium-workflow.md) and [GNSS audit](medium-gnss-audit.md) document the user commands. The bounded dense QR covariance recovery permits the short manufacturer-noise cases without changing physical settings. Last validation: **163 tests and Ruff pass**. Canonical ephemeris selection, fresh output guards, bound graph/admission replay and paired metric export are implemented. Fusion factors, physical/noise settings and the displacement velocity policy are unchanged.
+The active `src/gnss_imu_fgo/` package supplies GPS C1C corrections, exact IMU slicing, explicit initialization, short batch fusion and post-run reference evaluation. [Single-interval guide](real-baseline.md), [multi-interval workflow](medium-workflow.md) and [GNSS audit](medium-gnss-audit.md) document the user commands. The bounded dense QR covariance recovery permits the short manufacturer-noise cases without changing physical settings. Last validation: **168 tests and Ruff pass**. Canonical ephemeris selection, fresh output guards, bound graph/admission replay and paired metric export are implemented. Fusion factors, physical/noise settings and the displacement velocity policy are unchanged.
 
 Everything remains **diagnostic only**, with `accepted_real_baseline: false`. Numerical convergence, residual replay and local marginals do not establish physical accuracy or calibrated uncertainty. GNSS-derived seed priors reuse GNSS information. Truth is used after optimization; it never selects windows or initializes/fits the graph.
 
@@ -46,8 +46,14 @@ The user completed `results/selection_impact_01/review.json`: all six windows/60
 
 Do not rerun completed workflows or retroactively certify old unbound artifacts. Scientific baseline acceptance remains false.
 
-**Working preference:** script-first delivery. Implement scripts/tests and only small smoke checks; the user runs substantial local computations, then the agent reviews compact summaries. Open focused PRs against main; the user merges. Keep this preference in the next chat.
+**Working preference:** script-first delivery by default. For this investigation the user authorized complete agent-run testing; preserve all results and commands. Earlier completed workflows remain unchanged. Open focused PRs against main; the user merges. Keep this preference in the next chat.
 
 ## Scientific gates still open
 
 [Calibration contract](calibration-contract.md) retains signed antenna/truth-point geometry, actual IMU/noise definitions, initialization uncertainty, timing/AHRS dependence, truth export/quality/covariance and local-model suitability. Four author questions are prepared, not sent. Broadcast navigation supplies satellite/correction inputs; `ground_truth/UrbanNav_TST_GT_raw.txt` supplies evaluation reference. Estimated antenna versus raw exported reference point remains unresolved. Full-drive fusion, final held-out evaluation and weighting comparisons stay gated by the [sprint](sprints/01-baseline-readiness.md).
+
+## Research reference checkpoint
+
+[Reference comparison](reference-comparison.md) now runs separate pinned C/Python decoding/model/position checks on all six frozen windows. Final full run at source `2ed9a13`: 60 epochs, identical masks and code residuals within 1.17e-8 m; 50 equal-weight position solves agree within 0.285 mm. Native RTKLIB accepts only 25 epochs (23 residual-test rejections, two GDOP failures, ten insufficient-satellite failures). This separates numerical convergence from native quality acceptance. Header-position Doppler differences are small and mainly explained by a documented rate Earth-rotation convention; no runtime model is changed. Analytic simultaneous turning/acceleration IMU refinement and exact-rotation rate checks pass. All 168 tests, Ruff and both synthetic CLIs pass, with logs saved. All outputs, raw C CSVs, build logs and research snapshots are stored in `results/reference_comparison/`. Exact final-run provenance and validation are in `records.research-reference-comparison` in [evidence](../notes/evidence.json).
+
+Next concrete implementation task: define explicit initialization/observation-quality handling for a reproducible ordinary baseline, retaining failed windows and reporting coverage separately. Reuse the checked GNSS mechanics; do not expand into more internal replay diagnostics or claim that default RTKLIB thresholds are calibrated. No new fused trajectory, accepted Doppler initializer or accuracy gain is established by this comparison.
