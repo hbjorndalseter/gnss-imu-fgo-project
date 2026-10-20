@@ -79,7 +79,7 @@ Reference positions are linearly interpolated in ECEF only inside truth support 
 
 ## What remains scientifically open
 
-The runner/testing workflow is implemented. A validated real baseline still needs the signed antenna/truth mapping, documented noise interpretation, justified initial-state/reference uncertainty and suitability of the short local-frame model. [Calibration contract](calibration-contract.md) retains the author questions and sources. The current diagnostic is the way to inspect execution and failure behavior while those questions remain open; it does not open robust/adaptive weighting experiments or demonstrate a positioning gain.
+The runner/testing workflow is implemented. A validated real baseline still needs the signed antenna/truth mapping, documented noise interpretation, justified initial-state/reference uncertainty and suitability of the short local-frame model. [Calibration contract](calibration-contract.md) retains the author questions and sources. The current diagnostic is the way to inspect execution and failure behavior while those questions remain open; it does not establish scientific acceptance or demonstrate a positioning gain. The later user-authorized [classical engineering comparison](observation-quality.md) includes robust loss under fixed controls; adaptive weighting and physical acceptance remain gated.
 
 ## Investigate saved results
 

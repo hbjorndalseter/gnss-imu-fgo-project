@@ -1,8 +1,8 @@
 # GNSS/IMU factor graph experiments
 
-Research code for adaptive per-satellite GNSS uncertainty in tightly coupled low-cost GNSS/IMU factor graph optimization (FGO). UrbanNav Medium is the first development dataset; establish a trustworthy fused baseline before weighting comparisons.
+Research code for adaptive per-satellite GNSS uncertainty in tightly coupled low-cost GNSS/IMU factor graph optimization (FGO). UrbanNav Medium is the first development dataset; establish a trustworthy fused baseline before scientific weighting claims. A bounded classical engineering comparison is complete; physical acceptance remains open.
 
-**The engineering pipeline is runnable and tested on synthetic data and a short real diagnostic. A calibrated fused baseline is not yet validated.** See [current status](docs/status.md) for progress and remaining gates.
+**The engineering pipeline is runnable and tested on synthetic data and a short real diagnostic. A calibrated fused baseline is not yet validated.** See [current status and continuation plan](docs/status.md) for progress, artifact locations, remaining gates and the next conversation’s steps.
 
 ## Start and test
 
