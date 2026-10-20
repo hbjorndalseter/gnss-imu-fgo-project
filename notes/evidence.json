@@ -3142,6 +3142,391 @@
         "validation/prepared.json": "2b09a752aa101989a6bf24243dbdb4ad8d25dcd6c5022c31d7b175cddfda6164",
         "validation/synthetic.json": "acf567a11ef13292f5afb184a1eba2cf8c69de020e911e7506c9bce54a688870"
       }
+    },
+    "gsdc-dataset-feasibility": {
+      "tested_audit_revision": "b717432a5a794455d7f8733f7b7f5a4265d7875f",
+      "authorization": "User authorized choosing the next step; prior authorization permits complete testing with stored results. Assessment does not authorize or perform a dataset migration.",
+      "output_root": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/dataset_feasibility",
+      "review": {
+        "complete": true,
+        "scope": "One pinned public schema fixture, not a full training drive",
+        "assessment": {
+          "gnss": {
+            "rows": 180,
+            "fields": [
+              "MessageType",
+              "utcTimeMillis",
+              "TimeNanos",
+              "LeapSecond",
+              "TimeUncertaintyNanos",
+              "FullBiasNanos",
+              "BiasNanos",
+              "BiasUncertaintyNanos",
+              "DriftNanosPerSecond",
+              "DriftUncertaintyNanosPerSecond",
+              "HardwareClockDiscontinuityCount",
+              "Svid",
+              "TimeOffsetNanos",
+              "State",
+              "ReceivedSvTimeNanos",
+              "ReceivedSvTimeUncertaintyNanos",
+              "Cn0DbHz",
+              "PseudorangeRateMetersPerSecond",
+              "PseudorangeRateUncertaintyMetersPerSecond",
+              "AccumulatedDeltaRangeState",
+              "AccumulatedDeltaRangeMeters",
+              "AccumulatedDeltaRangeUncertaintyMeters",
+              "CarrierFrequencyHz",
+              "CarrierCycles",
+              "CarrierPhase",
+              "CarrierPhaseUncertainty",
+              "MultipathIndicator",
+              "SnrInDb",
+              "ConstellationType",
+              "AgcDb",
+              "BasebandCn0DbHz",
+              "FullInterSignalBiasNanos",
+              "FullInterSignalBiasUncertaintyNanos",
+              "SatelliteInterSignalBiasNanos",
+              "SatelliteInterSignalBiasUncertaintyNanos",
+              "CodeType",
+              "ChipsetElapsedRealtimeNanos",
+              "ArrivalTimeNanosSinceGpsEpoch",
+              "RawPseudorangeMeters",
+              "RawPseudorangeUncertaintyMeters",
+              "SignalType",
+              "ReceivedSvTimeNanosSinceGpsEpoch",
+              "SvPositionXEcefMeters",
+              "SvPositionYEcefMeters",
+              "SvPositionZEcefMeters",
+              "SvElevationDegrees",
+              "SvAzimuthDegrees",
+              "SvVelocityXEcefMetersPerSecond",
+              "SvVelocityYEcefMetersPerSecond",
+              "SvVelocityZEcefMetersPerSecond",
+              "SvClockBiasMeters",
+              "SvClockDriftMetersPerSecond",
+              "IsrbMeters",
+              "IonosphericDelayMeters",
+              "TroposphericDelayMeters",
+              "WlsPositionXEcefMeters",
+              "WlsPositionYEcefMeters",
+              "WlsPositionZEcefMeters"
+            ],
+            "epochs": 5,
+            "first_unix_ms": 1694113198000,
+            "last_unix_ms": 1694113202000,
+            "span_s": 4.0,
+            "epoch_spacing_ms": [
+              1000
+            ],
+            "timestamps_nondecreasing": true,
+            "finite_counts": {
+              "utcTimeMillis": 180,
+              "Svid": 180,
+              "ConstellationType": 180,
+              "CarrierFrequencyHz": 180,
+              "RawPseudorangeMeters": 169,
+              "PseudorangeRateMetersPerSecond": 180,
+              "Cn0DbHz": 180,
+              "HardwareClockDiscontinuityCount": 180,
+              "SvPositionXEcefMeters": 169,
+              "SvPositionYEcefMeters": 169,
+              "SvPositionZEcefMeters": 169,
+              "WlsPositionXEcefMeters": 180,
+              "WlsPositionYEcefMeters": 180,
+              "WlsPositionZEcefMeters": 180
+            },
+            "signals": {
+              "GPS_L1_CA": 50,
+              "GPS_L5_Q": 40,
+              "GLO_G1_CA": 30,
+              "": 11,
+              "GAL_E1_C_P": 25,
+              "GAL_E5A_Q": 24
+            },
+            "constellation_ids": {
+              "1": 90,
+              "3": 30,
+              "4": 10,
+              "6": 50
+            },
+            "hardware_clock_counts": [
+              "10"
+            ],
+            "finite_positive_pseudorange_rows": 169
+          },
+          "reference": {
+            "rows": 5,
+            "fields": [
+              "MessageType",
+              "Provider",
+              "LatitudeDegrees",
+              "LongitudeDegrees",
+              "AltitudeMeters",
+              "SpeedMps",
+              "AccuracyMeters",
+              "BearingDegrees",
+              "UnixTimeMillis",
+              "SpeedAccuracyMps",
+              "BearingAccuracyDegrees",
+              "elapsedRealtimeNanos",
+              "VerticalAccuracyMeters"
+            ],
+            "epochs": 5,
+            "first_unix_ms": 1694113198000,
+            "last_unix_ms": 1694113202000,
+            "span_s": 4.0,
+            "epoch_spacing_ms": [
+              1000
+            ],
+            "timestamps_nondecreasing": true,
+            "finite_counts": {
+              "UnixTimeMillis": 5,
+              "LatitudeDegrees": 5,
+              "LongitudeDegrees": 5,
+              "AltitudeMeters": 5,
+              "AccuracyMeters": 5,
+              "VerticalAccuracyMeters": 0,
+              "elapsedRealtimeNanos": 0
+            }
+          },
+          "matching_epoch_timestamps": 5,
+          "logger_message_counts": {
+            "Raw": 180,
+            "Mag": 1
+          },
+          "imu_files": [],
+          "logger_accel_rows": 0,
+          "logger_gyro_rows": 0,
+          "imu_candidate_present": false,
+          "imu_stream_validated": false,
+          "sample_supports_fusion_test": false,
+          "limits": "Public unit-test fixture only. Finite fields and matching timestamps do not establish signal validity, synchronization, reference accuracy or full-drive coverage. No truth-based selection, fitting or scoring."
+        },
+        "sources": [
+          {
+            "kind": "sample",
+            "repository": "Stanford-NavLab/gnss_lib_py",
+            "revision": "3a5c43cdf9121b68414ec87cd3666b761f0faf8d",
+            "upstream_path": "data/unit_test/google_decimeter_2023/2023-09-07-18-59-us-ca/pixel7pro/device_gnss.csv",
+            "url": "https://raw.githubusercontent.com/Stanford-NavLab/gnss_lib_py/3a5c43cdf9121b68414ec87cd3666b761f0faf8d/data/unit_test/google_decimeter_2023/2023-09-07-18-59-us-ca/pixel7pro/device_gnss.csv",
+            "local_path": "sample/device_gnss.csv",
+            "bytes": 105559,
+            "sha256": "a675a1e99b8808e09e2360c77606641e8bec4282e250563eece309921904cfc5"
+          },
+          {
+            "kind": "sample",
+            "repository": "Stanford-NavLab/gnss_lib_py",
+            "revision": "3a5c43cdf9121b68414ec87cd3666b761f0faf8d",
+            "upstream_path": "data/unit_test/google_decimeter_2023/2023-09-07-18-59-us-ca/pixel7pro/gnss_log.txt",
+            "url": "https://raw.githubusercontent.com/Stanford-NavLab/gnss_lib_py/3a5c43cdf9121b68414ec87cd3666b761f0faf8d/data/unit_test/google_decimeter_2023/2023-09-07-18-59-us-ca/pixel7pro/gnss_log.txt",
+            "local_path": "sample/gnss_log.txt",
+            "bytes": 48229,
+            "sha256": "83b5986e12c9d4f44de9745c68f591d669a83d239575188982b5b22f0015b567"
+          },
+          {
+            "kind": "sample",
+            "repository": "Stanford-NavLab/gnss_lib_py",
+            "revision": "3a5c43cdf9121b68414ec87cd3666b761f0faf8d",
+            "upstream_path": "data/unit_test/google_decimeter_2023/2023-09-07-18-59-us-ca/pixel7pro/ground_truth.csv",
+            "url": "https://raw.githubusercontent.com/Stanford-NavLab/gnss_lib_py/3a5c43cdf9121b68414ec87cd3666b761f0faf8d/data/unit_test/google_decimeter_2023/2023-09-07-18-59-us-ca/pixel7pro/ground_truth.csv",
+            "local_path": "sample/ground_truth.csv",
+            "bytes": 665,
+            "sha256": "02c42837a8a8cfdabe6d14f5b638f4d5e1b55a739cd082db034a8a80310adb3c"
+          },
+          {
+            "kind": "reference",
+            "repository": "taroz/gsdc2023",
+            "revision": "29923f9f370f09ebc00f96d8cca375007a18e7d5",
+            "upstream_path": "README.md",
+            "url": "https://raw.githubusercontent.com/taroz/gsdc2023/29923f9f370f09ebc00f96d8cca375007a18e7d5/README.md",
+            "local_path": "reference/README.md",
+            "bytes": 5034,
+            "sha256": "8020c204ed3dd2cda975355c1d372945b6eb166a87976369fca6a6592aa7c5e9"
+          },
+          {
+            "kind": "reference",
+            "repository": "taroz/gsdc2023",
+            "revision": "29923f9f370f09ebc00f96d8cca375007a18e7d5",
+            "upstream_path": "run_fgo.m",
+            "url": "https://raw.githubusercontent.com/taroz/gsdc2023/29923f9f370f09ebc00f96d8cca375007a18e7d5/run_fgo.m",
+            "local_path": "reference/run_fgo.m",
+            "bytes": 2275,
+            "sha256": "02150849653b2e5c80609e971dbef41b010569de5dcc304782235b7fc96b9065"
+          },
+          {
+            "kind": "reference",
+            "repository": "taroz/gsdc2023",
+            "revision": "29923f9f370f09ebc00f96d8cca375007a18e7d5",
+            "upstream_path": "preprocessing.m",
+            "url": "https://raw.githubusercontent.com/taroz/gsdc2023/29923f9f370f09ebc00f96d8cca375007a18e7d5/preprocessing.m",
+            "local_path": "reference/preprocessing.m",
+            "bytes": 6995,
+            "sha256": "976629d187e7fab5868eb8e5676a4d40520eb23db1254f7320d3b4270d7dffcf"
+          },
+          {
+            "kind": "reference",
+            "repository": "taroz/gsdc2023",
+            "revision": "29923f9f370f09ebc00f96d8cca375007a18e7d5",
+            "upstream_path": "fgo_gnss.m",
+            "url": "https://raw.githubusercontent.com/taroz/gsdc2023/29923f9f370f09ebc00f96d8cca375007a18e7d5/fgo_gnss.m",
+            "local_path": "reference/fgo_gnss.m",
+            "bytes": 8327,
+            "sha256": "5368e4056f70f448b728792c5e4c124b7f2afc1e00653492b807083bd3ccf0c3"
+          },
+          {
+            "kind": "reference",
+            "repository": "taroz/gsdc2023",
+            "revision": "29923f9f370f09ebc00f96d8cca375007a18e7d5",
+            "upstream_path": "fgo_gnss_imu.m",
+            "url": "https://raw.githubusercontent.com/taroz/gsdc2023/29923f9f370f09ebc00f96d8cca375007a18e7d5/fgo_gnss_imu.m",
+            "local_path": "reference/fgo_gnss_imu.m",
+            "bytes": 13605,
+            "sha256": "c70090ccb8b27fc8ac7fd2929e2f995a14cfe7f089bb1fef067370e22051c3e3"
+          },
+          {
+            "kind": "reference",
+            "repository": "taroz/gsdc2023",
+            "revision": "29923f9f370f09ebc00f96d8cca375007a18e7d5",
+            "upstream_path": "parameters.m",
+            "url": "https://raw.githubusercontent.com/taroz/gsdc2023/29923f9f370f09ebc00f96d8cca375007a18e7d5/parameters.m",
+            "local_path": "reference/parameters.m",
+            "bytes": 5796,
+            "sha256": "518925e9c75c7a14fceb5cd99432fe883311e0d64c72b94396744ac765120f52"
+          },
+          {
+            "kind": "reference",
+            "repository": "taroz/gsdc2023",
+            "revision": "29923f9f370f09ebc00f96d8cca375007a18e7d5",
+            "upstream_path": "functions/imuprocessing.m",
+            "url": "https://raw.githubusercontent.com/taroz/gsdc2023/29923f9f370f09ebc00f96d8cca375007a18e7d5/functions/imuprocessing.m",
+            "local_path": "reference/functions/imuprocessing.m",
+            "bytes": 2910,
+            "sha256": "d942df6fe046841d69f6a30290e7878679359f5015b13c805c86e8aa5c91f7ae"
+          },
+          {
+            "kind": "reference",
+            "repository": "taroz/gsdc2023",
+            "revision": "29923f9f370f09ebc00f96d8cca375007a18e7d5",
+            "upstream_path": "functions/deviceimu2imu.m",
+            "url": "https://raw.githubusercontent.com/taroz/gsdc2023/29923f9f370f09ebc00f96d8cca375007a18e7d5/functions/deviceimu2imu.m",
+            "local_path": "reference/functions/deviceimu2imu.m",
+            "bytes": 1363,
+            "sha256": "9aff2984b0aa1709bbb1b397b48216ab46c213a1e3cbcfa99c0546a48a6df632"
+          },
+          {
+            "kind": "reference",
+            "repository": "taroz/gsdc2023",
+            "revision": "29923f9f370f09ebc00f96d8cca375007a18e7d5",
+            "upstream_path": "functions/add_position_offset.m",
+            "url": "https://raw.githubusercontent.com/taroz/gsdc2023/29923f9f370f09ebc00f96d8cca375007a18e7d5/functions/add_position_offset.m",
+            "local_path": "reference/functions/add_position_offset.m",
+            "bytes": 1011,
+            "sha256": "2308b612b6aab9816ddcf3c1efef621b8ebe15a1bdae5d167df2783e6c831797"
+          },
+          {
+            "kind": "reference",
+            "repository": "taroz/gsdc2023",
+            "revision": "29923f9f370f09ebc00f96d8cca375007a18e7d5",
+            "upstream_path": "functions/gnsslog2obs.m",
+            "url": "https://raw.githubusercontent.com/taroz/gsdc2023/29923f9f370f09ebc00f96d8cca375007a18e7d5/functions/gnsslog2obs.m",
+            "local_path": "reference/functions/gnsslog2obs.m",
+            "bytes": 10720,
+            "sha256": "665ce43d1fc3c5a9c3b3a6fd76f81539126e3ab897fbba484ab0ccd18964acff"
+          }
+        ],
+        "manifest_sha256": "317508fadd6eb891f2c82c7ce946bb6a082539b36213989ec26c70fb21ed8f6f",
+        "environment": {
+          "python": "3.12.2",
+          "matlab_on_path": null
+        },
+        "gnss_conversion_implemented": false,
+        "full_drive_available": false,
+        "published_estimator_executed": false,
+        "runtime_dataset_changed": false,
+        "accepted_real_baseline": false,
+        "recommendation": "Retain UrbanNav for current baseline. GSDC remains a later smartphone/cross-device candidate; this sample does not demonstrate a lower-cost migration or an easier fused baseline."
+      },
+      "review_sha256": "2c4bdcb46f105ac9a094f21395d5f1be080ac782ffe34d4e3deba370a4f7503e",
+      "validation": [
+        {
+          "command": [
+            "uv",
+            "run",
+            "python",
+            "experiments/dataset_feasibility/audit.py",
+            "--inputs",
+            "results/dataset_feasibility/inputs",
+            "--output",
+            "results/dataset_feasibility/final"
+          ],
+          "exit_code": 0,
+          "log": "results/dataset_feasibility/validation/check-01.log",
+          "sha256": "54491db7f6817737f792e8b91a950892bc14837b1a81ced459b971448da8b1e8"
+        },
+        {
+          "command": [
+            "uv",
+            "run",
+            "pytest",
+            "-q"
+          ],
+          "exit_code": 0,
+          "log": "results/dataset_feasibility/validation/check-02.log",
+          "sha256": "c60988e60d1af2936807264fe82f89ddcef235816c40bbff2277e22e46ca8a42"
+        },
+        {
+          "command": [
+            "uv",
+            "run",
+            "ruff",
+            "check",
+            "."
+          ],
+          "exit_code": 0,
+          "log": "results/dataset_feasibility/validation/check-03.log",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+        }
+      ],
+      "download_command": [
+        "uv",
+        "run",
+        "python",
+        "experiments/dataset_feasibility/fetch.py",
+        "--output",
+        "results/dataset_feasibility/inputs"
+      ],
+      "script_sha256": {
+        "experiments/dataset_feasibility/fetch.py": "4c6b61760be6b402302ffc16196ca2b591bfb40d513aae27d13a5ad48d6fc02b",
+        "experiments/dataset_feasibility/audit.py": "94ccf73b390aa6defd23eb2cccc4594ff92822badc8e2eed8002253adcad0427"
+      },
+      "artifact_sha256": {
+        "assessment/review.json": "404c2b4af57d64f9c130844a5b9150ac963903619a116f0b309e476ca517af39",
+        "audit.log": "54491db7f6817737f792e8b91a950892bc14837b1a81ced459b971448da8b1e8",
+        "fetch.log": "51e0c0247435943003ca95781bb03b4d0d4ff14d3c3bdd9ab26e6ea481e1710d",
+        "final/review.json": "2c4bdcb46f105ac9a094f21395d5f1be080ac782ffe34d4e3deba370a4f7503e",
+        "inputs/manifest.json": "317508fadd6eb891f2c82c7ce946bb6a082539b36213989ec26c70fb21ed8f6f",
+        "inputs/reference/README.md": "8020c204ed3dd2cda975355c1d372945b6eb166a87976369fca6a6592aa7c5e9",
+        "inputs/reference/fgo_gnss.m": "5368e4056f70f448b728792c5e4c124b7f2afc1e00653492b807083bd3ccf0c3",
+        "inputs/reference/fgo_gnss_imu.m": "c70090ccb8b27fc8ac7fd2929e2f995a14cfe7f089bb1fef067370e22051c3e3",
+        "inputs/reference/functions/add_position_offset.m": "2308b612b6aab9816ddcf3c1efef621b8ebe15a1bdae5d167df2783e6c831797",
+        "inputs/reference/functions/deviceimu2imu.m": "9aff2984b0aa1709bbb1b397b48216ab46c213a1e3cbcfa99c0546a48a6df632",
+        "inputs/reference/functions/gnsslog2obs.m": "665ce43d1fc3c5a9c3b3a6fd76f81539126e3ab897fbba484ab0ccd18964acff",
+        "inputs/reference/functions/imuprocessing.m": "d942df6fe046841d69f6a30290e7878679359f5015b13c805c86e8aa5c91f7ae",
+        "inputs/reference/parameters.m": "518925e9c75c7a14fceb5cd99432fe883311e0d64c72b94396744ac765120f52",
+        "inputs/reference/preprocessing.m": "976629d187e7fab5868eb8e5676a4d40520eb23db1254f7320d3b4270d7dffcf",
+        "inputs/reference/run_fgo.m": "02150849653b2e5c80609e971dbef41b010569de5dcc304782235b7fc96b9065",
+        "inputs/sample/device_gnss.csv": "a675a1e99b8808e09e2360c77606641e8bec4282e250563eece309921904cfc5",
+        "inputs/sample/gnss_log.txt": "83b5986e12c9d4f44de9745c68f591d669a83d239575188982b5b22f0015b567",
+        "inputs/sample/ground_truth.csv": "02c42837a8a8cfdabe6d14f5b638f4d5e1b55a739cd082db034a8a80310adb3c",
+        "validation/check-01.log": "54491db7f6817737f792e8b91a950892bc14837b1a81ced459b971448da8b1e8",
+        "validation/check-02.log": "c60988e60d1af2936807264fe82f89ddcef235816c40bbff2277e22e46ca8a42",
+        "validation/check-03.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "validation/commands.json": "be0ad955e07ce1d1430a01b5d1011d5d09b749e2e05d4fe89beaaabb885d4fb1"
+      },
+      "interpretation": "A bounded GSDC feasibility assessment downloaded 13 pinned public sample/reference files (212,489 bytes), with no full training-drive or multi-gigabyte archive download. The Stanford Pixel 7 Pro unit-test fixture contains five GNSS/reference epochs over four seconds, 180 observations, 169 finite positive pseudoranges, and no accelerometer/gyro samples or device_imu.csv. Reference horizontal accuracy fields are populated while vertical accuracy and elapsed realtime are empty. This is schema evidence only, not a full-drive or fused-baseline test. Inspected Suzuki processing requires staged initialization, Android/device clock handling, synchronization/mounting assumptions, base-assisted corrections and other factors/offsets; it is not a direct replacement for our standalone graph. MATLAB was not on PATH and the published estimator was not run. Recommendation is to retain UrbanNav and borrow staged GNSS position/velocity initialization; GSDC remains a later cross-device candidate. No runtime dataset/configuration, frozen window, original output or scientific acceptance changed. Final audit, 172 tests and Ruff pass; all downloads, manifests and command/log outputs are retained locally.",
+      "accepted_real_baseline": false
     }
   },
   "original_documents": {
