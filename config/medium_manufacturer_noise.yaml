@@ -1,0 +1,59 @@
+# Separate manufacturer-nominal white-noise hypothesis; original protocol unchanged.
+# Runnable engineering diagnostic. None of these assumptions are calibrated estimates.
+mode: diagnostic
+receiver: ublox.f9p.splitter
+segment:
+  gps_week: 2158
+  start_sow: 95594.006
+  end_sow: 95603.006
+  expected_epochs: 10
+  purpose: "Fixed discovery interval: original GNSS indices 1..10; not held-out evaluation"
+initialization:
+  attitude: xsens_ahrs_seed_only
+  velocity_span_s: 5.0
+  bias_accel_gyro: [0, 0, 0, 0, 0, 0]
+  attitude_source: "Interpolated Xsens AHRS, assumed body-to-ENU; not independent truth or an attitude factor"
+  velocity_source: "Offline GNSS position difference over the first 5 seconds; correlated with GNSS factors"
+  bias_source: "Explicit zero-bias diagnostic hypothesis; not a calibrated sensor bias"
+settings:
+  gravity_mps2: 9.81
+  accel_density: 0.000588399
+  gyro_density: 0.0005235987755982988
+  integration_covariance: 0.00000001
+  bias_walk_density: [0.01, 0.01, 0.01, 0.001, 0.001, 0.001]
+  pose_prior_sigmas: [0.2, 0.2, 0.2, 30, 30, 30]
+  velocity_prior_sigmas: [10, 10, 10]
+  bias_prior_sigmas: [0.2, 0.2, 0.2, 0.02, 0.02, 0.02]
+  code_variance_m2: 100.0
+  max_imu_dt_s: 0.02
+  max_iterations: 30
+reference:
+  max_interpolation_gap_s: 1.1
+  policy: "Compare estimated antenna to raw exported truth point; physical point mismatch unresolved. Retain all Q categories; no NEES/coverage claims."
+assumptions:
+  noise: "Manufacturer nominal WHITE-noise sensitivity: 2020 Xsens MTi 10-series brochure, 60 micro-g/sqrt(Hz) and 0.03 deg/s/sqrt(Hz), g=9.80665. Nominal ASD treated as continuous density for this hypothesis; spectral convention, filtering and device identity unverified. Bias walk remains the original engineering hypothesis; NOT derived from bias stability or UrbanNav coefficients"
+  frame: "Fixed local ENU/gravity for this short diagnostic; physical mounting and device latency unverified"
+  covariance: "Local Gaussian IMU-position marginals; GNSS-derived seed priors are correlated with factors; not calibrated uncertainty"
+cases:
+  base:
+    lever_imu_to_antenna_body_m: [0, 0, 0]
+    lever_source: "Zero-offset diagnostic placeholder; no physical antenna assignment claimed"
+    noise_density_scale: 1.0
+  lever_plus:
+    lever_imu_to_antenna_body_m: [0, 0.86, -0.31]
+    lever_source: "Unverified published-vector interpretation; sensitivity only, not assigned to splitter"
+    noise_density_scale: 1.0
+  lever_minus:
+    lever_imu_to_antenna_body_m: [0, -0.86, 0.31]
+    lever_source: "Opposite-sign sensitivity only; not a calibrated transform"
+    noise_density_scale: 1.0
+  noise_high:
+    lever_imu_to_antenna_body_m: [0, 0, 0]
+    lever_source: "Same unverified zero-offset diagnostic placeholder"
+    noise_density_scale: 2.0
+
+expected_input_sha256:
+  observations: 919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f
+  navigation: 5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915
+  imu: 5c329bcafd781e9d00aca41b42d7e5822a8861f3b9d439666ea005f8613e802d
+  truth: 9d48bb497878aafbd17290789560394c72ecafec20c9e0eaff448418695d92bf

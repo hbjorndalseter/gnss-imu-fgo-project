@@ -128,3 +128,22 @@ def test_larger_code_noise_increases_marginal_uncertainty():
     precise, loose = SCENARIO["scenario"](), SCENARIO["scenario"](sigma_scale=2.0)
     trace = lambda r: np.trace(r["epochs"][-1]["imu_position_covariance_enu_m2"])
     assert trace(loose) > trace(precise)
+
+
+def test_marginal_failure_is_not_reported_as_optimizer_failure_or_success(monkeypatch):
+    def indeterminate(*args):
+        raise RuntimeError("Indeterminate linear system")
+
+    monkeypatch.setattr(gtsam, "Marginals", indeterminate)
+    with pytest.raises(RuntimeError, match="Marginal construction failed after optimization"):
+        SCENARIO["scenario"]()
+
+
+def test_marginal_extraction_failure_retains_stage_and_epoch(monkeypatch):
+    class BrokenMarginals:
+        def marginalCovariance(self, key):
+            raise RuntimeError("Indeterminate linear system")
+
+    monkeypatch.setattr(gtsam, "Marginals", lambda *args: BrokenMarginals())
+    with pytest.raises(RuntimeError, match="covariance extraction failed at epoch 0"):
+        SCENARIO["scenario"]()

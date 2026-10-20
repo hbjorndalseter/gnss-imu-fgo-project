@@ -275,11 +275,23 @@ def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenanc
     values = optimizer.optimize()
     if not np.isfinite(graph.error(values)):
         raise ValueError("Nonfinite optimized graph cost")
-    marginal = gtsam.Marginals(graph, values)
+    try:
+        marginal = gtsam.Marginals(graph, values)
+    except RuntimeError as error:
+        raise RuntimeError(
+            f"Marginal construction failed after optimization: "
+            f"iterations={optimizer.iterations()}, final_cost={graph.error(values)}; {error}"
+        ) from error
     output = []
     for i, epoch in enumerate(epochs):
         pose = values.atPose3(keys["x"][i])
-        covariance = marginal.marginalCovariance(keys["x"][i])
+        try:
+            covariance = marginal.marginalCovariance(keys["x"][i])
+        except RuntimeError as error:
+            raise RuntimeError(
+                f"Marginal covariance extraction failed at epoch {i} after optimization: "
+                f"iterations={optimizer.iterations()}, final_cost={graph.error(values)}; {error}"
+            ) from error
         rotation = pose.rotation().matrix()
         position_covariance = rotation @ covariance[3:, 3:] @ rotation.T
         if (

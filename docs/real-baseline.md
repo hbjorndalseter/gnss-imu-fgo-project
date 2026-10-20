@@ -80,3 +80,28 @@ Reference positions are linearly interpolated in ECEF only inside truth support 
 ## What remains scientifically open
 
 The runner/testing workflow is implemented. A validated real baseline still needs the signed antenna/truth mapping, documented noise interpretation, justified initial-state/reference uncertainty and suitability of the short local-frame model. [Calibration contract](calibration-contract.md) retains the author questions and sources. The current diagnostic is the way to inspect execution and failure behavior while those questions remain open; it does not open robust/adaptive weighting experiments or demonstrate a positioning gain.
+
+## Investigate saved results
+
+To inspect satellite residuals and the vertical discrepancy without changing or refitting a saved trajectory:
+
+```sh
+uv run python -m gnss_imu_fgo.evaluation.investigate \
+  --run results/medium_base --raw "$MEDIUM_RAW" --component "$COMPONENT" \
+  --output results/medium_investigation
+```
+
+The output `investigation.json` records input/artifact hashes, signed vertical discrepancies, ellipsoidal heights, an independent WGS84 forward-coordinate check, and satellite-level residuals/elevation/CN0. It evaluates the original correction model at reference positions and removes one equal-weight receiver clock per epoch. This is post-run evaluation, not a fit of geometry, noise or trajectory. The unresolved reference point remains a limitation. Fresh output directories are required; input/results/component/source folders are protected. Failures retain `failure.json`.
+
+A separate manufacturer-nominal white-noise hypothesis is available:
+
+```sh
+uv run python -m gnss_imu_fgo.baseline \
+  --config config/medium_manufacturer_noise.yaml \
+  --raw "$MEDIUM_RAW" --component "$COMPONENT" \
+  --output results/medium_manufacturer_noise --repeat 2
+```
+
+This changes only the white-noise densities and their explanatory provenance relative to the original configuration. Bias evolution, gravity, priors, geometry, interval and input hashes remain the original hypotheses. Nominal spectral density is treated as continuous density for sensitivity only; spectral conventions, device identity and effective filtering remain unverified. The 2020 brochure's bias stability is not converted to Brownian bias walk.
+
+**Known outcome:** the initial manufacturer-noise run failed during marginal covariance extraction after optimization with GTSAM's indeterminate-system error near `b2`. It provides no accepted trajectory/error comparison. Retain/count the failed summary; do not inflate noise or select a successful case by truth error. See [investigation findings](medium-investigation.md) for the measured results and next gate.
