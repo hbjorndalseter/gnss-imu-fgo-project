@@ -10,7 +10,7 @@ Read-only Medium diagnostics: 786 GNSS epochs, 753 numerical position/clock conv
 
 ## Current branch
 
-`hjalmar/docs-alignment`, based on main `5934df6`, with the user’s cleanup commit `1cdae7f` integrated: documentation consolidation and reproducible testing handoff authorized by the user. Committed on this branch for push; the user will create the PR. Source, tests, dependencies and raw inputs are unchanged. Verification: locked offline sync, all 53 tests, Ruff and both documented synthetic commands pass; all relative file/heading links and archived summary/hash checks pass. This documentation update does not create new real-data scientific acceptance. Optional real-data/C-reference commands were not rerun during this alignment.
+`hjalmar/docs-alignment`, based on main `5934df6`, with the user’s cleanup commit `1cdae7f` integrated: documentation consolidation and reproducible testing handoff authorized by the user. Documentation alignment is committed and pushed on this branch; the user will create the PR. Source, tests, dependencies and raw inputs are unchanged. Verification: locked offline sync, all 53 tests, Ruff and both documented synthetic commands pass; all relative file/heading links and archived summary/hash checks pass. This documentation update does not create new real-data scientific acceptance. Optional real-data/C-reference commands were not rerun during this alignment.
 
 ## Remaining gates
 
