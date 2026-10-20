@@ -1,10 +1,10 @@
 # Current execution state
 
-Updated: 13 October 2026. Maintained at meaningful checkpoints under [AGENTS.md](../AGENTS.md). This file is the authoritative execution state; [overview](project-overview.md) owns research scope and the [sprint](sprints/01-baseline-readiness.md) owns acceptance criteria.
+Updated: 20 October 2026. Maintained at meaningful checkpoints under [AGENTS.md](../AGENTS.md). This file is the authoritative execution state; [overview](project-overview.md) owns research scope and the [sprint](sprints/01-baseline-readiness.md) owns acceptance criteria.
 
 ## Current milestone
 
-[Sprint 01: baseline readiness](sprints/01-baseline-readiness.md). Two-segment GNSS model/solution discrepancy resolved; production adapter and real sensor calibration remain before a real tightly coupled baseline. No tightly coupled baseline or weighting experiment is accepted as complete.
+[Sprint 01: baseline readiness](sprints/01-baseline-readiness.md). Two-segment GNSS model/solution discrepancy resolved; provider and antenna position/clock initializer now implemented and diagnostically checked; runtime fusion graph and real sensor calibration remain before a real tightly coupled baseline. No tightly coupled baseline or weighting experiment is accepted as complete.
 
 ## Accepted state and evidence
 
@@ -15,16 +15,16 @@ Updated: 13 October 2026. Maintained at meaningful checkpoints under [AGENTS.md]
 
 ## Active work / handoff
 
-- User merged [PR #7](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/7); fetched main `3d42078b6493f66d273993c20760de477bb20ec4`. The normalized GPS measurement boundary is implemented; full provider and fusion estimator remain incomplete.
-- User authorized parameter investigation and confirmed public data only. Branch `codex/parameter-findings`; pushed and open for review in [PR #8](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/8), findings commit `e7dcdcc0c49bbc91d914ed745390b118c4d65a2e` plus this handoff update. Consult PR for live state.
-- [Parameter findings](../notes/2026-10-13-parameter-findings.md) recover original-paper Allan methodology, likely noise-export behavior and manufacturer Q definitions. They expose IMU-model and lever-arm-precision source conflicts. No physical mapping or calibrated noise defaults adopted.
-- Updated [calibration contract](calibration-contract.md), prior resolution note and D14. Four specific author questions are ready; no external messages sent.
-- Checks: source revisions/hashes, historical tool comparison, PDF text/visual review, local file links and diff checks. Documentation only; no estimator/scientific tests rerun. Prior adapter validation remains at its recorded revision.
+- PR #8 merged on 13 October; current base main `d34f14a`. Prior references to #8 as open are superseded.
+- User authorized next provider/initialization and synthetic work on 20 October. Branch `codex/gnss-provider-initialization`; implementation and evidence pushed and open for review in [PR #9](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/9). This is proposed branch progress, not accepted main state.
+- [Provider evidence](../notes/2026-10-20-provider-initialization.md): explicit pinned external loader, GPS C1C provider, refreshed corrections and antenna position/clock initializer implemented. All 377 retained C rows match; full 786-epoch diagnostic yields 753 numerically converged and 33 insufficient-satellite epochs. These are not accuracy-accepted fixes.
+- 37 tests and Ruff pass, including synthetic recovery/failure, rollover, stationary preintegration and continuous-density/rate scaling. Existing two-node synthetic fusion also passes. No raw/dependency/calibration-default changes.
+- [Parameter findings](../notes/2026-10-13-parameter-findings.md) and [calibration contract](calibration-contract.md) still govern physical/noise/reference gates. Four author questions remain prepared; no external messages sent.
 
 ## Open questions and blockers
 
-Production ephemeris-provider wiring/initializer and full-drive failure coverage remain separate from the implemented measurement boundary. Antenna/receiver choice, SPAN reference point, noise definitions and truth quality/covariance still block a claimed calibrated real-fusion baseline. No source search or sensitivity proposal proves those facts. Calibration defaults remain absent.
+Runtime fusion graph assembly, velocity/attitude/bias initialization and bias-process validation remain incomplete. Provider/position-clock initialization now has diagnostic full-recording coverage, but numerical convergence does not establish navigation quality. Antenna/receiver choice, SPAN reference point, noise definitions and truth quality/covariance still block a claimed calibrated real-fusion baseline. Calibration defaults remain absent.
 
 ## Next executable task
 
-Seek the four dataset-specific clarifications in the parameter findings: signed antenna/truth-point mapping, IMU identity and calibration/export definitions, IE profile and reference uncertainty. Contact requires user authorization; draft questions are already prepared. Independently, implement provider wiring and initialization checks against the verified GPS correction/rejection contract, then synthetic preintegration/noise scaling checks with explicitly declared units. Missing provenance does not block these engineering checks. Real fusion acceptance still requires justified calibration/receiver policy and a frozen short segment; exploratory runs must be labelled and cannot open weighting experiments.
+Add synthetic bias evolution and nonstationary motion/initialization checks, then minimal runtime GNSS/IMU graph assembly using explicit units and supplied calibration. Resolve or justify/bound calibration/receiver/reference policy and freeze a versioned short segment before real-fusion acceptance. Author clarification can proceed with the existing four questions when sending is authorized. Exploratory real runs must be labelled and cannot open weighting experiments.

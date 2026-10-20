@@ -15,3 +15,7 @@ Reference variance reproduces the pinned C diagnostic convention. A positive `co
 ## Proven checks and limits
 
 [Adapter evidence](../notes/2026-10-13-adapter-progress.md) records comparison with 377 C measurement records in the two preselected Medium segments; correction/residual/variance agreement passed existing thresholds. Tests cover failure reasons, correction ownership/clock sign and variance separation. No receiver switch, real IMU fusion, production ephemeris decoder, velocity/clock initializer or covariance credibility is claimed. The full calibration contract remains unresolved.
+
+## Provider and initializer (20 October 2026)
+
+`gnss.load.load_gps` explicitly loads a clean pinned external component in a fresh process; `gnss.provider.GpsProvider` supplies GPS C1C records through checked broadcast primitives. It selects one ephemeris per observation and refreshes atmosphere/elevation at the requested antenna position. `estimation.initialize.initialize_position` takes a position-to-records callback and an approximate antenna ECEF seed, estimating position and clock metres with explicit numerical status and constant variance. It does not initialize velocity, attitude or IMU biases, or certify position quality. See [provider evidence](../notes/2026-10-20-provider-initialization.md) and [reproduction](../experiments/provider_validation/README.md). This supersedes the earlier statement that no provider or position/clock initializer exists; real fusion and calibration gates remain open.
