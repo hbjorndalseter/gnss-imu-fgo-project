@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. PRs #13–#28 are merged; main `dff60c9` includes the controlled fusion comparison. Repository-informed classical observation-quality baselines are on `codex/observation-quality-baselines`, committed locally; push/PR blocked by automatic approval review pending explicit user authorization. UrbanNav and original results remain unchanged; optional per-code variance maps/Huber loss preserve default runtime behavior.
+Updated 20 October 2026. PRs #13–#28 are merged; main `dff60c9` includes the controlled fusion comparison. Repository-informed classical observation-quality baselines are on `codex/observation-quality-baselines`, pushed with [PR #29](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/29) open for review; not merged. UrbanNav and original results remain unchanged; optional per-code variance maps/Huber loss preserve default runtime behavior.
 
 ## Implemented and checked
 
@@ -82,4 +82,4 @@ The completed six-policy comparison retains 36 attempts: 25 optimized, five iter
 
 **Next concrete task:** predeclare broader development coverage for the unchanged classical policies, with convergence/coverage and both axes reported, before further truth scoring. Resolve physical/reference/noise gates before scientific acceptance or adaptive weighting. This bounded baseline family is complete; do not extend threshold or seed-only searches to obtain favorable results.
 
-Delivery state: implementation/results are committed locally through `2c4b190`. The attempted push was rejected by automatic approval review because remote ownership/privacy and authorization to export dataset-derived evidence were not established. Nothing was pushed and no PR was created. User approval is requested for that export; all local work and validation are complete.
+Delivery state: user explicitly authorized pushing the branch and opening its PR after the initial automatic approval rejection. The branch is pushed and [PR #29](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/29) is open for user review/merge. All local work and validation are complete.
