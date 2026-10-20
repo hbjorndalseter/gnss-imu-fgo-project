@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. PRs #13–#28 are merged; main `dff60c9` includes the controlled fusion comparison. Repository-informed classical observation-quality baselines are on `codex/observation-quality-baselines`, pushed with [PR #29](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/29) open for review; not merged. UrbanNav and original results remain unchanged; optional per-code variance maps/Huber loss preserve default runtime behavior.
+Updated 20 October 2026. PRs #13–#29 are merged; main `dff60c9` includes the controlled fusion comparison. Repository-informed classical observation-quality baselines are on `codex/observation-quality-baselines`, merged in [PR #29](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/29). The paper comparison is on `codex/credibledfgo-comparison`. UrbanNav and original results remain unchanged; optional per-code variance maps/Huber loss preserve default runtime behavior.
 
 ## Implemented and checked
 
@@ -82,6 +82,6 @@ The completed six-policy comparison retains 36 attempts: 25 optimized, five iter
 
 **Next concrete task:** predeclare broader development coverage for the unchanged classical policies, with convergence/coverage and both axes reported, before further truth scoring. Resolve physical/reference/noise gates before scientific acceptance or adaptive weighting. This bounded baseline family is complete; do not extend threshold or seed-only searches to obtain favorable results.
 
-Delivery state: user explicitly authorized pushing the branch and opening its PR after the initial automatic approval rejection. The branch is pushed and [PR #29](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/29) is open for user review/merge. All local work and validation are complete.
+Delivery state: user explicitly authorized pushing the branch and opening its PR after the initial automatic approval rejection. The branch was pushed and [PR #29](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/29) has since been merged by the user. All local work and validation are complete.
 
 The user-supplied [CredibleDFGO paper comparison](observation-quality.md#credibledfgo-literature-comparison) is documented. Saved-output horizontal mean/median/P95 were calculated for all six policies without fitting or reserved scoring. The literature numbers are contextual: exact epochs, constellations, estimator, preprocessing and reference conventions are not matched.
