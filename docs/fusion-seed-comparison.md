@@ -98,3 +98,39 @@ warm arm's final cost agrees with the saved original to about 2e-9.
 Full fit/reference outputs, smoke evidence, commands and test logs are stored
 under `results/fusion_seed_comparison/`. Exact final provenance belongs in
 `records.fusion-seed-comparison` in [evidence](../notes/evidence.json).
+
+## Reviewed full result
+
+At source `6ba8300`, all 30 executable attempts optimized twice with identical
+repeat output. Six weak-window attempts remained bootstrap failures; coverage
+is 50/60 epochs per arm/scale. Warm-arm objective hashes agree within each
+window, with original factor counts and admissions preserved.
+
+| Arm / motion sigma m | Paired epochs | Horizontal RMSE m | Vertical RMSE m | Max archived trajectory difference m |
+| --- | ---: | ---: | ---: | ---: |
+| Archived fused reference | 50 | 25.703 | 73.374 | 0 |
+| warm_start_only / 0.1 | 50 | 25.703 | 73.374 | 0.001075 |
+| warm_start_only / 1.0 | 50 | 25.703 | 73.374 | 0.001056 |
+| warm_start_only / 10.0 | 50 | 25.703 | 73.374 | 0.001648 |
+| recenter_first_prior / 0.1 | 50 | 25.474 | 69.342 | 28.620363 |
+| recenter_first_prior / 1.0 | 50 | 25.491 | 69.377 | 28.589696 |
+| recenter_first_prior / 10.0 | 50 | 25.529 | 70.082 | 28.396944 |
+
+These pooled numbers use the same 50 matched epochs; failed-window coverage is
+reported separately. Warm-start replacement reproduces archived positions
+within 1.65 mm: better starting values do not meaningfully alter the solution
+under the original objective. Recentered prior means have an effect, but leave
+large absolute discrepancies. Some outcomes worsen: at motion sigma 1 m,
+0480 horizontal RMSE changes from 47.58 to 47.71 m. All three scales are retained;
+no winner or production initializer is selected.
+
+The initial optimizer state is therefore unlikely to be the main source of
+these errors. This closes the controlled seed comparison; further seed-only
+experiments have little support. Next assess GNSS observation quality and
+persistent satellite-dependent discrepancies using declared engineering
+baselines, preserving physical/reference and uncertainty limitations.
+
+All 191 tests, Ruff and both synthetic CLIs pass. Fit, separate reference,
+validation and smoke artifacts are stored locally with exact hashes in the
+linked evidence record. This remains an engineering diagnostic baseline, not
+calibrated accuracy or uncertainty acceptance.
