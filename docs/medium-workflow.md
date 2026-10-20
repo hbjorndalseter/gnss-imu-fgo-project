@@ -80,3 +80,8 @@ uv run python -m gnss_imu_fgo.workflow summarize \
 ```
 
 After the full local run, review `batch/review.md` and provide the location of `batch/review.json` plus `plan/overview.json`. These are enough for an initial cross-interval review; retain every detailed job directory, including failures.
+
+
+## Follow-up without rerunning graphs
+
+If the batch retains GNSS initialization failures or large position discrepancies, use the [saved GNSS/initialization audit](medium-gnss-audit.md). It reads the frozen development results and raw observations, compares correction residuals and displacement-based seeds after the run, and produces another compact review. It leaves the completed batch and reserved windows intact.

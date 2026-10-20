@@ -93,3 +93,6 @@ A complete real-data command is now available: see [real-baseline instructions](
 ## Local multi-interval workflow
 
 Use [the multi-interval guide](medium-workflow.md) for the complete local command and staged execution. Automated tests cover deterministic truth-independent selection, temporal reservation and disjointness, technical exclusions, weak reception retention, frozen configuration execution, failure continuation, provenance checks and compact reporting. The agent handoff uses only a limited `survey --limit 12` smoke check; the user runs the full survey/development batch. Incomplete surveys cannot select intervals. No broader real-data success or calibrated-baseline acceptance is inferred from the unit suite.
+
+
+The [post-run GNSS/initialization audit](medium-gnss-audit.md) is tested for clock-only residual centering with fewer than four codes, geometric rank loss, carrier/LLI/gap handling, same-interval seed checks, failed-window retention, saved-residual replay mismatch, frozen-provenance/model guards and incomplete smoke reporting. Its real smoke check is limited to two epochs in one selected development window; no fusion or full audit is run by the agent.
