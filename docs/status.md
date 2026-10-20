@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. PRs #13–#24 are merged; main `a601398` includes the reviewed user selection result. The research-inspired C/Python reference comparison and analytic motion checks are on `codex/research-reference-check`, pending a focused PR. The user explicitly authorized complete agent-run testing for this task, with all outputs stored.
+Updated 20 October 2026. PRs #13–#24 are merged; main `a601398` includes the reviewed user selection result. The research-inspired C/Python reference comparison and analytic motion checks are committed and pushed on `codex/research-reference-check` in [PR #25](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/25), pending user merge. The user explicitly authorized complete agent-run testing for this task, with all outputs stored.
 
 ## Implemented and checked
 
