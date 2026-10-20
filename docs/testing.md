@@ -12,7 +12,7 @@ uv run python experiments/prepared_fusion/run.py --output results/prepared_fusio
 uv run python experiments/synthetic_fusion/run.py --output results/synthetic_fusion/report.json
 ```
 
-Expected: 53 tests pass; Ruff passes; prepared run prints `optimized`, position error below 0.001 m, the explicitly recorded inertial outage fallback and `repeat_identical: true`. The graph-only experiment checks complete-code, outage and increased-code-noise cases and repeats the outage result excluding wall time. Results are JSON under ignored `results/`; rerunning replaces the named outputs, so choose another `--output` to retain an earlier report.
+Expected: 59 tests pass; Ruff passes; prepared run prints `optimized`, position error below 0.001 m, the explicitly recorded inertial outage fallback and `repeat_identical: true`. The graph-only experiment checks complete-code, outage and increased-code-noise cases and repeats the outage result excluding wall time. Results are JSON under ignored `results/`; rerunning replaces the named outputs, so choose another `--output` to retain an earlier report.
 
 These are ideal synthetic scenarios with known initial attitude/velocity/bias. They validate engineering mechanics and finite local marginals, not real accuracy, initialization observability or calibrated uncertainty. No actual sensor trajectory is loaded by these two commands. Tests import `src/gnss_imu_fgo` and exercise the active package, plus retained historical regression harnesses.
 
@@ -77,9 +77,9 @@ The disposable C builder in feasibility handles the documented macOS POSIX/link 
 
 `uv run python -m gnss_imu_fgo.audit` remains an optional input-inventory command. Its default config expects raw files under the repository's `data/` layout; use `--config` with a local YAML based on `config/medium_baseline.yaml` and absolute input paths if using external raw storage. Put machine-specific configuration under ignored `results/`, retain required fields and outputs, and do not commit it. It checks coverage rather than producing a position solution.
 
-## Before real fusion
+## Run the real diagnostic
 
-There is no ready calibrated Medium fused-run command/config yet. The runtime APIs exist, but the [calibration contract](calibration-contract.md) and [baseline gate](sprints/01-baseline-readiness.md) still require justified initial attitude/velocity/bias, signed antenna/reference mapping, dimensional noise/bias models, reference-quality policy and an exact frozen segment. The preparation API requires provenance for supplied values; it does not estimate or validate their real-world quality. Do not paste published noise/lever coefficients into a config to bypass those gates.
+A complete real-data command is now available: see [real-baseline instructions](real-baseline.md) for preflight, a repeated frozen-segment run, sensitivity cases and outputs. It requires the actual Medium raw files and pinned component. The command always labels the result diagnostic: calibration/reference assumptions remain unresolved, so numerical completion does not accept the scientific baseline.
 
 ## If a command fails
 

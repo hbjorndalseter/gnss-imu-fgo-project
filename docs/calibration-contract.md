@@ -10,7 +10,7 @@
 | IMU | Xsens (Medium README: MTi-10; paper: MTi-30 — identity unresolved); `/imu` CSV message-header timestamps; text fields gyro rad/s and accel m/s²; quaternion x/y/z/w | Original/text values agree; raw gyro/accel are primary fusion inputs |
 | UTC conversion | UTC epoch seconds = GPS epoch offset + week*604800 + SOW −18 s for this May 2021 recording | Verified paired timestamps; not a universal leap-second constant |
 | Full overlap | GPS SOW 95593.548635–96378.006; 785 GNSS epochs inside overlap | First GNSS epoch precedes IMU; do not extrapolate/preintegrate before IMU begins |
-| Matching | Integrate actual IMU intervals and interpolate reference at GNSS epochs; retain original timestamps | Exact left-held IMU slicing is implemented; fused truth interpolation/evaluation remains pending |
+| Matching | Integrate actual IMU intervals and interpolate reference at GNSS epochs; retain original timestamps | Exact left-held IMU slicing is implemented; bounded ECEF truth interpolation and qualified diagnostic evaluation are implemented |
 | Navigation | Correct 2021-05-17 merged broadcast file, all 4554 observed GPS codes have healthy ephemerides within 7200 s in audit | Coverage verified; runtime must still reject missing/stale/unhealthy messages and own correction rules |
 
 Use sensor header time, not CSV receive time. Median receive delay is 0.304 ms and max 7.158 ms; these are logging delay diagnostics, not IMU hardware latency. Do not infer synchronization accuracy from nearest-sample spacing. Averaged gyro/reference heading-rate agreement supports consistency, but no fitted time shift is applied.
