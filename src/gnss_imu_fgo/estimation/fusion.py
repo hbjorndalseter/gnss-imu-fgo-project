@@ -68,6 +68,19 @@ class Seed:
 
 
 @dataclass(frozen=True)
+class GraphControls:
+    """Explicit opt-in controls for separating starting values from the objective.
+
+    Default callers still centre priors/admission/preintegration on their seeds.
+    Experiments may pin these independently; no observations are added/dropped.
+    """
+
+    prior_seed: Seed
+    admitted_satellites: tuple[tuple[str, ...], ...]
+    integration_biases: tuple[gtsam.imuBias.ConstantBias, ...]
+
+
+@dataclass(frozen=True)
 class Settings:
     gravity_mps2: float
     accel_density: float  # (m/s^2)/sqrt(Hz)
@@ -172,7 +185,7 @@ def code_factor(epoch, satellite, pose_key, clock_key, frame, variance):
     )
 
 
-def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenance):
+def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenance, controls=None):
     """Optimize supplied states. No truth access, automatic attitude or tuning.
 
     Independent epoch clocks have no drift/evolution factor. At code-free epochs
@@ -184,6 +197,18 @@ def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenanc
     n = len(epochs)
     if n < 2 or len(seeds) != n or len(imu_intervals) != n - 1:
         raise ValueError("Need at least two epochs, seeds and one IMU interval per edge")
+    prior_seed = seeds[0] if controls is None else controls.prior_seed
+    if controls is not None:
+        if len(controls.admitted_satellites) != n or len(controls.integration_biases) != n - 1:
+            raise ValueError("Graph control coverage does not match epochs")
+        if any(len(set(sats)) != len(sats) for sats in controls.admitted_satellites):
+            raise ValueError("Duplicate satellite in frozen graph controls")
+        vector(prior_seed.velocity_enu_mps, 3, "prior velocity")
+        vector(prior_seed.bias.vector(), 6, "prior bias")
+        if not np.isfinite(prior_seed.pose.matrix()).all():
+            raise ValueError("Nonfinite fixed prior pose")
+        for bias in controls.integration_biases:
+            vector(bias.vector(), 6, "integration bias")
     times = np.array([e.gps_s for e in epochs])
     if not np.all(np.isfinite(times)) or np.any(np.diff(times) <= 0):
         raise ValueError("Epoch GPS times must be finite and strictly increasing")
@@ -199,6 +224,7 @@ def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenanc
         initial.insert(keys["v"][i], np.asarray(seed.velocity_enu_mps))
         initial.insert(keys["b"][i], seed.bias)
         usable, failures, seen = [], {}, set()
+        requested = None if controls is None else set(controls.admitted_satellites[i])
         for record in epoch.records_at(frame.antenna(seed.pose)):
             if record.satellite in seen:
                 raise ValueError("Duplicate satellite in graph epoch")
@@ -211,6 +237,10 @@ def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenanc
                 seed.clock_m,
                 constant_variance_m2=settings.code_variance_m2,
             )
+            if requested is not None and record.satellite not in requested:
+                continue
+            if requested is not None and not result.usable:
+                raise ValueError("Frozen graph admission became invalid: " + result.reason)
             if result.usable:
                 usable.append(record.satellite)
                 graph.add(
@@ -225,6 +255,8 @@ def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenanc
                 )
             else:
                 failures[result.reason] = failures.get(result.reason, 0) + 1
+        if requested is not None and set(usable) != requested:
+            raise ValueError("Frozen graph admission missing from observations")
         admitted.append(usable)
         rejected.append(failures)
         if usable:
@@ -232,27 +264,28 @@ def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenanc
     graph.add(
         gtsam.PriorFactorPose3(
             keys["x"][0],
-            seeds[0].pose,
+            prior_seed.pose,
             gtsam.noiseModel.Diagonal.Sigmas(np.asarray(settings.pose_prior_sigmas)),
         )
     )
     graph.add(
         gtsam.PriorFactorVector(
             keys["v"][0],
-            np.asarray(seeds[0].velocity_enu_mps),
+            np.asarray(prior_seed.velocity_enu_mps),
             gtsam.noiseModel.Diagonal.Sigmas(np.asarray(settings.velocity_prior_sigmas)),
         )
     )
     graph.add(
         gtsam.PriorFactorConstantBias(
             keys["b"][0],
-            seeds[0].bias,
+            prior_seed.bias,
             gtsam.noiseModel.Diagonal.Sigmas(np.asarray(settings.bias_prior_sigmas)),
         )
     )
     for i, samples in enumerate(imu_intervals):
         duration = times[i + 1] - times[i]
-        pim = preintegrate(samples, duration, seeds[i].bias, settings)
+        integration_bias = seeds[i].bias if controls is None else controls.integration_biases[i]
+        pim = preintegrate(samples, duration, integration_bias, settings)
         graph.add(
             gtsam.ImuFactor(
                 keys["x"][i], keys["v"][i], keys["x"][i + 1], keys["v"][i + 1], keys["b"][i], pim
@@ -325,7 +358,7 @@ def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenanc
                 "imu_position_covariance_enu_m2": position_covariance.tolist(),
             }
         )
-    return {
+    report = {
         "status": "optimized",
         "code_admission_schema": 1,
         "covariance_diagnostics": covariance_diagnostics,
@@ -337,3 +370,13 @@ def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenanc
         "seed_provenance": seed_provenance,
         "epochs": output,
     }
+
+    if controls is not None:
+        report["graph_controls"] = {
+            "prior_pose": prior_seed.pose.matrix().tolist(),
+            "prior_velocity_enu_mps": np.asarray(prior_seed.velocity_enu_mps).tolist(),
+            "prior_bias_accel_gyro": prior_seed.bias.vector().tolist(),
+            "admitted_satellites": [list(sats) for sats in controls.admitted_satellites],
+            "integration_biases": [bias.vector().tolist() for bias in controls.integration_biases],
+        }
+    return report
