@@ -30,7 +30,7 @@ All four manufacturer-noise cases complete with identical repeats; the vertical 
 
 The [multi-interval workflow](medium-workflow.md) supplies full-recording reception/motion survey, deterministic temporal/indicator selection, frozen short-graph batches and compact review outputs. Default selection is six non-overlapping development windows across three temporal bins, with later recording time reserved from fusion/truth scoring. Failed GNSS initialization remains a reception indicator; technical exclusions, unfilled categories and failed jobs are retained. Original physical settings remain frozen; no full-drive fusion or truth-based selection is introduced. Reservation is workflow-local, not proof of historical test independence.
 
-Validation: 85 tests, Ruff, and a limited 12-epoch real survey smoke check. **The full survey and batch have not been run by the agent.** The user requested script-first delivery and will perform the full local computation. Current branch `codex/medium-multi-interval-workflow` targets main via PR.
+Validation: 85 tests, Ruff, and a limited 12-epoch real survey smoke check. **The full survey and batch have not been run by the agent.** The user requested script-first delivery and will perform the full local computation. The workflow is committed and pushed on `codex/medium-multi-interval-workflow` in [PR #16](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/16), targeting main.
 
 ## Next task
 
