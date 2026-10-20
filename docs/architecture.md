@@ -1,23 +1,19 @@
-# Baseline capability requirements
+# Implementation map
 
-Implementation foundation is open under D03/D04/D06 in [decisions](decisions.md). The requirements below support the options assessment; language, library, solver and module layout are not final choices. Current progress lives in [status](status.md).
+`src/gnss_imu_fgo/` is the active package installed by `uv sync`. Experiments and tests import it; it is not an obsolete scaffold. Current implementation uses Python/GTSAM with an explicitly loaded, pinned external RTKLIB-py source checkout for GNSS primitives. This checkout is not vendored or installed into the dependency lock. Native `pntpos` is not used for runtime acceptance.
 
-## Existing assets for assessment
+| Stage | Implementation | Status / limitation |
+| --- | --- | --- |
+| Read inputs | `io/medium.py`, `io/rinex.py`, `time.py` | Xsens/truth, audit-only GeoRINEX and time conversions; production GNSS decoding is through the external loader |
+| Slice IMU | `io/imu.py` | Strict GPS timestamps, exact boundaries, left-held samples, source-gap checks, no extrapolation |
+| GNSS measurements | `gnss/load.py`, `provider.py`, `code_measurement.py` | GPS C1C/S1C, refreshed satellite/correction data, explicit validity and variance; [contract](gnss-adapter.md) |
+| Position/clock seed | `estimation/initialize.py` | Approximate antenna ECEF required; numerical convergence separate from quality |
+| Prepare state seeds | `estimation/prepare.py` | First GNSS fix plus supplied attitude/velocity/bias/provenance; later GNSS positions and inertial prediction |
+| Batch graph | `estimation/fusion.py` | Pose/velocity/bias, code and clock factors, IMU/bias evolution, residuals and IMU-position marginals; [contract](runtime-fusion.md) |
+| Audit/evaluate | `audit.py`, `evaluation/rtklib_reference.py` | Input coverage and historical GPS-only reference evaluation; fused scoring/plots not implemented |
 
-`io/medium.py` reads Xsens and truth text and converts DMS coordinates; `io/rinex.py` loads GPS C1C/S1C and indexes navigation record times. `time.py` makes GPS calendar and UTC distinctions explicit. `audit.py` checks input existence, cadence, overlap and broad navigation coverage. The navigation scan does not propagate satellite states or establish ephemeris validity. `evaluation/rtklib_reference.py` matches GPST XYZ solutions to truth within 0.5 s and computes position errors; it does not assess covariance credibility. `config/medium_baseline.yaml` is an input inventory, not a runnable estimator.
+Flow: timestamped IMU + GNSS callbacks → strict interval slicing → explicit seed preparation → short batch graph → trajectory/residuals/local covariance. `experiments/prepared_fusion/run.py` exercises this path on synthetic data. It uses known synthetic initial conditions; no calibrated real-input fusion command is provided.
 
-The [GPS C1C adapter](gnss-adapter.md) now implements normalized observation validation, explicit correction/residual/variance accounting and rejection reasons. The pinned provider and position/clock initializer are implemented; no ambiguous mounting values are applied.
+Current graph has constant code variance, independent clocks at observed epochs and no clock drift factor. Later robust/adaptive weighting must change the intended variance/loss component while preserving corrections, states, segments and comparison policy. Multi-GNSS, Doppler, TDCP, carrier phase, sliding windows and learned weighting are future scope, not implemented features.
 
-## Pipeline and implemented synthetic graph
-
-Target pipeline: raw inputs → explicit time/frame conversion → GPS satellite position/clock and corrections → per-satellite pseudorange factors + IMU preintegration/bias factors → short batch graph → trajectory, residuals and covariance → independent evaluation. Assess whether to reuse, adapt or replace existing components. Batch/window strategy depends on the chosen foundation and demonstrated runtime needs.
-
-Candidate state at GNSS epochs: position, velocity, attitude, accelerometer/gyro bias and receiver clock bias in metres. Clock drift is conditional on an explicit temporal or Doppler model. Specify prior and bias evolution models before coding. GPS L1 code first is a provisional simplification. Select observables with the foundation decision; multi-GNSS, Doppler, TDCP and carrier phase require explicit justification and validation.
-
-Specify WGS84 satellite/receiver positions, Earth rotation treatment, gravity, body/navigation frames, quaternion convention and GNSS antenna/IMU/truth reference points. A candidate pseudorange prediction is geometric antenna-to-satellite range + receiver clock bias − c·satellite clock offset + atmospheric/code corrections, with transmit-time and Earth-rotation conventions documented to prevent double correction.
-
-The weighting interface supplies a positive bounded variance in m² per observation, with feature provenance and a deterministic fallback for absent C/N0/history. Robust loss is a separate setting. Ground truth is evaluation input, not a reliability feature. Adaptive updates must document whether they use past information or offline smoothing and prevent evaluation leakage.
-
-Marginal position covariance must be transformed to the same evaluation frame/reference point as error. Record whether it comes from Gaussian linearization, a robust Hessian or adaptive weights; these are not automatically calibrated posteriors. Confirm gauge/prior constraints and numerical conditioning before interpreting uncertainty.
-
-[Runtime fusion contract](runtime-fusion.md) documents the implemented short batch graph, explicit inputs, models, outputs and synthetic-only validation. Timestamp slicing and real-data initialization/calibration are still required before real fusion.
+Older feasibility/discrepancy/calibration and adapter scripts remain reference/reproduction tools; tests and C-reference generation still use them. Their existence does not make them the runtime pipeline. [Evidence](../notes/evidence.md) separates historical checks from present acceptance.

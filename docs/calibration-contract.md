@@ -1,6 +1,6 @@
 # Medium sensor and reference contract
 
-**Status: draft with explicit open gates; not an executable calibrated fusion configuration.** [Current status](status.md) owns progress; [audit evidence](../notes/2026-10-13-calibration-readiness.md) and [numeric report](../notes/2026-10-13-calibration-summary.json) support the facts below. Do not use unresolved items as silent defaults.
+**Status: draft with explicit open gates; not an executable calibrated fusion configuration.** [Current status](status.md) owns progress; [audit evidence](../notes/evidence.md#data-and-navigation) and [numeric report](../notes/evidence.json) support the facts below. Do not use unresolved items as silent defaults.
 
 ## Inputs and timing
 
@@ -10,14 +10,14 @@
 | IMU | Xsens (Medium README: MTi-10; paper: MTi-30 — identity unresolved); `/imu` CSV message-header timestamps; text fields gyro rad/s and accel m/s²; quaternion x/y/z/w | Original/text values agree; raw gyro/accel are primary fusion inputs |
 | UTC conversion | UTC epoch seconds = GPS epoch offset + week*604800 + SOW −18 s for this May 2021 recording | Verified paired timestamps; not a universal leap-second constant |
 | Full overlap | GPS SOW 95593.548635–96378.006; 785 GNSS epochs inside overlap | First GNSS epoch precedes IMU; do not extrapolate/preintegrate before IMU begins |
-| Matching | Integrate actual IMU intervals and interpolate reference at GNSS epochs; retain original timestamps | Proposed runtime policy; audit measured cadence/overlap, not resampling implementation |
+| Matching | Integrate actual IMU intervals and interpolate reference at GNSS epochs; retain original timestamps | Exact left-held IMU slicing is implemented; fused truth interpolation/evaluation remains pending |
 | Navigation | Correct 2021-05-17 merged broadcast file, all 4554 observed GPS codes have healthy ephemerides within 7200 s in audit | Coverage verified; runtime must still reject missing/stale/unhealthy messages and own correction rules |
 
 Use sensor header time, not CSV receive time. Median receive delay is 0.304 ms and max 7.158 ms; these are logging delay diagnostics, not IMU hardware latency. Do not infer synchronization accuracy from nearest-sample spacing. Averaged gyro/reference heading-rate agreement supports consistency, but no fitted time shift is applied.
 
 ## Frame and position convention
 
-For our eventual graph, define `R_ENU_BODY` as mapping body vectors into ENU; body basis is right/forward/up (RFU). ENU is east/north/up. `p_ANT_ENU = p_IMU_ENU + R_ENU_BODY * lever_IMU_to_ANT_BODY` defines the lever arm unambiguously. Every reference-point correction must use this vector convention, regardless of ambiguous source variable names.
+The implemented graph defines `R_ENU_BODY` as mapping body vectors into ENU; body basis is right/forward/up (RFU). ENU is east/north/up. `p_ANT_ENU = p_IMU_ENU + R_ENU_BODY * lever_IMU_to_ANT_BODY` defines the lever arm unambiguously. Every reference-point correction must use this vector convention, regardless of ambiguous source variable names.
 
 The upstream truth converter uses `Rz(-heading) Rx(pitch) Ry(roll)` with degrees converted to radians. Heading zero points forward north; heading +90° points forward east. This is not the ordinary aerospace yaw/pitch/roll order. Tests check these physical cases. Source truth height field is `H-Ell`, supporting ellipsoidal height; do not substitute a generic web UI's MSL-height description. WGS84 is the existing working geodetic convention; exact reference realization and postprocessing output settings still need provenance for precision claims.
 
@@ -35,7 +35,7 @@ Pinned source values: `ANTENNA_T_IMU` identity rotation and translation `[0, 0.8
 
 ## Parameter recovery update
 
-[Targeted source findings](../notes/2026-10-13-parameter-findings.md) add the original paper and IE manual. The paper reports two-hour static Allan calibration, but does not close coefficient semantics. It names MTi-30 while the Medium README names MTi-10, and reports better-than-5-cm mechanical lever-arm precision versus the YAML’s approximately ±0.1 m. Preserve these conflicts; do not choose model-specific noise specifications or tighten uncertainty silently. Published host-arrival IMU timestamping also leaves device latency open.
+[Targeted source findings](../notes/evidence.md#calibration-findings) add the original paper and IE manual. The paper reports two-hour static Allan calibration, but does not close coefficient semantics. It names MTi-30 while the Medium README names MTi-10, and reports better-than-5-cm mechanical lever-arm precision versus the YAML’s approximately ±0.1 m. Preserve these conflicts; do not choose model-specific noise specifications or tighten uncertainty silently. Published host-arrival IMU timestamping also leaves device latency open.
 
 ## Noise and reference credibility
 
@@ -47,4 +47,15 @@ Raw reference `Q` values are 1–4. The IE 8.70 manual supplies a plausible inte
 
 ## Gate to real baseline
 
-Core files/time/coverage are ready for adapter work. A **validated** real fused baseline still requires: physical antenna/reference-point mapping; documented noise conversion or explicitly justified conservative assumptions with sensitivity checks; initialization and AHRS dependence policy; and reference-quality treatment. Source clarification or bounded calibration analysis may resolve these without additional datasets or dependencies. No full-rosbag download or author contact was performed or implied by this audit.
+Core file/time/coverage, provider, slicing and synthetic graph checks are implemented; this does not resolve physical calibration. A **validated** real fused baseline still requires: physical antenna/reference-point mapping; documented noise conversion or explicitly justified conservative assumptions with sensitivity checks; initialization and AHRS dependence policy; and reference-quality treatment. Source clarification or bounded calibration analysis may resolve these without additional datasets or dependencies. No full-rosbag download or author contact was performed or implied by this audit.
+
+## Four author questions — prepared, not sent
+
+For **UrbanNav-HK-Medium-Urban-1, 2021-05-17**:
+
+1. Which antenna/phase center feeds `ublox.f9p.obs` and `ublox.f9p.splitter.obs`? Provide signed Xsens-origin-to-each-antenna RFU vectors, identify which uses `[0,0.86,-0.31]` m, and clarify any antenna shared with truth GNSS.
+2. Is `UrbanNav_TST_GT_raw.txt` at SPAN's inertial center or a transferred export point? Provide the signed Xsens-to-exported-point vector, `body_T_SPAN` interpretation, IE version/profile/coordinate-transfer settings and datum/realization.
+3. Is the actual Xsens MTi-10 or MTi-30? Which calibration tool/revision/rate/Allan curves generated `xsens_imu_param.yaml`, and what units/model and definitions were intended for `_n` and `_w`?
+4. Does Q mean IE Quality Number? Supply per-epoch position/attitude standard deviations/covariance, confidence scaling, forward/reverse separation and processing report at the export point; if unavailable, state reference-uncertainty limitations.
+
+No message has been sent. If records remain unavailable, explicitly justify/bound diagnostic assumptions and freeze sensitivities before outcomes; do not fit lever/noise to held-out truth. Simple density-vs-sample-sigma cases remain hypotheses, and bias instability requires a separate model from Brownian evolution.

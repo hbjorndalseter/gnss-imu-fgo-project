@@ -1,0 +1,90 @@
+# Run the checks yourself
+
+Run commands from the repository root after checking out the documentation branch (or main after it is merged). Python 3.12 and `uv` are required. `uv sync --locked` installs the existing package/dependencies into `.venv`; it does not install the external GNSS component or download UrbanNav inputs.
+
+## First run: no dataset needed
+
+```sh
+uv sync --locked
+uv run pytest
+uv run ruff check .
+uv run python experiments/prepared_fusion/run.py --output results/prepared_fusion/synthetic.json
+uv run python experiments/synthetic_fusion/run.py --output results/synthetic_fusion/report.json
+```
+
+Expected: 53 tests pass; Ruff passes; prepared run prints `optimized`, position error below 0.001 m, the explicitly recorded inertial outage fallback and `repeat_identical: true`. The graph-only experiment checks complete-code, outage and increased-code-noise cases and repeats the outage result excluding wall time. Results are JSON under ignored `results/`; rerunning replaces the named outputs, so choose another `--output` to retain an earlier report.
+
+These are ideal synthetic scenarios with known initial attitude/velocity/bias. They validate engineering mechanics and finite local marginals, not real accuracy, initialization observability or calibrated uncertainty. No actual sensor trajectory is loaded by these two commands. Tests import `src/gnss_imu_fgo` and exercise the active package, plus retained historical regression harnesses.
+
+## Read-only Medium timestamp diagnostic
+
+You need the existing [manifest](../data/UrbanNav-HK-Medium-Urban-1.manifest.yaml) inputs and a separate clean RTKLIB-py source checkout. For a new component checkout:
+
+```sh
+git clone https://github.com/rtklibexplorer/RTKLIB-py.git /path/to/RTKLIB-py
+git -C /path/to/RTKLIB-py checkout 5d8968d85902b94e29e5b221e5f7ba35b22ca8a4
+```
+
+Replace `/path/to/...` and the following variables with real locations; do not use a moving branch or alter tracked component files. Its license/notices stay in that external checkout. No package installation or vendor copy is needed. Each loader command is a fresh Python process because upstream uses global flat imports.
+
+```sh
+COMPONENT=/absolute/path/to/RTKLIB-py
+MEDIUM_RAW=/absolute/path/to/HK-Medium-Urban-1/raw
+uv run python experiments/prepared_fusion/check_medium_slicing.py \
+  --component "$COMPONENT" \
+  --imu "$MEDIUM_RAW/imu/xsense_imu_medium_urban1_update.txt" \
+  --observations "$MEDIUM_RAW/gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs" \
+  --navigation "$MEDIUM_RAW/gnss/BRDM00DLR_S_20211370000_01D_MN.rnx" \
+  --max-gap-s .02 --output results/prepared_fusion/medium_slicing.json
+```
+
+For the recorded inputs, expected: 314194 IMU rows, 786 GNSS epochs, 784 valid edges, zero duration error, first edge explicitly rejected because it starts before IMU support. Maximum source gap about 0.010218 s under the declared 0.02 s **diagnostic** gap policy. Check input SHA-256 against the preparation record in [evidence JSON](../notes/evidence.json). A successful diagnostic includes that reported first-edge failure; it must not extrapolate to hide it. This checks coverage only and never runs real fusion or loads truth.
+
+## GPS provider/reference comparison
+
+Use the same component and raw-data variables. This command also requires `results/gnss_discrepancy/c-measurements.csv`; regenerate it through [the discrepancy runner](../experiments/gnss_discrepancy/README.md) if absent. That runner additionally needs pinned C RTKLIB `71db0ffa0d9735697c6adfd06fdf766d0e5ce807`, a C compiler and make; it builds in disposable output.
+
+```sh
+uv run python experiments/provider_validation/check.py \
+  --component "$COMPONENT" \
+  --observations "$MEDIUM_RAW/gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs" \
+  --navigation "$MEDIUM_RAW/gnss/BRDM00DLR_S_20211370000_01D_MN.rnx" \
+  --reference results/gnss_discrepancy/c-measurements.csv \
+  --output results/provider_validation/report.json
+```
+
+Expected for matching pinned inputs: 377 reference rows, max residual difference <0.1 m and variance difference <0.01 m², plus exact code agreement within 1e-5 m; 753 numerically converged / 33 insufficient-satellite epochs. These are related-model agreement and convergence counts, not accepted positioning fixes. [GPS contract](gnss-adapter.md) explains ownership and limitations.
+
+## Historical reference and diagnostics
+
+Retain [feasibility](../experiments/feasibility/README.md), [discrepancy](../experiments/gnss_discrepancy/README.md), [calibration audit](../experiments/calibration_readiness/README.md) and [adapter comparison](../experiments/adapter_validation/README.md) for specialized reproduction. They are not extra mandatory steps before running synthetic tests. Some old harnesses remain called by tests/reference generation; don't delete them merely because the runtime path supersedes their implementation.
+
+To reproduce the historical full-drive GPS-only evaluation after making pinned `rnx2rtkp` available, using the same `MEDIUM_RAW` variable:
+
+```sh
+mkdir -p results/medium_baseline
+rnx2rtkp -k config/medium_rtklib_gps_single.conf \
+  -o results/medium_baseline/rtklib_gps_single.pos \
+  "$MEDIUM_RAW/gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs" \
+  "$MEDIUM_RAW/gnss/BRDM00DLR_S_20211370000_01D_MN.rnx"
+uv run python -m gnss_imu_fgo.evaluation.rtklib_reference \
+  results/medium_baseline/rtklib_gps_single.pos \
+  --truth "$MEDIUM_RAW/ground_truth/UrbanNav_TST_GT_raw.txt" \
+  --output results/medium_baseline/rtklib_gps_single_summary.json
+```
+
+The disposable C builder in feasibility handles the documented macOS POSIX/link adaptation. This evaluator matches nearest GPST truth within 0.5 s and omits physical reference-point corrections; it is historical reference scoring, not fused-baseline validation. [Evidence](../notes/evidence.md#gnss-reference-and-discrepancy) retains measured outcomes.
+
+`uv run python -m gnss_imu_fgo.audit` remains an optional input-inventory command. Its default config expects raw files under the repository's `data/` layout; use `--config` with a local YAML based on `config/medium_baseline.yaml` and absolute input paths if using external raw storage. Put machine-specific configuration under ignored `results/`, retain required fields and outputs, and do not commit it. It checks coverage rather than producing a position solution.
+
+## Before real fusion
+
+There is no ready calibrated Medium fused-run command/config yet. The runtime APIs exist, but the [calibration contract](calibration-contract.md) and [baseline gate](sprints/01-baseline-readiness.md) still require justified initial attitude/velocity/bias, signed antenna/reference mapping, dimensional noise/bias models, reference-quality policy and an exact frozen segment. The preparation API requires provenance for supplied values; it does not estimate or validate their real-world quality. Do not paste published noise/lever coefficients into a config to bypass those gates.
+
+## If a command fails
+
+- Import failure: run `uv sync --locked` from this repo; do not run experiments with an unrelated system Python. Existing installations can use `.venv/bin/python` directly for the same interpreter.
+- Missing raw/reference file: check the manifest and command variables; a clone contains placeholders, not data/results. Regenerate C CSV via its runner.
+- Wrong/modified component revision or conflicting imports: use the pinned clean checkout and a fresh process; don't bypass loader checks.
+- IMU support/gap error: retain the failure and inspect the interval. Do not extrapolate, reorder timestamps or relax thresholds just to obtain a pass.
+- Solver/provider error or iteration-limit flag: keep the report/inputs; numerical completion alone does not establish navigation quality.

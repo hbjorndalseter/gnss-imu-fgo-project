@@ -1,25 +1,19 @@
-# Project overview
+# Research scope
 
-Status reconciled on 13 October 2026. Objective: study per-satellite GNSS measurement uncertainty in tightly coupled low-cost GNSS + MEMS IMU FGO, assessing both positioning accuracy and covariance credibility.
+Investigate how adaptive per-satellite GNSS measurement uncertainty affects tightly coupled low-cost GNSS/MEMS-IMU FGO in difficult urban conditions. Evaluate accuracy, availability, uncertainty consistency and computational cost. This is the project assignment, not a commitment to a later thesis method. Adaptive weighting alone is not an established novelty claim; ML is optional.
 
-## Execution and evidence
+Use UrbanNav HK-Medium-Urban-1 for development. Plan HK-Deep for held-out environmental evaluation after the baseline; Harsh is a later stress test with reference-quality caveats. Tunnel is optional. GSDC smartphone/cross-device and GICI external validation are later possibilities, not first-pipeline prerequisites. The splitter receiver's geodetic antenna must not be described as a demonstrated low-cost antenna setup.
 
-[Current status](status.md) owns accepted progress, active work and next action. Existing code and prior results do not constrain the implementation foundation; [Sprint 01](sprints/01-baseline-readiness.md) begins with an options assessment. [Evidence notes](../notes/README.md) retain data provenance and historical findings for selective reuse. Verify any evidence before relying on it in the selected pipeline.
+## Comparison sequence
 
-## Research conclusions versus hypotheses
+1. Validate a reproducible constant-variance GNSS/IMU baseline.
+2. Compare uniform, elevation and C/N0 variance models.
+3. Add robust losses as a separate controlled dimension.
+4. Add adaptive satellite reliability from declared features/history, with predeclared bounds/fallbacks and tuning splits.
+5. Evaluate held-out performance and failure modes; justify broader or learned extensions from the results.
 
-The [Notion reading notes](https://app.notion.com/p/3d0f72fee97380c1a065d876e8727e77) record four reviewed core papers: Wang 2025, Suzuki 2023, Chen 2023 and CredibleDFGO 2026. Their project implications are conventional and robust/adaptive baselines before learned weighting, and evaluation beyond RMSE. This is a synthesis of project notes, not a fresh systematic review or independent replication. Some note entries are incomplete or speculative; cross-device transfer must not be inferred from “should work” comments. The retrieved Notion page was truncated and reported two unknown blocks.
+Freeze factors, corrections, initialization, segment and solver settings across the intended comparisons. Keep ground truth out of fitting/reliability features and held-out tuning; disclose any diagnostic truth-based initialization. Report common-epoch errors and full-run availability, horizontal RMSE/median/p95, vertical/3D errors, runtime and failures. Covariance diagnostics require a justified reference-error model; post-fit residuals are not automatically innovations, and local Gaussian marginals are not calibrated uncertainty.
 
-Adaptive weighting alone is not an established novelty claim. Whether it improves tightly coupled fusion beyond robust losses, and whether credible covariance transfers across devices, remain experimental questions. Learned/context-aware methods are optional extensions, not prerequisites.
+[Literature notes](https://app.notion.com/p/3d0f72fee97380c1a065d876e8727e77) cover Wang, Suzuki, Chen and CredibleDFGO. Prior retrieval was partial; notes contain provisional interpretations. Do not infer receiver transfer from “should work” statements or claim a fresh paper review from this documentation alignment. [Miro](https://miro.com/app/board/uXjVHi9FIME=/) is the visual roadmap; the repo owns execution state.
 
-## Planned comparisons
-
-First validate one tightly coupled baseline on UrbanNav-HK-Medium-Urban-1. Then compare uniform/constant variance, elevation variance, C/N0 variance, a separately controlled robust loss, and residual-based adaptive per-satellite variance. Freeze graph, corrections, initialization, segments and solver settings while varying the intended component; record robust/no-robust combinations explicitly. Define formulas, bounds and tuning segments before evaluating.
-
-Report horizontal RMSE, median and 95th percentile, vertical/3D errors, failures, coverage and runtime. Compare both common valid epochs and full-run availability so dropping hard epochs cannot masquerade as improvement. Plan position covariance coverage and, where assumptions support them, NEES/NIS; do not call post-fit residual statistics innovation tests. Correlated smoothing estimates and uncertain ground truth require qualified interpretation.
-
-Use HK-Deep as a later held-out environment; GSDC is later cross-device smartphone validation, conditional on compatible raw GNSS, IMU and reference data. It is not required for the first baseline. Reserve harsh/tunnel and ML expansion for demonstrated need.
-
-## Documentation responsibilities
-
-[README](../README.md) is the entry point; [status](status.md) owns execution state; [sprint](sprints/01-baseline-readiness.md) owns task outcomes and acceptance criteria; [architecture](architecture.md) describes existing versus proposed components; [decisions](decisions.md) records adopted choices and open gates. Existing `notes/` retain detailed evidence. [Miro](https://miro.com/app/board/uXjVHi9FIME=/) remains the visual roadmap; no Miro/Notion changes are implied by this repository update.
+See [status](status.md) for progress, [architecture](architecture.md) for implemented modules, [baseline criteria](sprints/01-baseline-readiness.md) for acceptance, and [decisions](decisions.md) for authority.

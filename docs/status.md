@@ -1,30 +1,23 @@
 # Current execution state
 
-Updated: 20 October 2026. Maintained at meaningful checkpoints under [AGENTS.md](../AGENTS.md). This file is the authoritative execution state; [overview](project-overview.md) owns research scope and the [sprint](sprints/01-baseline-readiness.md) owns acceptance criteria.
+Updated 20 October 2026. Read this first; consult other documents only for the task at hand. [Research scope](project-overview.md) and [baseline acceptance](sprints/01-baseline-readiness.md) remain authoritative for their subjects.
 
-## Current milestone
+## Implemented and checked
 
-[Sprint 01: baseline readiness](sprints/01-baseline-readiness.md). Two-segment GNSS model/solution discrepancy resolved; provider and antenna position/clock initializer now implemented and diagnostically checked; synthetic-tested runtime fusion graph now available; timestamp slicing, real initialization and sensor calibration remain before a real tightly coupled baseline. No tightly coupled baseline or weighting experiment is accepted as complete.
+PRs #1–#11 are merged; implementation base `5934df6`. Active `src/gnss_imu_fgo/` includes the GPS provider/correction boundary, position/clock initializer, exact IMU slicing, explicit initialization policy and short batch GNSS/IMU graph. Synthetic end-to-end preparation repeats identically, including an outage. Most recent engineering checkpoint: 53 tests and Ruff passed.
 
-## Accepted state and evidence
+Read-only Medium diagnostics: 786 GNSS epochs, 753 numerical position/clock convergence results, 33 insufficient-satellite epochs; 784 integrable IMU edges, first edge rejected outside support. All 377 retained C reference measurements match within declared tolerances. These establish engineering checks, not accepted real positioning accuracy. [Compact evidence](../notes/evidence.md); exact historical hashes/metrics are separate JSON.
 
-- User-approved workflow: repository for execution state, Notion for literature notes, Miro for the visual roadmap. See D01 in [decisions](decisions.md).
-- Research scope and data/reference documentation remain valid inputs. Existing code, stack, configs and tests are available for assessment; their presence or prior test success does not establish current scientific validity.
-- Earlier repository alignment is on main via [PR #1](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/1), merge `9d34cebd9d2a5d8a713c2a08ec690888c8ea7f54`. [Historical review](repository-review.md) records checks at its inspected revision, not acceptance of the implementation foundation.
-- Prior audit and RTKLIB notes are reported historical evidence. They are not newly reproduced results or mandatory steps for the eventual approach. See the evidence index in [notes](../notes/README.md).
+## Current branch
 
-## Active work / handoff
+`hjalmar/docs-alignment`, based on `5934df6`: documentation consolidation and reproducible testing handoff authorized by the user. The user will create the PR. Source, tests, dependencies and raw inputs are unchanged. Verification: locked offline sync, all 53 tests, Ruff and both documented synthetic commands pass; all relative file/heading links and archived summary/hash checks pass. This documentation update does not create new real-data scientific acceptance. Optional real-data/C-reference commands were not rerun during this alignment.
 
-- PR #10 merged at base main `dae94d8`; runtime fusion graph is on main. Previous references to #10 as open are superseded.
-- User requested finishing the remaining engineering points before broader document/repository alignment. Branch `codex/imu-slicing-initialization`, pushed and open in [PR #11](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/11), implements timestamp slicing, explicit seed policy and end-to-end preparation. This checkpoint records evidence only; consolidated handoff/docs are deferred as requested.
-- [Preparation evidence](../notes/2026-10-20-preparation.md): original timestamps strictly validated; exact GNSS boundaries split with left-held samples; no extrapolation; original gaps checked before clipping. Explicit attitude/velocity/bias/antenna provenance required; first GNSS fix required; subsequent insufficient fixes retain inertial seed with status; other numerical failures stop.
-- Full Medium read-only diagnostic: 314194 IMU rows, 786 GNSS epochs, 784 valid intervals, first edge rejected for missing initial IMU support, zero duration error. Maximum source gap 0.010218 s under the declared 0.02 s diagnostic policy. No real fusion or latency acceptance.
-- Synthetic timestamp-to-seed-to-graph run repeats identically and meets 0.001 m position criterion including outage. 53 pytest tests, Ruff and diff checks pass. No raw/dependency/calibration changes or external messages.
+## Remaining gates
 
-## Open questions and blockers
+No calibrated real fused baseline, weighting improvement or uncertainty credibility is accepted. Signed antenna/truth-point mapping, IMU/noise semantics, actual initial attitude/velocity/bias and their uncertainty, reference quality/export settings and a versioned short real segment remain unresolved. [Calibration contract](calibration-contract.md) contains four unsent author questions. Supplying initial-condition values to an API does not validate their provenance.
 
-Engineering APIs for provider, initialization, graph, exact slicing and explicit preparation are implemented and tested. Real attitude/velocity/bias estimation and their uncertainty are not established by requiring supplied initial conditions. Signed antenna/truth offsets, noise conversion and reference quality still prevent a validated real baseline. The gap threshold is diagnostic, not calibrated timing tolerance. No real fusion has been accepted and weighting experiments remain gated.
+The graph also needs real-segment suitability/performance assessment for fixed local gravity/frame, seed-fixed satellite admission and repeated finite-difference provider evaluation. A fused truth-alignment/error/coverage/runtime reporting workflow remains pending; the old RTKLIB evaluator is not that workflow.
 
-## Next executable task
+## Next task
 
-The planned engineering batch is complete on this branch. Next phase is consolidated document/repository alignment and a reproducible testing handoff, as requested by the user. Keep synthetic self-tests distinct from any explicitly qualified real-data diagnostic. A real run still requires a frozen segment and justified or bounded calibration, initialization and reference policy.
+Use [testing](testing.md) to reproduce local unit/synthetic checks and optional read-only diagnostics. Before real fusion, establish or explicitly bound the calibration/initialization/reference assumptions and freeze exact segment/configuration. Then run, evaluate and repeat a short constant-variance baseline before full-drive or weighting experiments. No author contact, receiver change or calibrated defaults are authorized implicitly by this documentation work.
