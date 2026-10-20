@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. PRs #13–#27 are merged; main `07c6f16` includes the staged bootstrap. Controlled fusion seed comparison is on `codex/fusion-seed-comparison`, pending a focused PR. Default runtime initialization/fusion behavior and original results remain unchanged; optional graph controls separate starting values from prior means/support.
+Updated 20 October 2026. PRs #13–#27 are merged; main `07c6f16` includes the staged bootstrap. Controlled fusion seed comparison is committed and pushed on `codex/fusion-seed-comparison` in [PR #28](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/28), pending user merge. Default runtime initialization/fusion behavior and original results remain unchanged; optional graph controls separate starting values from prior means/support.
 
 ## Implemented and checked
 
