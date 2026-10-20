@@ -9,6 +9,7 @@ from dataclasses import dataclass
 import gtsam
 import numpy as np
 
+from gnss_imu_fgo.estimation.marginals import pose_covariances
 from gnss_imu_fgo.gnss.code_measurement import evaluate_code
 
 
@@ -276,22 +277,16 @@ def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenanc
     if not np.isfinite(graph.error(values)):
         raise ValueError("Nonfinite optimized graph cost")
     try:
-        marginal = gtsam.Marginals(graph, values)
-    except RuntimeError as error:
+        covariances, covariance_diagnostics = pose_covariances(graph, values, keys["x"])
+    except (RuntimeError, ValueError) as error:
         raise RuntimeError(
-            f"Marginal construction failed after optimization: "
+            f"Marginal covariance calculation failed after optimization: "
             f"iterations={optimizer.iterations()}, final_cost={graph.error(values)}; {error}"
         ) from error
     output = []
     for i, epoch in enumerate(epochs):
         pose = values.atPose3(keys["x"][i])
-        try:
-            covariance = marginal.marginalCovariance(keys["x"][i])
-        except RuntimeError as error:
-            raise RuntimeError(
-                f"Marginal covariance extraction failed at epoch {i} after optimization: "
-                f"iterations={optimizer.iterations()}, final_cost={graph.error(values)}; {error}"
-            ) from error
+        covariance = covariances[i]
         rotation = pose.rotation().matrix()
         position_covariance = rotation @ covariance[3:, 3:] @ rotation.T
         if (
@@ -329,6 +324,7 @@ def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenanc
         )
     return {
         "status": "optimized",
+        "covariance_diagnostics": covariance_diagnostics,
         "iterations": optimizer.iterations(),
         "iteration_limit_reached": optimizer.iterations() >= settings.max_iterations,
         "initial_cost": graph.error(initial),

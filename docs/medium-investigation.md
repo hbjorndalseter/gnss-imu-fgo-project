@@ -28,9 +28,28 @@ Nominal gyro white density 0.03 deg/s/sqrt(Hz) converts to 0.0005235987755982988
 
 The base comparison was attempted with repeat=2 but failed during marginal covariance extraction, after optimization, with `IndeterminateSystemException` near bias `b2`; no second successful repeat or accuracy comparison exists. Temporary diagnostic wrappers confirmed that marginal construction succeeds and the subsequent per-pose covariance extraction fails. An experimental QR elimination also failed near `b2`; it was not adopted. Failure summaries record unchanged raw hashes. The committed runtime now names marginal covariance extraction in the error and includes optimizer iterations/final cost. This is a conditioning/observability investigation target, not permission to tune noise against truth.
 
+## Covariance recovery follow-up
+
+The original failed attempts above remain historical evidence. On merged main `3a9d00f`, the manufacturer's base linearized whitened system has 219 rows and 160 columns, full numerical rank 160 at tolerance 4.89e-10, singular values 10056.0570 to 0.04293048 and condition number 234240.5 in the supplied tangent units. Full numerical rank does not imply strong physical observability; priors contribute rank and mixed state units affect condition numbers.
+
+GTSAM's default marginal object constructs successfully, but extracting the first pose covariance fails. The earlier sparse QR experiment still used the Bayes-tree marginal extraction path. Direct dense square-root QR of the complete whitened Jacobian succeeds: `A = QR`, local covariance `R^-1 R^-T`. No normal equations, regularization, pseudoinverse, changed factors, changed priors, or noise floors are used. Relative Frobenius difference against an independent full SVD calculation is 9.21e-12 for the captured base matrix. The full covariance is positive definite (minimum eigenvalue 9.89e-9).
+
+The runtime retains GTSAM as its first method. Only its indeterminate-system exception permits this bounded fallback (at most 256 state dimensions and 1024 nonlinear factors; dense rows also limited to 8192). SVD checks full numerical column rank before triangular inversion; rank-deficient, nonfinite, oversized and failed inversion checks remain errors. The graph report records method, rank, singular values, condition number, inverse residual and original GTSAM error. This is a numerical local covariance, not validated uncertainty or permission to extend to a full drive.
+
+All four manufacturer-noise cases now complete in six iterations, with identical repeated graph outputs and matching raw input hashes:
+
+| Manufacturer case | Horizontal RMSE m | Absolute vertical RMSE m | 3D RMSE m |
+| --- | ---: | ---: | ---: |
+| Base | 12.674992 | 31.154143 | 33.633853 |
+| Lever plus | 12.675397 | 31.154664 | 33.634488 |
+| Lever minus | 12.674589 | 31.153630 | 33.633226 |
+| Noise high | 12.674349 | 31.154156 | 33.633622 |
+
+The manufacturer's base antenna trajectory differs by at most 0.020633 m from the original base. Thus the narrower white-noise hypothesis does not explain the large vertical discrepancy on this interval. All original diagnostic cases retain their original numeric graph contents and GTSAM marginal method; only covariance-method metadata is added. Tests compare dense QR to analytic covariance, GTSAM with mixed state dimensions, and full synthetic fusion, and reject a pose graph with an unconstrained global gauge. Current validation: 75 tests and Ruff pass.
+
 ## Next work
 
-1. Diagnose the confirmed manufacturer-noise marginal failure: inspect linearized rank/scaling and bias/attitude observability without changing physical noise merely for success.
+1. Continue independent observation/correction auditing; the covariance extraction failure is resolved for this bounded short graph, while physical observability and uncertainty calibration remain open.
 2. Independently audit G07 observation continuity, signal identification and correction terms; use the retained per-epoch terms rather than drop G07 from this truth-inspected interval.
 3. Obtain the prepared geometry/truth-export/calibration clarifications. No author message has been sent.
 4. Resolve or explicitly bound these assumptions before freezing a separate held-out interval. Do not claim calibrated uncertainty, full-drive readiness or weighting gains.

@@ -1083,6 +1083,123 @@
         }
       },
       "interpretation": "diagnostic only; independent coordinate conversion agrees; G07 differential discrepancy persists at raw reference; manufacturer white-noise hypothesis fails in covariance extraction after six optimizer iterations; no physical settings tuned or satellite excluded"
+    },
+    "medium-covariance-conditioning": {
+      "base_revision": "3a9d00f",
+      "tested_state": "merged PR14 plus source_sha256 below; committed with record",
+      "source_sha256": {
+        "src/gnss_imu_fgo/estimation/fusion.py": "34b287fff56a0c948fc0d42e3781b892a19fefd07e2918599a40808748e87bf0",
+        "src/gnss_imu_fgo/estimation/marginals.py": "c59d4eccb5a9e62f157483ff7d890e9fb8ff3b746c4d9696ea10ea5467ffeb76"
+      },
+      "artifacts": {
+        "results/medium_covariance_rank_audit/linearized.npz": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_covariance_rank_audit/linearized.npz",
+          "sha256": "9d45a67928721738032ccd6fe0152d77a4d033d9d35e6cac9db596677e91c124"
+        },
+        "results/medium_covariance_rank_audit/rank-audit.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_covariance_rank_audit/rank-audit.json",
+          "sha256": "dd0f8a755f028542e4cdf6f0e51a85d6c30539a5658bf79f19c64f20a571b6d9"
+        },
+        "results/medium_dense_qr/summary.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_dense_qr/summary.json",
+          "sha256": "91558c61f4dc50ad9eb16f44d39d4bafdb23aa7dd457b308c0ea3927b7ae6681"
+        },
+        "results/medium_covariance_regression/summary.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_covariance_regression/summary.json",
+          "sha256": "32f1198988c0a95b5fdf47d101e6365d9faa507ea607650f7640b2069ffe1b64"
+        },
+        "results/medium_dense_qr/base/graph-1.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_dense_qr/base/graph-1.json",
+          "sha256": "49d0019eca7b05eb6b3a6dec33efec6b7cc1fc0453837d0a650380dcc0425919"
+        },
+        "results/medium_dense_qr/base/graph-2.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_dense_qr/base/graph-2.json",
+          "sha256": "49d0019eca7b05eb6b3a6dec33efec6b7cc1fc0453837d0a650380dcc0425919"
+        },
+        "results/medium_dense_qr/lever_minus/graph-1.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_dense_qr/lever_minus/graph-1.json",
+          "sha256": "449f3da5cd40a1214b3309203a028abaa78a6ecf38a5d22c5e709bb654cffb8e"
+        },
+        "results/medium_dense_qr/lever_minus/graph-2.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_dense_qr/lever_minus/graph-2.json",
+          "sha256": "449f3da5cd40a1214b3309203a028abaa78a6ecf38a5d22c5e709bb654cffb8e"
+        },
+        "results/medium_dense_qr/lever_plus/graph-1.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_dense_qr/lever_plus/graph-1.json",
+          "sha256": "d54583a1888175be2d7e737cfef2890b9522ce4d5d636daecb8c583b57934e22"
+        },
+        "results/medium_dense_qr/lever_plus/graph-2.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_dense_qr/lever_plus/graph-2.json",
+          "sha256": "d54583a1888175be2d7e737cfef2890b9522ce4d5d636daecb8c583b57934e22"
+        },
+        "results/medium_dense_qr/noise_high/graph-1.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_dense_qr/noise_high/graph-1.json",
+          "sha256": "0791a4d7dc66b52af85a432a41534c6245c7c75f5bdd9d6510afca0ee8da1dd9"
+        },
+        "results/medium_dense_qr/noise_high/graph-2.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_dense_qr/noise_high/graph-2.json",
+          "sha256": "0791a4d7dc66b52af85a432a41534c6245c7c75f5bdd9d6510afca0ee8da1dd9"
+        },
+        "results/medium_covariance_regression/base/graph-1.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_covariance_regression/base/graph-1.json",
+          "sha256": "22f60a2cde9f8342ba098fe001618acc5ae8dd16576fb9989cb889e4e148e2f7"
+        },
+        "results/medium_covariance_regression/base/graph-2.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_covariance_regression/base/graph-2.json",
+          "sha256": "22f60a2cde9f8342ba098fe001618acc5ae8dd16576fb9989cb889e4e148e2f7"
+        },
+        "results/medium_covariance_regression/lever_minus/graph-1.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_covariance_regression/lever_minus/graph-1.json",
+          "sha256": "5138385daf1f3c75d20e618172749591e55cb06053852196b7f8b9703252bc5c"
+        },
+        "results/medium_covariance_regression/lever_minus/graph-2.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_covariance_regression/lever_minus/graph-2.json",
+          "sha256": "5138385daf1f3c75d20e618172749591e55cb06053852196b7f8b9703252bc5c"
+        },
+        "results/medium_covariance_regression/lever_plus/graph-1.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_covariance_regression/lever_plus/graph-1.json",
+          "sha256": "f5a359123fd6d17439e7326ec80f3f00f3ce8589a3bc5e24d6134216b9b84060"
+        },
+        "results/medium_covariance_regression/lever_plus/graph-2.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_covariance_regression/lever_plus/graph-2.json",
+          "sha256": "f5a359123fd6d17439e7326ec80f3f00f3ce8589a3bc5e24d6134216b9b84060"
+        },
+        "results/medium_covariance_regression/noise_high/graph-1.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_covariance_regression/noise_high/graph-1.json",
+          "sha256": "9608a33f6cadf6566813bc4b025a6bf6168535dceeb1203db9dd63165b6a71f6"
+        },
+        "results/medium_covariance_regression/noise_high/graph-2.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/medium_covariance_regression/noise_high/graph-2.json",
+          "sha256": "9608a33f6cadf6566813bc4b025a6bf6168535dceeb1203db9dd63165b6a71f6"
+        }
+      },
+      "rank_audit": {
+        "method": "dense_qr_after_gtsam_indeterminate",
+        "rows": 219,
+        "columns": 160,
+        "numerical_rank": 160,
+        "rank_tolerance": 4.890036135325448e-10,
+        "singular_max": 10056.05703967121,
+        "singular_min": 0.042930480249712535,
+        "condition_number": 234240.4972219836,
+        "triangular_inverse_residual_inf": 1.543195855312068e-11,
+        "relative_qr_svd_frobenius_difference": 9.206106576858955e-12,
+        "minimum_covariance_eigenvalue": 9.888811144296871e-09,
+        "interpretation": "Evaluation-free post-optimization whitened Jacobian, original manufacturer-noise base; SVD full spectrum used for verification only, no pseudoinverse truncation."
+      },
+      "checks": {
+        "tests": 75,
+        "ruff": "passed",
+        "original_cases_identical_except_method_metadata": true,
+        "original_repeats_identical": true,
+        "manufacturer_all_four_completed_repeats_identical": true,
+        "raw_hashes_unchanged": true
+      },
+      "commands": [
+        "python -m gnss_imu_fgo.baseline --raw <same Medium raw> --component /private/tmp/gnss-provider-component --output results/medium_covariance_regression --case all --repeat 2",
+        "python -m gnss_imu_fgo.baseline --config config/medium_manufacturer_noise.yaml --raw <same Medium raw> --component /private/tmp/gnss-provider-component --output results/medium_dense_qr --case all --repeat 2"
+      ],
+      "interpretation": "Numerical covariance recovery only. No sensor tuning, factor changes, truth fitting or satellite exclusions. Manufacturer base horizontal/vertical/3D RMSE 12.674992/31.154143/33.633853 m. Original failed attempts remain in previous evidence record; scientific calibration/geometry/reference gates remain open."
     }
   },
   "original_documents": {

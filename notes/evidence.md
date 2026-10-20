@@ -70,3 +70,8 @@ All four cases optimize with 10/10 selected states and 10/10 bounded reference m
 ### Saved-run investigation
 
 User runs on main `31a2018` were reviewed and the base rerun matched the saved graph exactly, including repeated output. The [investigation findings](../docs/medium-investigation.md) retain vertical and satellite discrepancies, an independent height-conversion check and the manufacturer-noise failure. The failure is in first-pose marginal covariance extraction after six optimizer iterations (cost 183.532625), not a completed baseline; QR experimentation also failed and was not adopted. No satellite exclusion, noise retuning, geoid/empirical offset or raw-file change was made. Validation: 64 tests, Ruff and diff checks. Exact source/artifact hashes and paths: `records.medium-real-run-investigation` in the evidence JSON.
+
+
+### Short-graph covariance recovery
+
+The [covariance follow-up](../docs/medium-investigation.md#covariance-recovery-follow-up) resolves manufacturer-noise extraction failure with bounded full-rank dense QR, retaining failed attempts as history. All four manufacturer cases now complete/repeat identically; all original cases retain their numerical graph contents with GTSAM as the covariance method. Rank 160/160, condition ~234240, QR/SVD covariance relative difference 9.21e-12. Validation: 75 tests, Ruff, real original/manufacturer all-case repeat runs and unchanged raw hashes. No physical calibration or vertical-discrepancy fix is claimed. Exact matrix/source/run hashes, commands and checks are in `records.medium-covariance-conditioning`.
