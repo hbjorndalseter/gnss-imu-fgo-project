@@ -146,3 +146,7 @@ Follow [the replay command](fusion-contribution.md#replay-command-and-checks) fo
 ## Optional Doppler correction
 
 The [declared fit/evaluate commands](fusion-contribution.md#run-the-declared-correction-and-separate-reference-evaluation) ran on the original six windows; preserve those outputs rather than rerunning them for handoff. `.venv/bin/pytest -q tests/test_doppler_fusion.py tests/test_doppler_fusion_protocol.py` checks eleven new measurement/factor/protocol behaviors. The full suite now passes 223 tests and Ruff; paired results and limits are in the linked report.
+
+## Current baseline correctness audit
+
+The [A1–A4 plan and checkpoints](reviews/current-baseline-correctness.md) distinguish verified declared-model behavior from remaining physical assumptions. Nine independent-oracle cases and current Doppler saved-objective/reference replay pass; the full suite passes 232 tests and Ruff. Use the linked bounded commands; no historical fit or external-reference workflow rerun is needed.
