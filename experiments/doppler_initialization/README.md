@@ -77,7 +77,78 @@ difference was `8.94e-10 m/s`. No full inventory or velocity accuracy evaluation
 was run. Exact input, script and smoke hashes are in
 [`records.doppler-initialization-mechanics`](../../notes/evidence.json).
 
-Next: review the full compact inventory, implement an isolated velocity/clock
-least-squares diagnostic with explicit rank/conditioning/failure reporting,
-validate it on independently generated known-motion observations, then freeze
-the comparison and failure policy before any development truth scoring.
+The user has completed the full inventory: all 60 selected epochs and input
+hashes match. Usable pair counts are 5–7 (0100), 3 (0210), 4–6 (0540), 6–8
+(0080), 4–5 (0300) and 5–9 (0480). Maximum clock-step discrepancy is
+`2.28e-9 m/s`. Do not rerun this completed stage.
+
+## Isolated velocity and receiver clock diagnostic
+
+`solve.py` uses `evaluation/doppler.py`; runtime initialization does not import
+or call it. It solves three antenna ECEF velocity components and receiver
+clock rate in m/s by unweighted least squares with the first-order Sagnac
+derivative above. Satellite clock drift enters as `+c*drift` on the corrected
+observation side. No Doppler noise variance, robust loss or uncertainty estimate
+is assumed. No IMU, truth, displacement seed or fused graph is loaded.
+
+The primary diagnostic uses a separate GPS code position fix at each epoch,
+seeded from the RINEX header with the existing initializer. Code variance
+`100 m²` matches the existing diagnostic configuration; this constant does not
+provide a Doppler weight or calibrated uncertainty. Position-dependent masks
+are refreshed at each returned fix. A separate header-position solve exposes
+position sensitivity; it is never substituted when the primary solve fails.
+All velocities are also reported in the fixed ENU frame at the RINEX header.
+Both position and velocity reuse GNSS data and are not statistically independent.
+
+The script rejects incomplete inventories, changed raw/navigation/plan hashes,
+changed inventory-script hashes, missing/duplicate epochs and time mismatch.
+It records all Python package source hashes. A complete run inspects only the
+same 60 selected epochs, retaining failed windows. Outputs must use a new
+directory outside inputs, prior inventory/plan and synced `sources/`.
+
+The numerical condition guard `1e6` below is an explicit engineering guard,
+chosen before inspecting the full velocity results. Rank uses NumPy's default
+SVD machine-precision criterion. Neither guard certifies useful geometry or
+physical accuracy; the condition number and singular values are always exposed.
+Four satellites give zero residual degrees of freedom, so a near-zero fitted
+residual cannot demonstrate a good velocity. There is no automatic velocity
+magnitude, residual, reference-error or fallback policy.
+
+From your local repository root, retain `COMPONENT`, `MEDIUM_RAW` and `PLAN`
+from the inventory command and run:
+
+```sh
+uv run python experiments/doppler_initialization/solve.py \
+  --component "$COMPONENT" \
+  --observations "$MEDIUM_RAW/gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs" \
+  --navigation "$MEDIUM_RAW/gnss/BRDM00DLR_S_20211370000_01D_MN.rnx" \
+  --plan "$PLAN" \
+  --inventory results/doppler_initialization/inventory.json \
+  --max-condition 1000000 --code-variance-m2 100 \
+  --output results/doppler_velocity_01
+```
+
+Review **`results/doppler_velocity_01/review.json` first**. It contains retained
+per-window status counts, first-epoch solutions, velocity ranges, conditioning,
+residuals, zero-redundancy counts and header-position sensitivity. Detailed
+per-epoch fixes, rejections and satellite-aligned residuals are in `epochs.json`,
+whose hash is included in the review. Window 0210 should retain its position
+failure and three-satellite header failure. Additional failures are possible;
+do not remove windows or change policies to hide them.
+
+For a smoke only, add `--smoke` and use a different new output directory. This
+inspects source index 80 and marks the report incomplete. Agent validation:
+115 tests and Ruff pass; tests independently finite-difference synthetic ranges
+with known three-axis motion and both satellite/receiver clock terms. They also
+cover rank loss, condition rejection, four-satellite residual overfitting,
+nonfinite/missing data, provider clock units, ENU conversion, provenance guards
+and retained failures. The agent ran only one selected real epoch for this
+solver, not the full diagnostic. Source index 80 solved with rank four and
+condition about 6.05; this is a numerical smoke, not accuracy validation.
+
+After reviewing the user-run compact report, freeze a seed-comparison policy
+(epoch choice, failure handling, position dependence and uncertainty) before
+any runtime integration or subsequent development truth scoring. The existing
+displacement initializer remains the control. The full transmit-time derivative
+and atmosphere-rate limitations remain open; synthetic success does not resolve
+those physical modeling questions.

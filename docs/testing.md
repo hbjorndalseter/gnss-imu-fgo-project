@@ -12,7 +12,7 @@ uv run python experiments/prepared_fusion/run.py --output results/prepared_fusio
 uv run python experiments/synthetic_fusion/run.py --output results/synthetic_fusion/report.json
 ```
 
-Expected: 102 tests pass; Ruff passes; prepared run prints `optimized`, position error below 0.001 m, the explicitly recorded inertial outage fallback and `repeat_identical: true`. The graph-only experiment checks complete-code, outage and increased-code-noise cases and repeats the outage result excluding wall time. Results are JSON under ignored `results/`; rerunning replaces the named outputs, so choose another `--output` to retain an earlier report.
+Expected: 115 tests pass; Ruff passes; prepared run prints `optimized`, position error below 0.001 m, the explicitly recorded inertial outage fallback and `repeat_identical: true`. The graph-only experiment checks complete-code, outage and increased-code-noise cases and repeats the outage result excluding wall time. Results are JSON under ignored `results/`; rerunning replaces the named outputs, so choose another `--output` to retain an earlier report.
 
 These are ideal synthetic scenarios with known initial attitude/velocity/bias. They validate engineering mechanics and finite local marginals, not real accuracy, initialization observability or calibrated uncertainty. No actual sensor trajectory is loaded by these two commands. Tests import `src/gnss_imu_fgo` and exercise the active package, plus retained historical regression harnesses.
 
@@ -100,3 +100,5 @@ The [post-run GNSS/initialization audit](medium-gnss-audit.md) is tested for clo
 ## Doppler initialization mechanics
 
 The [Doppler investigation guide](../experiments/doppler_initialization/README.md) supplies the truth-free frozen-window inventory command and a one-epoch smoke option. Seven new tests cover known-motion range derivatives, Doppler/clock signs, clock differencing, reserved-window rejection and missing-observation retention. No Doppler velocity solver or runtime seed change is included.
+
+The isolated `solve.py` command and smoke option are in the same guide. Thirteen additional tests validate known-motion/clock recovery, rank/conditioning failures, residual redundancy, missing/nonfinite inputs, provider clock units, ENU conversion and inventory binding. Run `uv run pytest -q tests/test_doppler_velocity.py` for this subset. Solver success is numerical only; runtime initialization and fusion are unchanged.
