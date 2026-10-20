@@ -36,7 +36,7 @@ The user ran `medium_workflow_01`: all six categories were selected, 16 windows 
 
 The [saved-result audit](medium-gnss-audit.md) now compares reference-point correction residuals/geometry, saved fused residual replay, code/carrier continuity and same-interval GNSS-displacement seed velocity. It processes only frozen development windows; original failed jobs remain failures, including the three-code window whose reference-point clock-only residuals can still be inspected. No graph optimization, new position fitting, parameter tuning, satellite exclusions or reserved scoring is introduced.
 
-Validation: 95 tests and Ruff pass, plus a smoke audit of two epochs in one selected window with matching raw hashes and saved residual replay. The smoke is explicitly incomplete; the user runs the full audit locally. Current branch `codex/medium-gnss-batch-audit` targets main via PR.
+Validation: 95 tests and Ruff pass, plus a smoke audit of two epochs in one selected window with matching raw hashes and saved residual replay. The smoke is explicitly incomplete; the user runs the full audit locally. The audit is committed and pushed on `codex/medium-gnss-batch-audit` in [PR #17](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/17), targeting main.
 
 ## Next task
 
