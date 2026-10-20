@@ -1240,6 +1240,57 @@
       },
       "command": "python -m gnss_imu_fgo.workflow survey --raw <same Medium raw> --component /private/tmp/gnss-provider-component --limit 12 --output results/workflow_smoke_final",
       "interpretation": "Script-first handoff. User runs full survey/selection/batch locally. No new scientific real-data accuracy, obstruction labels, full-drive graph or historically unseen evaluation is claimed."
+    },
+    "medium-gnss-batch-audit": {
+      "base_revision": "07758b0",
+      "tested_state": "merged PR16 plus source hashes below; committed with record",
+      "source_sha256": {
+        "src/gnss_imu_fgo/evaluation/batch_audit.py": "51bbadbbe3e0a99fdc7ffb1d99f59974a2135155fa45c22d9a8f9f98ef4af7f8",
+        "tests/test_batch_audit.py": "80d2f1592b9dec26ced2497378968958101ec651b948f3cd89d9bbc08d11f71f"
+      },
+      "checks": {
+        "tests": 95,
+        "ruff": "passed",
+        "real_smoke_windows": 1,
+        "real_smoke_epochs": 2,
+        "real_smoke_complete": false,
+        "real_smoke_saved_residual_max_difference_m": 9.313225746154785e-10,
+        "raw_hashes_unchanged": true,
+        "full_audit_run_by_agent": false,
+        "fusion_or_initializer_rerun_by_agent": false
+      },
+      "user_batch_review": {
+        "completed": 10,
+        "failed": 2,
+        "unfilled_categories": [],
+        "weak_window_codes_per_epoch": 3,
+        "reserved_windows": 16,
+        "interpretation": "Multiple selected development windows show variable signed vertical discrepancy; no fixed -31 m offset inference or obstruction proof. Both weak-window configurations fail initialization. Completed jobs repeat identically; raw hashes match."
+      },
+      "artifacts": {
+        "results/batch_audit_smoke_final/review.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/batch_audit_smoke_final/review.json",
+          "sha256": "db31b466454fedcff68a5fc2c1b6b4ba80c765bde357c231d7db41d449d0c979"
+        },
+        "results/batch_audit_smoke_final/review.md": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/batch_audit_smoke_final/review.md",
+          "sha256": "317c6355647ac8d77a268e8a1a1fda824c937a844371c03e9e26399b3a0d63d1"
+        },
+        "results/batch_audit_smoke_final/epochs.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/batch_audit_smoke_final/epochs.json",
+          "sha256": "fe759a5a5f21c0ae76b50f54f6d1acdf2a70112497962f9f91608a60e3abfbde"
+        },
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_workflow_01/batch/review.json": {
+          "path": "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_workflow_01/batch/review.json",
+          "sha256": "a5710046f328d3ce0c1e8903beeb7d61f1274e620244b4ccebb14a6a64392d82"
+        },
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_workflow_01/plan/overview.json": {
+          "path": "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_workflow_01/plan/overview.json",
+          "sha256": "f4f6cc2c0f30361902eed245c8981a0380bf243a0d0bbf95776376a47d06fe8d"
+        }
+      },
+      "command": "python -m gnss_imu_fgo.evaluation.batch_audit --workflow <user results/medium_workflow_01> --raw <same Medium raw> --component /private/tmp/gnss-provider-component --output results/batch_audit_smoke_final --smoke",
+      "interpretation": "Post-run evaluation only. Known-point clock centering, geometry and code/carrier diagnostics do not repair original failures or select/tune parameters. Seed checks compare same-interval displacement averages at unresolved physical points. Full selected-window audit is left to user."
     }
   },
   "original_documents": {

@@ -47,6 +47,23 @@ All four manufacturer-noise cases now complete in six iterations, with identical
 
 The manufacturer's base antenna trajectory differs by at most 0.020633 m from the original base. Thus the narrower white-noise hypothesis does not explain the large vertical discrepancy on this interval. All original diagnostic cases retain their original numeric graph contents and GTSAM marginal method; only covariance-method metadata is added. Tests compare dense QR to analytic covariance, GTSAM with mixed state dimensions, and full synthetic fusion, and reject a pose graph with an unconstrained global gauge. Current validation: 75 tests and Ruff pass.
 
+## Broader user-run development batch
+
+The user ran the six-window workflow from PR #16. All twelve jobs were attempted: ten completed with identical repeats and two failed in the weak-reception window, which has only three GPS codes at all ten epochs. No category was unfilled; 16 windows stayed reserved from fusion/truth scoring. Results for the original diagnostic configuration:
+
+| Window / indicator category | Horizontal RMSE m | Absolute vertical RMSE m |
+| --- | ---: | ---: |
+| 0100 / stronger reception within early bin | 14.61 | 38.43 |
+| 0210 / weaker reception within middle bin | initialization failed | initialization failed |
+| 0540 / reception variation within late bin | 23.43 | 105.63 |
+| 0080 / higher rotation within early bin | 16.03 | 22.51 |
+| 0300 / quieter IMU within middle bin | 4.46 | 39.86 |
+| 0480 / larger GNSS displacement within late bin | 47.58 | 110.41 |
+
+Manufacturer-white-noise discrepancies are nearly identical. Signed vertical differences change across time, so the original interval cannot support a fixed -31 m offset diagnosis. These are selected development windows and raw truth-export-point comparisons, not confirmed obstruction categories or representative held-out performance. The batch failure exit correctly retained the two failed initializations; rerunning fusion is unnecessary for the next audit.
+
+The [GNSS/initialization audit](medium-gnss-audit.md) supplies the next post-run checks. It retains failed-window geometry, examines correction terms and carrier continuity, reproduces saved fused residuals, and compares GNSS-displacement velocity seeds against reference displacement over the same interval. It changes no initialization or measurement policy. The agent validates only tests and an incomplete two-epoch smoke audit; the user performs the full selected-window audit.
+
 ## Next work
 
 1. Continue independent observation/correction auditing; the covariance extraction failure is resolved for this bounded short graph, while physical observability and uncertainty calibration remain open.
