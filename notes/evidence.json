@@ -1861,6 +1861,184 @@
       ],
       "limits": "First-order fixed-transmit-state rate approximation; no atmosphere-rate, physical accuracy, covariance or runtime seed acceptance claim. Four-satellite fits have zero residual degrees of freedom.",
       "interpretation": "50 numerical solves do not validate a replacement initializer. Window 0540 up reaches 19.33 m/s with 5.87 m/s position sensitivity. Review foundational findings before integration."
+    },
+    "foundation-correctness-fixes": {
+      "base_revision": "d34a971e67b0e42edf333ac51dd23798125c5a7e",
+      "source_sha256": {
+        "__init__.py": "8bf3e5f9517686902cabc13991cdf7ded29837af430bd2032bdfa8f65505b223",
+        "audit.py": "46720c7205a94d19d1cbb7284dc070091eb83e540787da92764d698076beb3fe",
+        "baseline.py": "c94615698ea01b68c8ddf605dac343ffc7ba7e98a48f87c2d7bb9f62089fb024",
+        "estimation/__init__.py": "96f7e35af1a5a8d6e232cbc509443e60611d2e76de09be2e85324bd90d69cf4b",
+        "estimation/fusion.py": "1c3aaf15055298192e1f0da5b209eaab1f752d7a4746003152a5ad6d9d23b99b",
+        "estimation/initialize.py": "eda2a404dcab1ddf8716899731e96a321559baf4c756fb24f591a5335cff0ede",
+        "estimation/marginals.py": "c59d4eccb5a9e62f157483ff7d890e9fb8ff3b746c4d9696ea10ea5467ffeb76",
+        "estimation/prepare.py": "af05e0bbd3dcf5e40db054bfdffbcaf04ae502a1aebe5914ae10c0fe125ce2d7",
+        "evaluation/__init__.py": "172b70191f5dd185b19be1d8c9aa780d959972c9b36ef24f6c57a7f4b97aff33",
+        "evaluation/batch_audit.py": "7fb5b1ba5fb4e5ffa4cf1b70617e92f282f5b2ecf26224322afe5f42a0c178c8",
+        "evaluation/doppler.py": "ccc99c257e5abe25e7e3f884acf7ddc7447506e02fe504fdce1999be8f7bef2f",
+        "evaluation/fused.py": "d520e81ee531dec4f0c67f7a3a3a6ff1e6ea45c22438f896b56fc57c9180da5a",
+        "evaluation/investigate.py": "bc9f236b7c59dc6a1b7e9f3e0185dbc5778711b5b488b5234baa07d3a1101752",
+        "evaluation/rtklib_reference.py": "9d8bd2a8cafcc1fa5a4120e7de0701bfa38547428f44ddf03f4918f2fb9273c0",
+        "gnss/__init__.py": "060a212bf64add72db21a0f0203ff18d851144fc00a6aa0a6b0bf8e79cf8c3e9",
+        "gnss/code_measurement.py": "66135c7b58ac3c6a6f67e6b1003471cb4c66e1585e787731e9309f516c626807",
+        "gnss/load.py": "9afd79b244668c0044286e4f7f883190f94e5b48c2824611ef8d7bd1a974282f",
+        "gnss/provider.py": "c8a6d8974f4fd6a2d89f9e69e6b5fdc798dfc1e43822a3a97ea336b7923fd7a4",
+        "io/__init__.py": "04d89ca1172e29f02c54fe7d3ff9f215ad6538c99341880df950431343663363",
+        "io/imu.py": "3c40f53cbf1fe95d262b49d4590d50029abc0d3068d321c739c9bbc5303a1108",
+        "io/medium.py": "4313c11121d1372d17d9be20ab75bd67c1e19be1d14c0d0349356ccc725c3737",
+        "io/output.py": "a5a9ab996c9a6b24b435e520076f4baa68205ca2f116d3fa6de151e7df80be0d",
+        "io/rinex.py": "af269f64dbb3beb5b87f433c17c6c76fa0d4c384b30095ab8ca59f0841057a02",
+        "time.py": "d9ccd98cf43b1c87115107cc0c9743ae25358be5bf60e5e789fa2a5a39aded29",
+        "workflow.py": "6f339b50730e54fefef40a9b587a0e66123f4171a62f96b43da61ab587d72318"
+      },
+      "experiment_sha256": {
+        "experiments/adapter_validation/check.py": "8f9b14c47103657355eead6a55c30de94c0c7769921384f2031bdbee277b87f7",
+        "experiments/calibration_readiness/audit.py": "860059de0a34381f5417a73c757314eed5cb6dc412cf77285f41bb8ebe7c64b8",
+        "experiments/doppler_initialization/investigate.py": "101d7934e749b719ca2fb34f77cf0bc197c3027b9b26618fabd4151abaa2114f",
+        "experiments/doppler_initialization/solve.py": "325e0b20e0542773dea8c892fc8fa428d4a951900c5788c7d1c502af4005f586",
+        "experiments/feasibility/build_reference.py": "7af764f64258d55167d328f3d08de66b9c6dddb0c03c8909cfb97472017a4722",
+        "experiments/feasibility/gnss_probe.py": "12d816de90555fac87fe17ef881c961557e8a9764b57a1ea7a01593a2c5e258c",
+        "experiments/feasibility/synthetic_graph.py": "7c8aad8ba544319f1ceb311c7825918c1b096e3a6f197deb31958a9302728e5e",
+        "experiments/gnss_discrepancy/investigate.py": "7ad2ba6a4b416ec8ea2ee71e53cd1619de028897d8606a7e5645aa701fe3d76c",
+        "experiments/gnss_discrepancy/run.py": "b7ff3b9d02d14eb249e7196b4de278a8ba29d73f3ed6b9235215f477c4f0f1b2",
+        "experiments/prepared_fusion/check_medium_slicing.py": "366bafef3d57975cb4c0d068e4786cdcbb2f7d1a67f5e8dbf39606e299026573",
+        "experiments/prepared_fusion/run.py": "aebf58b855dd8d973451fe0ea2ff356e5fdeeb1f6b4f8ffd6a3abf5684bf11b6",
+        "experiments/provider_validation/check.py": "f36f0c69f17cc7f3f059820df8a91ed2defabd541abec324ecfb39e66e7bf6dd",
+        "experiments/repository_review/checks.py": "28d907aa5f0707a965bfed1a79d181491ead117c73c253857bea3faae8dbc847",
+        "experiments/synthetic_fusion/run.py": "271c30dacf2f6addfdd4c67cfc5f8d3c25c88b447b5e055d8d7981ac90ea6661"
+      },
+      "regression_test_sha256": {
+        "tests/test_foundation_fixes.py": "bcf5c9c91530fdbf8b16588661cbb3f030c84cc2f2396333b5706b7e37a05293",
+        "tests/test_baseline_protocol.py": "c8ec1b729e171fd5e4891f8776988825cd3c9819f98daf5a0bb159c7e0cfeea5",
+        "tests/test_provider.py": "42b5f59967520652a5060ef38149f191875bdccdfa124bdfa37276d157085456",
+        "tests/test_batch_audit.py": "ad96429e02bcd5e349f5d787111f8472e26efb4e887c2b5542eb7422006f6db8",
+        "tests/test_workflow.py": "9fb21e0b1d5b1c07ed9301985825b8604e6044e392875bc5aeff7c9c5da451cc"
+      },
+      "tests_passed": 146,
+      "ruff": "pass",
+      "actual_selector_regressions": {
+        "provider_order": {
+          "regression_passed": true,
+          "receive_times_sow": [
+            10799,
+            10801,
+            10799
+          ],
+          "first_toe_sow": 7200.0,
+          "repeated_toe_sow": 7200.0,
+          "synthetic_state_change_m": 0.0,
+          "factor_cost_change": 0.0,
+          "factor_jacobian_change_max": 0.0,
+          "qualification": "Real pinned selector, synthetic navigation and satellite states; does not demonstrate impact on archived Medium results"
+        },
+        "inventory_output_alias": {
+          "regression_passed": true,
+          "output_aliased_input": "disposable observations",
+          "input_overwritten": false,
+          "qualification": "Decoder and inventory loop mocked; production CLI write path used"
+        },
+        "empty_replay": {
+          "regression_passed": true,
+          "complete": false,
+          "replayed_measurements": 0,
+          "qualification": "Existing synthetic audit fixture; raw/model provenance mocked to isolate replay-completeness behavior"
+        },
+        "unequal_support": {
+          "regression_passed": true,
+          "exported_all_fused_epochs": 2,
+          "exported_paired_fused_epochs": 1,
+          "exported_paired_gnss_epochs": 1,
+          "fused_all_rmse_m": 70.71421356417676,
+          "gnss_common_rmse_m": 1.0,
+          "fused_common_rmse_m": 1.0,
+          "qualification": "Real evaluator and metric exporter with synthetic outage"
+        }
+      },
+      "commands": [
+        "uv run pytest -q",
+        "uv run ruff check .",
+        "uv run python experiments/repository_review/checks.py --component /private/tmp/gnss-provider-component --output results/foundation_fixes/checks.json",
+        "uv run python experiments/prepared_fusion/run.py --output results/foundation_fixes/prepared.json",
+        "uv run python experiments/synthetic_fusion/run.py --output results/foundation_fixes/synthetic.json",
+        "uv run python experiments/doppler_initialization/solve.py --component /private/tmp/gnss-provider-component --observations /Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs --navigation /Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/BRDM00DLR_S_20211370000_01D_MN.rnx --plan /Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_workflow_01/plan/overview.json --inventory /Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/doppler_initialization/inventory.json --max-condition 1000000 --code-variance-m2 100 --smoke --output results/foundation_fixes/doppler_smoke"
+      ],
+      "artifacts": [
+        {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/foundation_fixes/checks.json",
+          "sha256": "4ecad3a925f7159ad868fefcbba7ae08cd4a4c4d091d59992eeca6b1be0583b8"
+        },
+        {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/foundation_fixes/prepared.json",
+          "sha256": "2b09a752aa101989a6bf24243dbdb4ad8d25dcd6c5022c31d7b175cddfda6164"
+        },
+        {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/foundation_fixes/synthetic.json",
+          "sha256": "a7718714d073200f8c4009f71b4b9b0b8a3eafd6332cca43c69abf07186dae64"
+        },
+        {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/foundation_fixes/doppler_smoke/review.json",
+          "sha256": "7ef1999f6c50ec0c998576711ab64aed1eacfb1df064bc77913161a25fc12ad7"
+        }
+      ],
+      "smoke": {
+        "source_index": 80,
+        "complete": false,
+        "inventory_script_status": "historical_inventory_only; velocity states recomputed with current deterministic provider",
+        "input_sha256": {
+          "observations": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+          "navigation": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915",
+          "plan": "f4f6cc2c0f30361902eed245c8981a0380bf243a0d0bbf95776376a47d06fe8d",
+          "inventory": "8e9dcc3e273683eaa61fde5a037817b2b18b66e6c10f90e4aa3fbf9a03c7cb29"
+        },
+        "epochs_sha256": "d4d697b8f4f618ebc1f7bae4516071125c3eb927f95a32f8f188183b5b70e414",
+        "primary": {
+          "solved": true,
+          "reason": "solved",
+          "satellites": 7,
+          "rank": 4,
+          "condition_number": 6.04807401705532,
+          "singular_values": [
+            3.1174252052897087,
+            1.4746890700530306,
+            1.3569351997515393,
+            0.5154409811286531
+          ],
+          "residual_dof": 3,
+          "velocity_ecef_mps": [
+            -0.708616032616708,
+            -0.25129716918120976,
+            -0.5974816016552144
+          ],
+          "receiver_clock_rate_mps": 97.02909551101456,
+          "residuals_mps": [
+            0.04872811457344994,
+            0.6034110840818556,
+            -0.37899282672030665,
+            -0.11426017113333842,
+            -0.3352442740625037,
+            0.169980186403194,
+            0.0063778868577202275
+          ],
+          "residual_rms_mps": 0.30810317832498935,
+          "used_satellites": [
+            "G07",
+            "G01",
+            "G09",
+            "G16",
+            "G21",
+            "G30",
+            "G08"
+          ],
+          "rejections": {},
+          "max_clock_step_difference_mps": 8.938479942105157e-10,
+          "velocity_enu_mps": [
+            0.7493654597550276,
+            -0.5759914043761908,
+            -0.1701661630503929
+          ]
+        }
+      },
+      "limits": "Synthetic and one-epoch numerical checks only; no full real-data rerun or accuracy acceptance. F1 archive impact unestablished. Old manifests are never retroactively fabricated. Physical model/noise/frame/reference gates remain open."
     }
   },
   "original_documents": {

@@ -308,6 +308,8 @@ def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenanc
                     if not result.usable:
                         raise ValueError("Final measurement invalid")
                     residuals[record.satellite] = result.terms["residual_m"]
+        if set(residuals) != set(admitted[i]):
+            raise ValueError("Final residual set differs from frozen satellite admission")
         output.append(
             {
                 "gps_s": epoch.gps_s,
@@ -318,12 +320,14 @@ def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenanc
                 "bias_accel_gyro": values.atConstantBias(keys["b"][i]).vector().tolist(),
                 "clock_m": clock,
                 "code_residuals_m": residuals,
+                "admitted_satellites": admitted[i],
                 "seed_rejections": rejected[i],
                 "imu_position_covariance_enu_m2": position_covariance.tolist(),
             }
         )
     return {
         "status": "optimized",
+        "code_admission_schema": 1,
         "covariance_diagnostics": covariance_diagnostics,
         "iterations": optimizer.iterations(),
         "iteration_limit_reached": optimizer.iterations() >= settings.max_iterations,

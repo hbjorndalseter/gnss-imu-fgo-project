@@ -9,11 +9,16 @@ from pathlib import Path
 PIN = "71db0ffa0d9735697c6adfd06fdf766d0e5ce807"
 
 
+from gnss_imu_fgo.io.output import check_new_file
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rtklib", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    args.output = check_new_file(args.output, protected=[args.rtklib])
+    args.output.mkdir(parents=True, exist_ok=False)
     revision = subprocess.check_output(
         ["git", "-C", str(args.rtklib), "rev-parse", "HEAD"], text=True
     ).strip()

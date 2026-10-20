@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from gnss_imu_fgo.gnss.code_measurement import GpsCode, evaluate_code
+from gnss_imu_fgo.io.output import check_new_file, write_new_text
 
 PIN = "5d8968d85902b94e29e5b221e5f7ba35b22ca8a4"
 
@@ -24,6 +25,11 @@ def main():
     for name in ["component", "observations", "navigation", "reference", "output"]:
         p.add_argument("--" + name, type=Path, required=True)
     a = p.parse_args()
+    a.output = check_new_file(
+        a.output,
+        inputs=[a.observations, a.navigation, a.reference],
+        protected=[a.component, a.observations.parent, a.navigation.parent],
+    )
     if (
         subprocess.check_output(
             ["git", "-C", str(a.component), "rev-parse", "HEAD"], text=True
@@ -106,7 +112,7 @@ def main():
         "constant_variance_changes_only_weight": True,
     }
     a.output.parent.mkdir(parents=True, exist_ok=True)
-    a.output.write_text(json.dumps(report, indent=2) + "\n")
+    write_new_text(a.output, json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
     assert matched == len(reference)
     assert max(errors["residual_m"]) < 0.1 and max(errors["variance_m2"]) < 0.01

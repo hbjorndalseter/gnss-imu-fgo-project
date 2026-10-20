@@ -4,6 +4,8 @@ Reviewed revision: `bfe202cdf0d8676f02e4fe4fa778abcff4fdaf1c` (main after
 PR #20), 20 October 2026. This is a review, not a validated-baseline certificate.
 No runtime, configuration, data selection or archived result is changed by it.
 
+The findings below describe that reviewed revision. F1–F4 are now repaired on the foundation-fix branch; [the repair contract](#repair-contract-and-validation) records the changed behavior and validation. The original defect demonstrations and their output hashes remain recoverable from PR #21/Git.
+
 ## Findings, in priority order
 
 ### F1 — P1: ephemeris selection depends on evaluation history
@@ -161,16 +163,17 @@ uv run python experiments/repository_review/checks.py \
   --output results/repository_review/checks.json
 ```
 
-The review checker creates and removes temporary fixtures. It loads no real
-observations, sensor streams, saved graphs or truth. It uses the real pinned
-selector for F1, mocked decoder/provenance boundaries for F2/F3 and the actual
-evaluator for F4. The assertions deliberately reproduce defects in this reviewed
-revision; they are not acceptance tests for corrected code. After repairs,
-replace them with regression tests asserting the desired behavior. Exact
-artifact/source hashes are in `records.foundation-code-review` in
-[evidence JSON](../../notes/evidence.json).
+The checker now verifies the repaired behavior on temporary fixtures. To reproduce the original defects, use the script from reviewed revision/PR #21 instead. No real observations, sensor streams, saved graphs or truth are loaded by the checker. Historical exact artifact/source hashes remain in `records.foundation-code-review` in [evidence JSON](../../notes/evidence.json).
 
-Repair F1 first, followed by input/output integrity and audit/comparison
-completeness. Use focused PRs and synthetic tests; assess archived-result impact
-with compact, targeted comparisons only when a repair requires them. Do not
-rerun the completed real workflows or change Doppler initialization yet.
+The original repair recommendation is implemented below. Archived-result impact still needs a targeted model comparison; do not rerun completed real workflows or change Doppler initialization yet.
+
+## Repair contract and validation
+
+- **F1:** `GpsProvider.select_ephemeris` gives the pinned selector a shallow navigation view with a private zeroed cursor array. Broadcast data stays shared and unchanged. `satellite_state` selects at the raw-code transmit estimate and retains that ephemeris through clock correction; code, inventory and Doppler use the same path. Nearest-TOE/tie policy is the fresh-search upstream policy, not a new orbit model. The actual-selector transition check now gives zero satellite-state, factor-cost and factor-Jacobian change under A→B→A. Unit tests also cover reverse order, exact ties and exceptions without cursor mutation.
+- **F2:** shared output preflight rejects resolved aliases, protected raw/component/source/data trees and existing artifacts before computation. File writers use exclusive creation; build/result directories are fresh. Older audit/reference, calibration, provider/adapter, discrepancy, slicing and synthetic runners use this policy too. Calibration snapshots have their own fresh directory. Existing outputs are never silently replaced.
+- **F3:** graphs now declare `code_admission_schema: 1` and per-epoch `admitted_satellites`, checked against residuals before export. The baseline summary binds preparation and every repeated graph with original SHA-256. Audit verifies those hashes and original admission, counts expected/actual replays, rejects absent/partial data and preserves genuine code-free epochs without adding newly usable final-position satellites. Old unbound artifacts cannot produce a new complete audit. Failed-position windows retain a separate reference-only audit status.
+- **F4:** `metric_schema_version: 2` keeps all-fused accuracy, paired fused/GNSS RMSE and their epoch counts separate. JSON/Markdown/CSV export shared support explicitly; legacy aggregates do not acquire invented paired counts.
+
+**Validation:** 146 tests and Ruff pass. New regressions cover every finding, older writer preflights and complete synthetic baseline manifest creation. The actual pinned selector checker, prepared synthetic pipeline and graph-only synthetic command pass. One real Doppler epoch (index 80) was smoke-tested using the existing inventory, explicitly labelled historical; no full workflow, audit, truth scoring or real fusion was rerun. Exact hashes and commands are in `records.foundation-correctness-fixes` in [evidence JSON](../../notes/evidence.json).
+
+These repairs change implementation/provenance contracts, not noise, mounting, selected windows or the runtime velocity policy. Source hashes intentionally differ from the old frozen runs; do not regenerate surveys/plans, fabricate old manifests or weaken the compatibility guard to make them pass. Old reports remain historical evidence. The next task is a bounded, explicitly versioned comparison of legacy versus canonical satellite selection on the existing frozen windows, followed by independent physical-model checks before Doppler integration. No new user computation is requested at this checkpoint.

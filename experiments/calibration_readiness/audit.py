@@ -14,7 +14,9 @@ from scipy.spatial.transform import Rotation, Slerp
 
 # Run as a standalone experiment without installing another package.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+
 from gnss_imu_fgo.io.medium import load_ground_truth, load_xsens
+from gnss_imu_fgo.io.output import check_new_file, write_new_text
 from gnss_imu_fgo.time import gps_minus_utc_seconds
 
 UPSTREAM = "b9d4b9c0e0c2d4ccdb6411e0a36f9955d25483f4"
@@ -52,6 +54,7 @@ def main():
     for name in ["raw", "upstream", "component", "output"]:
         p.add_argument("--" + name, type=Path, required=True)
     a = p.parse_args()
+    a.output = check_new_file(a.output, inputs=[], protected=[a.raw, a.upstream, a.component])
     for path, pin in [(a.upstream, UPSTREAM), (a.component, COMPONENT)]:
         if (
             subprocess.check_output(
@@ -162,8 +165,10 @@ def main():
     nearest = np.clip(nearest, 1, len(it) - 1)
     nearest_delta = np.minimum(abs(it[nearest] - ot), abs(it[nearest - 1] - ot))
     sources = {}
-    snapshot = a.output.parent / "upstream"
-    snapshot.mkdir(parents=True, exist_ok=True)
+    snapshot = check_new_file(
+        a.output.with_suffix("") / "upstream", protected=[a.raw, a.upstream, a.component]
+    )
+    snapshot.mkdir(parents=True, exist_ok=False)
     for name in ["extrinsic.yaml", "xsens_imu_param.yaml"]:
         f = a.upstream / "UrbanNav-HK-Medium-Urban-1" / name
         target = snapshot / name
@@ -236,7 +241,7 @@ def main():
         "raw_files_unchanged": before == {k: sha(f) for k, f in files.items()},
     }
     a.output.parent.mkdir(parents=True, exist_ok=True)
-    a.output.write_text(json.dumps(report, indent=2) + "\n")
+    write_new_text(a.output, json.dumps(report, indent=2) + "\n")
     print(
         json.dumps(
             {

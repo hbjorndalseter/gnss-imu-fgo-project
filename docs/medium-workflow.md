@@ -85,3 +85,7 @@ After the full local run, review `batch/review.md` and provide the location of `
 ## Follow-up without rerunning graphs
 
 If the batch retains GNSS initialization failures or large position discrepancies, use the [saved GNSS/initialization audit](medium-gnss-audit.md). It reads the frozen development results and raw observations, compares correction residuals and displacement-based seeds after the run, and produces another compact review. It leaves the completed batch and reserved windows intact.
+
+## Explicit metric support
+
+New batches declare `metric_schema_version: 2`. Job `metrics` retains all-reference-matched fused RMSE; `paired_fused_metrics` and `gnss_seed_metrics` both use common epochs. `metric_epoch_counts` records `fused_all_matched` and `common`; the exporter checks paired counts agree. Compact tables show all-fused error separately from paired fused/GNSS error and common count. CSV adds paired horizontal RMSE and both epoch counts; existing `horizontal_m`, `vertical_abs_m` and `three_d_m` columns remain all-fused values. Legacy summaries without paired fields/counts display those comparisons as unavailable rather than reconstructing them from aggregate values. The ten completed historical jobs had equal 10/10 support, so this repair does not explain their RMSE. Do not rerun them.

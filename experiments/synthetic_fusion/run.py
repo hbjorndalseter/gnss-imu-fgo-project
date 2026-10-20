@@ -12,6 +12,7 @@ import numpy as np
 
 from gnss_imu_fgo.estimation.fusion import Epoch, Frame, ImuSample, Seed, Settings, solve_batch
 from gnss_imu_fgo.gnss.code_measurement import GpsCode, evaluate_code
+from gnss_imu_fgo.io.output import check_new_file, write_new_text
 
 
 def settings():
@@ -143,6 +144,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    args.output = check_new_file(args.output, inputs=[], protected=[])
     results = [scenario(outage=False), scenario(), scenario(sigma_scale=2.0)]
     for result in results:
         assert result["max_position_error_m"] < 0.001
@@ -154,7 +156,7 @@ def main():
     comparison = [{k: v for k, v in r.items() if k != "runtime_s"} for r in (results[1], repeat)]
     assert comparison[0] == comparison[1]
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(results, indent=2, allow_nan=False) + "\n")
+    write_new_text(args.output, json.dumps(results, indent=2, allow_nan=False) + "\n")
     print(
         json.dumps(
             {

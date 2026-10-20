@@ -148,7 +148,8 @@ def test_batch_continues_failures_and_keeps_reserved_out(tmp_path, monkeypatch):
         case = {
             "evaluation": {
                 "fused_all_matched": {"epochs": 10, "horizontal_m": {"rmse": 5.0}},
-                "common_epoch_gnss": {"horizontal_m": {"rmse": 6.0}},
+                "common_epoch_fused": {"epochs": 10, "horizontal_m": {"rmse": 5.0}},
+                "common_epoch_gnss": {"epochs": 10, "horizontal_m": {"rmse": 6.0}},
                 "fused_by_quality": {"2": {"epochs": 10}},
                 "truth_match_fraction": 1.0,
             },

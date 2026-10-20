@@ -10,6 +10,7 @@ import numpy as np
 from gnss_imu_fgo.gnss.load import load_gps
 from gnss_imu_fgo.io.imu import xsens_stream
 from gnss_imu_fgo.io.medium import load_xsens
+from gnss_imu_fgo.io.output import check_new_file, write_new_text
 
 
 def main():
@@ -18,6 +19,16 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--max-gap-s", type=float, required=True)
     args = parser.parse_args()
+    args.output = check_new_file(
+        args.output,
+        inputs=[args.imu, args.observations, args.navigation],
+        protected=[
+            args.component,
+            args.imu.parent,
+            args.observations.parent,
+            args.navigation.parent,
+        ],
+    )
     stream = xsens_stream(load_xsens(args.imu))
     provider, decoder = load_gps(
         args.component, args.observations, args.navigation, max_epochs=100000
@@ -65,7 +76,7 @@ def main():
         "interpretation": "Boundary coverage only; no latency, calibration or real fusion claim",
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+    write_new_text(args.output, json.dumps(report, indent=2, allow_nan=False) + "\n")
     print(json.dumps(report, indent=2))
     assert maximum_error < 1e-6 and valid > 0
 

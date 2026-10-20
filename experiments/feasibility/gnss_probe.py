@@ -10,6 +10,8 @@ from pathlib import Path
 
 import numpy as np
 
+from gnss_imu_fgo.io.output import check_new_file, write_new_text
+
 PIN = "5d8968d85902b94e29e5b221e5f7ba35b22ca8a4"
 
 
@@ -40,6 +42,13 @@ def main():
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--spp-reference", type=Path)
     args = p.parse_args()
+    args.output = check_new_file(
+        args.output,
+        inputs=[args.observations, args.navigation, args.reference],
+        protected=[args.component, args.observations.parent, args.navigation.parent],
+    )
+    if args.spp_reference and args.output == args.spp_reference.resolve():
+        raise ValueError("Output aliases SPP reference")
     revision = subprocess.check_output(
         ["git", "-C", str(args.component), "rev-parse", "HEAD"], text=True
     ).strip()
@@ -170,7 +179,7 @@ def main():
             "reason": "Native SPP mapping/variance and validity logic not aligned; no equivalence claim",
         }
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2) + "\n")
+    write_new_text(args.output, json.dumps(result, indent=2) + "\n")
     print(json.dumps({k: v for k, v in result.items() if k != "records"}, indent=2))
     if not result["passed"]:
         raise SystemExit(1)

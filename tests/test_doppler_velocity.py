@@ -129,7 +129,8 @@ def test_epoch_provider_state_and_clock_units_recover_known_velocity():
         records=lambda obs, p: records,
         evaluate=lambda obs, p, clock: [SimpleNamespace(usable=True, reason="usable")] * 8,
         gn=SimpleNamespace(timeadd=lambda t, dt: t + dt),
-        eph=SimpleNamespace(seleph=lambda nav, t, sat: sat - 1, satpos=state),
+        eph=SimpleNamespace(satpos=state),
+        satellite_state=lambda obs, i: (10.0, i, state(10.0, i)[0], state(10.0, i)[2]),
         nav=None,
     )
     result = solve_epoch(

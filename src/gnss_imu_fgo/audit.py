@@ -13,6 +13,7 @@ import yaml
 from pyproj import Geod
 
 from gnss_imu_fgo.io.medium import load_ground_truth, load_xsens
+from gnss_imu_fgo.io.output import check_new_file, write_new_text
 from gnss_imu_fgo.io.rinex import load_gps_code_observations, scan_navigation_epochs
 from gnss_imu_fgo.time import gps_minus_utc_seconds, rinex_gps_sow
 
@@ -145,7 +146,6 @@ def main() -> None:
     args = parser.parse_args()
     repo_root = Path(__file__).resolve().parents[2]
     config_path = args.config if args.config.is_absolute() else repo_root / args.config
-    report = audit(config_path, repo_root)
     output = (
         args.output
         or repo_root
@@ -154,8 +154,12 @@ def main() -> None:
     )
     if not output.is_absolute():
         output = repo_root / output
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    inputs = [repo_root / v for v in yaml.safe_load(config_path.read_text())["inputs"].values()]
+    output = check_new_file(
+        output, inputs=[config_path, *inputs], protected=[p.parent for p in inputs]
+    )
+    report = audit(config_path, repo_root)
+    write_new_text(output, json.dumps(report, indent=2, sort_keys=True) + "\n")
     print(f"Input audit written to {output}")
     print(
         f"{report['gnss']['epochs']} GNSS epochs, "

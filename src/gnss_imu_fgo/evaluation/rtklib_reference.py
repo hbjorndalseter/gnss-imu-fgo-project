@@ -10,6 +10,7 @@ import numpy as np
 from pyproj import Transformer
 
 from gnss_imu_fgo.io.medium import load_ground_truth
+from gnss_imu_fgo.io.output import check_new_file, write_new_text
 from gnss_imu_fgo.time import gps_week_sow_to_unix_like_seconds
 
 
@@ -102,11 +103,17 @@ def main() -> None:
     )
     parser.add_argument("--output", type=Path, help="Optional JSON output path")
     arguments = parser.parse_args()
+    if arguments.output:
+        arguments.output = check_new_file(
+            arguments.output,
+            inputs=[arguments.solution, arguments.truth],
+            protected=[arguments.truth.parent],
+        )
     result = evaluate(arguments.solution, arguments.truth)
     payload = json.dumps(result, indent=2) + "\n"
     if arguments.output:
         arguments.output.parent.mkdir(parents=True, exist_ok=True)
-        arguments.output.write_text(payload)
+        write_new_text(arguments.output, payload)
     print(payload, end="")
 
 

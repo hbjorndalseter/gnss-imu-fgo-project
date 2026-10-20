@@ -10,6 +10,8 @@
 
 - User preference: **script-first**. Implement the full reproducible workflow, unit tests and small smoke checks; let the user run substantial real-data computations locally. Review compact reports first. Do not rerun completed user batches or load large epoch/graph outputs unless a specific unresolved question requires them.
 
+- User preference: keep documentation aligned in every implementation change. Update affected contracts/run guides, current status and evidence with the code; distinguish historical results from checks of the changed revision.
+
 - Use a dedicated `codex/` branch and PR unless the user specifies otherwise. Open focused PRs against main; the user merges. Preserve existing work. Code deletion, stack replacement and substantial restructuring follow a separately agreed assessment; documentation consolidation does not authorize removing runtime/reference code.
 - Keep `sources/` and raw sensor/reference files immutable. Exclude large outputs, credentials and machine environment files from Git. Keep ground truth out of fitting/held-out tuning; disclose diagnostic truth-based initialization.
 - Validate the real tightly coupled baseline before weighting experiments. Numerical convergence/synthetic checks are not physical accuracy or calibrated uncertainty. Do not invent missing noise/mounting/reference defaults.

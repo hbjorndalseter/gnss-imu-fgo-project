@@ -410,6 +410,13 @@ def main():
                     "graph": graph,
                     "solve_runtime_s": solve_times,
                     "repeat_identical": repeated[0] == repeated[-1] if args.repeat == 2 else None,
+                    "artifact_sha256": {
+                        filename: sha(case_dir / filename)
+                        for filename in [
+                            "preparation.json",
+                            *(f"graph-{i + 1}.json" for i in range(args.repeat)),
+                        ]
+                    },
                 }
                 result["fusion_output_epochs"] = len(graph["epochs"])
                 result["selected_epoch_availability"] = len(graph["epochs"]) / len(selected)

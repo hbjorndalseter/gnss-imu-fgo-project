@@ -27,6 +27,9 @@ MODEL_SOURCES = (
     "io/medium.py",
     "evaluation/fused.py",
     "workflow.py",
+    "estimation/fusion.py",
+    "estimation/prepare.py",
+    "estimation/initialize.py",
 )
 
 
@@ -216,6 +219,40 @@ def seed_velocity_audit(preparation, truth, start, span, rotation, max_gap):
     }
 
 
+def verify_fused_artifacts(directory, saved_case):
+    """Require hashes bound by the original saved summary, never create new pins."""
+    manifest = saved_case.get("artifact_sha256", {})
+    if not {"graph-1.json", "preparation.json"} <= manifest.keys():
+        raise ValueError(
+            "Legacy/unbound fused artifacts: original manifest required; "
+            "preserve the old run, do not retroactively pin or rerun it"
+        )
+    for name, expected in manifest.items():
+        if name not in {"preparation.json", "graph-1.json", "graph-2.json"}:
+            raise ValueError("Unknown fused artifact name")
+        if sha(directory / name) != expected:
+            raise ValueError(f"Saved fused artifact changed: {name}")
+
+
+def validate_admission(graph):
+    """Check serialized residual sets against original frozen graph admission."""
+    if graph.get("code_admission_schema") != 1:
+        raise ValueError("Missing original code admission schema")
+    counts = []
+    for epoch in graph["epochs"]:
+        admitted, residuals = epoch["admitted_satellites"], epoch["code_residuals_m"]
+        if len(set(admitted)) != len(admitted) or set(admitted) != set(residuals):
+            raise ValueError("Saved residual set differs from original admission")
+        if (
+            bool(admitted) != (epoch["clock_m"] is not None)
+            or (admitted and not np.isfinite(epoch["clock_m"]))
+            or not all(np.isfinite(v) for v in residuals.values())
+        ):
+            raise ValueError("Invalid saved clock/residual values")
+        counts.append(len(admitted))
+    return counts
+
+
 def audit(root, raw, component, smoke=False):
     plan, batch, before, summaries, artifacts = verify_workflow(root, raw)
     files = input_files(raw)
@@ -260,6 +297,7 @@ def audit(root, raw, component, smoke=False):
             rotation = enu_frame(decoder.pos)
             if saved["status"] == "completed":
                 directory = root / "batch" / f"{name}_diagnostic/run/base"
+                verify_fused_artifacts(directory, saved["results"]["base"])
                 for filename in ("graph-1.json", "preparation.json"):
                     p = directory / filename
                     artifacts[str(p)] = sha(p)
@@ -268,6 +306,7 @@ def audit(root, raw, component, smoke=False):
                 rotation = np.asarray(preparation["enu_to_ecef"])
                 if len(graph["epochs"]) != len(window["source_indices"]):
                     raise ValueError("Saved graph epoch count differs from plan")
+                replay_counts = validate_admission(graph)
                 item["velocity_seed_check"] = seed_velocity_audit(
                     preparation,
                     truth,
@@ -342,6 +381,7 @@ def audit(root, raw, component, smoke=False):
                         replay.append(abs(check["terms"]["residual_m"] - epoch["clock_m"] - value))
                 rows.append(row)
             matched = [r for r in rows if "at_reference_point" in r]
+            expected_replay = sum(replay_counts[: len(indices)]) if graph is not None else 0
             item.update(
                 epochs=len(rows),
                 reference_matches=len(matched),
@@ -351,17 +391,27 @@ def audit(root, raw, component, smoke=False):
                 fused_signed_up_m=statistics(up_fused) if up_fused else None,
                 gnss_seed_signed_up_m=statistics(up_seed) if up_seed else None,
                 fused_residual_replay_max_difference_m=max(replay) if replay else None,
+                fused_residual_replay_expected=expected_replay,
+                fused_residual_replay_count=len(replay),
+                fused_residual_replay_status=(
+                    "checked" if graph is not None else "not_applicable_original_failure"
+                ),
                 satellites={
                     s: {k: statistics(v) for k, v in values.items()} for s, values in by_sat.items()
                 },
             )
-            if len(matched) != len(rows) or (replay and max(replay) > 1e-5):
+            if (
+                len(matched) != len(rows)
+                or len(replay) != expected_replay
+                or (graph is not None and not expected_replay)
+                or (replay and max(replay) > 1e-5)
+            ):
                 item.update(
                     status="audit_failed",
-                    error="Reference incomplete or saved fused residual replay differs",
+                    error="Reference or replay incomplete, or saved fused residual replay differs",
                 )
             detail.append({"interval": name, "rows": rows})
-        except (ValueError, KeyError, RuntimeError, IndexError) as error:
+        except (ValueError, KeyError, RuntimeError, IndexError, OSError, TypeError) as error:
             item.update(status="audit_failed", error=str(error))
         review.append(item)
     unchanged = before == {k: sha(p) for k, p in files.items()}

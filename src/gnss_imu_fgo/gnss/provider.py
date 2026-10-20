@@ -4,6 +4,8 @@ The caller supplies decoded epochs, navigation and pinned component modules.
 No native pntpos acceptance logic or mounting/noise defaults are imported.
 """
 
+from copy import copy
+
 import numpy as np
 
 from gnss_imu_fgo.gnss.code_measurement import GpsCode, evaluate_code
@@ -22,6 +24,37 @@ class GpsProvider:
         week, sow = self.gn.time2gpst(time)
         return week * 604800.0 + sow
 
+    def select_ephemeris(self, time, satellite):
+        """Canonical zero-cursor upstream search on a private navigation view.
+
+        Preserve the pinned selector's nearest-TOE/tie behavior, without its
+        forward-only cursor leaking across epochs or optimizer evaluations.
+        Broadcast arrays are shared read-only; only the cursor array is copied.
+        """
+        navigation = copy(self.nav)
+        navigation.eph_index = np.zeros_like(self.nav.eph_index)
+        return self.eph.seleph(navigation, time, satellite)
+
+    def satellite_state(self, obs, index):
+        """Return corrected transmit time, selected ephemeris, state and clock.
+
+        Code and Doppler must select on the same raw-code transmit-time estimate,
+        then retain that ephemeris through clock correction and differencing.
+        """
+        satellite = int(obs.sat[index])
+        if not 1 <= satellite <= 32:
+            raise ValueError("Provider requires GPS-only decoded epochs")
+        code = float(obs.P[index, 0])
+        if not np.isfinite(code) or code <= 0:
+            return obs.t, None, None, 0.0
+        tx = self.gn.timeadd(obs.t, -code / self.gn.rCST.CLIGHT)
+        selected = self.select_ephemeris(tx, satellite)
+        if selected is None:
+            return tx, None, None, 0.0
+        tx = self.gn.timeadd(tx, -self.eph.ephclk(tx, selected))
+        state, _, clock = self.eph.satpos(tx, selected)
+        return tx, selected, state, clock
+
     def records(self, obs, receiver_ecef_m):
         """Refresh satellite state and position-dependent corrections each call.
 
@@ -29,7 +62,7 @@ class GpsProvider:
         propagate to the caller instead of becoming apparently usable records.
         GPS-only decoded epochs with C1C in column zero are required.
         """
-        gn, eph = self.gn, self.eph
+        gn = self.gn
         receiver = np.asarray(receiver_ecef_m, dtype=float)
         if receiver.shape != (3,) or not np.all(np.isfinite(receiver)):
             raise ValueError("Receiver must be a finite ECEF vector")
@@ -40,19 +73,7 @@ class GpsProvider:
             if not 1 <= satellite <= 32:
                 raise ValueError("Provider requires GPS-only decoded epochs")
             code = float(obs.P[i, 0])
-            tx = (
-                gn.timeadd(obs.t, -code / gn.rCST.CLIGHT)
-                if np.isfinite(code) and code > 0
-                else obs.t
-            )
-            selected = (
-                eph.seleph(self.nav, tx, satellite) if np.isfinite(code) and code > 0 else None
-            )
-            if selected is not None:
-                tx = gn.timeadd(tx, -eph.ephclk(tx, selected))
-            satellite_state, clock = None, 0.0
-            if selected is not None:
-                satellite_state, _, clock = eph.satpos(tx, selected)
+            tx, selected, satellite_state, clock = self.satellite_state(obs, i)
             available = satellite_state is not None and np.any(satellite_state[:3])
             elevation, ion, trop = 0.0, 0.0, 0.0
             if available:
