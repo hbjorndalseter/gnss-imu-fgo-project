@@ -43,3 +43,12 @@ Run `uv run python experiments/synthetic_fusion/run.py --output results/syntheti
 ## Real-data command
 
 `python -m gnss_imu_fgo.baseline` now connects these APIs to real Medium inputs under an explicitly diagnostic, hash-pinned protocol. It supplies a disclosed AHRS initial seed, offline GNSS displacement velocity and zero-bias hypothesis, then evaluates only after optimization. See [real-baseline guide](real-baseline.md) for commands, output semantics and unresolved scientific gates.
+
+
+## Short-graph covariance recovery
+
+After optimization, `estimation/marginals.py` first requests all pose covariance blocks from GTSAM. A GTSAM indeterminate-system exception during construction or block extraction enables a dense QR fallback for short graphs only (<=256 state dimensions, <=1024 factors, <=8192 whitened rows). Other errors propagate. Explicit `Values.dims()` ordering maps each tangent block, including independent clocks and bias/velocity variables.
+
+For whitened Jacobian `A = QR`, compute the inverse of the upper-triangular R with a triangular solve, then `Cov = R^-1 R^-T`. This avoids forming `A^T A`. SVD is used only to check numerical rank and report conditioning, never to truncate singular values or form a pseudoinverse. Full numerical rank at `eps * max(rows, columns) * largest_singular_value`, finite entries, a triangular inverse residual <=1e-8 and positive full covariance are required. Covariance blocks remain in each Pose3's local rotation/translation tangent order; position blocks are rotated to ENU as before.
+
+Graph output includes `covariance_diagnostics`; successful default calls report `method: gtsam`. Fallback diagnostics retain rank, singular range, condition number, inverse residual and the original exception. The optimizer, factors, settings and solution are unchanged. A truly rank-deficient or oversized case fails rather than receiving jitter, damping or invented priors. These numerical checks do not establish physical observability, calibrated uncertainty or full-drive scalability.

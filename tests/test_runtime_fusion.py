@@ -130,20 +130,37 @@ def test_larger_code_noise_increases_marginal_uncertainty():
     assert trace(loose) > trace(precise)
 
 
-def test_marginal_failure_is_not_reported_as_optimizer_failure_or_success(monkeypatch):
-    def indeterminate(*args):
-        raise RuntimeError("Indeterminate linear system")
+@pytest.mark.parametrize("failure_stage", ["construction", "extraction"])
+def test_full_rank_qr_fallback_preserves_solution_and_covariance(monkeypatch, failure_stage):
+    baseline = SCENARIO["scenario"]()
 
-    monkeypatch.setattr(gtsam, "Marginals", indeterminate)
-    with pytest.raises(RuntimeError, match="Marginal construction failed after optimization"):
-        SCENARIO["scenario"]()
-
-
-def test_marginal_extraction_failure_retains_stage_and_epoch(monkeypatch):
     class BrokenMarginals:
         def marginalCovariance(self, key):
             raise RuntimeError("Indeterminate linear system")
 
-    monkeypatch.setattr(gtsam, "Marginals", lambda *args: BrokenMarginals())
-    with pytest.raises(RuntimeError, match="covariance extraction failed at epoch 0"):
+    def broken(*args):
+        if failure_stage == "construction":
+            raise RuntimeError("Indeterminate linear system")
+        return BrokenMarginals()
+
+    monkeypatch.setattr(gtsam, "Marginals", broken)
+    fallback = SCENARIO["scenario"]()
+    assert fallback["covariance_diagnostics"]["method"] == "dense_qr_after_gtsam_indeterminate"
+    assert fallback["final_cost"] == baseline["final_cost"]
+    for a, b in zip(baseline["epochs"], fallback["epochs"], strict=True):
+        assert a["antenna_ecef_m"] == b["antenna_ecef_m"]
+        np.testing.assert_allclose(
+            a["imu_position_covariance_enu_m2"],
+            b["imu_position_covariance_enu_m2"],
+            rtol=1e-6,
+            atol=1e-10,
+        )
+
+
+def test_unrelated_marginal_failure_propagates(monkeypatch):
+    def unrelated(*args):
+        raise RuntimeError("unrelated library failure")
+
+    monkeypatch.setattr(gtsam, "Marginals", unrelated)
+    with pytest.raises(RuntimeError, match="unrelated library failure"):
         SCENARIO["scenario"]()
