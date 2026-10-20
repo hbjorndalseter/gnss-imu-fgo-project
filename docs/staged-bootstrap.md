@@ -99,15 +99,38 @@ accuracy. Endpoint reference displacement and integrated velocity are interval
 averages, not independent instantaneous velocity truth. No case is selected or
 configuration updated after reference inspection.
 
-## Initial result and next use
+## Reviewed full result and next use
 
-The first successful full fit retained 60 epochs: all 15 cases over five windows
-converged from both starting points; window 0210 remained failed for all three
-sensitivities. In 0540, the first up velocity moved from the saved five-second
-position-difference seed's +117.996 m/s to about -0.16..-0.20 m/s. Other windows
-retain substantial vertical velocity, so numerical agreement and smoother motion
-alone cannot establish accuracy. This is an alternative bootstrap, not a new
-accepted fused baseline.
+The final fit at source `0975928` retained 60 selected epochs. All 15 cases over
+five windows converged from both starting points; window 0210 remained failed
+for all sensitivities (50/60 fit coverage per case). Maximum starting-point
+position/velocity differences were 0.000092 m / 0.0000091 m/s. The 0540 first
+up velocity changed from the saved displacement seed +117.996 m/s to about
+-0.16..-0.20 m/s. Other vertical velocities remain substantial.
+
+The separate reference evaluation was run after freezing code/settings/outputs.
+All three cases were reported, without selecting one:
+
+| Window | Saved code horizontal / vertical RMSE m | Bootstrap horizontal RMSE range m | Bootstrap vertical RMSE range m |
+| --- | --- | --- | --- |
+| 0100 | 14.47 / 37.05 | 7.99–14.43 | 35.53–36.42 |
+| 0540 | 150.14 / 349.74 | 16.68–22.39 | 93.28–99.43 |
+| 0080 | 18.25 / 24.14 | 12.54–17.03 | 20.55–21.70 |
+| 0300 | 3.50 / 35.55 | 2.80–3.12 | 39.79–43.53 |
+| 0480 | 49.32 / 111.65 | 42.75–48.59 | 96.02–105.67 |
+
+Each row uses the same ten matched epochs for both position estimators. The
+three-code window has no fitted positions and stays in the coverage report.
+These are GNSS-only/raw-reference discrepancies, not comparisons against saved
+fused trajectories. The 0300 vertical result worsens despite numerical stability.
+Point mapping/reference uncertainty and code/Doppler biases remain unresolved.
+No case is accepted as a runtime initializer or calibrated fused baseline.
+
+All 183 tests, Ruff and prepared/synthetic CLIs pass. A subsequent controlled
+fusion experiment can compare the old seeds with all declared bootstrap cases
+under otherwise fixed settings; it must retain failures and GNSS-prior
+correlation limitations. Do not select the motion scale from this reference
+comparison or imply that reduced seed extremes resolve absolute position bias.
 
 Final fit, reference diagnostics, complete test/CLI logs and artifact hashes are
 stored under `results/staged_bootstrap/` and recorded in
