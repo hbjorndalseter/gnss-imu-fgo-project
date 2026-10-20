@@ -4,7 +4,7 @@ Updated: 20 October 2026. Maintained at meaningful checkpoints under [AGENTS.md]
 
 ## Current milestone
 
-[Sprint 01: baseline readiness](sprints/01-baseline-readiness.md). Two-segment GNSS model/solution discrepancy resolved; provider and antenna position/clock initializer now implemented and diagnostically checked; runtime fusion graph and real sensor calibration remain before a real tightly coupled baseline. No tightly coupled baseline or weighting experiment is accepted as complete.
+[Sprint 01: baseline readiness](sprints/01-baseline-readiness.md). Two-segment GNSS model/solution discrepancy resolved; provider and antenna position/clock initializer now implemented and diagnostically checked; synthetic-tested runtime fusion graph now available; timestamp slicing, real initialization and sensor calibration remain before a real tightly coupled baseline. No tightly coupled baseline or weighting experiment is accepted as complete.
 
 ## Accepted state and evidence
 
@@ -15,16 +15,17 @@ Updated: 20 October 2026. Maintained at meaningful checkpoints under [AGENTS.md]
 
 ## Active work / handoff
 
-- PR #8 merged on 13 October; current base main `d34f14a`. Prior references to #8 as open are superseded.
-- User authorized next provider/initialization and synthetic work on 20 October. Branch `codex/gnss-provider-initialization`; implementation and evidence pushed and open for review in [PR #9](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/9). This is proposed branch progress, not accepted main state.
-- [Provider evidence](../notes/2026-10-20-provider-initialization.md): explicit pinned external loader, GPS C1C provider, refreshed corrections and antenna position/clock initializer implemented. All 377 retained C rows match; full 786-epoch diagnostic yields 753 numerically converged and 33 insufficient-satellite epochs. These are not accuracy-accepted fixes.
-- 37 tests and Ruff pass, including synthetic recovery/failure, rollover, stationary preintegration and continuous-density/rate scaling. Existing two-node synthetic fusion also passes. No raw/dependency/calibration-default changes.
-- [Parameter findings](../notes/2026-10-13-parameter-findings.md) and [calibration contract](calibration-contract.md) still govern physical/noise/reference gates. Four author questions remain prepared; no external messages sent.
+- PR #9 merged; current base main `ae41720`. Provider and antenna position/clock initialization are now on main. Previous references to #9 as open are superseded.
+- User authorized continuing on 20 October. Branch `codex/synthetic-runtime-fusion`; runtime graph and evidence pushed and open for review in [PR #10](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/10). Branch progress is not accepted main state.
+- [Runtime fusion evidence](../notes/2026-10-20-runtime-fusion.md): short batch pose/velocity/bias/clock graph, explicit frame/lever/noise/priors, refreshed GNSS corrections, IMU preintegration and elapsed-time bias walk. Code-free epochs retain motion states with null clock.
+- Synthetic accelerating/outage cases optimize in three iterations, recover known ideal motion within 0.001 m and repeat identically excluding runtime. Known starting pose/velocity/bias disclosed. 43 pytest tests and Ruff pass, including turning, bias scaling/whitening and independent code derivative checks. No real fusion or uncertainty calibration claimed.
+- [Provider evidence](../notes/2026-10-20-provider-initialization.md) retains full-recording and 377-row C comparisons; not rerun for this graph-only change.
+- [Parameter findings](../notes/2026-10-13-parameter-findings.md) and [calibration contract](calibration-contract.md) still govern open physical/noise/reference gates. Author questions remain prepared, not sent.
 
 ## Open questions and blockers
 
-Runtime fusion graph assembly, velocity/attitude/bias initialization and bias-process validation remain incomplete. Provider/position-clock initialization now has diagnostic full-recording coverage, but numerical convergence does not establish navigation quality. Antenna/receiver choice, SPAN reference point, noise definitions and truth quality/covariance still block a claimed calibrated real-fusion baseline. Calibration defaults remain absent.
+Runtime graph mechanics are synthetic-tested. Timestamp-based IMU interval splitting, real velocity/attitude/bias initialization and a justified short segment remain incomplete. The graph assumes a short fixed local frame/gravity, independent clock per observed epoch and fixed seed admission; real-segment suitability and performance remain untested. Antenna/receiver choice, SPAN reference point, noise definitions and truth quality/covariance still block a claimed calibrated real-fusion baseline. Calibration defaults remain absent.
 
 ## Next executable task
 
-Add synthetic bias evolution and nonstationary motion/initialization checks, then minimal runtime GNSS/IMU graph assembly using explicit units and supplied calibration. Resolve or justify/bound calibration/receiver/reference policy and freeze a versioned short segment before real-fusion acceptance. Author clarification can proceed with the existing four questions when sending is authorized. Exploratory real runs must be labelled and cannot open weighting experiments.
+Implement timestamp-based IMU slicing with exact GNSS boundaries and gap accounting, plus a documented initialization policy. Establish or justify/bound calibration/receiver/reference policy and freeze a versioned short segment before accepting real fusion. Author clarification can proceed with existing questions when sending is authorized. Exploratory real runs must be labelled and cannot open weighting experiments.
