@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. Read this and [AGENTS](../AGENTS.md) to resume; retrieve detailed evidence only when needed. PRs #13–#21 are merged; main `d34a971` includes the foundational review. F1–F4 repairs and aligned documentation are on `codex/foundation-correctness-fixes`; current validation and remaining work are below.
+Updated 20 October 2026. Read this and [AGENTS](../AGENTS.md) to resume; retrieve detailed evidence only when needed. PRs #13–#21 are merged; main `d34a971` includes the foundational review. F1–F4 repairs and aligned documentation are committed as `cb87b94` and pushed on `codex/foundation-correctness-fixes` in [PR #22](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/22), pending user merge; current validation and remaining work are below.
 
 ## Implemented and checked
 
