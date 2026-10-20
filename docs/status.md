@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. Read this and [AGENTS](../AGENTS.md) to resume; retrieve detailed evidence only when needed. PRs #13–#17 are merged; main `a144aa0` includes the runnable diagnostic, multi-interval workflow and saved-result audit. Current handoff branch is `codex/audit-results-handoff`.
+Updated 20 October 2026. Read this and [AGENTS](../AGENTS.md) to resume; retrieve detailed evidence only when needed. PRs #13–#17 are merged; main `a144aa0` includes the runnable diagnostic, multi-interval workflow and saved-result audit. The documentation handoff is committed and pushed on `codex/audit-results-handoff` in [PR #18](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/18), pending user merge.
 
 ## Implemented and checked
 
