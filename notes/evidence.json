@@ -1428,6 +1428,37 @@
       "interpretation": "Five-second GNSS position differences create unreliable velocity seeds. The audit does not establish how much final error the seeds cause, validate physical correction completeness or calibrate uncertainty. Three-code window remains failed despite small relative residuals. No fitting, re-selection, reference-velocity initialization or runtime change performed.",
       "next_proposed_work": "Inspect Doppler availability/units/sign and satellite velocity/clock-drift conventions; synthetic validation before a frozen truth-independent initialization comparison, retaining displacement control. No replacement is implemented.",
       "workflow_preference": "Script-first; user runs substantial computations. Review compact reports first. No repeated full batch."
+    },
+    "doppler-initialization-mechanics": {
+      "base_revision": "5835388e3a82c5bec2531eb79646eb2a7659d4db",
+      "component_revision": "5d8968d85902b94e29e5b221e5f7ba35b22ca8a4",
+      "script_sha256": "c9645f821491c7a702ac7dee734cf74fbef93c3c3bf450864a2c90a3dbfa9c17",
+      "tests_sha256": "99e102b72e311a9157336dade04349044090fb02c5356f94647278f3ecb4c416",
+      "input_sha256": {
+        "observations": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+        "navigation": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915",
+        "plan": "f4f6cc2c0f30361902eed245c8981a0380bf243a0d0bbf95776376a47d06fe8d"
+      },
+      "commands": [
+        "uv run pytest -q",
+        "uv run ruff check .",
+        "investigate.py with --smoke; full argument recipe in experiments/doppler_initialization/README.md"
+      ],
+      "result": {
+        "tests_passed": 102,
+        "ruff": "pass",
+        "source_index": 80,
+        "paired_usable_count": 7,
+        "clock_step_difference_max_mps": 8.938479942105157e-10,
+        "complete": false,
+        "truth_used": false,
+        "seed_changed": false
+      },
+      "artifact": {
+        "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_initialization/smoke.json",
+        "sha256": "1986523b5c0ff8342f7151a7288454df0b8c6793f0271345b5e299d4bb2f0a08"
+      },
+      "limits": "Availability/state mechanics only. No full inventory, receiver velocity solver, rank test, physical accuracy, fusion comparison or acceptance claim."
     }
   },
   "original_documents": {

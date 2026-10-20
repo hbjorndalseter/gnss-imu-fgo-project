@@ -12,7 +12,7 @@ uv run python experiments/prepared_fusion/run.py --output results/prepared_fusio
 uv run python experiments/synthetic_fusion/run.py --output results/synthetic_fusion/report.json
 ```
 
-Expected: 59 tests pass; Ruff passes; prepared run prints `optimized`, position error below 0.001 m, the explicitly recorded inertial outage fallback and `repeat_identical: true`. The graph-only experiment checks complete-code, outage and increased-code-noise cases and repeats the outage result excluding wall time. Results are JSON under ignored `results/`; rerunning replaces the named outputs, so choose another `--output` to retain an earlier report.
+Expected: 102 tests pass; Ruff passes; prepared run prints `optimized`, position error below 0.001 m, the explicitly recorded inertial outage fallback and `repeat_identical: true`. The graph-only experiment checks complete-code, outage and increased-code-noise cases and repeats the outage result excluding wall time. Results are JSON under ignored `results/`; rerunning replaces the named outputs, so choose another `--output` to retain an earlier report.
 
 These are ideal synthetic scenarios with known initial attitude/velocity/bias. They validate engineering mechanics and finite local marginals, not real accuracy, initialization observability or calibrated uncertainty. No actual sensor trajectory is loaded by these two commands. Tests import `src/gnss_imu_fgo` and exercise the active package, plus retained historical regression harnesses.
 
@@ -96,3 +96,7 @@ Use [the multi-interval guide](medium-workflow.md) for the complete local comman
 
 
 The [post-run GNSS/initialization audit](medium-gnss-audit.md) is tested for clock-only residual centering with fewer than four codes, geometric rank loss, carrier/LLI/gap handling, same-interval seed checks, failed-window retention, saved-residual replay mismatch, frozen-provenance/model guards and incomplete smoke reporting. Its real smoke check is limited to two epochs in one selected development window; no fusion or full audit is run by the agent.
+
+## Doppler initialization mechanics
+
+The [Doppler investigation guide](../experiments/doppler_initialization/README.md) supplies the truth-free frozen-window inventory command and a one-epoch smoke option. Seven new tests cover known-motion range derivatives, Doppler/clock signs, clock differencing, reserved-window rejection and missing-observation retention. No Doppler velocity solver or runtime seed change is included.
