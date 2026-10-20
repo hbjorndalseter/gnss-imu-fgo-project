@@ -12,7 +12,7 @@ uv run python experiments/prepared_fusion/run.py --output results/prepared_fusio
 uv run python experiments/synthetic_fusion/run.py --output results/synthetic_fusion/report.json
 ```
 
-Expected: 163 tests pass; Ruff passes; prepared run prints `optimized`, position error below 0.001 m, the explicitly recorded inertial outage fallback and `repeat_identical: true`. The graph-only experiment checks complete-code, outage and increased-code-noise cases and repeats the outage result excluding wall time. Results are JSON under ignored `results/`; outputs must be fresh: rerunning the same output path is refused. Choose another `--output` to preserve earlier reports.
+Expected: the suite and Ruff pass. The latest recorded runtime validation is 202 passing tests; that historical count is not a new run or a fixed acceptance requirement. The prepared run prints `optimized`, position error below 0.001 m, the explicitly recorded inertial outage fallback and `repeat_identical: true`. The graph-only experiment checks complete-code, outage and increased-code-noise cases and repeats the outage result excluding wall time. Results are JSON under ignored `results/`; outputs must be fresh: rerunning the same output path is refused. Choose another `--output` to preserve earlier reports.
 
 These are ideal synthetic scenarios with known initial attitude/velocity/bias. They validate engineering mechanics and finite local marginals, not real accuracy, initialization observability or calibrated uncertainty. No actual sensor trajectory is loaded by these two commands. Tests import `src/gnss_imu_fgo` and exercise the active package, plus retained historical regression harnesses.
 
@@ -57,6 +57,8 @@ Expected for matching pinned inputs: 377 reference rows, max residual difference
 
 ## Historical reference and diagnostics
 
+The commands in this section and the completed workflow sections below are reproduction references, not a resume checklist. Check [status](status.md) and saved outputs first; do not rerun completed user batches or agent investigations for a handoff.
+
 Retain [feasibility](../experiments/feasibility/README.md), [discrepancy](../experiments/gnss_discrepancy/README.md), [calibration audit](../experiments/calibration_readiness/README.md) and [adapter comparison](../experiments/adapter_validation/README.md) for specialized reproduction. They are not extra mandatory steps before running synthetic tests. Some old harnesses remain called by tests/reference generation; don't delete them merely because the runtime path supersedes their implementation.
 
 To reproduce the historical full-drive GPS-only evaluation after making pinned `rnx2rtkp` available, using the same `MEDIUM_RAW` variable:
@@ -92,10 +94,10 @@ A complete real-data command is now available: see [real-baseline instructions](
 
 ## Local multi-interval workflow
 
-Use [the multi-interval guide](medium-workflow.md) for the complete local command and staged execution. Automated tests cover deterministic truth-independent selection, temporal reservation and disjointness, technical exclusions, weak reception retention, frozen configuration execution, failure continuation, provenance checks and compact reporting. The agent handoff uses only a limited `survey --limit 12` smoke check; the user runs the full survey/development batch. Incomplete surveys cannot select intervals. No broader real-data success or calibrated-baseline acceptance is inferred from the unit suite.
+Use [the multi-interval guide](medium-workflow.md) for the complete local command and staged execution. Automated tests cover deterministic truth-independent selection, temporal reservation and disjointness, technical exclusions, weak reception retention, frozen configuration execution, failure continuation, provenance checks and compact reporting. The original implementation handoff used a limited `survey --limit 12` smoke check. The full user survey/development batch is now complete and retained; see [status](status.md#artifacts-and-provenance). Incomplete surveys cannot select intervals. No broader real-data success or calibrated-baseline acceptance is inferred from the unit suite.
 
 
-The [post-run GNSS/initialization audit](medium-gnss-audit.md) is tested for clock-only residual centering with fewer than four codes, geometric rank loss, carrier/LLI/gap handling, same-interval seed checks, failed-window retention, saved-residual replay mismatch, frozen-provenance/model guards and incomplete smoke reporting. Its real smoke check is limited to two epochs in one selected development window; no fusion or full audit is run by the agent.
+The [post-run GNSS/initialization audit](medium-gnss-audit.md) is tested for clock-only residual centering with fewer than four codes, geometric rank loss, carrier/LLI/gap handling, same-interval seed checks, failed-window retention, saved-residual replay mismatch, frozen-provenance/model guards and incomplete smoke reporting. Its original implementation smoke check was limited to two epochs in one selected development window; that check did not run fusion or the full audit. Completed later workflows are recorded in status.
 
 ## Doppler initialization mechanics
 
@@ -111,7 +113,7 @@ For the actual pinned selector on disposable transition fixtures, run the [repos
 
 ## Frozen selection-impact comparison
 
-The [selection-impact guide](selection-impact.md) gives the new user command and smoke scope. `uv run pytest -q tests/test_selection_impact.py` covers exact historical source loading, model/source/input bindings, fixed call schedules, cursor isolation, failure retention, output integrity and incomplete/canonical-failure reporting. The agent ran only indices 100–101 with `--smoke`; the full 60-epoch command is left for the user. This comparison does not solve position/velocity or rerun any existing workflow.
+The [selection-impact guide](selection-impact.md) preserves the reproduction command and original smoke scope. `uv run pytest -q tests/test_selection_impact.py` covers exact historical source loading, model/source/input bindings, fixed call schedules, cursor isolation, failure retention, output integrity and incomplete/canonical-failure reporting. The agent ran only indices 100–101 with `--smoke`; the full user 60-epoch comparison is now complete; see [status](status.md#completed-and-verified). Do not rerun it for handoff. This comparison does not solve position/velocity or rerun any existing workflow.
 
 ## Research reference comparison
 

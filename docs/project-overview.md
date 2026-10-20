@@ -20,4 +20,4 @@ Freeze factors, corrections, initialization, segment and solver settings across 
 
 See [status](status.md) for progress, [architecture](architecture.md) for implemented modules, [baseline criteria](sprints/01-baseline-readiness.md) for acceptance, and [decisions](decisions.md) for authority.
 
-The [ordered continuation plan](status.md#planned-steps-for-the-next-conversation) starts with paper-protocol compatibility and a frozen broader development plan. A matching GNSS-only arm is proposed, not executed; multi-constellation implementation is not implied. Original reserved windows and scientific gates remain protected.
+The [current priority](status.md#planned-steps-for-the-next-conversation) is to diagnose what IMU fusion contributes relative to matching GPS-only estimates, starting from saved evidence on the six completed development windows. Paper replication and the frozen 46-window expansion are paused under [D22](decisions.md#d22--oct-20--diagnose-fusion-contribution-before-expansion). The research comparison sequence above remains the long-term scope; it does not override this diagnosis or the scientific gates. Original reservations remain protected.

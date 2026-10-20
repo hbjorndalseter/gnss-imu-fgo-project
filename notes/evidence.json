@@ -7876,6 +7876,35 @@
         "New cohort runner and matching GNSS-only protocol not implemented",
         "Physical/noise/reference acceptance remains open"
       ]
+    },
+    "fusion-focus-alignment": {
+      "base_revision": "6a85876",
+      "date": "2026-10-20",
+      "authority": "D22; user approved bounded repo/Miro cleanup",
+      "outcome": "paper replication and 46-window execution paused; diagnose fusion contribution from existing GPS-only/fused evidence first",
+      "branch": "codex/focus-fusion-diagnosis",
+      "miro": {
+        "url": "https://miro.com/app/board/uXjVHi9FIME=/",
+        "updated_widgets": 29,
+        "created_widgets": 0,
+        "deleted_widgets": 0,
+        "readback": "pass",
+        "local_record": "results/observation_quality/focus-miro-alignment.json",
+        "sha256": "352ce7bd87b99e31d0892817e206a60ab9256bdbf6d6a06332064b05c439f43d"
+      },
+      "preservation": {
+        "frozen_manifest": "unchanged",
+        "historical_evidence_records": "unchanged",
+        "runtime_code_config_data": "unchanged",
+        "historical_workflows": "not rerun",
+        "notion": "unchanged"
+      },
+      "validation": {
+        "command": "python3 /tmp/check_focus_docs.py",
+        "saved_script": "results/documentation_focus/check_focus_docs.py",
+        "report": "results/documentation_focus/validation.json",
+        "scope": "relative links/anchors, JSON, diff, historical record equality, manifest equality, Miro readback; no runtime tests"
+      }
     }
   },
   "original_documents": {
