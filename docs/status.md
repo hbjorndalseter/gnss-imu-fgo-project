@@ -22,7 +22,7 @@ Signed antenna/truth-point mapping, IMU/noise definitions, actual initial-state 
 
 User runs on merged main `31a2018` reproduced exactly, with five-iteration convergence and ten truth matches. [Investigation](medium-investigation.md) records a mean -31.143 m vertical discrepancy, independently checked coordinate conversion and large G07 differential residuals at low CN0. A read-only saved-run investigation command now retains correction terms, elevations, CN0, height checks and hashes. It changes no observations or physical settings.
 
-The separate manufacturer-white-noise hypothesis failed during marginal covariance extraction after optimization, near bias `b2`; an experimental QR attempt also failed and was not adopted. Failure reporting now distinguishes marginal covariance extraction from optimization. Original diagnostic settings/results remain intact. This work is on `codex/medium-residual-investigation`, targeting main via PR; no scientific acceptance follows.
+The separate manufacturer-white-noise hypothesis failed during marginal covariance extraction after optimization, near bias `b2`; an experimental QR attempt also failed and was not adopted. Failure reporting now distinguishes marginal covariance extraction from optimization. Original diagnostic settings/results remain intact. This work is committed and pushed on `codex/medium-residual-investigation` in [PR #14](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/14), targeting main. 64 tests, Ruff, diff and changed-document link-target checks pass; the base rerun exactly matches the user graph. No scientific acceptance follows.
 
 ## Next task
 
