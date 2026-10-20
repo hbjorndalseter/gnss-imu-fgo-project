@@ -120,3 +120,7 @@ The [selection-impact guide](selection-impact.md) gives the new user command and
 ## Dataset feasibility
 
 [Dataset assessment](dataset-assessment.md) documents the bounded pinned download and schema audit. `uv run pytest -q tests/test_dataset_feasibility.py` checks that missing/empty IMU and missing reference uncertainty cannot become fusion readiness, and malformed/empty timestamp tables cannot become valid coverage. The real fixture audit stores five GNSS/reference epochs and explicitly reports no IMU validation; no GSDC estimator or full training drive has been run.
+
+## Staged GNSS bootstrap
+
+[Staged bootstrap](staged-bootstrap.md) gives the truth-free fitting and separate post-fit evaluation commands. `uv run pytest -q tests/test_bootstrap.py` checks independent known-acceleration position/velocity/clock recovery, atmospheric/rate/motion derivatives, initial rank loss, four-satellite redundancy, frozen-admission failure, invalid policy/timing, archived seed/source/hash binding and common-support post-fit metrics. The user authorized complete agent-run testing; full results and validation logs are retained. This adds no runtime initializer, adaptive weighting or calibrated covariance.
