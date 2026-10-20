@@ -35,3 +35,13 @@ The script reuses the frozen development windows only. It does not select new in
 An audit can succeed for the original three-satellite failure window because it evaluates residuals at a supplied reference point. It does **not** change the original failed job into a successful baseline. Missing reference matches and failed replay checks are counted explicitly. Reference quality/export-point, signed geometry, actual sensor calibration and uncertainty gates remain open.
 
 `--smoke` processes only the first selected window and its first two epochs. It marks the audit incomplete. The agent's handoff runs tests and this small smoke check only; the full six-window audit is left for the user. No fresh fusion/batch run is needed.
+
+## Reviewed user results
+
+The user completed `results/medium_gnss_audit_01`: all six development windows were audited, all 60 epochs matched reference, raw inputs were unchanged and 16 reserved windows stayed unscored. Original batch outcomes remain ten completed jobs and two failed three-code initializations. Saved fused residuals replay within 1.87e-9 m; agreement with the runtime implementation does not independently validate the physical correction model.
+
+The five-second GNSS-displacement vertical seeds are -8.111, +117.996, -4.729, -5.893 and -29.763 m/s in windows 0100, 0540, 0080, 0300 and 0480. Corresponding reference displacement averages are +0.008, +0.003, -0.028, +0.005 and -0.007 m/s. This exposes contamination of initialization by changing GNSS position errors; it does not establish the fraction of final error attributable to the seed. Ground truth remains evaluation-only. Differential satellite residuals above 100 m remain in some windows; code/carrier evidence is restricted by missing/flagged observations.
+
+The three-code window has small clock-centered differential residuals but rank-three position/clock geometry. Its failure is insufficient observability, not proof that its surviving signals are poor. More generally, the reception labels cannot be read as confirmed occlusion classes. Physical point and reference uncertainty qualifications remain.
+
+The next proposed work is a frozen truth-independent initialization comparison, beginning with Doppler availability and convention checks in the pinned GPS component. No replacement initializer has been implemented. The present displacement initializer remains the control; reference velocity and assumed zero velocity are not substitutes. See [status](status.md#next-task) for the compact continuation task and user execution preference.
