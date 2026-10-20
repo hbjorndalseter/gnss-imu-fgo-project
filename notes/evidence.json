@@ -1291,6 +1291,143 @@
       },
       "command": "python -m gnss_imu_fgo.evaluation.batch_audit --workflow <user results/medium_workflow_01> --raw <same Medium raw> --component /private/tmp/gnss-provider-component --output results/batch_audit_smoke_final --smoke",
       "interpretation": "Post-run evaluation only. Known-point clock centering, geometry and code/carrier diagnostics do not repair original failures or select/tune parameters. Seed checks compare same-interval displacement averages at unresolved physical points. Full selected-window audit is left to user."
+    },
+    "medium-gnss-audit-user-results": {
+      "reviewed_against_main": "a144aa0",
+      "classification": "post_run_development_diagnostic_only",
+      "complete": true,
+      "original_job_counts": {
+        "completed": 10,
+        "failed": 2
+      },
+      "reserved_count": 16,
+      "reserved_scored": false,
+      "raw_files_unchanged": true,
+      "reference_matches": 60,
+      "max_saved_residual_replay_difference_m": 1.862645149230957e-09,
+      "velocity_seed_checks": {
+        "window_0100": {
+          "status": "matched_same_displacement_interval",
+          "span_s": 5.0,
+          "seed_enu_mps": [
+            -10.049290378217282,
+            -2.2960667959351677,
+            -8.110923530359331
+          ],
+          "reference_displacement_enu_mps": [
+            -7.624655341845335,
+            -6.376836799834486,
+            0.007815270318448381
+          ],
+          "difference_enu_mps": [
+            -2.4246350363719475,
+            4.0807700038993175,
+            -8.118738800677779
+          ],
+          "qualification": "Both are interval-average displacements at unresolved physical points, not independent instantaneous velocity truth. Evaluation only; no seed is changed."
+        },
+        "window_0540": {
+          "status": "matched_same_displacement_interval",
+          "span_s": 5.0,
+          "seed_enu_mps": [
+            -59.55328792417407,
+            -0.12401990493371964,
+            117.99603894793688
+          ],
+          "reference_displacement_enu_mps": [
+            -6.591322309621549,
+            -6.091778534802033,
+            0.0029193431032972007
+          ],
+          "difference_enu_mps": [
+            -52.961965614552525,
+            5.967758629868313,
+            117.99311960483358
+          ],
+          "qualification": "Both are interval-average displacements at unresolved physical points, not independent instantaneous velocity truth. Evaluation only; no seed is changed."
+        },
+        "window_0080": {
+          "status": "matched_same_displacement_interval",
+          "span_s": 5.0,
+          "seed_enu_mps": [
+            2.909279738047988,
+            -1.325460519970743,
+            -4.72888177697869
+          ],
+          "reference_displacement_enu_mps": [
+            -1.6666754575096114,
+            -3.3575746525370618,
+            -0.02844881352922357
+          ],
+          "difference_enu_mps": [
+            4.575955195557599,
+            2.032114132566319,
+            -4.700432963449466
+          ],
+          "qualification": "Both are interval-average displacements at unresolved physical points, not independent instantaneous velocity truth. Evaluation only; no seed is changed."
+        },
+        "window_0300": {
+          "status": "matched_same_displacement_interval",
+          "span_s": 5.0,
+          "seed_enu_mps": [
+            0.9839027106267795,
+            0.5495346713622279,
+            -5.892908941828815
+          ],
+          "reference_displacement_enu_mps": [
+            0.000682589781056997,
+            -0.00532229030508463,
+            0.004994193903535894
+          ],
+          "difference_enu_mps": [
+            0.9832201208457225,
+            0.5548569616673125,
+            -5.897903135732351
+          ],
+          "qualification": "Both are interval-average displacements at unresolved physical points, not independent instantaneous velocity truth. Evaluation only; no seed is changed."
+        },
+        "window_0480": {
+          "status": "matched_same_displacement_interval",
+          "span_s": 5.0,
+          "seed_enu_mps": [
+            5.452006986135948,
+            -11.955600810399305,
+            -29.76250519624699
+          ],
+          "reference_displacement_enu_mps": [
+            -0.4746922340217886,
+            -4.345580614060877,
+            -0.007075508818340491
+          ],
+          "difference_enu_mps": [
+            5.926699220157737,
+            -7.610020196338429,
+            -29.755429687428652
+          ],
+          "qualification": "Both are interval-average displacements at unresolved physical points, not independent instantaneous velocity truth. Evaluation only; no seed is changed."
+        }
+      },
+      "artifacts": {
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_gnss_audit_01/review.json": {
+          "path": "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_gnss_audit_01/review.json",
+          "sha256": "a5c32c51d10699c94ccfc63997069ee12593952a3084588039bb6974d4519ddc"
+        },
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_gnss_audit_01/epochs.json": {
+          "path": "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_gnss_audit_01/epochs.json",
+          "sha256": "cdd8a9013e91545320d4e60d9029bf25543161828a7851c34aa51d15ad807108"
+        },
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_workflow_01/batch/review.json": {
+          "path": "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_workflow_01/batch/review.json",
+          "sha256": "a5710046f328d3ce0c1e8903beeb7d61f1274e620244b4ccebb14a6a64392d82"
+        },
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_workflow_01/plan/overview.json": {
+          "path": "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_workflow_01/plan/overview.json",
+          "sha256": "f4f6cc2c0f30361902eed245c8981a0380bf243a0d0bbf95776376a47d06fe8d"
+        }
+      },
+      "interpretation": "Five-second GNSS position differences create unreliable velocity seeds. The audit does not establish how much final error the seeds cause, validate physical correction completeness or calibrate uncertainty. Three-code window remains failed despite small relative residuals. No fitting, re-selection, reference-velocity initialization or runtime change performed.",
+      "next_proposed_work": "Inspect Doppler availability/units/sign and satellite velocity/clock-drift conventions; synthetic validation before a frozen truth-independent initialization comparison, retaining displacement control. No replacement is implemented.",
+      "workflow_preference": "Script-first; user runs substantial computations. Review compact reports first. No repeated full batch."
     }
   },
   "original_documents": {

@@ -8,7 +8,9 @@
 
 ## Work and validate
 
-- Use a dedicated `codex/` branch and PR unless the user specifies otherwise. Current docs alignment uses **`hjalmar/docs-alignment`; the user creates the PR**. Preserve existing work. Code deletion, stack replacement and substantial restructuring follow a separately agreed assessment; documentation consolidation does not authorize removing runtime/reference code.
+- User preference: **script-first**. Implement the full reproducible workflow, unit tests and small smoke checks; let the user run substantial real-data computations locally. Review compact reports first. Do not rerun completed user batches or load large epoch/graph outputs unless a specific unresolved question requires them.
+
+- Use a dedicated `codex/` branch and PR unless the user specifies otherwise. Open focused PRs against main; the user merges. Preserve existing work. Code deletion, stack replacement and substantial restructuring follow a separately agreed assessment; documentation consolidation does not authorize removing runtime/reference code.
 - Keep `sources/` and raw sensor/reference files immutable. Exclude large outputs, credentials and machine environment files from Git. Keep ground truth out of fitting/held-out tuning; disclose diagnostic truth-based initialization.
 - Validate the real tightly coupled baseline before weighting experiments. Numerical convergence/synthetic checks are not physical accuracy or calibrated uncertainty. Do not invent missing noise/mounting/reference defaults.
 - Use [testing](docs/testing.md) for relevant checks. Documentation edits require relative-link/anchor, consistency and diff checks. Run documented user-facing commands when validating a testing handoff; report what actually ran, not new scientific acceptance.
@@ -17,4 +19,4 @@
 
 ## Checkpoint and finish
 
-Update status at meaningful checkpoints: implementation versus documentation outcome, checks/limits, branch/PR and local/pushed/merged state, blockers and next concrete task. Commit documentation with its work. Report uncommitted/unpushed state if applicable. Follow explicit user branch/PR preferences; for this alignment push the named branch and leave PR creation to the user.
+Update status at meaningful checkpoints: implementation versus documentation outcome, checks/limits, branch/PR and local/pushed/merged state, blockers and next concrete task. Commit documentation with its work. Report uncommitted/unpushed state if applicable. Follow explicit user branch/PR preferences, attach created PRs to the task and leave merging to the user.
