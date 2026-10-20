@@ -22,3 +22,5 @@ Accepted = explicit user direction; implemented = code merged under that scope, 
 | D16 / Oct 20 | User requested continuing with graph/motion/bias checks | Implemented and merged #10; known-state synthetic checks are not real initialization/consistency evidence |
 | D17 / Oct 20 | User requested finishing planned slicing/initialization before documentation alignment | Implemented and merged #11; explicit supplied seeds and exact support checks, no calibrated real run |
 | D18 / Oct 20 | User authorized relevant-doc alignment, compressed notes and branch `hjalmar/docs-alignment`; user creates PR | Current documentation work; exact summary objects retained, prose recoverable from Git; no runtime/test removal or new scientific acceptance |
+
+| D19 / Oct 20 | User requested completing runnable real-baseline testing | Implemented real-input diagnostic CLI, frozen discovery segment and explicit unverified assumptions; no fabricated calibration or real-baseline acceptance. Configured sensitivities are reported without truth-based selection; user creates PR |

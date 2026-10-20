@@ -10,10 +10,12 @@
 | Position/clock seed | `estimation/initialize.py` | Approximate antenna ECEF required; numerical convergence separate from quality |
 | Prepare state seeds | `estimation/prepare.py` | First GNSS fix plus supplied attitude/velocity/bias/provenance; later GNSS positions and inertial prediction |
 | Batch graph | `estimation/fusion.py` | Pose/velocity/bias, code and clock factors, IMU/bias evolution, residuals and IMU-position marginals; [contract](runtime-fusion.md) |
-| Audit/evaluate | `audit.py`, `evaluation/rtklib_reference.py` | Input coverage and historical GPS-only reference evaluation; fused scoring/plots not implemented |
+| Audit/evaluate | `audit.py`, `evaluation/rtklib_reference.py` | Input coverage and historical GPS-only reference evaluation; historical scoring retained; new fused diagnostic interpolation/metrics live in `evaluation/fused.py` |
 
-Flow: timestamped IMU + GNSS callbacks → strict interval slicing → explicit seed preparation → short batch graph → trajectory/residuals/local covariance. `experiments/prepared_fusion/run.py` exercises this path on synthetic data. It uses known synthetic initial conditions; no calibrated real-input fusion command is provided.
+Flow: timestamped IMU + GNSS callbacks → strict interval slicing → explicit seed preparation → short batch graph → trajectory/residuals/local covariance. `experiments/prepared_fusion/run.py` exercises this path on synthetic data. It uses known synthetic initial conditions. `baseline.py` now wires real inputs, a frozen diagnostic configuration, explicit AHRS/GNSS/zero-bias seed hypotheses, fusion and post-fit raw-reference reporting; see [the real run guide](real-baseline.md). There is still no calibrated acceptance claim.
 
 Current graph has constant code variance, independent clocks at observed epochs and no clock drift factor. Later robust/adaptive weighting must change the intended variance/loss component while preserving corrections, states, segments and comparison policy. Multi-GNSS, Doppler, TDCP, carrier phase, sliding windows and learned weighting are future scope, not implemented features.
 
 Older feasibility/discrepancy/calibration and adapter scripts remain reference/reproduction tools; tests and C-reference generation still use them. Their existence does not make them the runtime pipeline. [Evidence](../notes/evidence.md) separates historical checks from present acceptance.
+
+`baseline.py` is the real-data CLI; `evaluation/fused.py` supplies bounded reference interpolation, qualified/common-epoch/Q-stratified metrics. The CLI saves failure evidence and source/input/config provenance, checks repeated outputs and never selects calibration by truth error.

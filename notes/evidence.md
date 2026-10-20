@@ -48,3 +48,20 @@ IE Q1 fixed integer, Q2 converged float/noisy fixed, Q3–4 converging float is 
 ## Consolidation provenance
 
 This alignment changes documentation only. All original seven summary objects remain structurally unchanged in `evidence.json`; former prose and the September reference are recoverable through `original_notes` at the pinned revision. `PROJECT_REFERENCE.md` storage guidance moved to the README; its full text and the former onboarding review remain in Git at that revision. Historical four-test environment smoke results did not establish scientific acceptance. Future results should extend this summary and JSON rather than recreate daily handoff narratives. No source code, executable tests, dependency lock, raw inputs or external Miro/Notion content was changed. The redundant tests README and former onboarding/process documents were consolidated; reference harnesses remain intact. The user’s concurrent cleanup commit `1cdae7f` was integrated, preserving its removal of `data/.gitkeep` and removing the obsolete ignore-rule exception.
+
+## Real-data diagnostic
+
+User authorized completing runnable real-baseline testing. Tested source commit `3b2ffc3` adds `baseline.py`, a frozen diagnostic config, bounded fused-reference evaluation and CLI/protocol tests; no dependency changes. Original Medium indices 1–10 (week 2158, SOW 95594.006–95603.006) were declared before inspecting fused truth errors. Initial AHRS orientation, offline GNSS velocity, zero bias, white/bias-walk densities and lever cases are explicit unverified hypotheses. Truth is parsed for positions only after fitting; raw antenna-to-export-point mismatch remains unresolved. No fitted calibration, held-out evaluation, method gain or credible covariance claim.
+
+All four cases optimize with 10/10 selected states and 10/10 bounded reference matches; each repeats with exactly identical graph output. Raw hashes unchanged. Reported discrepancies are intentionally retained rather than choosing a favorable case:
+
+| Case | Iterations | Horizontal RMSE (m) | Absolute vertical RMSE (m) | Repeat identical |
+| --- | ---: | ---: | ---: | --- |
+| base | 5 | 12.674 | 31.154 | yes |
+| lever_plus | 5 | 12.674 | 31.155 | yes |
+| lever_minus | 5 | 12.674 | 31.154 | yes |
+| noise_high | 5 | 12.670 | 31.154 | yes |
+
+59 tests and Ruff pass, including frozen selection, missing/invalid assumptions, input-hash mismatch, protected outputs/failure evidence, bounded truth interpolation and common-epoch/Q-stratified metrics. The final four-case verification took about 37 s on the recorded Mac environment (not a cross-platform benchmark); each optimization roughly 4–5 s. Plots were generated and visually inspected. Root/case reports, preparation/graph JSON, CSVs and PNGs are local-only in `results/real_baseline_verified/`; exact source/input/config/artifact hashes are under `records.real-baseline-diagnostic-2026-10-20` in [evidence JSON](evidence.json). The first preflight and single-case runs remain exploratory local artifacts; this record refers to the final committed-source verification.
+
+[Run guide](../docs/real-baseline.md) provides preflight, repeated base and all-case commands. Completion is diagnostic software execution, with `accepted_real_baseline: false`; calibration, initial-state/reference uncertainty and suitability still gate scientific acceptance. No raw files, dependencies or receiver policy were changed, and no author messages were sent.

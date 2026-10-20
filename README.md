@@ -2,7 +2,7 @@
 
 Research code for adaptive per-satellite GNSS uncertainty in tightly coupled low-cost GNSS/IMU factor graph optimization (FGO). UrbanNav Medium is the first development dataset; establish a trustworthy fused baseline before weighting comparisons.
 
-**The engineering pipeline is implemented and synthetic-tested. A calibrated real-data fused baseline is not yet validated.** See [current status](docs/status.md) for progress and remaining gates.
+**The engineering pipeline is runnable and tested on synthetic data and a short real diagnostic. A calibrated fused baseline is not yet validated.** See [current status](docs/status.md) for progress and remaining gates.
 
 ## Start and test
 
@@ -17,6 +17,8 @@ uv run python experiments/prepared_fusion/run.py --output results/prepared_fusio
 
 Python 3.12 is required. The synthetic command needs no UrbanNav data or external GNSS checkout and exercises timestamp slicing → initialization → GNSS/IMU graph, including an outage. It checks ideal-data mechanics, not real accuracy. [Testing guide](docs/testing.md) explains expected outputs, real-data diagnostics and troubleshooting.
 
+For real Medium data, follow the [real-baseline run guide](docs/real-baseline.md). The new `config/medium_diagnostic.yaml` freezes a short diagnostic segment and records all unverified assumptions; it is separate from input-inventory configs.
+
 ## Code and documents
 
 `src/gnss_imu_fgo/` is the active installable Python package, used by experiments and tests. Keep it.
@@ -26,7 +28,7 @@ Python 3.12 is required. The synthetic command needs no UrbanNav data or externa
 | `src/gnss_imu_fgo/io/` | Xsens/truth/RINEX readers; strict timestamped IMU slicing |
 | `src/gnss_imu_fgo/gnss/` | GPS correction/rejection boundary; external pinned provider/loader |
 | `src/gnss_imu_fgo/estimation/` | Position/clock initialization, explicit seed preparation and batch fusion |
-| `src/gnss_imu_fgo/evaluation/` | Historical RTKLIB-to-truth evaluator; fused evaluator/plots still pending |
+| `src/gnss_imu_fgo/evaluation/` | Historical RTKLIB evaluator plus bounded fused diagnostic metrics and plots |
 | `src/gnss_imu_fgo/{audit,time}.py` | Input audit and explicit time conversions |
 | `experiments/`, `tests/` | Runnable validations, reference reproduction and regression checks |
 | `config/`, `data/` | Input/reference settings and dataset manifest; large inputs excluded |
