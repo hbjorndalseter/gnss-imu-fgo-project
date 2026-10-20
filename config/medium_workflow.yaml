@@ -1,0 +1,13 @@
+# Development coverage policy; no truth errors enter ranking or interval selection.
+schema_version: 1
+window_epochs: 10
+stride_epochs: 10
+# Categories cycle through early/middle/late development thirds (two per third).
+temporal_bins: 3
+reserve_fraction: 0.25
+split_guard_s: 30.0
+max_imu_gap_s: 0.02
+# Previously inspected discovery interval, with an additional separation margin.
+discovery_exclusion_gps_s: [1305253994.006, 1305254003.006]
+discovery_guard_s: 10.0
+categories: [stronger_reception, weaker_reception, reception_transition, higher_rotation, quieter_imu, larger_gnss_displacement]

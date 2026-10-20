@@ -88,3 +88,8 @@ A complete real-data command is now available: see [real-baseline instructions](
 - Wrong/modified component revision or conflicting imports: use the pinned clean checkout and a fresh process; don't bypass loader checks.
 - IMU support/gap error: retain the failure and inspect the interval. Do not extrapolate, reorder timestamps or relax thresholds just to obtain a pass.
 - Solver/provider error or iteration-limit flag: keep the report/inputs; numerical completion alone does not establish navigation quality.
+
+
+## Local multi-interval workflow
+
+Use [the multi-interval guide](medium-workflow.md) for the complete local command and staged execution. Automated tests cover deterministic truth-independent selection, temporal reservation and disjointness, technical exclusions, weak reception retention, frozen configuration execution, failure continuation, provenance checks and compact reporting. The agent handoff uses only a limited `survey --limit 12` smoke check; the user runs the full survey/development batch. Incomplete surveys cannot select intervals. No broader real-data success or calibrated-baseline acceptance is inferred from the unit suite.

@@ -1200,6 +1200,46 @@
         "python -m gnss_imu_fgo.baseline --config config/medium_manufacturer_noise.yaml --raw <same Medium raw> --component /private/tmp/gnss-provider-component --output results/medium_dense_qr --case all --repeat 2"
       ],
       "interpretation": "Numerical covariance recovery only. No sensor tuning, factor changes, truth fitting or satellite exclusions. Manufacturer base horizontal/vertical/3D RMSE 12.674992/31.154143/33.633853 m. Original failed attempts remain in previous evidence record; scientific calibration/geometry/reference gates remain open."
+    },
+    "medium-multi-interval-workflow": {
+      "base_revision": "ea3995afbe7f35b598c8f5660343e98e5e8bcc24",
+      "tested_state": "merged PR15 plus source_sha256 below, committed with this record",
+      "source_sha256": {
+        "src/gnss_imu_fgo/workflow.py": "7116ea32f5757d01f7bc6a5174be0ec508a23513447664d5ecad5b23b51460bd",
+        "config/medium_workflow.yaml": "35e68e8b00fde5f75b839c22a10cd0aa3bf4674dc3e09e7acd6a2ffd3c274005",
+        "tests/test_workflow.py": "7e142c7b1f210ea93a69c9f51d9fb35cc1acfdf5ae069b30029e10c44a7b1169"
+      },
+      "checks": {
+        "tests": 85,
+        "ruff": "passed",
+        "real_survey_smoke": {
+          "complete": false,
+          "epochs": 12,
+          "initializer_failures": 0,
+          "truth_used": false,
+          "raw_files_unchanged": true
+        },
+        "incomplete_survey_selection": "refused with failure artifact",
+        "full_survey_run_by_agent": false,
+        "full_development_batch_run_by_agent": false,
+        "selection_and_launcher": "synthetic automated tests including mixed success/failure and temporal/source/raw guards"
+      },
+      "artifacts": {
+        "results/workflow_smoke_final/survey.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/workflow_smoke_final/survey.json",
+          "sha256": "f128f9f0e1c0e0f2a5ae234bf3b4b0ebf55877ea835f28c5533fd71e1230ad01"
+        },
+        "results/workflow_smoke_final/overview.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/workflow_smoke_final/overview.json",
+          "sha256": "e16974f1bd6f1055eb98579218376d2693042a6b9f7898e42bdbab460bf8f009"
+        },
+        "results/workflow_incomplete_refusal/failure.json": {
+          "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/workflow_incomplete_refusal/failure.json",
+          "sha256": "21e4ed416cd5c15c032fad27dca283319d1a0f3be9057fb91224d36e0fb9c749"
+        }
+      },
+      "command": "python -m gnss_imu_fgo.workflow survey --raw <same Medium raw> --component /private/tmp/gnss-provider-component --limit 12 --output results/workflow_smoke_final",
+      "interpretation": "Script-first handoff. User runs full survey/selection/batch locally. No new scientific real-data accuracy, obstruction labels, full-drive graph or historically unseen evaluation is claimed."
     }
   },
   "original_documents": {

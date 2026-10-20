@@ -105,3 +105,8 @@ uv run python -m gnss_imu_fgo.baseline \
 This changes only the white-noise densities and their explanatory provenance relative to the original configuration. Bias evolution, gravity, priors, geometry, interval and input hashes remain the original hypotheses. Nominal spectral density is treated as continuous density for sensitivity only; spectral conventions, device identity and effective filtering remain unverified. The 2020 brochure's bias stability is not converted to Brownian bias walk.
 
 **Current outcome:** all four manufacturer-noise cases complete reproducibly with the bounded dense QR covariance fallback. The original GTSAM extraction failures remain recorded in evidence. Each `graph-N.json` records `covariance_diagnostics`: default GTSAM method or the fallback's rank, condition, inverse-residual and original error. Oversized/rank-deficient systems remain failures. This numerical recovery does not calibrate the noise model or fix the ~31 m vertical discrepancy. See [investigation findings](medium-investigation.md#covariance-recovery-follow-up) and [numerical policy](runtime-fusion.md#short-graph-covariance-recovery).
+
+
+## Broader development coverage
+
+After checking the original short diagnostic, use the [multi-interval local workflow](medium-workflow.md) to survey reception/motion indicators and run frozen short graphs across several development periods. It reserves later windows from this workflow, retains poor reception/failures, and creates compact review files. This does not lift the full-drive graph or final-evaluation scientific gates. The full computation is intended for the user to run locally.
