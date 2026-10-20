@@ -142,3 +142,7 @@ The [metric-only audit](fusion-contribution.md#reproduce-the-metric-audit-only) 
 ## Saved vertical factor replay
 
 Follow [the replay command](fusion-contribution.md#replay-command-and-checks) for the four declared saved objectives. `.venv/bin/pytest -q tests/test_vertical_replay.py` checks objective reconstruction, coherent-velocity invariance, analytic clock profiling and mismatch refusal. This is a diagnostic replay, not optimization, raw-truth evaluation or a historical workflow rerun.
+
+## Optional Doppler correction
+
+The [declared fit/evaluate commands](fusion-contribution.md#run-the-declared-correction-and-separate-reference-evaluation) ran on the original six windows; preserve those outputs rather than rerunning them for handoff. `.venv/bin/pytest -q tests/test_doppler_fusion.py tests/test_doppler_fusion_protocol.py` checks eleven new measurement/factor/protocol behaviors. The full suite now passes 223 tests and Ruff; paired results and limits are in the linked report.

@@ -9,8 +9,10 @@ from dataclasses import dataclass
 import gtsam
 import numpy as np
 
+from gnss_imu_fgo.estimation.doppler import range_rate_factor
 from gnss_imu_fgo.estimation.marginals import pose_covariances
 from gnss_imu_fgo.gnss.code_measurement import evaluate_code
+from gnss_imu_fgo.gnss.range_rate import predict_rate
 
 
 def vector(value, size, name, *, positive=False):
@@ -194,7 +196,9 @@ def code_factor(epoch, satellite, pose_key, clock_key, frame, variance, *, huber
     return gtsam.CustomFactor(noise, [pose_key, clock_key], error)
 
 
-def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenance, controls=None):
+def solve_batch(
+    epochs, imu_intervals, seeds, frame, settings, *, seed_provenance, controls=None, doppler=None
+):
     """Optimize supplied states. No truth access, automatic attitude or tuning.
 
     Independent epoch clocks have no drift/evolution factor. At code-free epochs
@@ -206,6 +210,15 @@ def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenanc
     n = len(epochs)
     if n < 2 or len(seeds) != n or len(imu_intervals) != n - 1:
         raise ValueError("Need at least two epochs, seeds and one IMU interval per edge")
+    if doppler is not None:
+        if len(doppler.epochs) != n or np.any(frame.lever_imu_to_antenna_body_m):
+            raise ValueError("Doppler requires matching epoch coverage and zero lever arm")
+        if any(
+            abs(r.gps_s - e.gps_s) > 1e-6
+            for e, rates in zip(epochs, doppler.epochs, strict=True)
+            for r in rates
+        ):
+            raise ValueError("Doppler timestamp mismatch")
     prior_seed = seeds[0] if controls is None else controls.prior_seed
     if controls is not None:
         if len(controls.admitted_satellites) != n or len(controls.integration_biases) != n - 1:
@@ -289,6 +302,19 @@ def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenanc
         rejected.append(failures)
         if usable:
             initial.insert(keys["c"][i], seed.clock_m)
+    if doppler is not None:
+        for i, rates in enumerate(doppler.epochs):
+            if not {r.satellite for r in rates}.issubset(admitted[i]):
+                raise ValueError("Doppler support must be a subset of admitted code")
+            if rates:
+                key = gtsam.symbol("d", i)
+                initial.insert(key, 0.0)
+                for rate in rates:
+                    graph.add(
+                        range_rate_factor(
+                            rate, keys["x"][i], keys["v"][i], key, frame, doppler.sigma_mps
+                        )
+                    )
     graph.add(
         gtsam.PriorFactorPose3(
             keys["x"][0],
@@ -386,6 +412,22 @@ def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenanc
                 "imu_position_covariance_enu_m2": position_covariance.tolist(),
             }
         )
+    if doppler is not None:
+        for i, row in enumerate(output):
+            rates = doppler.epochs[i]
+            drift = values.atDouble(gtsam.symbol("d", i)) if rates else None
+            row["clock_rate_mps"] = drift
+            row["doppler_residuals_mps"] = {
+                r.satellite: r.observed_mps
+                - predict_rate(
+                    r,
+                    np.asarray(row["antenna_ecef_m"]),
+                    frame.enu_to_ecef @ np.asarray(row["velocity_enu_mps"]),
+                    drift,
+                )[0]
+                for r in rates
+            }
+            row["admitted_doppler_satellites"] = [r.satellite for r in rates]
     report = {
         "status": "optimized",
         "code_admission_schema": 1,
@@ -417,4 +459,10 @@ def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenanc
             else [{sat: settings.code_variance_m2 for sat in support} for support in admitted]
         )
         report["graph_controls"]["huber_k_standardized"] = controls.huber_k
+    if doppler is not None:
+        report["doppler_schema"] = 1
+        report["doppler_sigma_mps"] = doppler.sigma_mps
+        report["clock_rate_policy"] = (
+            "independent per-epoch m/s; no clock bias or continuity coupling"
+        )
     return report

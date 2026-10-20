@@ -38,3 +38,7 @@ The user agreed that exact paper replication and broader execution were distract
 ## D23 / Oct 20 — one active baseline diagnosis
 
 The user requested focus on fixing the baseline rather than trying unrelated alternatives and approved the saved-state factor replay and a short instruction clarification. Status alone assigns current work; historical next-action prose is not an execution queue. Use saved-cost reproduction, residual/sensitivity diagnosis, one justified correction and regression verification. Preserve completed outputs and the full-project Miro roadmap. This replay does not authorize an implicit change from pseudorange/IMU to another measurement model; the diagnosis identifies actual velocity information (Doppler candidate) as a correction decision, rather than a seed/noise sweep.
+
+## D24 / Oct 20 — optional direct Doppler correction
+
+After the saved replay identified the absolute-velocity limitation, the assistant proposed actual Doppler measurement factors, fixed modeling conventions, synthetic tests and an original-six-window controlled comparison. The user said “Keep working” and asked for aligned workflow documentation. This authorizes the bounded optional pseudorange/Doppler/IMU correction and its separate reference evaluation, preserving unchanged baseline controls and all outcomes. It does not select a tuned noise model, replace the default, remove physical gates or authorize broader/reserved scoring.

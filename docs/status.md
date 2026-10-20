@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. Main `95d5284` includes merged PRs #13–#34. Saved vertical factor replay is complete on `codex/vertical-factor-replay`: all four declared objectives match to <6e-14 without optimization. The concrete issue is code-driven absolute vertical velocity that IMU factors cannot independently constrain. No runtime correction or scientific acceptance is claimed; the user merges the review PR.
+Updated 20 October 2026. Main `7d00d66` includes merged PRs #13–#35. The user-authorized optional direct Doppler correction and original-six-window comparison are complete on `codex/doppler-fusion-correction`. It reduces the targeted vertical descent and improves pooled H/V discrepancies, but absolute errors remain and 0300 vertical RMSE worsens. Default pseudorange/IMU and scientific acceptance are unchanged; the user merges the review PR.
 
 ## Resume here
 
@@ -17,7 +17,7 @@ The editable checkout used in this conversation is `/Users/hjalmarbjorndalseter/
 - The bounded GSDC assessment supports retaining UrbanNav; the inspected smartphone fixture has no IMU data. No dataset migration or full GSDC estimator run occurred. [Assessment](dataset-assessment.md).
 - Repository-informed classical policies are complete: uniform/elevation/CN0 × L2/Huber, original non-quality controls fixed. Of 36 attempts, 25 optimized, five hit the fixed iteration budget and six retain geometry failure. All 30 executable cases have identical repeats; each policy supplies 50/60 selected epochs. Uniform/L2 graphs were reused, not refitted. [Full protocol/results](observation-quality.md).
 
-Latest engineering validation: **212 tests and Ruff pass**, including five new replay tests. The earlier 202-test/prepared/synthetic CLI validation remains historical; those CLI workflows were not repeated. Tests establish engineering behavior, not scientific acceptance. Optional variance maps/Huber preserve default behavior; runtime initialization and physical/noise defaults are unchanged.
+Latest engineering validation: **223 tests and Ruff pass**, including eleven new Doppler factor/protocol tests. The earlier 202-test/prepared/synthetic CLI validation remains historical; those CLI workflows were not repeated. Tests establish engineering behavior, not scientific acceptance. Optional variance maps/Huber preserve default behavior; runtime initialization and physical/noise defaults are unchanged.
 
 ## Current findings and limits
 
@@ -37,17 +37,19 @@ The [saved-artifact audit](fusion-contribution.md) answers the descriptive compa
 
 **Completed diagnosis:** [factor replay](fusion-contribution.md#saved-state-factor-replay-why-vertical-drift-is-accepted) reproduces saved objectives for original/recentered 0300 and 0480. A coherent constant vertical velocity leaves IMU residuals unchanged; code and initial-velocity prior derivatives balance at the recorded solution. Clock-profiled probes confirm that nominal fixed-clock code sensitivity overstates the conditional vertical constraint. This is an information/model limitation, not a demonstrated gravity-sign or optimizer bug.
 
-**One next decision:** specify a physically justified velocity constraint before corrective fitting. Actual Doppler factors are the concrete candidate because standalone rate diagnostics already exist; declare rate/sign/clock-drift, noise/robust assumptions and antenna-velocity conventions on the original development support. A tight guessed velocity/height prior or another seed search is not a correction. Adding Doppler is an explicit model extension, not an unreported change to the pseudorange/IMU baseline. If strict code+IMU scope is retained, independent initialization/calibration evidence is required instead.
+**Completed correction:** [D24](decisions.md#d24--oct-20--optional-direct-doppler-correction) authorized actual Doppler factors as an optional model extension. The [frozen comparison](fusion-contribution.md#doppler-correction-on-the-original-development-support) adds only rate factors/independent clock-rate states, with one declared 1 m/s sigma, L2 and unchanged original starts/priors/code/IMU/budget. Five windows converge twice identically; 0210 remains failed. On 50/60 paired epochs, H/V RMSE changes from 25.70/73.37 to 22.10/69.20 m. In 0480 vertical-error endpoint rate changes from -23.96 to +0.945 m/s. No parameter search or old workflow rerun occurred.
+
+**One next task:** explain remaining absolute vertical discrepancy, using 0300 as the explicit counterexample (V RMSE 39.86 → 44.33 m despite reduced drift). Inspect its frozen code/reference residual structure and conventions before proposing a correction. Do not tune Doppler sigma, invent height constraints, repeat the seed studies or expand support. Physical/reference/noise gates remain open, and optional Doppler is not a default replacement.
 
 **Workflow:** reproduce saved objective → identify factor residual/sensitivity cause → specify one justified correction → regression-check and evaluate only its frozen support. This file alone assigns current tasks. Old next-step prose in run guides is historical unless activated here. No paper search, weighting experiment, 46-window run, dataset expansion or held-out scoring while baseline work remains open.
 
-Current replay validation and provenance are recorded in [the audit](fusion-contribution.md#replay-command-and-checks) and `records.vertical-factor-replay`. No optimizer, raw truth or new reference scoring was used. Historical experiments and their source revisions remain separate from these replay checks.
+Current correction validation and provenance are recorded in [the results](fusion-contribution.md#doppler-correction-on-the-original-development-support) and `records.doppler-fusion-correction`. Ten new bounded fits and a separate post-fit reference evaluation ran; the earlier replay still ran no optimizer/truth. Historical runs and their source revisions remain separate.
 
 ### Preserved but paused
 
 The [bounded compatibility audit and broader validation protocol](protocols/development-validation.md) and [46-window manifest](../config/development_validation_plan.json) remain intact as completed planning work from PR #32. Exact paper epochs/preprocessing/reference conventions were not recovered; the literature comparison remains contextual. The additional 460-epoch execution, dedicated broader runner, paper-facing GPS-only arm and multi-constellation replication are paused. Resuming them requires an explicit scope decision after the diagnosis; the frozen plan is not an execution instruction.
 
-The six completed development windows and all 16 reserved windows remain protected. No new fits, truth scoring, historical reruns, reserved evaluation, dataset change or learning ran during the cleanup or subsequent saved-artifact audit. The 202-test/Ruff/synthetic results remain historical runtime validation; the latest audit adds only saved-artifact aggregation and focused engineering checks.
+The six completed development windows and all 16 reserved windows remain protected. The earlier cleanup/audit ran no fits or new scoring. The subsequent D24 correction ran only its declared ten fits and separate reference evaluation; no historical rerun, reserved evaluation, dataset change or learning occurred. Earlier 202-test/Ruff/synthetic results retain historical provenance; the current correction has its own 223-test validation and bound new fit/reference outputs.
 
 ## Artifacts and provenance
 
