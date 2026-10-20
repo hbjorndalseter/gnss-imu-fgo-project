@@ -9250,6 +9250,287 @@
         "runtime_estimator_changed": false,
         "external_miro_notion_changed": false
       }
+    },
+    "vertical-factor-replay": {
+      "base_revision": "95d5284",
+      "authority": "D23; user requested disciplined baseline diagnosis",
+      "classification": "saved_state_objective_replay_not_fit",
+      "windows": [
+        "window_0300",
+        "window_0480"
+      ],
+      "arms": [
+        "original",
+        "recentered_motion_1"
+      ],
+      "results": [
+        {
+          "window": "window_0300",
+          "arm": "original",
+          "recorded_cost": 0.9248042452609586,
+          "replayed_cost": 0.9248042452609586,
+          "cost_difference": 0.0,
+          "family_costs": {
+            "pose_prior": 0.024612212328591912,
+            "velocity_prior": 0.03305283601502897,
+            "bias_prior": 0.006303513680867331,
+            "code": 0.8605770299131189,
+            "imu": 0.00022781587465301213,
+            "bias_walk": 3.083744869845026e-05
+          },
+          "up_velocity_endpoints_mps": [
+            -3.3789436472281102,
+            -3.4490196034767076
+          ],
+          "clock_profiled_velocity_derivatives_step_0p1": {
+            "pose_prior": {
+              "gradient": 0.0,
+              "curvature": 0.0
+            },
+            "velocity_prior": {
+              "gradient": 0.025139652946007084,
+              "curvature": 0.010000000000000285
+            },
+            "bias_prior": {
+              "gradient": 0.0,
+              "curvature": 0.0
+            },
+            "code": {
+              "gradient": -0.02513965051663125,
+              "curvature": 0.5644977244129378
+            },
+            "imu": {
+              "gradient": -8.109019098562209e-15,
+              "curvature": -4.2771775704553144e-14
+            },
+            "bias_walk": {
+              "gradient": 0.0,
+              "curvature": 0.0
+            }
+          }
+        },
+        {
+          "window": "window_0300",
+          "arm": "recentered_motion_1",
+          "recorded_cost": 0.8686243033903851,
+          "replayed_cost": 0.868624303390385,
+          "cost_difference": -1.1102230246251565e-16,
+          "family_costs": {
+            "pose_prior": 0.00946617200011109,
+            "velocity_prior": 0.00968889602726756,
+            "bias_prior": 0.0027388717370863958,
+            "code": 0.8466087593935921,
+            "imu": 0.000106936575809702,
+            "bias_walk": 1.4667656518126804e-05
+          },
+          "up_velocity_endpoints_mps": [
+            -2.5255070742201413,
+            -2.653229026536273
+          ],
+          "clock_profiled_velocity_derivatives_step_0p1": {
+            "pose_prior": {
+              "gradient": 0.0,
+              "curvature": 0.0
+            },
+            "velocity_prior": {
+              "gradient": -0.009871474203365597,
+              "curvature": 0.009999999999999938
+            },
+            "bias_prior": {
+              "gradient": 0.0,
+              "curvature": 0.0
+            },
+            "code": {
+              "gradient": 0.00987147591006543,
+              "curvature": 0.5644982131880693
+            },
+            "imu": {
+              "gradient": 3.3140672281092853e-15,
+              "curvature": 2.8921092951050824e-14
+            },
+            "bias_walk": {
+              "gradient": 0.0,
+              "curvature": 0.0
+            }
+          }
+        },
+        {
+          "window": "window_0480",
+          "arm": "original",
+          "recorded_cost": 253.1014453197873,
+          "replayed_cost": 253.10144531978727,
+          "cost_difference": -2.842170943040401e-14,
+          "family_costs": {
+            "pose_prior": 0.23439721436054023,
+            "velocity_prior": 0.374655991069797,
+            "bias_prior": 0.4731097958546131,
+            "code": 251.98983091968944,
+            "imu": 0.02574972039300987,
+            "bias_walk": 0.0037016784198802854
+          },
+          "up_velocity_endpoints_mps": [
+            -23.977475570958,
+            -24.24046925852522
+          ],
+          "clock_profiled_velocity_derivatives_step_0p1": {
+            "pose_prior": {
+              "gradient": 0.0,
+              "curvature": 0.0
+            },
+            "velocity_prior": {
+              "gradient": 0.057850296252890954,
+              "curvature": 0.009999999999998897
+            },
+            "bias_prior": {
+              "gradient": 0.0,
+              "curvature": 0.0
+            },
+            "code": {
+              "gradient": -0.05785034190168403,
+              "curvature": 0.9172799264149487
+            },
+            "imu": {
+              "gradient": -8.108097526715596e-14,
+              "curvature": 7.049222316979352e-12
+            },
+            "bias_walk": {
+              "gradient": 0.0,
+              "curvature": 0.0
+            }
+          }
+        },
+        {
+          "window": "window_0480",
+          "arm": "recentered_motion_1",
+          "recorded_cost": 261.9538749978327,
+          "replayed_cost": 261.95387499783266,
+          "cost_difference": -5.684341886080802e-14,
+          "family_costs": {
+            "pose_prior": 4.7271912570775,
+            "velocity_prior": 3.8636219490522032,
+            "bias_prior": 0.5413020825230824,
+            "code": 252.78784412473482,
+            "imu": 0.030032948298595662,
+            "bias_walk": 0.0038826361464588087
+          },
+          "up_velocity_endpoints_mps": [
+            -21.277918910019682,
+            -22.382323004904862
+          ],
+          "clock_profiled_velocity_derivatives_step_0p1": {
+            "pose_prior": {
+              "gradient": 0.0,
+              "curvature": 0.0
+            },
+            "velocity_prior": {
+              "gradient": -0.26974316162627243,
+              "curvature": 0.01000000000006551
+            },
+            "bias_prior": {
+              "gradient": 0.0,
+              "curvature": 0.0
+            },
+            "code": {
+              "gradient": 0.2697430084224095,
+              "curvature": 0.9172832249532801
+            },
+            "imu": {
+              "gradient": -4.531618136294213e-13,
+              "curvature": -3.3840985569355545e-12
+            },
+            "bias_walk": {
+              "gradient": 0.0,
+              "curvature": 0.0
+            }
+          }
+        }
+      ],
+      "input_sha256": {
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/review.json": "232a31380811ba06d3f6e2d96bd9a7280bb763826a4b5d76d2425c5e93728da7",
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/BRDM00DLR_S_20211370000_01D_MN.rnx": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915",
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/imu/xsense_imu_medium_urban1_update.txt": "5c329bcafd781e9d00aca41b42d7e5822a8861f3b9d439666ea005f8613e802d",
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_workflow_01/plan/plan.json": "12508c22f40d8eacde3dcae659567f716fb903d1447baf245024eff0dc44dbec",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0300-control.json": "811c017680a2131bcb5ade21c62db5392b78923994703ef0535b5d37fb1d96e1",
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_workflow_01/batch/window_0300_diagnostic/run/base/graph-1.json": "5225269748af56ecb1643499018535868e6fa1e687c0dd2744ff36828573ecd9",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0300-motion-1p0-recenter_first_prior/preparation.json": "fe161187b175a1334b6da6ea18606fa75bdf328a71689f96002c1bddc075ed74",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0300-motion-1p0-recenter_first_prior/graph-1.json": "83457f75e5b3b668e826619bd84baea251dc5008e65c8fcf7b40a5747dfe5785",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0480-control.json": "85f8fbe45a756b5a84f1ee29e56c8764d9cc32b22452bddeda2eb4935ec320a7",
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_workflow_01/batch/window_0480_diagnostic/run/base/graph-1.json": "e4d36a089cc33d9e40ece7331c885fa338ef5fb24474014c37b824b6d1f22546",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0480-motion-1p0-recenter_first_prior/preparation.json": "9f1c56375f2e1d711504f9e60761e4f944106bb97e24c4a2c4df6305a33b680e",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0480-motion-1p0-recenter_first_prior/graph-1.json": "dc29763db10f95acf3a7f2fbbc37650bba22a25cc1d64cc0329b6d31b57178d7"
+      },
+      "source_sha256": {
+        "__init__.py": "8bf3e5f9517686902cabc13991cdf7ded29837af430bd2032bdfa8f65505b223",
+        "audit.py": "46720c7205a94d19d1cbb7284dc070091eb83e540787da92764d698076beb3fe",
+        "baseline.py": "c94615698ea01b68c8ddf605dac343ffc7ba7e98a48f87c2d7bb9f62089fb024",
+        "estimation/__init__.py": "96f7e35af1a5a8d6e232cbc509443e60611d2e76de09be2e85324bd90d69cf4b",
+        "estimation/bootstrap.py": "1d8f6a5a45a5ff61b64069acaa2c0d1be909a3b220cccd93a7c9b850c917e11a",
+        "estimation/fusion.py": "51d4afe15ce4c45d44d3026fb341131606ea7ba24ddc84480c3791c33181f820",
+        "estimation/initialize.py": "eda2a404dcab1ddf8716899731e96a321559baf4c756fb24f591a5335cff0ede",
+        "estimation/marginals.py": "c59d4eccb5a9e62f157483ff7d890e9fb8ff3b746c4d9696ea10ea5467ffeb76",
+        "estimation/prepare.py": "af05e0bbd3dcf5e40db054bfdffbcaf04ae502a1aebe5914ae10c0fe125ce2d7",
+        "evaluation/__init__.py": "172b70191f5dd185b19be1d8c9aa780d959972c9b36ef24f6c57a7f4b97aff33",
+        "evaluation/batch_audit.py": "7fb5b1ba5fb4e5ffa4cf1b70617e92f282f5b2ecf26224322afe5f42a0c178c8",
+        "evaluation/bootstrap.py": "5eb4386c970c0ca43008d2a0725527322440ad9064d09456fd4cbfce8fba8747",
+        "evaluation/bootstrap_reference.py": "3960c86360db6198322d6389292dce44201d2a229df13cd3a2581e65b7af394f",
+        "evaluation/doppler.py": "ccc99c257e5abe25e7e3f884acf7ddc7447506e02fe504fdce1999be8f7bef2f",
+        "evaluation/fused.py": "d520e81ee531dec4f0c67f7a3a3a6ff1e6ea45c22438f896b56fc57c9180da5a",
+        "evaluation/fusion_seed_comparison.py": "8eba03b77124b87894068da76fe6940ce6ffc849309ef3d999bc268ea8ecc51e",
+        "evaluation/fusion_seed_reference.py": "45982b2d42667b45231814a2b43bf022b8964e9e5465eb2767d4430e69f95d42",
+        "evaluation/investigate.py": "bc9f236b7c59dc6a1b7e9f3e0185dbc5778711b5b488b5234baa07d3a1101752",
+        "evaluation/observation_quality.py": "d3f6bf3873df2d880c3fbf8aa50343381ff826e3ed0be0f23ddc5fcff51f8df4",
+        "evaluation/observation_quality_reference.py": "48c33d0eef379bd7930bd5af94132049880e7a1bf9384bdfaae82b8d45c86b8a",
+        "evaluation/reference_comparison.py": "1609d754b356e8ebe59fbcf9d0267b4e32e7faa5c607e26960932050f4700284",
+        "evaluation/rtklib_reference.py": "9d8bd2a8cafcc1fa5a4120e7de0701bfa38547428f44ddf03f4918f2fb9273c0",
+        "evaluation/selection_impact.py": "a2a2bae453dc92417e5e3b821e0d597df2b2a1752f4455442c5992bbf737605b",
+        "gnss/__init__.py": "060a212bf64add72db21a0f0203ff18d851144fc00a6aa0a6b0bf8e79cf8c3e9",
+        "gnss/code_measurement.py": "66135c7b58ac3c6a6f67e6b1003471cb4c66e1585e787731e9309f516c626807",
+        "gnss/load.py": "9afd79b244668c0044286e4f7f883190f94e5b48c2824611ef8d7bd1a974282f",
+        "gnss/provider.py": "c8a6d8974f4fd6a2d89f9e69e6b5fdc798dfc1e43822a3a97ea336b7923fd7a4",
+        "gnss/quality.py": "27b566fc30a661131bfd483d1a7758e7a60b94a557b07dbbd95f827ea8eff6eb",
+        "io/__init__.py": "04d89ca1172e29f02c54fe7d3ff9f215ad6538c99341880df950431343663363",
+        "io/imu.py": "3c40f53cbf1fe95d262b49d4590d50029abc0d3068d321c739c9bbc5303a1108",
+        "io/medium.py": "4313c11121d1372d17d9be20ab75bd67c1e19be1d14c0d0349356ccc725c3737",
+        "io/output.py": "a5a9ab996c9a6b24b435e520076f4baa68205ca2f116d3fa6de151e7df80be0d",
+        "io/rinex.py": "af269f64dbb3beb5b87f433c17c6c76fa0d4c384b30095ab8ca59f0841057a02",
+        "time.py": "d9ccd98cf43b1c87115107cc0c9743ae25358be5bf60e5e789fa2a5a39aded29",
+        "workflow.py": "6f339b50730e54fefef40a9b587a0e66123f4171a62f96b43da61ab587d72318"
+      },
+      "artifact_sha256": {
+        "experiments/vertical_replay/run.py": "a0cbe4834d2f24cc8a12048752264312fa10695b09c05a0001f08ec74dd6ecfd",
+        "tests/test_vertical_replay.py": "340173569fb5fa9bc503bc4ece27728c5a1fa5234e14fe7f38a1c1fc268eeb2d",
+        "results/vertical_replay/guarded/review.json": "da0d5e1fb6cab9c6550d0b2b938fe803a6ec563d1baaed1396872eb8905e0e65",
+        "results/vertical_replay/validation/pytest.log": "aee744707a3aae2e5e6a3b15f0c1949a84c08c93b6b0a2b16770070c79052c03",
+        "results/vertical_replay/validation/guarded.log": "f44c2200c405b2ed2e6f29ab0aff8ee60cc74e3d7225889073d39be706515e69",
+        "results/vertical_replay/validation/initial-clock-probe.log": "f44c2200c405b2ed2e6f29ab0aff8ee60cc74e3d7225889073d39be706515e69",
+        "results/vertical_replay/validation/ruff.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "results/vertical_replay/validation/replay.log": "f44c2200c405b2ed2e6f29ab0aff8ee60cc74e3d7225889073d39be706515e69",
+        "results/vertical_replay/validation/initial-replay.log": "f44c2200c405b2ed2e6f29ab0aff8ee60cc74e3d7225889073d39be706515e69"
+      },
+      "commands": [
+        ".venv/bin/python experiments/vertical_replay/run.py --comparison results/fusion_seed_comparison/final --component /Users/hjalmarbjorndalseter/Programmering/RTKLIB-py --raw /Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw --output results/vertical_replay/guarded",
+        ".venv/bin/pytest -q",
+        ".venv/bin/ruff check ."
+      ],
+      "validation": {
+        "tests": 212,
+        "new_replay_tests": 5,
+        "ruff": "pass",
+        "cost_replay_max_abs_difference": 5.684341886080802e-14,
+        "docs_report": "results/vertical_replay/validation/docs.json"
+      },
+      "interpretation": "Constant vertical velocity is invisible to IMU motion factors; code and initial-velocity priors balance in the probed direction. Clock profiling weakens conditional code curvature. No specific gravity-sign/optimizer bug established.",
+      "limits": [
+        "Directional probes do not certify global optimality, full marginal information or calibrated uncertainty.",
+        "No individual satellite contamination or reference/timing/mounting cause proven.",
+        "Actual velocity information is a correction candidate; Doppler fusion is an explicit model extension, not implemented."
+      ],
+      "optimization_run": false,
+      "truth_loaded": false,
+      "reserved_scored": false,
+      "historical_workflows_rerun": false,
+      "accepted_real_baseline": false
     }
   },
   "original_documents": {

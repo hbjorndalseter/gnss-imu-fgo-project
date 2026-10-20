@@ -4,7 +4,8 @@
 
 1. Check root, branch, worktree and remote state. Preserve unfinished work. Read [status](docs/status.md) and [README](README.md); then only task-relevant contracts/acceptance criteria. Do not load every historical note or the full evidence JSON.
 2. Current state belongs in status; scope in [overview](docs/project-overview.md), implementation in [architecture](docs/architecture.md), model/physical conventions in the contracts, acceptance in the [sprint](docs/sprints/01-baseline-readiness.md), authority in [decisions](docs/decisions.md).
-3. Read the relevant section of [evidence](notes/evidence.md) when needed; retrieve exact `records` keys from `notes/evidence.json` selectively. Historical hashes/results refer to their tested revisions, not necessarily current code.
+3. **Only [status](docs/status.md#planned-steps-for-the-next-conversation) assigns current work.** Old next-step text in experiment/run guides is historical unless status explicitly activates it. Fix the baseline through saved-cost replay → factor residual/sensitivity diagnosis → a specific justified correction and regression check. No new weighting, dataset expansion or paper replication while this diagnosis is open.
+4. Read the relevant section of [evidence](notes/evidence.md) when needed; retrieve exact `records` keys from `notes/evidence.json` selectively. Historical hashes/results refer to their tested revisions, not necessarily current code.
 
 ## Work and validate
 

@@ -138,3 +138,7 @@ The [selection-impact guide](selection-impact.md) preserves the reproduction com
 ## Saved fusion-contribution audit
 
 The [metric-only audit](fusion-contribution.md#reproduce-the-metric-audit-only) aggregates existing paired code/fused reports without raw truth or optimization. Run `.venv/bin/pytest -q tests/test_fusion_contribution.py` for five focused provenance/pairing/failure tests. The real audit command completed on saved artifacts; it does not replace or rerun the original workflows. [Status](status.md) records the next vertical objective-balance diagnosis.
+
+## Saved vertical factor replay
+
+Follow [the replay command](fusion-contribution.md#replay-command-and-checks) for the four declared saved objectives. `.venv/bin/pytest -q tests/test_vertical_replay.py` checks objective reconstruction, coherent-velocity invariance, analytic clock profiling and mismatch refusal. This is a diagnostic replay, not optimization, raw-truth evaluation or a historical workflow rerun.
