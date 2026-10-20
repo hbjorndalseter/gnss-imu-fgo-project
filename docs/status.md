@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. PRs #13–#26 are merged; main `5658c04` includes the bounded dataset assessment. The offline staged GNSS bootstrap is on `codex/staged-gnss-bootstrap`, pending a focused PR. UrbanNav remains the dataset; original runtime initialization/fusion and frozen results are unchanged.
+Updated 20 October 2026. PRs #13–#26 are merged; main `5658c04` includes the bounded dataset assessment. The offline staged GNSS bootstrap is committed and pushed on `codex/staged-gnss-bootstrap` in [PR #27](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/27), pending user merge. UrbanNav remains the dataset; original runtime initialization/fusion and frozen results are unchanged.
 
 ## Implemented and checked
 
