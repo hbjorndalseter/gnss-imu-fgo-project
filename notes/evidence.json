@@ -2039,6 +2039,124 @@
         }
       },
       "limits": "Synthetic and one-epoch numerical checks only; no full real-data rerun or accuracy acceptance. F1 archive impact unestablished. Old manifests are never retroactively fabricated. Physical model/noise/frame/reference gates remain open."
+    },
+    "selection-impact-comparison": {
+      "base_revision": "f4d9f172110eda39fc53833fe6cecc54f88ac1d4",
+      "source_sha256": {
+        "__init__.py": "8bf3e5f9517686902cabc13991cdf7ded29837af430bd2032bdfa8f65505b223",
+        "audit.py": "46720c7205a94d19d1cbb7284dc070091eb83e540787da92764d698076beb3fe",
+        "baseline.py": "c94615698ea01b68c8ddf605dac343ffc7ba7e98a48f87c2d7bb9f62089fb024",
+        "estimation/__init__.py": "96f7e35af1a5a8d6e232cbc509443e60611d2e76de09be2e85324bd90d69cf4b",
+        "estimation/fusion.py": "1c3aaf15055298192e1f0da5b209eaab1f752d7a4746003152a5ad6d9d23b99b",
+        "estimation/initialize.py": "eda2a404dcab1ddf8716899731e96a321559baf4c756fb24f591a5335cff0ede",
+        "estimation/marginals.py": "c59d4eccb5a9e62f157483ff7d890e9fb8ff3b746c4d9696ea10ea5467ffeb76",
+        "estimation/prepare.py": "af05e0bbd3dcf5e40db054bfdffbcaf04ae502a1aebe5914ae10c0fe125ce2d7",
+        "evaluation/__init__.py": "172b70191f5dd185b19be1d8c9aa780d959972c9b36ef24f6c57a7f4b97aff33",
+        "evaluation/batch_audit.py": "7fb5b1ba5fb4e5ffa4cf1b70617e92f282f5b2ecf26224322afe5f42a0c178c8",
+        "evaluation/doppler.py": "ccc99c257e5abe25e7e3f884acf7ddc7447506e02fe504fdce1999be8f7bef2f",
+        "evaluation/fused.py": "d520e81ee531dec4f0c67f7a3a3a6ff1e6ea45c22438f896b56fc57c9180da5a",
+        "evaluation/investigate.py": "bc9f236b7c59dc6a1b7e9f3e0185dbc5778711b5b488b5234baa07d3a1101752",
+        "evaluation/rtklib_reference.py": "9d8bd2a8cafcc1fa5a4120e7de0701bfa38547428f44ddf03f4918f2fb9273c0",
+        "evaluation/selection_impact.py": "a2a2bae453dc92417e5e3b821e0d597df2b2a1752f4455442c5992bbf737605b",
+        "gnss/__init__.py": "060a212bf64add72db21a0f0203ff18d851144fc00a6aa0a6b0bf8e79cf8c3e9",
+        "gnss/code_measurement.py": "66135c7b58ac3c6a6f67e6b1003471cb4c66e1585e787731e9309f516c626807",
+        "gnss/load.py": "9afd79b244668c0044286e4f7f883190f94e5b48c2824611ef8d7bd1a974282f",
+        "gnss/provider.py": "c8a6d8974f4fd6a2d89f9e69e6b5fdc798dfc1e43822a3a97ea336b7923fd7a4",
+        "io/__init__.py": "04d89ca1172e29f02c54fe7d3ff9f215ad6538c99341880df950431343663363",
+        "io/imu.py": "3c40f53cbf1fe95d262b49d4590d50029abc0d3068d321c739c9bbc5303a1108",
+        "io/medium.py": "4313c11121d1372d17d9be20ab75bd67c1e19be1d14c0d0349356ccc725c3737",
+        "io/output.py": "a5a9ab996c9a6b24b435e520076f4baa68205ca2f116d3fa6de151e7df80be0d",
+        "io/rinex.py": "af269f64dbb3beb5b87f433c17c6c76fa0d4c384b30095ab8ca59f0841057a02",
+        "time.py": "d9ccd98cf43b1c87115107cc0c9743ae25358be5bf60e5e789fa2a5a39aded29",
+        "workflow.py": "6f339b50730e54fefef40a9b587a0e66123f4171a62f96b43da61ab587d72318"
+      },
+      "test_sha256": "b7c3482bdaf54e0abbcf98ac1e2d5fd58f49457152e42f7abb5c8d80d80092c9",
+      "legacy_revision": "bfe202cdf0d8676f02e4fe4fa778abcff4fdaf1c",
+      "legacy_provider_sha256": "35fe79cca934c9b30dc4c726afcabb11fa6dc012dc2b3efe2d95d8599e7b6382",
+      "input_sha256": {
+        "plan": "12508c22f40d8eacde3dcae659567f716fb903d1447baf245024eff0dc44dbec",
+        "batch": "47163468ab2f78a58c352852211a7e503140302b16d3f61d0cb4a254e5e1143c",
+        "observations": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+        "navigation": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915"
+      },
+      "tests_passed": 163,
+      "ruff": "pass",
+      "command": "uv run python -m gnss_imu_fgo.evaluation.selection_impact --workflow /Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_workflow_01 --component /private/tmp/gnss-provider-component --observations /Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs --navigation /Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/BRDM00DLR_S_20211370000_01D_MN.rnx --smoke --output results/selection_impact/smoke_final",
+      "artifact": {
+        "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/selection_impact/smoke_final/review.json",
+        "sha256": "6fce17a45fa7e935e5174f804f2b1389575fc240c249c0df5060ce1935dc50e7",
+        "calls_sha256": "c74d29d388ed4a1e8113a5c1180ecbb9118ca35044db491ae78dcd0596cca573"
+      },
+      "result": {
+        "complete": false,
+        "frozen_epochs": 60,
+        "inspected_epochs": 2,
+        "source_indices": [
+          100,
+          101
+        ],
+        "canonical_invariants_pass": true,
+        "overall": {
+          "legacy_vs_canonical": {
+            "satellite_comparisons": 104,
+            "selection_changed": 0,
+            "state_presence_changed": 0,
+            "status_changed": 0,
+            "numerical_changed": 0,
+            "max_position_delta_m": 0.0,
+            "max_velocity_delta_mps": 0.0,
+            "max_satellite_clock_delta_m": 0.0,
+            "max_prediction_delta_m": 0.0
+          },
+          "legacy_revisit": {
+            "satellite_comparisons": 52,
+            "selection_changed": 0,
+            "state_presence_changed": 0,
+            "status_changed": 0,
+            "numerical_changed": 0,
+            "max_position_delta_m": 0.0,
+            "max_velocity_delta_mps": 0.0,
+            "max_satellite_clock_delta_m": 0.0,
+            "max_prediction_delta_m": 0.0
+          },
+          "canonical_revisit": {
+            "satellite_comparisons": 52,
+            "selection_changed": 0,
+            "state_presence_changed": 0,
+            "status_changed": 0,
+            "numerical_changed": 0,
+            "max_position_delta_m": 0.0,
+            "max_velocity_delta_mps": 0.0,
+            "max_satellite_clock_delta_m": 0.0,
+            "max_prediction_delta_m": 0.0
+          }
+        },
+        "truth_used": false,
+        "imu_loaded": false,
+        "position_fit": false,
+        "fusion_run": false,
+        "seed_changed": false
+      },
+      "policy": {
+        "position": "Fixed RINEX header antenna ECEF; no truth or fitted position",
+        "position_ecef_m": [
+          -2419258.6916,
+          5385453.5205,
+          2405358.8546
+        ],
+        "receiver_clock_m": 0,
+        "scenarios": [
+          "forward_repeat",
+          "reverse_then_forward",
+          "shuffle_then_forward",
+          "plan_order_repeat"
+        ],
+        "shuffle_seed": 20261020,
+        "cursor_reset": "Each model/scenario/window starts at zero; plan_order_repeat retains cursor across selected windows",
+        "numerical_comparison": "Exact differences, no tuned acceptance threshold"
+      },
+      "limits": "Controlled selection sensitivity, not exact reconstruction of past optimizer call order or physical accuracy. Original Doppler's extra reselection is not replayed. Agreement does not validate noise, reference geometry, velocity seeds or covariance.",
+      "next": "User runs full bounded comparison and agent reads compact review; no existing workflow rerun or runtime Doppler integration."
     }
   },
   "original_documents": {

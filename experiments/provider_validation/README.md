@@ -20,3 +20,7 @@ The check compares all retained C measurement rows at the RINEX approximate ante
 Focused synthetic tests check position/clock recovery, geometry rank, insufficient observations, duplicate satellites, exhaustion, correction refresh and GPS-week rollover. Preintegration tests declare independent synthetic continuous densities, check stationary gravity cancellation, rate invariance and quadratic covariance scaling. Existing raw-code/IMU/lever-arm synthetic graph is also exercised by pytest. These checks do not establish UrbanNav noise definitions, physical mounting, real fusion or calibrated uncertainty.
 
 Output preflight now rejects existing artifacts, input aliases and protected raw/component/source trees. Choose a new output file or build/result directory for each run; historical results are preserved. These historical checks do not certify the repaired runtime on new real windows.
+
+## Selection impact after the foundation fix
+
+Use the [bounded selection-impact guide](../../docs/selection-impact.md) for the current legacy-versus-canonical comparison. It uses the original full workflow plan and batch provenance, fixed call schedules and no truth/fusion/position fitting. The new handoff file is `results/selection_impact_01/review.json`; do not rerun the earlier provider/C-reference or real fusion workflows for this step.
