@@ -157,9 +157,9 @@ outputs are `results/observation_quality/final`, `reference`, `research`,
 `validation` and `plots` (PNG/PDF). `execution.json` and the evidence record bind
 commands, inputs, sources and reports.
 
-Next concrete task: predeclare a broader development validation plan for the
-unchanged classical policies, including convergence/coverage and both axes,
-before additional truth scoring. Resolve physical/reference and noise gates
+The broader development plan is now [frozen](protocols/development-validation.md)
+for 46 additional windows, before new fitting/scoring. Next: specify the matching
+GPS-only arm and implement the dedicated bound runner. Resolve physical/reference and noise gates
 before acceptance, adaptive weighting or final held-out evaluation. No new
 threshold search or seed-only diagnostic is justified by this comparison.
 

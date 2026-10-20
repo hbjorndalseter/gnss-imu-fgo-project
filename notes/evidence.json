@@ -7835,6 +7835,47 @@
         ],
         "limit": "Context only: different epoch support, estimator and preprocessing; no ranking"
       }
+    },
+    "development-validation-plan": {
+      "base_revision": "8d5deec",
+      "date": "2026-10-20",
+      "outcome": "steps_1_2_complete_no_execution",
+      "protocol": "docs/protocols/development-validation.md",
+      "manifest": "config/development_validation_plan.json",
+      "manifest_sha256": "d9387929d3b885066f81fd499ea5da26be3d25674ffa85b632038baa35e5132b",
+      "public_sources": [
+        "https://arxiv.org/html/2605.06100v2",
+        "https://github.com/IPNL-POLYU/UrbanNavDataset",
+        "https://github.com/IPNL-POLYU/UrbanNavDataset/issues/11",
+        "https://github.com/IPNL-POLYU/UrbanNavDataset/blob/master/UrbanNav-HK-Medium-Urban-1/extrinsic.yaml"
+      ],
+      "recovery_limit": "Exact epoch/receiver/admission/correction/reference/point protocol unrecovered in bounded review; no nonexistence claim.",
+      "selection": "all 46 original development candidates without selected_category; no truth or ranking",
+      "counts": {
+        "new_windows": 46,
+        "new_epochs": 460,
+        "preserved_completed_windows": 6,
+        "preserved_reserved_windows": 16,
+        "unchanged_excluded_windows": 11,
+        "planned_cases": 276,
+        "maximum_new_fits": 552
+      },
+      "commands": [
+        "git fetch origin",
+        "git log -2 --oneline",
+        "python3 /tmp/freeze_development_plan.py",
+        "python3 /tmp/update_development_docs.py",
+        "python3 /tmp/check_development_docs.py",
+        "git diff --check"
+      ],
+      "local_command_record": "results/observation_quality/development-plan-freeze-command.py",
+      "validation_record": "results/observation_quality/development-plan-validation.json",
+      "limits": [
+        "No raw input rehash or scientific run",
+        "No newly independent held-out claim",
+        "New cohort runner and matching GNSS-only protocol not implemented",
+        "Physical/noise/reference acceptance remains open"
+      ]
     }
   },
   "original_documents": {

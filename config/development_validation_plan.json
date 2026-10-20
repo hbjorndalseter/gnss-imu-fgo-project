@@ -1,0 +1,926 @@
+{
+  "schema_version": 1,
+  "frozen_date": "2026-10-20",
+  "classification": "development_only_not_independent_held_out",
+  "execution_status": "not_implemented_or_executed",
+  "accepted_real_baseline": false,
+  "selection_rule": "All original development candidates without selected_category; original exclusions and reservation unchanged. No truth or reception reranking.",
+  "sources": {
+    "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_workflow_01/plan/windows.csv": "dc63807220415d103fbd3ee6acdcecda5ab2006f431ea29e850996adea4fa0bd",
+    "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_workflow_01/plan/overview.json": "f4f6cc2c0f30361902eed245c8981a0380bf243a0d0bbf95776376a47d06fe8d",
+    "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_workflow_01/plan/plan.json": "12508c22f40d8eacde3dcae659567f716fb903d1447baf245024eff0dc44dbec"
+  },
+  "bindings": {
+    "config/medium_workflow.yaml": "35e68e8b00fde5f75b839c22a10cd0aa3bf4674dc3e09e7acd6a2ffd3c274005",
+    "config/medium_diagnostic.yaml": "92c31b3186012de84396e0b9339f6a9c197b7c1c1dd8b4415ec793d7d556cb9e",
+    "config/observation_quality.json": "ecf7ab1a4165963707cb9defa1c1c8463a2af05fbf8b239e7a04be0aa8925f5f",
+    "src/gnss_imu_fgo/estimation/fusion.py": "51d4afe15ce4c45d44d3026fb341131606ea7ba24ddc84480c3791c33181f820"
+  },
+  "windows": [
+    {
+      "id": "window_0030",
+      "start_gps_s": 1305254023.006,
+      "end_gps_s": 1305254032.006,
+      "source_indices": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ]
+    },
+    {
+      "id": "window_0040",
+      "start_gps_s": 1305254033.006,
+      "end_gps_s": 1305254042.006,
+      "source_indices": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49
+      ]
+    },
+    {
+      "id": "window_0050",
+      "start_gps_s": 1305254043.006,
+      "end_gps_s": 1305254052.006,
+      "source_indices": [
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ]
+    },
+    {
+      "id": "window_0060",
+      "start_gps_s": 1305254053.006,
+      "end_gps_s": 1305254062.006,
+      "source_indices": [
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69
+      ]
+    },
+    {
+      "id": "window_0070",
+      "start_gps_s": 1305254063.006,
+      "end_gps_s": 1305254072.006,
+      "source_indices": [
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ]
+    },
+    {
+      "id": "window_0090",
+      "start_gps_s": 1305254083.006,
+      "end_gps_s": 1305254092.006,
+      "source_indices": [
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99
+      ]
+    },
+    {
+      "id": "window_0110",
+      "start_gps_s": 1305254103.006,
+      "end_gps_s": 1305254112.006,
+      "source_indices": [
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119
+      ]
+    },
+    {
+      "id": "window_0120",
+      "start_gps_s": 1305254113.006,
+      "end_gps_s": 1305254122.006,
+      "source_indices": [
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129
+      ]
+    },
+    {
+      "id": "window_0130",
+      "start_gps_s": 1305254123.006,
+      "end_gps_s": 1305254132.006,
+      "source_indices": [
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139
+      ]
+    },
+    {
+      "id": "window_0140",
+      "start_gps_s": 1305254133.006,
+      "end_gps_s": 1305254142.006,
+      "source_indices": [
+        140,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149
+      ]
+    },
+    {
+      "id": "window_0150",
+      "start_gps_s": 1305254143.006,
+      "end_gps_s": 1305254152.006,
+      "source_indices": [
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159
+      ]
+    },
+    {
+      "id": "window_0160",
+      "start_gps_s": 1305254153.006,
+      "end_gps_s": 1305254162.006,
+      "source_indices": [
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169
+      ]
+    },
+    {
+      "id": "window_0170",
+      "start_gps_s": 1305254163.006,
+      "end_gps_s": 1305254172.006,
+      "source_indices": [
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        179
+      ]
+    },
+    {
+      "id": "window_0180",
+      "start_gps_s": 1305254173.006,
+      "end_gps_s": 1305254182.006,
+      "source_indices": [
+        180,
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189
+      ]
+    },
+    {
+      "id": "window_0190",
+      "start_gps_s": 1305254183.006,
+      "end_gps_s": 1305254192.006,
+      "source_indices": [
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199
+      ]
+    },
+    {
+      "id": "window_0200",
+      "start_gps_s": 1305254193.006,
+      "end_gps_s": 1305254202.006,
+      "source_indices": [
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209
+      ]
+    },
+    {
+      "id": "window_0220",
+      "start_gps_s": 1305254213.006,
+      "end_gps_s": 1305254222.006,
+      "source_indices": [
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        226,
+        227,
+        228,
+        229
+      ]
+    },
+    {
+      "id": "window_0230",
+      "start_gps_s": 1305254223.006,
+      "end_gps_s": 1305254232.006,
+      "source_indices": [
+        230,
+        231,
+        232,
+        233,
+        234,
+        235,
+        236,
+        237,
+        238,
+        239
+      ]
+    },
+    {
+      "id": "window_0240",
+      "start_gps_s": 1305254233.006,
+      "end_gps_s": 1305254242.006,
+      "source_indices": [
+        240,
+        241,
+        242,
+        243,
+        244,
+        245,
+        246,
+        247,
+        248,
+        249
+      ]
+    },
+    {
+      "id": "window_0250",
+      "start_gps_s": 1305254243.006,
+      "end_gps_s": 1305254252.006,
+      "source_indices": [
+        250,
+        251,
+        252,
+        253,
+        254,
+        255,
+        256,
+        257,
+        258,
+        259
+      ]
+    },
+    {
+      "id": "window_0260",
+      "start_gps_s": 1305254253.006,
+      "end_gps_s": 1305254262.006,
+      "source_indices": [
+        260,
+        261,
+        262,
+        263,
+        264,
+        265,
+        266,
+        267,
+        268,
+        269
+      ]
+    },
+    {
+      "id": "window_0270",
+      "start_gps_s": 1305254263.006,
+      "end_gps_s": 1305254272.006,
+      "source_indices": [
+        270,
+        271,
+        272,
+        273,
+        274,
+        275,
+        276,
+        277,
+        278,
+        279
+      ]
+    },
+    {
+      "id": "window_0280",
+      "start_gps_s": 1305254273.006,
+      "end_gps_s": 1305254282.006,
+      "source_indices": [
+        280,
+        281,
+        282,
+        283,
+        284,
+        285,
+        286,
+        287,
+        288,
+        289
+      ]
+    },
+    {
+      "id": "window_0290",
+      "start_gps_s": 1305254283.006,
+      "end_gps_s": 1305254292.006,
+      "source_indices": [
+        290,
+        291,
+        292,
+        293,
+        294,
+        295,
+        296,
+        297,
+        298,
+        299
+      ]
+    },
+    {
+      "id": "window_0310",
+      "start_gps_s": 1305254303.006,
+      "end_gps_s": 1305254312.006,
+      "source_indices": [
+        310,
+        311,
+        312,
+        313,
+        314,
+        315,
+        316,
+        317,
+        318,
+        319
+      ]
+    },
+    {
+      "id": "window_0320",
+      "start_gps_s": 1305254313.006,
+      "end_gps_s": 1305254322.006,
+      "source_indices": [
+        320,
+        321,
+        322,
+        323,
+        324,
+        325,
+        326,
+        327,
+        328,
+        329
+      ]
+    },
+    {
+      "id": "window_0330",
+      "start_gps_s": 1305254323.006,
+      "end_gps_s": 1305254332.006,
+      "source_indices": [
+        330,
+        331,
+        332,
+        333,
+        334,
+        335,
+        336,
+        337,
+        338,
+        339
+      ]
+    },
+    {
+      "id": "window_0340",
+      "start_gps_s": 1305254333.006,
+      "end_gps_s": 1305254342.006,
+      "source_indices": [
+        340,
+        341,
+        342,
+        343,
+        344,
+        345,
+        346,
+        347,
+        348,
+        349
+      ]
+    },
+    {
+      "id": "window_0350",
+      "start_gps_s": 1305254343.006,
+      "end_gps_s": 1305254352.006,
+      "source_indices": [
+        350,
+        351,
+        352,
+        353,
+        354,
+        355,
+        356,
+        357,
+        358,
+        359
+      ]
+    },
+    {
+      "id": "window_0360",
+      "start_gps_s": 1305254353.006,
+      "end_gps_s": 1305254362.006,
+      "source_indices": [
+        360,
+        361,
+        362,
+        363,
+        364,
+        365,
+        366,
+        367,
+        368,
+        369
+      ]
+    },
+    {
+      "id": "window_0370",
+      "start_gps_s": 1305254363.006,
+      "end_gps_s": 1305254372.006,
+      "source_indices": [
+        370,
+        371,
+        372,
+        373,
+        374,
+        375,
+        376,
+        377,
+        378,
+        379
+      ]
+    },
+    {
+      "id": "window_0380",
+      "start_gps_s": 1305254373.006,
+      "end_gps_s": 1305254382.006,
+      "source_indices": [
+        380,
+        381,
+        382,
+        383,
+        384,
+        385,
+        386,
+        387,
+        388,
+        389
+      ]
+    },
+    {
+      "id": "window_0390",
+      "start_gps_s": 1305254383.006,
+      "end_gps_s": 1305254392.006,
+      "source_indices": [
+        390,
+        391,
+        392,
+        393,
+        394,
+        395,
+        396,
+        397,
+        398,
+        399
+      ]
+    },
+    {
+      "id": "window_0400",
+      "start_gps_s": 1305254393.006,
+      "end_gps_s": 1305254402.006,
+      "source_indices": [
+        400,
+        401,
+        402,
+        403,
+        404,
+        405,
+        406,
+        407,
+        408,
+        409
+      ]
+    },
+    {
+      "id": "window_0410",
+      "start_gps_s": 1305254403.006,
+      "end_gps_s": 1305254412.006,
+      "source_indices": [
+        410,
+        411,
+        412,
+        413,
+        414,
+        415,
+        416,
+        417,
+        418,
+        419
+      ]
+    },
+    {
+      "id": "window_0420",
+      "start_gps_s": 1305254413.006,
+      "end_gps_s": 1305254422.006,
+      "source_indices": [
+        420,
+        421,
+        422,
+        423,
+        424,
+        425,
+        426,
+        427,
+        428,
+        429
+      ]
+    },
+    {
+      "id": "window_0430",
+      "start_gps_s": 1305254423.006,
+      "end_gps_s": 1305254432.006,
+      "source_indices": [
+        430,
+        431,
+        432,
+        433,
+        434,
+        435,
+        436,
+        437,
+        438,
+        439
+      ]
+    },
+    {
+      "id": "window_0440",
+      "start_gps_s": 1305254433.006,
+      "end_gps_s": 1305254442.006,
+      "source_indices": [
+        440,
+        441,
+        442,
+        443,
+        444,
+        445,
+        446,
+        447,
+        448,
+        449
+      ]
+    },
+    {
+      "id": "window_0450",
+      "start_gps_s": 1305254443.006,
+      "end_gps_s": 1305254452.006,
+      "source_indices": [
+        450,
+        451,
+        452,
+        453,
+        454,
+        455,
+        456,
+        457,
+        458,
+        459
+      ]
+    },
+    {
+      "id": "window_0460",
+      "start_gps_s": 1305254453.006,
+      "end_gps_s": 1305254462.006,
+      "source_indices": [
+        460,
+        461,
+        462,
+        463,
+        464,
+        465,
+        466,
+        467,
+        468,
+        469
+      ]
+    },
+    {
+      "id": "window_0470",
+      "start_gps_s": 1305254463.006,
+      "end_gps_s": 1305254472.006,
+      "source_indices": [
+        470,
+        471,
+        472,
+        473,
+        474,
+        475,
+        476,
+        477,
+        478,
+        479
+      ]
+    },
+    {
+      "id": "window_0490",
+      "start_gps_s": 1305254483.006,
+      "end_gps_s": 1305254492.006,
+      "source_indices": [
+        490,
+        491,
+        492,
+        493,
+        494,
+        495,
+        496,
+        497,
+        498,
+        499
+      ]
+    },
+    {
+      "id": "window_0500",
+      "start_gps_s": 1305254493.006,
+      "end_gps_s": 1305254502.006,
+      "source_indices": [
+        500,
+        501,
+        502,
+        503,
+        504,
+        505,
+        506,
+        507,
+        508,
+        509
+      ]
+    },
+    {
+      "id": "window_0510",
+      "start_gps_s": 1305254503.006,
+      "end_gps_s": 1305254512.006,
+      "source_indices": [
+        510,
+        511,
+        512,
+        513,
+        514,
+        515,
+        516,
+        517,
+        518,
+        519
+      ]
+    },
+    {
+      "id": "window_0520",
+      "start_gps_s": 1305254513.006,
+      "end_gps_s": 1305254522.006,
+      "source_indices": [
+        520,
+        521,
+        522,
+        523,
+        524,
+        525,
+        526,
+        527,
+        528,
+        529
+      ]
+    },
+    {
+      "id": "window_0530",
+      "start_gps_s": 1305254523.006,
+      "end_gps_s": 1305254532.006,
+      "source_indices": [
+        530,
+        531,
+        532,
+        533,
+        534,
+        535,
+        536,
+        537,
+        538,
+        539
+      ]
+    }
+  ],
+  "preserved_completed_ids": [
+    "window_0080",
+    "window_0100",
+    "window_0210",
+    "window_0300",
+    "window_0480",
+    "window_0540"
+  ],
+  "reserved_ids": [
+    "window_0620",
+    "window_0630",
+    "window_0640",
+    "window_0650",
+    "window_0660",
+    "window_0670",
+    "window_0680",
+    "window_0690",
+    "window_0700",
+    "window_0710",
+    "window_0720",
+    "window_0730",
+    "window_0740",
+    "window_0750",
+    "window_0760",
+    "window_0770"
+  ],
+  "excluded_candidates": [
+    {
+      "id": "window_0000",
+      "reason": "imu_or_ahrs_support"
+    },
+    {
+      "id": "window_0010",
+      "reason": "previously_inspected_discovery"
+    },
+    {
+      "id": "window_0020",
+      "reason": "previously_inspected_discovery"
+    },
+    {
+      "id": "window_0550",
+      "reason": "split_guard"
+    },
+    {
+      "id": "window_0560",
+      "reason": "split_guard"
+    },
+    {
+      "id": "window_0570",
+      "reason": "split_guard"
+    },
+    {
+      "id": "window_0580",
+      "reason": "split_guard"
+    },
+    {
+      "id": "window_0590",
+      "reason": "split_guard"
+    },
+    {
+      "id": "window_0600",
+      "reason": "split_guard"
+    },
+    {
+      "id": "window_0610",
+      "reason": "split_guard"
+    },
+    {
+      "id": "window_0780",
+      "reason": "incomplete_window"
+    }
+  ],
+  "selected_epochs": 460,
+  "policies": [
+    {
+      "name": "uniform_l2",
+      "weighting": "uniform",
+      "loss": "l2"
+    },
+    {
+      "name": "elevation_l2",
+      "weighting": "elevation",
+      "loss": "l2"
+    },
+    {
+      "name": "cn0_l2",
+      "weighting": "cn0",
+      "loss": "l2"
+    },
+    {
+      "name": "uniform_huber",
+      "weighting": "uniform",
+      "loss": "huber"
+    },
+    {
+      "name": "elevation_huber",
+      "weighting": "elevation",
+      "loss": "huber"
+    },
+    {
+      "name": "cn0_huber",
+      "weighting": "cn0",
+      "loss": "huber"
+    }
+  ],
+  "repeats": 2,
+  "planned_case_count": 276,
+  "maximum_new_optimizations": 552,
+  "solver": {
+    "algorithm": "GTSAM LevenbergMarquardt",
+    "max_iterations": 30,
+    "relative_error_tolerance": 1e-08,
+    "absolute_error_tolerance": 1e-08,
+    "qualification": "finite valid output, replay/admission checks pass, no covariance/numerical failure, iterations < 30; iteration-limit outputs remain all-computed only"
+  },
+  "reference": {
+    "post_fit_only": true,
+    "max_interpolation_gap_s": 1.1,
+    "quality_categories": "retain all; report counts",
+    "point": "estimated antenna versus raw exported truth; no new physical offset"
+  },
+  "runtime": "Record per-stage and per-repeat wall seconds including failures, total wall time, environment and reused-artifact time separately; no result-driven budget increase or timeout retry.",
+  "execution_gate": "Implement a dedicated bound new-window runner and matching GNSS-only protocol in step 3 before step 4; existing historical runner is not a launcher for this plan."
+}
