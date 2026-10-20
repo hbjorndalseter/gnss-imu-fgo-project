@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. Read this and [AGENTS](../AGENTS.md) to resume; retrieve detailed evidence only when needed. PRs #13–#19 are merged; main `640847e` includes the Doppler inventory. The isolated velocity/clock diagnostic is on `codex/doppler-velocity-diagnostic`; implementation and review state are recorded below.
+Updated 20 October 2026. Read this and [AGENTS](../AGENTS.md) to resume; retrieve detailed evidence only when needed. PRs #13–#19 are merged; main `640847e` includes the Doppler inventory. The isolated velocity/clock diagnostic is committed as `bb647ab` and pushed on `codex/doppler-velocity-diagnostic` in [PR #20](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/20), pending user merge.
 
 ## Implemented and checked
 
