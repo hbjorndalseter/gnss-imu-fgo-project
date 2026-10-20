@@ -26,3 +26,7 @@ Accepted = explicit user direction; implemented = code merged under that scope, 
 | D19 / Oct 20 | User requested completing runnable real-baseline testing | Implemented real-input diagnostic CLI, frozen discovery segment and explicit unverified assumptions; no fabricated calibration or real-baseline acceptance. Configured sensitivities are reported without truth-based selection; user creates PR |
 
 | D20 / Oct 20 | User agreed to repair the foundational review findings and explicitly required continuous documentation alignment | Implement canonical fresh-cursor upstream selection without changing the pinned component or physical settings; protect immutable inputs, bind original graph admission/artifacts and export paired comparisons explicitly. Preserve old runs and provenance; no retrospective baseline acceptance or automatic real-data reruns. |
+
+## D21 / Oct 20 — repository-informed engineering baselines
+
+The user agreed to close the seed-only investigation, requested a broader baseline improvement, and explicitly accepted reviewing established observation-quality pipelines before implementation. Complete agent-run testing with stored results is authorized. Implement the bounded classical uniform/elevation/CN0 × ordinary/Huber comparison documented in [observation quality](observation-quality.md), preserving fixed windows, non-quality graph controls, failures and all outcomes. This is engineering comparison authority; no calibrated physical baseline, adaptive/learned reliability, held-out gain, tuned winner or dataset migration is accepted.

@@ -96,7 +96,7 @@ uv run python -m gnss_imu_fgo.evaluation.observation_quality_reference \
 Truth is hashed only during fitting and parsed only by this separate evaluator
 after all graphs/settings are frozen. Every policy is compared with uniform/L2
 on common epochs, with full selected/fused coverage and failures also reported.
-All Q categories and the original 1.1 s interpolation bound are retained.
+All computed trajectories and convergence-qualified subsets are both reported, with a matching uniform/L2 subset for each. Iteration-limited trajectories are never silently labelled converged. All Q categories and the original 1.1 s interpolation bound are retained.
 Antenna/exported reference-point ambiguity and reference uncertainty remain.
 No model is selected or tuned from these discrepancies; reserved windows are
 not scored. Post-fit standardized residuals are not innovations or NLOS labels.

@@ -23,6 +23,53 @@ def bound_file(root, relative, expected):
     return path
 
 
+def summarize_groups(results, policies):
+    groups = []
+    for policy in policies:
+        cases = [c for c in results if c["case"] == policy["name"]]
+
+        def paired(cases):
+            return [
+                r
+                for c in cases
+                for r in c["comparison"]["rows"]
+                if r["new_discrepancy_enu_m"] is not None
+                and r["archived_discrepancy_enu_m"] is not None
+            ]
+
+        common = paired(cases)
+        converged = paired([c for c in cases if c["status"] == "optimized"])
+        groups.append(
+            {
+                "case": policy["name"],
+                "weighting": policy["weighting"],
+                "loss": policy["loss"],
+                "status_counts": dict(Counter(c["status"] for c in cases)),
+                "selected_epochs": sum(c["selected_epochs"] for c in cases),
+                "fusion_epochs": sum(c["comparison"]["new_fusion_epochs"] for c in cases),
+                "converged_fusion_epochs": sum(
+                    c["comparison"]["new_fusion_epochs"]
+                    for c in cases
+                    if c["status"] == "optimized"
+                ),
+                "paired_policy": error_metrics([r["new_discrepancy_enu_m"] for r in common]),
+                "paired_uniform_l2": error_metrics(
+                    [r["archived_discrepancy_enu_m"] for r in common]
+                ),
+                "converged_paired_policy": error_metrics(
+                    [r["new_discrepancy_enu_m"] for r in converged]
+                ),
+                "converged_paired_uniform_l2": error_metrics(
+                    [r["archived_discrepancy_enu_m"] for r in converged]
+                ),
+                "huber_downweighted": sum(
+                    c.get("residual_quality", {}).get("huber_downweighted", 0) for c in cases
+                ),
+            }
+        )
+    return groups
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("comparison", "truth", "output"):
@@ -105,33 +152,7 @@ def main():
             )
             results.append({**case, "comparison": comparison})
         dump(output / "cases.json", results)
-        groups = []
-        for policy in review["policy"]["cases"]:
-            cases = [c for c in results if c["case"] == policy["name"]]
-            common = [
-                r
-                for c in cases
-                for r in c["comparison"]["rows"]
-                if r["new_discrepancy_enu_m"] is not None
-                and r["archived_discrepancy_enu_m"] is not None
-            ]
-            groups.append(
-                {
-                    "case": policy["name"],
-                    "weighting": policy["weighting"],
-                    "loss": policy["loss"],
-                    "status_counts": dict(Counter(c["status"] for c in cases)),
-                    "selected_epochs": sum(c["selected_epochs"] for c in cases),
-                    "fusion_epochs": sum(c["comparison"]["new_fusion_epochs"] for c in cases),
-                    "paired_policy": error_metrics([r["new_discrepancy_enu_m"] for r in common]),
-                    "paired_uniform_l2": error_metrics(
-                        [r["archived_discrepancy_enu_m"] for r in common]
-                    ),
-                    "huber_downweighted": sum(
-                        c.get("residual_quality", {}).get("huber_downweighted", 0) for c in cases
-                    ),
-                }
-            )
+        groups = summarize_groups(results, review["policy"]["cases"])
         if sha(review_path) != review_hash or sha(args.truth) != truth_hash:
             raise ValueError("Reference inputs changed")
         compact = []

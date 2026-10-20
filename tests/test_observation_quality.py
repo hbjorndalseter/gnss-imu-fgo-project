@@ -154,3 +154,39 @@ def test_quality_artifact_reader_rejects_changed_or_escaping_output(tmp_path):
     outside.write_text("other data")
     with pytest.raises(ValueError, match="hash/path"):
         bound_file(root, "../outside.json", sha(outside))
+
+
+def test_iteration_limited_trajectories_remain_in_all_results_not_converged_support():
+    from gnss_imu_fgo.evaluation.observation_quality_reference import summarize_groups
+
+    policy = {"name": "elevation_l2", "weighting": "elevation", "loss": "l2"}
+
+    def case(status, error, old):
+        return {
+            "case": "elevation_l2",
+            "status": status,
+            "selected_epochs": 1,
+            "comparison": {
+                "new_fusion_epochs": 1,
+                "rows": [
+                    {
+                        "new_discrepancy_enu_m": [error, 0.0, 0.0],
+                        "archived_discrepancy_enu_m": [old, 0.0, 0.0],
+                    }
+                ],
+            },
+        }
+
+    group = summarize_groups(
+        [case("optimized", 1.0, 2.0), case("iteration_limit", 99.0, 100.0)], [policy]
+    )[0]
+    assert group["fusion_epochs"] == 2 and group["converged_fusion_epochs"] == 1
+    assert group["paired_policy"]["epochs"] == group["paired_uniform_l2"]["epochs"] == 2
+    assert (
+        group["converged_paired_policy"]["epochs"]
+        == group["converged_paired_uniform_l2"]["epochs"]
+        == 1
+    )
+    assert group["converged_paired_policy"]["horizontal_m"]["rmse"] == pytest.approx(1.0)
+    assert group["converged_paired_uniform_l2"]["horizontal_m"]["rmse"] == pytest.approx(2.0)
+    assert group["paired_policy"]["horizontal_m"]["rmse"] > 50.0
