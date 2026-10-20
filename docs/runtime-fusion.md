@@ -60,3 +60,7 @@ Graph outputs now declare `code_admission_schema: 1`; every epoch carries its or
 ## Controlled starting-point experiments
 
 `solve_batch(..., controls=GraphControls(...))` explicitly pins first prior means, per-epoch code admission and per-edge IMU integration biases independently of starting states. Default callers retain their existing seed-based behavior and output. Missing/invalid controlled admissions fail; code-free epochs retain no clock. Controlled output records the applied priors/support/bias points. The [fusion seed comparison](fusion-seed-comparison.md) uses this to distinguish warm-start changes from recentered prior means without changing noise or adding factors. It does not provide calibrated priors or certify historical graphs.
+
+## Explicit classical code-noise policies
+
+`GraphControls.code_variances_m2` optionally supplies one positive finite variance per admitted satellite/epoch, with exact support coverage. `GraphControls.huber_k` optionally wraps each scalar code noise model in GTSAM Huber loss on its whitened residual. Default calls retain uniform Gaussian code factors. Controlled metadata records applied maps/loss; code-free epochs remain code-free. The [observation-quality comparison](observation-quality.md) freezes weights independently of final estimates and crosses classical models with robust loss. These variances and robust-weighted local marginals are not calibrated uncertainty.
