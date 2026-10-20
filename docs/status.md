@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. PRs #13–#25 are merged; main `df9ba38` includes the full research reference comparison. The bounded GSDC feasibility assessment is on `codex/dataset-feasibility`, pending a focused PR. UrbanNav remains the current dataset; no runtime configuration or frozen results changed.
+Updated 20 October 2026. PRs #13–#25 are merged; main `df9ba38` includes the full research reference comparison. The bounded GSDC feasibility assessment is committed and pushed on `codex/dataset-feasibility` in [PR #26](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/26), pending user merge. UrbanNav remains the current dataset; no runtime configuration or frozen results changed.
 
 ## Implemented and checked
 
