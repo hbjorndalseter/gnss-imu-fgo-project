@@ -116,3 +116,7 @@ The [selection-impact guide](selection-impact.md) gives the new user command and
 ## Research reference comparison
 
 [Reference comparison](reference-comparison.md) documents the complete bounded C/Python run authorized for agent execution. `uv run pytest -q tests/test_reference_comparison.py` checks the analytic rotating/accelerating IMU oracle, exact-rotation rate oracle, frozen epoch coverage/time guards and separate native quality/rejection accounting. The full test suite and real comparison logs are retained under `results/reference_comparison/`; this adds no runtime initializer or fusion changes.
+
+## Dataset feasibility
+
+[Dataset assessment](dataset-assessment.md) documents the bounded pinned download and schema audit. `uv run pytest -q tests/test_dataset_feasibility.py` checks that missing/empty IMU and missing reference uncertainty cannot become fusion readiness, and malformed/empty timestamp tables cannot become valid coverage. The real fixture audit stores five GNSS/reference epochs and explicitly reports no IMU validation; no GSDC estimator or full training drive has been run.

@@ -2,7 +2,7 @@
 
 Investigate how adaptive per-satellite GNSS measurement uncertainty affects tightly coupled low-cost GNSS/MEMS-IMU FGO in difficult urban conditions. Evaluate accuracy, availability, uncertainty consistency and computational cost. This is the project assignment, not a commitment to a later thesis method. Adaptive weighting alone is not an established novelty claim; ML is optional.
 
-Use UrbanNav HK-Medium-Urban-1 for development. Plan HK-Deep for held-out environmental evaluation after the baseline; Harsh is a later stress test with reference-quality caveats. Tunnel is optional. GSDC smartphone/cross-device and GICI external validation are later possibilities, not first-pipeline prerequisites. The splitter receiver's geodetic antenna must not be described as a demonstrated low-cost antenna setup.
+Use UrbanNav HK-Medium-Urban-1 for development. Plan HK-Deep for held-out environmental evaluation after the baseline; Harsh is a later stress test with reference-quality caveats. Tunnel is optional. GSDC smartphone/cross-device and GICI external validation are later possibilities, not first-pipeline prerequisites. The bounded [GSDC feasibility assessment](dataset-assessment.md) recommends retaining UrbanNav; no dataset migration has been made. The splitter receiver's geodetic antenna must not be described as a demonstrated low-cost antenna setup.
 
 ## Comparison sequence
 
