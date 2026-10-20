@@ -115,3 +115,50 @@ a classical baseline comparison, not a search for a best-looking short window.
 Full outputs, source snapshots, failed attempts and validation logs are stored
 under `results/observation_quality/`; exact provenance belongs in
 `records.observation-quality-baselines` in [evidence](../notes/evidence.json).
+
+## Completed development comparison
+
+All 36 declared attempts are retained: 25 optimized, five reached the original
+30-iteration limit, and six retain the three-satellite failure in window 0210.
+The 30 executable cases have byte-identical repeats (50 new fits and ten reused
+uniform/L2 graphs). Each policy supplies 50/60 selected epochs.
+
+| Policy | H RMSE m | V RMSE m | Converged epochs | Iteration-limited windows |
+| --- | ---: | ---: | ---: | --- |
+| uniform_l2 | 25.70 | 73.37 | 50/60 | none |
+| elevation_l2 | 22.09 | 78.39 | 40/60 | 0540 |
+| cn0_l2 | 28.90 | 116.68 | 40/60 | 0540 |
+| uniform_huber | 23.72 | 68.30 | 30/60 | 0540, 0480 |
+| elevation_huber | 21.48 | 82.54 | 50/60 | none |
+| cn0_huber | 28.17 | 117.48 | 40/60 | 0540 |
+
+These pooled discrepancies include every computed fixed-budget trajectory; they
+are not all converged accuracy results. For convergence-qualified comparisons,
+elevation/L2 and CN0/L2 and CN0/Huber each cover 40 epochs, with matching
+uniform/L2 H/V RMSE 26.24/62.77 m. Their respective H/V values are
+15.29/61.39, 13.30/52.06 and 13.20/51.85 m. Uniform/Huber covers only
+30 converged epochs: 12.85/34.37 m versus matching uniform/L2 12.78/34.50 m.
+The reference report retains all subsets and per-window results. Comparing
+these smaller supports against the full 50-epoch baseline would be misleading.
+
+Elevation/Huber converges on all five executable windows and improves pooled
+horizontal discrepancy, but worsens vertical discrepancy. Uniform/Huber shows
+a modest all-computed improvement with two iteration limits. CN0 policies are
+sensitive in window 0540 and worsen pooled vertical discrepancy substantially.
+No policy establishes a sufficiently consistent improvement to replace the
+default. Keep this completed family fixed rather than tune thresholds or solver
+budgets from these reference results.
+
+All 202 tests, Ruff and the prepared/synthetic CLI checks pass. Final fitting
+uses content revision `7697f87`; reference aggregation/failure handling uses
+`d99147e`. The initial runner failure is preserved in `run01`, including source
+and stdout; it did not change the frozen six-policy configuration. Complete
+outputs are `results/observation_quality/final`, `reference`, `research`,
+`validation` and `plots` (PNG/PDF). `execution.json` and the evidence record bind
+commands, inputs, sources and reports.
+
+Next concrete task: predeclare a broader development validation plan for the
+unchanged classical policies, including convergence/coverage and both axes,
+before additional truth scoring. Resolve physical/reference and noise gates
+before acceptance, adaptive weighting or final held-out evaluation. No new
+threshold search or seed-only diagnostic is justified by this comparison.
