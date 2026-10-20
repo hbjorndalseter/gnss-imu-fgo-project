@@ -116,6 +116,8 @@ differences; `complete: false`. This is not the full 60-epoch outcome. Exact
 commands and artifact/source hashes are in `records.selection-impact-comparison`
 in [evidence](../notes/evidence.json).
 
-After the user runs the full command, review the compact result before deciding
-whether a targeted saved-input investigation or an independent model check is
-needed. Zero input differences alone do not establish readiness for a new fusion/initialization run.
+## Reviewed full user result
+
+The user completed `results/selection_impact_01/review.json`: all six windows/60 epochs and four call schedules are covered; canonical invariants pass. All 2,864 legacy/current satellite comparisons and 1,432 revisits per model show zero selection, usability, state or numerical differences. Report/detail hashes and original plan/batch hashes were verified; recorded current source hashes match the reviewed source. Inputs are reported unchanged; no reserved epochs, truth, IMU, fitting, fusion or seed changes were used. This gives no evidence that the cursor defect explains the frozen-window errors under these schedules; it does not reconstruct archived optimizer calls or validate physical models. Next: independent GNSS forward/rate-model and rotating/accelerating IMU checks before adopting Doppler initialization or another fusion run.
+
+Exact provenance: `records.selection-impact-user-results` in [evidence](../notes/evidence.json). No completed computation was rerun by the agent.

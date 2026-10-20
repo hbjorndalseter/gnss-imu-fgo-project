@@ -2157,6 +2157,95 @@
       },
       "limits": "Controlled selection sensitivity, not exact reconstruction of past optimizer call order or physical accuracy. Original Doppler's extra reselection is not replayed. Agreement does not validate noise, reference geometry, velocity seeds or covariance.",
       "next": "User runs full bounded comparison and agent reads compact review; no existing workflow rerun or runtime Doppler integration."
+    },
+    "selection-impact-user-results": {
+      "reviewed_source_revision": "f1816a404bfb03248ee8c37770fa104206263303",
+      "artifact": "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/selection_impact_01/review.json",
+      "review_sha256": "81230c2dcbbf1e8466550859d5fbf9d5d7ed20996b73376b4c279ad9b6f6f863",
+      "calls_sha256": "24d899ef1a70ed99362e863a3e64251d1afaf6ba045f4e50479bedd5b3f86af4",
+      "input_sha256": {
+        "plan": "12508c22f40d8eacde3dcae659567f716fb903d1447baf245024eff0dc44dbec",
+        "batch": "47163468ab2f78a58c352852211a7e503140302b16d3f61d0cb4a254e5e1143c",
+        "observations": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+        "navigation": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915"
+      },
+      "current_source_sha256": {
+        "__init__.py": "8bf3e5f9517686902cabc13991cdf7ded29837af430bd2032bdfa8f65505b223",
+        "audit.py": "46720c7205a94d19d1cbb7284dc070091eb83e540787da92764d698076beb3fe",
+        "baseline.py": "c94615698ea01b68c8ddf605dac343ffc7ba7e98a48f87c2d7bb9f62089fb024",
+        "estimation/__init__.py": "96f7e35af1a5a8d6e232cbc509443e60611d2e76de09be2e85324bd90d69cf4b",
+        "estimation/fusion.py": "1c3aaf15055298192e1f0da5b209eaab1f752d7a4746003152a5ad6d9d23b99b",
+        "estimation/initialize.py": "eda2a404dcab1ddf8716899731e96a321559baf4c756fb24f591a5335cff0ede",
+        "estimation/marginals.py": "c59d4eccb5a9e62f157483ff7d890e9fb8ff3b746c4d9696ea10ea5467ffeb76",
+        "estimation/prepare.py": "af05e0bbd3dcf5e40db054bfdffbcaf04ae502a1aebe5914ae10c0fe125ce2d7",
+        "evaluation/__init__.py": "172b70191f5dd185b19be1d8c9aa780d959972c9b36ef24f6c57a7f4b97aff33",
+        "evaluation/batch_audit.py": "7fb5b1ba5fb4e5ffa4cf1b70617e92f282f5b2ecf26224322afe5f42a0c178c8",
+        "evaluation/doppler.py": "ccc99c257e5abe25e7e3f884acf7ddc7447506e02fe504fdce1999be8f7bef2f",
+        "evaluation/fused.py": "d520e81ee531dec4f0c67f7a3a3a6ff1e6ea45c22438f896b56fc57c9180da5a",
+        "evaluation/investigate.py": "bc9f236b7c59dc6a1b7e9f3e0185dbc5778711b5b488b5234baa07d3a1101752",
+        "evaluation/rtklib_reference.py": "9d8bd2a8cafcc1fa5a4120e7de0701bfa38547428f44ddf03f4918f2fb9273c0",
+        "evaluation/selection_impact.py": "a2a2bae453dc92417e5e3b821e0d597df2b2a1752f4455442c5992bbf737605b",
+        "gnss/__init__.py": "060a212bf64add72db21a0f0203ff18d851144fc00a6aa0a6b0bf8e79cf8c3e9",
+        "gnss/code_measurement.py": "66135c7b58ac3c6a6f67e6b1003471cb4c66e1585e787731e9309f516c626807",
+        "gnss/load.py": "9afd79b244668c0044286e4f7f883190f94e5b48c2824611ef8d7bd1a974282f",
+        "gnss/provider.py": "c8a6d8974f4fd6a2d89f9e69e6b5fdc798dfc1e43822a3a97ea336b7923fd7a4",
+        "io/__init__.py": "04d89ca1172e29f02c54fe7d3ff9f215ad6538c99341880df950431343663363",
+        "io/imu.py": "3c40f53cbf1fe95d262b49d4590d50029abc0d3068d321c739c9bbc5303a1108",
+        "io/medium.py": "4313c11121d1372d17d9be20ab75bd67c1e19be1d14c0d0349356ccc725c3737",
+        "io/output.py": "a5a9ab996c9a6b24b435e520076f4baa68205ca2f116d3fa6de151e7df80be0d",
+        "io/rinex.py": "af269f64dbb3beb5b87f433c17c6c76fa0d4c384b30095ab8ca59f0841057a02",
+        "time.py": "d9ccd98cf43b1c87115107cc0c9743ae25358be5bf60e5e789fa2a5a39aded29",
+        "workflow.py": "6f339b50730e54fefef40a9b587a0e66123f4171a62f96b43da61ab587d72318"
+      },
+      "component_revision": "5d8968d85902b94e29e5b221e5f7ba35b22ca8a4",
+      "overall": {
+        "legacy_vs_canonical": {
+          "satellite_comparisons": 2864,
+          "selection_changed": 0,
+          "state_presence_changed": 0,
+          "status_changed": 0,
+          "numerical_changed": 0,
+          "max_position_delta_m": 0.0,
+          "max_velocity_delta_mps": 0.0,
+          "max_satellite_clock_delta_m": 0.0,
+          "max_prediction_delta_m": 0.0
+        },
+        "legacy_revisit": {
+          "satellite_comparisons": 1432,
+          "selection_changed": 0,
+          "state_presence_changed": 0,
+          "status_changed": 0,
+          "numerical_changed": 0,
+          "max_position_delta_m": 0.0,
+          "max_velocity_delta_mps": 0.0,
+          "max_satellite_clock_delta_m": 0.0,
+          "max_prediction_delta_m": 0.0
+        },
+        "canonical_revisit": {
+          "satellite_comparisons": 1432,
+          "selection_changed": 0,
+          "state_presence_changed": 0,
+          "status_changed": 0,
+          "numerical_changed": 0,
+          "max_position_delta_m": 0.0,
+          "max_velocity_delta_mps": 0.0,
+          "max_satellite_clock_delta_m": 0.0,
+          "max_prediction_delta_m": 0.0
+        }
+      },
+      "complete": true,
+      "canonical_invariants_pass": true,
+      "frozen_epochs": 60,
+      "inspected_epochs": 60,
+      "user_executed": true,
+      "agent_reran_computation": false,
+      "verified": [
+        "detail file hash",
+        "original plan/batch hashes",
+        "reviewed current source hashes"
+      ],
+      "interpretation": "The user completed `results/selection_impact_01/review.json`: all six windows/60 epochs and four call schedules are covered; canonical invariants pass. All 2,864 legacy/current satellite comparisons and 1,432 revisits per model show zero selection, usability, state or numerical differences. Report/detail hashes and original plan/batch hashes were verified; recorded current source hashes match the reviewed source. Inputs are reported unchanged; no reserved epochs, truth, IMU, fitting, fusion or seed changes were used. This gives no evidence that the cursor defect explains the frozen-window errors under these schedules; it does not reconstruct archived optimizer calls or validate physical models. Next: independent GNSS forward/rate-model and rotating/accelerating IMU checks before adopting Doppler initialization or another fusion run.",
+      "accepted_real_baseline": false
     }
   },
   "original_documents": {
