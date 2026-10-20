@@ -6827,6 +6827,928 @@
       },
       "interpretation": "The full controlled fusion comparison retained 36 attempts (six windows, three bootstrap scales, two arms). Thirty executable attempts optimized twice with exactly identical repeat outputs; six three-satellite/bootstrap-failed attempts remain explicit. All arms have 50/60 output epochs. Warm-start-only objectives match across all bootstrap scales in each window; archived factor counts and support are preserved. Changing only starting values reproduces archived trajectories within 0.001648 m, with pooled horizontal/vertical raw-reference RMSE 25.703/73.374 m versus archived 25.703/73.374 m. Recentering first pose/velocity prior means changes trajectories by up to 28.62 m but yields only modest pooled discrepancy changes: horizontal 25.474\u201325.529 m, vertical 69.342\u201370.082 m. At motion sigma 1 m, 0480 horizontal worsens slightly (47.58 to 47.71 m). Both position and velocity prior means change in that arm, so effects cannot be assigned to velocity alone. This argues against a poor optimizer starting point as the main explanation for the large errors; prior centres matter, but do not resolve persistent GNSS/reference discrepancies. No Doppler/bootstrap-motion factors were added to fusion, no old baseline/isolated/bootstrap fitting was repeated, and no case was selected from reference errors. Truth was parsed only by the separate post-fit evaluator. All 191 tests, Ruff and both synthetic CLIs pass; default solver behavior is preserved. Original results, runtime initialization and scientific acceptance remain unchanged. All graphs/preparations/repeats/failures, commands and validation logs are stored under results/fusion_seed_comparison/.",
       "accepted_real_baseline": false
+    },
+    "observation-quality-baselines": {
+      "classification": "development_classical_quality_baselines",
+      "accepted_real_baseline": false,
+      "fit_content_revision": "7697f87",
+      "reference_revision": "d99147e",
+      "research_manifest": [
+        {
+          "repository": "tomojitakasu/RTKLIB",
+          "revision": "71db0ffa0d9735697c6adfd06fdf766d0e5ce807",
+          "upstream_path": "src/pntpos.c",
+          "url": "https://raw.githubusercontent.com/tomojitakasu/RTKLIB/71db0ffa0d9735697c6adfd06fdf766d0e5ce807/src/pntpos.c",
+          "local_path": "RTKLIB/src/pntpos.c",
+          "sha256": "42962a3a34610d55874ebdcb188b2268258ecfb49ffcd8920e646fb1bf397894"
+        },
+        {
+          "repository": "weisongwen/GraphGNSSLib",
+          "revision": "d861802ce69de420b7d99f4becac44ed85be4c42",
+          "upstream_path": "global_fusion/include/gnss_tools.h",
+          "url": "https://raw.githubusercontent.com/weisongwen/GraphGNSSLib/d861802ce69de420b7d99f4becac44ed85be4c42/global_fusion/include/gnss_tools.h",
+          "local_path": "GraphGNSSLib/global_fusion/include/gnss_tools.h",
+          "sha256": "de8cac3e331b33ae9a079db94116ec3c94db99e7770ffffee93562522091342e"
+        },
+        {
+          "repository": "weisongwen/GraphGNSSLib",
+          "revision": "d861802ce69de420b7d99f4becac44ed85be4c42",
+          "upstream_path": "global_fusion/include/gnss_estimator/psr_doppler_fusion.h",
+          "url": "https://raw.githubusercontent.com/weisongwen/GraphGNSSLib/d861802ce69de420b7d99f4becac44ed85be4c42/global_fusion/include/gnss_estimator/psr_doppler_fusion.h",
+          "local_path": "GraphGNSSLib/global_fusion/include/gnss_estimator/psr_doppler_fusion.h",
+          "sha256": "d04bd36f573a26249a3cb0ecb84bcc4b53e9699b5d625551eda67e94ddb45779"
+        },
+        {
+          "repository": "weisongwen/GraphGNSSLib",
+          "revision": "d861802ce69de420b7d99f4becac44ed85be4c42",
+          "upstream_path": "global_fusion/include/gnss_estimator/pseudorange_factor.h",
+          "url": "https://raw.githubusercontent.com/weisongwen/GraphGNSSLib/d861802ce69de420b7d99f4becac44ed85be4c42/global_fusion/include/gnss_estimator/pseudorange_factor.h",
+          "local_path": "GraphGNSSLib/global_fusion/include/gnss_estimator/pseudorange_factor.h",
+          "sha256": "d6b27ece973153f89b4a1c323ac612307441bedbfaf30e402d58f28adfff74e3"
+        },
+        {
+          "repository": "taroz/gsdc2023",
+          "revision": "29923f9f370f09ebc00f96d8cca375007a18e7d5",
+          "upstream_path": "functions/obserrmodel.m",
+          "url": "https://raw.githubusercontent.com/taroz/gsdc2023/29923f9f370f09ebc00f96d8cca375007a18e7d5/functions/obserrmodel.m",
+          "local_path": "gsdc2023/functions/obserrmodel.m",
+          "sha256": "43d0671a25c81fa6d7df0e1fbe81bf48a14eb3a35c8399600200b44961a7f9ef"
+        },
+        {
+          "repository": "taroz/gsdc2023",
+          "revision": "29923f9f370f09ebc00f96d8cca375007a18e7d5",
+          "upstream_path": "functions/exobs.m",
+          "url": "https://raw.githubusercontent.com/taroz/gsdc2023/29923f9f370f09ebc00f96d8cca375007a18e7d5/functions/exobs.m",
+          "local_path": "gsdc2023/functions/exobs.m",
+          "sha256": "e22db383f372f26597333d674a12ee1e2adfdc97b00828fbbc5470903947f456"
+        },
+        {
+          "repository": "taroz/gsdc2023",
+          "revision": "29923f9f370f09ebc00f96d8cca375007a18e7d5",
+          "upstream_path": "functions/exobs_residuals.m",
+          "url": "https://raw.githubusercontent.com/taroz/gsdc2023/29923f9f370f09ebc00f96d8cca375007a18e7d5/functions/exobs_residuals.m",
+          "local_path": "gsdc2023/functions/exobs_residuals.m",
+          "sha256": "50c954a825edbdeaf5c9884486aff56c058f51d47610a06722d4f42b33095324"
+        },
+        {
+          "repository": "taroz/gsdc2023",
+          "revision": "29923f9f370f09ebc00f96d8cca375007a18e7d5",
+          "upstream_path": "parameters.m",
+          "url": "https://raw.githubusercontent.com/taroz/gsdc2023/29923f9f370f09ebc00f96d8cca375007a18e7d5/parameters.m",
+          "local_path": "gsdc2023/parameters.m",
+          "sha256": "518925e9c75c7a14fceb5cd99432fe883311e0d64c72b94396744ac765120f52"
+        },
+        {
+          "repository": "taroz/gsdc2023",
+          "revision": "29923f9f370f09ebc00f96d8cca375007a18e7d5",
+          "upstream_path": "fgo_gnss_imu.m",
+          "url": "https://raw.githubusercontent.com/taroz/gsdc2023/29923f9f370f09ebc00f96d8cca375007a18e7d5/fgo_gnss_imu.m",
+          "local_path": "gsdc2023/fgo_gnss_imu.m",
+          "sha256": "c70090ccb8b27fc8ac7fd2929e2f995a14cfe7f089bb1fef067370e22051c3e3"
+        },
+        {
+          "repository": "borglab/gtsam",
+          "revision": "4f66a491ffc83cf092d0d818b11dc35135521612",
+          "upstream_path": "gtsam/linear/LossFunctions.h",
+          "url": "https://raw.githubusercontent.com/borglab/gtsam/4f66a491ffc83cf092d0d818b11dc35135521612/gtsam/linear/LossFunctions.h",
+          "local_path": "gtsam/LossFunctions.h",
+          "sha256": "7bacc631cbc40adc499be03c593ef904f2e7ee158122b6a090423dda96450e7b",
+          "scope": "Documented Huber convention; installed runtime version remains locked separately."
+        }
+      ],
+      "input_paths": {
+        "control_review": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/review.json",
+        "config": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/config/observation_quality.json",
+        "observations": "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs",
+        "navigation": "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/BRDM00DLR_S_20211370000_01D_MN.rnx",
+        "imu": "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/imu/xsense_imu_medium_urban1_update.txt",
+        "truth": "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/ground_truth/UrbanNav_TST_GT_raw.txt"
+      },
+      "input_sha256": {
+        "control_review": "232a31380811ba06d3f6e2d96bd9a7280bb763826a4b5d76d2425c5e93728da7",
+        "config": "ecf7ab1a4165963707cb9defa1c1c8463a2af05fbf8b239e7a04be0aa8925f5f",
+        "observations": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+        "navigation": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915",
+        "imu": "5c329bcafd781e9d00aca41b42d7e5822a8861f3b9d439666ea005f8613e802d",
+        "truth": "9d48bb497878aafbd17290789560394c72ecafec20c9e0eaff448418695d92bf"
+      },
+      "fit_source_sha256": {
+        "__init__.py": "8bf3e5f9517686902cabc13991cdf7ded29837af430bd2032bdfa8f65505b223",
+        "audit.py": "46720c7205a94d19d1cbb7284dc070091eb83e540787da92764d698076beb3fe",
+        "baseline.py": "c94615698ea01b68c8ddf605dac343ffc7ba7e98a48f87c2d7bb9f62089fb024",
+        "estimation/__init__.py": "96f7e35af1a5a8d6e232cbc509443e60611d2e76de09be2e85324bd90d69cf4b",
+        "estimation/bootstrap.py": "1d8f6a5a45a5ff61b64069acaa2c0d1be909a3b220cccd93a7c9b850c917e11a",
+        "estimation/fusion.py": "51d4afe15ce4c45d44d3026fb341131606ea7ba24ddc84480c3791c33181f820",
+        "estimation/initialize.py": "eda2a404dcab1ddf8716899731e96a321559baf4c756fb24f591a5335cff0ede",
+        "estimation/marginals.py": "c59d4eccb5a9e62f157483ff7d890e9fb8ff3b746c4d9696ea10ea5467ffeb76",
+        "estimation/prepare.py": "af05e0bbd3dcf5e40db054bfdffbcaf04ae502a1aebe5914ae10c0fe125ce2d7",
+        "evaluation/__init__.py": "172b70191f5dd185b19be1d8c9aa780d959972c9b36ef24f6c57a7f4b97aff33",
+        "evaluation/batch_audit.py": "7fb5b1ba5fb4e5ffa4cf1b70617e92f282f5b2ecf26224322afe5f42a0c178c8",
+        "evaluation/bootstrap.py": "5eb4386c970c0ca43008d2a0725527322440ad9064d09456fd4cbfce8fba8747",
+        "evaluation/bootstrap_reference.py": "3960c86360db6198322d6389292dce44201d2a229df13cd3a2581e65b7af394f",
+        "evaluation/doppler.py": "ccc99c257e5abe25e7e3f884acf7ddc7447506e02fe504fdce1999be8f7bef2f",
+        "evaluation/fused.py": "d520e81ee531dec4f0c67f7a3a3a6ff1e6ea45c22438f896b56fc57c9180da5a",
+        "evaluation/fusion_seed_comparison.py": "8eba03b77124b87894068da76fe6940ce6ffc849309ef3d999bc268ea8ecc51e",
+        "evaluation/fusion_seed_reference.py": "45982b2d42667b45231814a2b43bf022b8964e9e5465eb2767d4430e69f95d42",
+        "evaluation/investigate.py": "bc9f236b7c59dc6a1b7e9f3e0185dbc5778711b5b488b5234baa07d3a1101752",
+        "evaluation/observation_quality.py": "d3f6bf3873df2d880c3fbf8aa50343381ff826e3ed0be0f23ddc5fcff51f8df4",
+        "evaluation/observation_quality_reference.py": "81e548af5020e3f566c5f2d20525db72445a87f3cf32e028db4647116cfa8700",
+        "evaluation/reference_comparison.py": "1609d754b356e8ebe59fbcf9d0267b4e32e7faa5c607e26960932050f4700284",
+        "evaluation/rtklib_reference.py": "9d8bd2a8cafcc1fa5a4120e7de0701bfa38547428f44ddf03f4918f2fb9273c0",
+        "evaluation/selection_impact.py": "a2a2bae453dc92417e5e3b821e0d597df2b2a1752f4455442c5992bbf737605b",
+        "gnss/__init__.py": "060a212bf64add72db21a0f0203ff18d851144fc00a6aa0a6b0bf8e79cf8c3e9",
+        "gnss/code_measurement.py": "66135c7b58ac3c6a6f67e6b1003471cb4c66e1585e787731e9309f516c626807",
+        "gnss/load.py": "9afd79b244668c0044286e4f7f883190f94e5b48c2824611ef8d7bd1a974282f",
+        "gnss/provider.py": "c8a6d8974f4fd6a2d89f9e69e6b5fdc798dfc1e43822a3a97ea336b7923fd7a4",
+        "gnss/quality.py": "27b566fc30a661131bfd483d1a7758e7a60b94a557b07dbbd95f827ea8eff6eb",
+        "io/__init__.py": "04d89ca1172e29f02c54fe7d3ff9f215ad6538c99341880df950431343663363",
+        "io/imu.py": "3c40f53cbf1fe95d262b49d4590d50029abc0d3068d321c739c9bbc5303a1108",
+        "io/medium.py": "4313c11121d1372d17d9be20ab75bd67c1e19be1d14c0d0349356ccc725c3737",
+        "io/output.py": "a5a9ab996c9a6b24b435e520076f4baa68205ca2f116d3fa6de151e7df80be0d",
+        "io/rinex.py": "af269f64dbb3beb5b87f433c17c6c76fa0d4c384b30095ab8ca59f0841057a02",
+        "time.py": "d9ccd98cf43b1c87115107cc0c9743ae25358be5bf60e5e789fa2a5a39aded29",
+        "workflow.py": "6f339b50730e54fefef40a9b587a0e66123f4171a62f96b43da61ab587d72318"
+      },
+      "reference_source_sha256": {
+        "__init__.py": "8bf3e5f9517686902cabc13991cdf7ded29837af430bd2032bdfa8f65505b223",
+        "audit.py": "46720c7205a94d19d1cbb7284dc070091eb83e540787da92764d698076beb3fe",
+        "baseline.py": "c94615698ea01b68c8ddf605dac343ffc7ba7e98a48f87c2d7bb9f62089fb024",
+        "estimation/__init__.py": "96f7e35af1a5a8d6e232cbc509443e60611d2e76de09be2e85324bd90d69cf4b",
+        "estimation/bootstrap.py": "1d8f6a5a45a5ff61b64069acaa2c0d1be909a3b220cccd93a7c9b850c917e11a",
+        "estimation/fusion.py": "51d4afe15ce4c45d44d3026fb341131606ea7ba24ddc84480c3791c33181f820",
+        "estimation/initialize.py": "eda2a404dcab1ddf8716899731e96a321559baf4c756fb24f591a5335cff0ede",
+        "estimation/marginals.py": "c59d4eccb5a9e62f157483ff7d890e9fb8ff3b746c4d9696ea10ea5467ffeb76",
+        "estimation/prepare.py": "af05e0bbd3dcf5e40db054bfdffbcaf04ae502a1aebe5914ae10c0fe125ce2d7",
+        "evaluation/__init__.py": "172b70191f5dd185b19be1d8c9aa780d959972c9b36ef24f6c57a7f4b97aff33",
+        "evaluation/batch_audit.py": "7fb5b1ba5fb4e5ffa4cf1b70617e92f282f5b2ecf26224322afe5f42a0c178c8",
+        "evaluation/bootstrap.py": "5eb4386c970c0ca43008d2a0725527322440ad9064d09456fd4cbfce8fba8747",
+        "evaluation/bootstrap_reference.py": "3960c86360db6198322d6389292dce44201d2a229df13cd3a2581e65b7af394f",
+        "evaluation/doppler.py": "ccc99c257e5abe25e7e3f884acf7ddc7447506e02fe504fdce1999be8f7bef2f",
+        "evaluation/fused.py": "d520e81ee531dec4f0c67f7a3a3a6ff1e6ea45c22438f896b56fc57c9180da5a",
+        "evaluation/fusion_seed_comparison.py": "8eba03b77124b87894068da76fe6940ce6ffc849309ef3d999bc268ea8ecc51e",
+        "evaluation/fusion_seed_reference.py": "45982b2d42667b45231814a2b43bf022b8964e9e5465eb2767d4430e69f95d42",
+        "evaluation/investigate.py": "bc9f236b7c59dc6a1b7e9f3e0185dbc5778711b5b488b5234baa07d3a1101752",
+        "evaluation/observation_quality.py": "d3f6bf3873df2d880c3fbf8aa50343381ff826e3ed0be0f23ddc5fcff51f8df4",
+        "evaluation/observation_quality_reference.py": "48c33d0eef379bd7930bd5af94132049880e7a1bf9384bdfaae82b8d45c86b8a",
+        "evaluation/reference_comparison.py": "1609d754b356e8ebe59fbcf9d0267b4e32e7faa5c607e26960932050f4700284",
+        "evaluation/rtklib_reference.py": "9d8bd2a8cafcc1fa5a4120e7de0701bfa38547428f44ddf03f4918f2fb9273c0",
+        "evaluation/selection_impact.py": "a2a2bae453dc92417e5e3b821e0d597df2b2a1752f4455442c5992bbf737605b",
+        "gnss/__init__.py": "060a212bf64add72db21a0f0203ff18d851144fc00a6aa0a6b0bf8e79cf8c3e9",
+        "gnss/code_measurement.py": "66135c7b58ac3c6a6f67e6b1003471cb4c66e1585e787731e9309f516c626807",
+        "gnss/load.py": "9afd79b244668c0044286e4f7f883190f94e5b48c2824611ef8d7bd1a974282f",
+        "gnss/provider.py": "c8a6d8974f4fd6a2d89f9e69e6b5fdc798dfc1e43822a3a97ea336b7923fd7a4",
+        "gnss/quality.py": "27b566fc30a661131bfd483d1a7758e7a60b94a557b07dbbd95f827ea8eff6eb",
+        "io/__init__.py": "04d89ca1172e29f02c54fe7d3ff9f215ad6538c99341880df950431343663363",
+        "io/imu.py": "3c40f53cbf1fe95d262b49d4590d50029abc0d3068d321c739c9bbc5303a1108",
+        "io/medium.py": "4313c11121d1372d17d9be20ab75bd67c1e19be1d14c0d0349356ccc725c3737",
+        "io/output.py": "a5a9ab996c9a6b24b435e520076f4baa68205ca2f116d3fa6de151e7df80be0d",
+        "io/rinex.py": "af269f64dbb3beb5b87f433c17c6c76fa0d4c384b30095ab8ca59f0841057a02",
+        "time.py": "d9ccd98cf43b1c87115107cc0c9743ae25358be5bf60e5e789fa2a5a39aded29",
+        "workflow.py": "6f339b50730e54fefef40a9b587a0e66123f4171a62f96b43da61ab587d72318"
+      },
+      "artifacts": {
+        "results/observation_quality/final/review.json": "0b9cfcf73a31eec75883733cfead5db2fd9b1a439c7519b810cf386f7a387492",
+        "results/observation_quality/final/protocol.json": "34dbe7755616e01cfdda96663362eb49bbbe68ab95028b5640dd16e6be1702de",
+        "results/observation_quality/reference/review.json": "216ed3ef1f9ac6d6f4bc4a8f274c239070d028b76cfe57fd595cb1d2c218447d",
+        "results/observation_quality/research/manifest.json": "71625dfe3575fa782f00ec11223efa1b90066dd29df1048518400494878dd4be",
+        "results/observation_quality/validation/commands.json": "7644a3095e8631e703cebb145edabfb0087c59b9eaa37e20b2d3f5ffb806d21e",
+        "results/observation_quality/plots/plot.json": "3042dac4015bd8171f0a084845f9bc96e50ba600b5ff8a110addc1431b6bbebb",
+        "results/observation_quality/execution.json": "87003581a15ab6929f486b503166b150b08b856ec30ff33b71fef37505d1faa6",
+        "results/observation_quality/run01/failure.json": "16af8e5ccc5164f62ca094950eaf7c24e2be61196d1867d551f61df71cb3cb3a",
+        "results/observation_quality/run01/failed-runner-source.py": "0c3ff64aef59425c43855833b01cff9418b99fb737d94f8e2cea5219a2d33863",
+        "results/observation_quality/run01/stdout.log": "69d6d3466132d70b739dd69ec2496c17bf441cc1e5b610f51ed6fe5634096a75",
+        "results/observation_quality/final/stdout.log": "813f48f7b72065dcb7509cd33d4dda989b1459529f773494b763f7bf1ef8e068",
+        "results/observation_quality/reference/stdout.log": "ed28ceac5a24793b7e929cce3e65d5981658e8d63d4fac0fbf40ef29a49da91a"
+      },
+      "execution": {
+        "fit_content_revision": "7697f87",
+        "reference_revision": "d99147e",
+        "fit_command": [
+          "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/src/gnss_imu_fgo/evaluation/observation_quality.py",
+          "--control-comparison",
+          "results/fusion_seed_comparison/final",
+          "--component",
+          "/private/tmp/gnss-provider-component",
+          "--raw",
+          "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw",
+          "--config",
+          "config/observation_quality.json",
+          "--output",
+          "results/observation_quality/final"
+        ],
+        "reference_command": [
+          "uv",
+          "run",
+          "python",
+          "-m",
+          "gnss_imu_fgo.evaluation.observation_quality_reference",
+          "--comparison",
+          "results/observation_quality/final",
+          "--truth",
+          "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/ground_truth/UrbanNav_TST_GT_raw.txt",
+          "--output",
+          "results/observation_quality/reference"
+        ],
+        "plot_command": [
+          "uv",
+          "run",
+          "python",
+          "experiments/observation_quality/plot.py",
+          "--review",
+          "results/observation_quality/reference/review.json",
+          "--output",
+          "results/observation_quality/plots"
+        ],
+        "note": "Reference aggregation and plotting were added while fitting ran; frozen fitting sources/configuration unchanged."
+      },
+      "status_counts": {
+        "optimized": 25,
+        "original_geometry_failed": 6,
+        "iteration_limit": 5
+      },
+      "identical_repeat_cases": 30,
+      "new_fits": 50,
+      "reused_baseline_graphs": 10,
+      "policy": {
+        "classification": "development_classical_quality_baselines",
+        "accepted_real_baseline": false,
+        "base_variance_m2": 100.0,
+        "cn0_reference_dbhz": 45.0,
+        "cn0_variance_multiplier_bounds": [
+          0.1,
+          100.0
+        ],
+        "huber_k_standardized": 1.345,
+        "cases": [
+          {
+            "name": "uniform_l2",
+            "weighting": "uniform",
+            "loss": "l2"
+          },
+          {
+            "name": "elevation_l2",
+            "weighting": "elevation",
+            "loss": "l2"
+          },
+          {
+            "name": "cn0_l2",
+            "weighting": "cn0",
+            "loss": "l2"
+          },
+          {
+            "name": "uniform_huber",
+            "weighting": "uniform",
+            "loss": "huber"
+          },
+          {
+            "name": "elevation_huber",
+            "weighting": "elevation",
+            "loss": "huber"
+          },
+          {
+            "name": "cn0_huber",
+            "weighting": "cn0",
+            "loss": "huber"
+          }
+        ],
+        "interpretation": "Fixed before new fits; engineering baseline assumptions, not calibrated uncertainties. Elevation variance = base/sin(elevation)^2. C/N0 variance = base*clip(10^((45-CN0)/10),0.1,100), missing C/N0 explicitly falls back to base. Freeze variances at original saved GNSS seed positions, never at truth or fitted positions. Huber acts on residual/sigma; no satellite deletion. Uniform/L2 reuses archived fusion. No reference-based case selection or adaptive reliability model."
+      },
+      "groups": [
+        {
+          "case": "uniform_l2",
+          "weighting": "uniform",
+          "loss": "l2",
+          "status_counts": {
+            "optimized": 5,
+            "original_geometry_failed": 1
+          },
+          "selected_epochs": 60,
+          "fusion_epochs": 50,
+          "converged_fusion_epochs": 50,
+          "paired_policy": {
+            "epochs": 50,
+            "horizontal_rmse_m": 25.703050643190444,
+            "vertical_rmse_m": 73.37380356215226
+          },
+          "paired_uniform_l2": {
+            "epochs": 50,
+            "horizontal_rmse_m": 25.703050643190444,
+            "vertical_rmse_m": 73.37380356215226
+          },
+          "converged_paired_policy": {
+            "epochs": 50,
+            "horizontal_rmse_m": 25.703050643190444,
+            "vertical_rmse_m": 73.37380356215226
+          },
+          "converged_paired_uniform_l2": {
+            "epochs": 50,
+            "horizontal_rmse_m": 25.703050643190444,
+            "vertical_rmse_m": 73.37380356215226
+          },
+          "huber_downweighted": 0
+        },
+        {
+          "case": "elevation_l2",
+          "weighting": "elevation",
+          "loss": "l2",
+          "status_counts": {
+            "optimized": 4,
+            "original_geometry_failed": 1,
+            "iteration_limit": 1
+          },
+          "selected_epochs": 60,
+          "fusion_epochs": 50,
+          "converged_fusion_epochs": 40,
+          "paired_policy": {
+            "epochs": 50,
+            "horizontal_rmse_m": 22.085721320872675,
+            "vertical_rmse_m": 78.39271902974488
+          },
+          "paired_uniform_l2": {
+            "epochs": 50,
+            "horizontal_rmse_m": 25.703050643190444,
+            "vertical_rmse_m": 73.37380356215226
+          },
+          "converged_paired_policy": {
+            "epochs": 40,
+            "horizontal_rmse_m": 15.293926235435036,
+            "vertical_rmse_m": 61.386936427230694
+          },
+          "converged_paired_uniform_l2": {
+            "epochs": 40,
+            "horizontal_rmse_m": 26.23958770934054,
+            "vertical_rmse_m": 62.771602206304216
+          },
+          "huber_downweighted": 0
+        },
+        {
+          "case": "cn0_l2",
+          "weighting": "cn0",
+          "loss": "l2",
+          "status_counts": {
+            "optimized": 4,
+            "original_geometry_failed": 1,
+            "iteration_limit": 1
+          },
+          "selected_epochs": 60,
+          "fusion_epochs": 50,
+          "converged_fusion_epochs": 40,
+          "paired_policy": {
+            "epochs": 50,
+            "horizontal_rmse_m": 28.900814052564833,
+            "vertical_rmse_m": 116.67633478864997
+          },
+          "paired_uniform_l2": {
+            "epochs": 50,
+            "horizontal_rmse_m": 25.703050643190444,
+            "vertical_rmse_m": 73.37380356215226
+          },
+          "converged_paired_policy": {
+            "epochs": 40,
+            "horizontal_rmse_m": 13.29923437451874,
+            "vertical_rmse_m": 52.064747015268814
+          },
+          "converged_paired_uniform_l2": {
+            "epochs": 40,
+            "horizontal_rmse_m": 26.23958770934054,
+            "vertical_rmse_m": 62.771602206304216
+          },
+          "huber_downweighted": 0
+        },
+        {
+          "case": "uniform_huber",
+          "weighting": "uniform",
+          "loss": "huber",
+          "status_counts": {
+            "optimized": 3,
+            "original_geometry_failed": 1,
+            "iteration_limit": 2
+          },
+          "selected_epochs": 60,
+          "fusion_epochs": 50,
+          "converged_fusion_epochs": 30,
+          "paired_policy": {
+            "epochs": 50,
+            "horizontal_rmse_m": 23.722365666021968,
+            "vertical_rmse_m": 68.30014852513808
+          },
+          "paired_uniform_l2": {
+            "epochs": 50,
+            "horizontal_rmse_m": 25.703050643190444,
+            "vertical_rmse_m": 73.37380356215226
+          },
+          "converged_paired_policy": {
+            "epochs": 30,
+            "horizontal_rmse_m": 12.845085574462608,
+            "vertical_rmse_m": 34.373710138574964
+          },
+          "converged_paired_uniform_l2": {
+            "epochs": 30,
+            "horizontal_rmse_m": 12.784178623708883,
+            "vertical_rmse_m": 34.50419825764944
+          },
+          "huber_downweighted": 47
+        },
+        {
+          "case": "elevation_huber",
+          "weighting": "elevation",
+          "loss": "huber",
+          "status_counts": {
+            "optimized": 5,
+            "original_geometry_failed": 1
+          },
+          "selected_epochs": 60,
+          "fusion_epochs": 50,
+          "converged_fusion_epochs": 50,
+          "paired_policy": {
+            "epochs": 50,
+            "horizontal_rmse_m": 21.478597811854478,
+            "vertical_rmse_m": 82.53544444459334
+          },
+          "paired_uniform_l2": {
+            "epochs": 50,
+            "horizontal_rmse_m": 25.703050643190444,
+            "vertical_rmse_m": 73.37380356215226
+          },
+          "converged_paired_policy": {
+            "epochs": 50,
+            "horizontal_rmse_m": 21.478597811854478,
+            "vertical_rmse_m": 82.53544444459334
+          },
+          "converged_paired_uniform_l2": {
+            "epochs": 50,
+            "horizontal_rmse_m": 25.703050643190444,
+            "vertical_rmse_m": 73.37380356215226
+          },
+          "huber_downweighted": 19
+        },
+        {
+          "case": "cn0_huber",
+          "weighting": "cn0",
+          "loss": "huber",
+          "status_counts": {
+            "optimized": 4,
+            "original_geometry_failed": 1,
+            "iteration_limit": 1
+          },
+          "selected_epochs": 60,
+          "fusion_epochs": 50,
+          "converged_fusion_epochs": 40,
+          "paired_policy": {
+            "epochs": 50,
+            "horizontal_rmse_m": 28.173333103032142,
+            "vertical_rmse_m": 117.47868885870393
+          },
+          "paired_uniform_l2": {
+            "epochs": 50,
+            "horizontal_rmse_m": 25.703050643190444,
+            "vertical_rmse_m": 73.37380356215226
+          },
+          "converged_paired_policy": {
+            "epochs": 40,
+            "horizontal_rmse_m": 13.19534969880364,
+            "vertical_rmse_m": 51.84892362195786
+          },
+          "converged_paired_uniform_l2": {
+            "epochs": 40,
+            "horizontal_rmse_m": 26.23958770934054,
+            "vertical_rmse_m": 62.771602206304216
+          },
+          "huber_downweighted": 6
+        }
+      ],
+      "case_statuses": [
+        {
+          "window": "window_0100",
+          "case": "uniform_l2",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 5,
+          "fusion_epochs": 10,
+          "execution": "reused_bound_identical_uniform_baseline"
+        },
+        {
+          "window": "window_0100",
+          "case": "elevation_l2",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 4,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0100",
+          "case": "cn0_l2",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 4,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0100",
+          "case": "uniform_huber",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 11,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0100",
+          "case": "elevation_huber",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 4,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0100",
+          "case": "cn0_huber",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 4,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0210",
+          "case": "uniform_l2",
+          "status": "original_geometry_failed",
+          "repeat_identical": null,
+          "iterations": null,
+          "fusion_epochs": null,
+          "execution": null
+        },
+        {
+          "window": "window_0210",
+          "case": "elevation_l2",
+          "status": "original_geometry_failed",
+          "repeat_identical": null,
+          "iterations": null,
+          "fusion_epochs": null,
+          "execution": null
+        },
+        {
+          "window": "window_0210",
+          "case": "cn0_l2",
+          "status": "original_geometry_failed",
+          "repeat_identical": null,
+          "iterations": null,
+          "fusion_epochs": null,
+          "execution": null
+        },
+        {
+          "window": "window_0210",
+          "case": "uniform_huber",
+          "status": "original_geometry_failed",
+          "repeat_identical": null,
+          "iterations": null,
+          "fusion_epochs": null,
+          "execution": null
+        },
+        {
+          "window": "window_0210",
+          "case": "elevation_huber",
+          "status": "original_geometry_failed",
+          "repeat_identical": null,
+          "iterations": null,
+          "fusion_epochs": null,
+          "execution": null
+        },
+        {
+          "window": "window_0210",
+          "case": "cn0_huber",
+          "status": "original_geometry_failed",
+          "repeat_identical": null,
+          "iterations": null,
+          "fusion_epochs": null,
+          "execution": null
+        },
+        {
+          "window": "window_0540",
+          "case": "uniform_l2",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 8,
+          "fusion_epochs": 10,
+          "execution": "reused_bound_identical_uniform_baseline"
+        },
+        {
+          "window": "window_0540",
+          "case": "elevation_l2",
+          "status": "iteration_limit",
+          "repeat_identical": true,
+          "iterations": 30,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0540",
+          "case": "cn0_l2",
+          "status": "iteration_limit",
+          "repeat_identical": true,
+          "iterations": 30,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0540",
+          "case": "uniform_huber",
+          "status": "iteration_limit",
+          "repeat_identical": true,
+          "iterations": 30,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0540",
+          "case": "elevation_huber",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 27,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0540",
+          "case": "cn0_huber",
+          "status": "iteration_limit",
+          "repeat_identical": true,
+          "iterations": 30,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0080",
+          "case": "uniform_l2",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 5,
+          "fusion_epochs": 10,
+          "execution": "reused_bound_identical_uniform_baseline"
+        },
+        {
+          "window": "window_0080",
+          "case": "elevation_l2",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 5,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0080",
+          "case": "cn0_l2",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 4,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0080",
+          "case": "uniform_huber",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 14,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0080",
+          "case": "elevation_huber",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 6,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0080",
+          "case": "cn0_huber",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 4,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0300",
+          "case": "uniform_l2",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 3,
+          "fusion_epochs": 10,
+          "execution": "reused_bound_identical_uniform_baseline"
+        },
+        {
+          "window": "window_0300",
+          "case": "elevation_l2",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 4,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0300",
+          "case": "cn0_l2",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 4,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0300",
+          "case": "uniform_huber",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 3,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0300",
+          "case": "elevation_huber",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 4,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0300",
+          "case": "cn0_huber",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 4,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0480",
+          "case": "uniform_l2",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 6,
+          "fusion_epochs": 10,
+          "execution": "reused_bound_identical_uniform_baseline"
+        },
+        {
+          "window": "window_0480",
+          "case": "elevation_l2",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 4,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0480",
+          "case": "cn0_l2",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 5,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0480",
+          "case": "uniform_huber",
+          "status": "iteration_limit",
+          "repeat_identical": true,
+          "iterations": 30,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0480",
+          "case": "elevation_huber",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 9,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        },
+        {
+          "window": "window_0480",
+          "case": "cn0_huber",
+          "status": "optimized",
+          "repeat_identical": true,
+          "iterations": 5,
+          "fusion_epochs": 10,
+          "execution": "new_fusion"
+        }
+      ],
+      "validation": [
+        {
+          "command": [
+            "uv",
+            "run",
+            "pytest",
+            "-q"
+          ],
+          "exit_code": 0,
+          "log": "results/observation_quality/validation/check-01.log",
+          "sha256": "679eab904cd0f2a566c4c8c4c134fc47fb488490b7d0ca24af87cc429527949d"
+        },
+        {
+          "command": [
+            "uv",
+            "run",
+            "ruff",
+            "check",
+            "."
+          ],
+          "exit_code": 0,
+          "log": "results/observation_quality/validation/check-02.log",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+        },
+        {
+          "command": [
+            "uv",
+            "run",
+            "python",
+            "experiments/prepared_fusion/run.py",
+            "--output",
+            "results/observation_quality/validation/prepared.json"
+          ],
+          "exit_code": 0,
+          "log": "results/observation_quality/validation/check-03.log",
+          "sha256": "5c14e69538cbf1e4130b0cdad23164ee3b9c5f7647ed8ee41e4a2a058038a3c3"
+        },
+        {
+          "command": [
+            "uv",
+            "run",
+            "python",
+            "experiments/synthetic_fusion/run.py",
+            "--output",
+            "results/observation_quality/validation/synthetic.json"
+          ],
+          "exit_code": 0,
+          "log": "results/observation_quality/validation/check-04.log",
+          "sha256": "20067394b3ba4b884229cc38370f97b925144f6c69dee14e0faa6c4221768a93"
+        },
+        {
+          "command": [
+            "uv",
+            "run",
+            "pytest",
+            "-q"
+          ],
+          "exit_code": 0,
+          "log": "results/observation_quality/validation/check-05.log",
+          "sha256": "2d3860a07244771fb3c31431d2bd1f9ab601bacf8dd2bc918d79478eacf7f5b6"
+        },
+        {
+          "command": [
+            "uv",
+            "run",
+            "ruff",
+            "check",
+            "."
+          ],
+          "exit_code": 0,
+          "log": "results/observation_quality/validation/check-06.log",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+        },
+        {
+          "command": [
+            "uv",
+            "run",
+            "pytest",
+            "-q"
+          ],
+          "exit_code": 0,
+          "log": "results/observation_quality/validation/check-07.log",
+          "sha256": "532a2da4b5a246c702c9b71dbe24264eb2c0f45ec09cf7ab0c2bdf2a824f066f"
+        },
+        {
+          "command": [
+            "uv",
+            "run",
+            "ruff",
+            "check",
+            "."
+          ],
+          "exit_code": 0,
+          "log": "results/observation_quality/validation/check-08.log",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+        }
+      ],
+      "outcome": "No default change: horizontal/vertical tradeoffs and five fixed-budget iteration limits. Elevation/Huber converges on all five executable windows but worsens pooled vertical discrepancy. CN0 degrades all-computed pooled discrepancy; converged-only subsets are not full-coverage gains.",
+      "limits": [
+        "Raw reference point and uncertainty unresolved",
+        "No physical acceptance or calibrated covariance",
+        "No reserved windows scored",
+        "No truth tuning or case selection",
+        "Pinned source inspection is not full GraphGNSSLib/Suzuki execution",
+        "Initial failed run and source retained; complete rerun uses unchanged policy"
+      ]
     }
   },
   "original_documents": {

@@ -78,6 +78,8 @@ class GraphControls:
     prior_seed: Seed
     admitted_satellites: tuple[tuple[str, ...], ...]
     integration_biases: tuple[gtsam.imuBias.ConstantBias, ...]
+    code_variances_m2: tuple[dict[str, float], ...] | None = None
+    huber_k: float | None = None
 
 
 @dataclass(frozen=True)
@@ -144,7 +146,7 @@ def bias_walk_sigmas(density, duration):
     return density * np.sqrt(duration)
 
 
-def code_factor(epoch, satellite, pose_key, clock_key, frame, variance):
+def code_factor(epoch, satellite, pose_key, clock_key, frame, variance, *, huber_k=None):
     """Refresh corrections even at trial poses; finite-difference pose derivative.
 
     Admission is frozen at the seed. A selected observation becoming invalid
@@ -180,9 +182,16 @@ def code_factor(epoch, satellite, pose_key, clock_key, frame, variance):
             jacobians[0], jacobians[1] = derivative, np.ones((1, 1), order="F")
         return np.array([value])
 
-    return gtsam.CustomFactor(
-        gtsam.noiseModel.Isotropic.Variance(1, variance), [pose_key, clock_key], error
-    )
+    if not np.isfinite(variance) or variance <= 0:
+        raise ValueError("Positive finite code variance required")
+    noise = gtsam.noiseModel.Isotropic.Variance(1, variance)
+    if huber_k is not None:
+        if not np.isfinite(huber_k) or huber_k <= 0:
+            raise ValueError("Positive finite standardized Huber k required")
+        noise = gtsam.noiseModel.Robust.Create(
+            gtsam.noiseModel.mEstimator.Huber.Create(huber_k), noise
+        )
+    return gtsam.CustomFactor(noise, [pose_key, clock_key], error)
 
 
 def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenance, controls=None):
@@ -209,6 +218,22 @@ def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenanc
             raise ValueError("Nonfinite fixed prior pose")
         for bias in controls.integration_biases:
             vector(bias.vector(), 6, "integration bias")
+        if controls.huber_k is not None and (
+            not np.isfinite(controls.huber_k) or controls.huber_k <= 0
+        ):
+            raise ValueError("Positive finite standardized Huber k required")
+        if controls.code_variances_m2 is not None:
+            if len(controls.code_variances_m2) != n:
+                raise ValueError("Controlled code variance coverage mismatch")
+            for variances, support in zip(
+                controls.code_variances_m2, controls.admitted_satellites, strict=True
+            ):
+                if set(variances) != set(support) or any(
+                    not np.isfinite(v) or v <= 0 for v in variances.values()
+                ):
+                    raise ValueError(
+                        "Controlled code variances must match frozen support and be positive"
+                    )
     times = np.array([e.gps_s for e in epochs])
     if not np.all(np.isfinite(times)) or np.any(np.diff(times) <= 0):
         raise ValueError("Epoch GPS times must be finite and strictly increasing")
@@ -250,7 +275,10 @@ def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenanc
                         keys["x"][i],
                         keys["c"][i],
                         frame,
-                        settings.code_variance_m2,
+                        controls.code_variances_m2[i][record.satellite]
+                        if controls is not None and controls.code_variances_m2 is not None
+                        else settings.code_variance_m2,
+                        huber_k=controls.huber_k if controls is not None else None,
                     )
                 )
             else:
@@ -379,4 +407,14 @@ def solve_batch(epochs, imu_intervals, seeds, frame, settings, *, seed_provenanc
             "admitted_satellites": [list(sats) for sats in controls.admitted_satellites],
             "integration_biases": [bias.vector().tolist() for bias in controls.integration_biases],
         }
+    if controls is not None and (
+        controls.code_variances_m2 is not None or controls.huber_k is not None
+    ):
+        report["code_noise_schema"] = 1
+        report["graph_controls"]["code_variances_m2"] = (
+            list(controls.code_variances_m2)
+            if controls.code_variances_m2 is not None
+            else [{sat: settings.code_variance_m2 for sat in support} for support in admitted]
+        )
+        report["graph_controls"]["huber_k_standardized"] = controls.huber_k
     return report

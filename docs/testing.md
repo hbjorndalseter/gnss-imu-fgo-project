@@ -128,3 +128,7 @@ The [selection-impact guide](selection-impact.md) gives the new user command and
 ## Controlled fusion seeds
 
 [Controlled seed comparison](fusion-seed-comparison.md) supplies complete fitting and separate reference commands. `uv run pytest -q tests/test_graph_controls.py` checks unchanged default behavior, fixed-objective warm starts, controlled support/code-free epochs, integration-bias coverage, original artifact binding and paired/failure metric support. Full real cases retain all sensitivities and repeat each executable fit twice. Commands, graphs, failures and validation logs are stored under `results/fusion_seed_comparison/`.
+
+## Classical observation quality
+
+[Observation-quality baselines](observation-quality.md) documents the repository review, fixed six-policy protocol and separate reference evaluation. `uv run pytest -q tests/test_observation_quality.py` checks variance versus sigma scaling, fallbacks/caps, standardized Huber cost, unchanged uniform solutions, fixed support and known-outlier influence. Full outputs and command logs are retained; no adaptive reliability or calibrated uncertainty claim is made.

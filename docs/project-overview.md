@@ -12,6 +12,8 @@ Use UrbanNav HK-Medium-Urban-1 for development. Plan HK-Deep for held-out enviro
 4. Add adaptive satellite reliability from declared features/history, with predeclared bounds/fallbacks and tuning splits.
 5. Evaluate held-out performance and failure modes; justify broader or learned extensions from the results.
 
+The user has authorized the bounded [classical engineering baseline comparison](observation-quality.md) after the completed model/reference and controlled-seed checks. This does not close physical/reference or uncertainty acceptance gates or open adaptive/held-out performance claims.
+
 Freeze factors, corrections, initialization, segment and solver settings across the intended comparisons. Keep ground truth out of fitting/reliability features and held-out tuning; disclose any diagnostic truth-based initialization. Report common-epoch errors and full-run availability, horizontal RMSE/median/p95, vertical/3D errors, runtime and failures. Covariance diagnostics require a justified reference-error model; post-fit residuals are not automatically innovations, and local Gaussian marginals are not calibrated uncertainty.
 
 [Literature notes](https://app.notion.com/p/3d0f72fee97380c1a065d876e8727e77) cover Wang, Suzuki, Chen and CredibleDFGO. Prior retrieval was partial; notes contain provisional interpretations. Do not infer receiver transfer from “should work” statements or claim a fresh paper review from this documentation alignment. [Miro](https://miro.com/app/board/uXjVHi9FIME=/) is the visual roadmap; the repo owns execution state.
