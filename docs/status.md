@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. Read this and [AGENTS](../AGENTS.md) to resume; retrieve detailed evidence only when needed. PRs #13–#17 are merged; main `a144aa0` includes the runnable diagnostic, multi-interval workflow and saved-result audit. The documentation handoff is committed and pushed on `codex/audit-results-handoff` in [PR #18](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/18), pending user merge.
+Updated 20 October 2026. Read this and [AGENTS](../AGENTS.md) to resume; retrieve detailed evidence only when needed. PRs #13–#18 are merged; main `1c8e035` includes the audit-results handoff. Doppler inventory/mechanics implementation is committed as `278d1d5` and pushed on `codex/doppler-initialization-investigation` in [PR #19](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/19), pending user merge.
 
 ## Implemented and checked
 
@@ -34,7 +34,7 @@ Changing GNSS position errors contaminate the velocity seeds. The audit does not
 
 ## Next task
 
-Build a **truth-independent, frozen initialization comparison**, starting by inspecting GPS C1C-associated Doppler availability, units/sign, satellite velocity and clock-drift conventions in the pinned component. No Doppler velocity solver or replacement policy has been implemented/validated yet. Verify mechanics on synthetic known-motion cases before proposing runtime use. Retain the current GNSS-displacement initializer as control; do not substitute reference velocity, assume zero motion, tune by truth error or change the selected windows to remove failures. Subsequent truth comparisons remain development diagnostics, not held-out gains.
+Build a **truth-independent, frozen initialization comparison**. The [Doppler investigation](../experiments/doppler_initialization/README.md) now supplies a frozen-window inventory command and synthetic range-rate/clock/sign checks. The pinned component decodes D1C in Hz and supplies satellite velocity but discards clock drift; the diagnostic explicitly differences relativistic satellite clock bias. Agent validation: 102 tests and Ruff pass; one-epoch smoke at source index 80 found seven usable pairs, with clock-step differences below 8.94e-10 m/s. The full inventory is for the user to run locally; it has not been run by the agent. Next review that compact report, then implement and synthetically validate an isolated velocity/clock solver with explicit geometry/failure reporting before freezing a runtime comparison. No Doppler velocity solver or replacement policy has been implemented/validated yet. Verify mechanics on synthetic known-motion cases before proposing runtime use. Retain the current GNSS-displacement initializer as control; do not substitute reference velocity, assume zero motion, tune by truth error or change the selected windows to remove failures. Subsequent truth comparisons remain development diagnostics, not held-out gains.
 
 **Working preference:** script-first delivery. Implement scripts/tests and only small smoke checks; the user runs substantial local computations, then the agent reviews compact summaries. Open focused PRs against main; the user merges. Keep this preference in the next chat.
 

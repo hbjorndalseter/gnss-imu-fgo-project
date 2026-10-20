@@ -90,3 +90,7 @@ User `medium_workflow_01` attempted all twelve jobs: ten completed identically o
 ### Reviewed full user GNSS audit
 
 The user completed `medium_gnss_audit_01`: six windows/60 reference matches, matching saved fused residuals within 1.87e-9 m, unchanged raw hashes and no reserved scoring. Original batch outcomes remain 10 completed/2 failed. [Reviewed findings](../docs/medium-gnss-audit.md#reviewed-user-results) show severely contaminated displacement-based velocity seeds, alongside large satellite discrepancies; no causal fraction or physical model correctness is established. Next proposed work is Doppler convention/availability inspection and synthetic validation before a frozen truth-independent initialization comparison. No replacement is implemented. Script-first execution preference and local artifact paths are persisted in status/AGENTS. Exact reviewed hashes and seed checks: `records.medium-gnss-audit-user-results`.
+
+### Doppler initialization mechanics
+
+Pinned component inspection found direct D1C decoding, forward-difference satellite velocity and scalar satellite clock bias with drift discarded. The [investigation](../experiments/doppler_initialization/README.md) adds a frozen-development inventory and synthetic range-rate/clock/sign checks. 102 tests and Ruff pass; only a source-index-80 smoke was run (seven usable pairs; clock-step difference <8.94e-10 m/s). No velocity solution, replacement seed, full inventory, fusion or truth scoring. Exact provenance: `records.doppler-initialization-mechanics` in [JSON](evidence.json).
