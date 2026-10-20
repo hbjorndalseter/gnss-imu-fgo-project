@@ -1590,6 +1590,277 @@
         "epochs_sha256": "f5af90015135f6863f8a2a2db4c02fc39d8d82689c84ee2d21e08b02e6898223"
       },
       "limits": "First-order fixed-transmit-state rate approximation; no atmosphere-rate, physical accuracy, covariance or runtime seed acceptance claim. Four-satellite fits have zero residual degrees of freedom."
+    },
+    "foundation-code-review": {
+      "reviewed_revision": "bfe202cdf0d8676f02e4fe4fa778abcff4fdaf1c",
+      "scope": "Manual active-pipeline and experiment-entrypoint review; targeted tests and selected pinned primitives, not an exhaustive dependency or physical-validation audit",
+      "runtime_changed": false,
+      "tests_passed": 115,
+      "ruff": "pass",
+      "reproduction_script": {
+        "path": "experiments/repository_review/checks.py",
+        "sha256": "0ac296feff004a928e5a1bbeff3bd29101ca223fab86ee3f3a282d5b22f62952"
+      },
+      "commands": [
+        "uv run pytest -q",
+        "uv run ruff check .",
+        "uv run python experiments/repository_review/checks.py --component /private/tmp/gnss-provider-component --output results/repository_review/checks_final.json"
+      ],
+      "artifact": {
+        "path": "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/repository_review/checks_final.json",
+        "sha256": "1cdc6b66c2e742e1180be9bbb9a85bf793651d4d3f9c0d59f4e3cf97d30804a0"
+      },
+      "findings": {
+        "provider_order": {
+          "finding_reproduced": true,
+          "receive_times_sow": [
+            10799,
+            10801,
+            10799
+          ],
+          "first_toe_sow": 7200.0,
+          "repeated_toe_sow": 14400.0,
+          "synthetic_state_change_m": 100.0,
+          "qualification": "Real pinned selector, synthetic navigation and satellite states; does not demonstrate impact on archived Medium results"
+        },
+        "inventory_output_alias": {
+          "finding_reproduced": true,
+          "output_aliased_input": "disposable observations",
+          "input_overwritten": true,
+          "script_reported_complete": true,
+          "qualification": "Decoder and inventory loop mocked; production CLI write path used"
+        },
+        "empty_replay": {
+          "finding_reproduced": true,
+          "complete": true,
+          "replayed_measurements": 0,
+          "qualification": "Existing synthetic audit fixture; raw/model provenance mocked to isolate replay-completeness behavior"
+        },
+        "unequal_support": {
+          "finding_reproduced": true,
+          "exported_fused_epochs": 2,
+          "exported_gnss_epochs": 1,
+          "fused_all_rmse_m": 70.71421356417676,
+          "gnss_common_rmse_m": 1.0,
+          "fused_common_rmse_m": 1.0,
+          "qualification": "Real evaluator with synthetic outage; exporter fields verified by source inspection in workflow.py"
+        }
+      },
+      "priority": {
+        "provider_order": "P1",
+        "inventory_output_alias": "P1",
+        "empty_replay": "P2",
+        "unequal_support": "P2"
+      },
+      "past_result_impact": "Provider order impact not established. All ten completed original batch case summaries have fused/common GNSS epoch counts 10/10; their RMSE mismatch is not explained by unequal support. No raw data or saved graphs altered."
+    },
+    "doppler-velocity-user-results": {
+      "artifact": {
+        "path": "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/doppler_velocity_01/review.json",
+        "sha256": "7db7a2aa35c2e3f4eb69cd16c8126e0d85ef6c4e5043e36285affc80c1d90911",
+        "epochs_sha256": "275801f0699bf953d317f77cbf79b7121890441ec7c04f513de05c5cc4cbb2da"
+      },
+      "source_sha256": {
+        "solve.py": "0bce30779c873eee2930e9439de4ed435a63f580f4e8d130ca5db5cfe790dbd1",
+        "investigate.py": "c9645f821491c7a702ac7dee734cf74fbef93c3c3bf450864a2c90a3dbfa9c17",
+        "__init__.py": "8bf3e5f9517686902cabc13991cdf7ded29837af430bd2032bdfa8f65505b223",
+        "audit.py": "5a573240d0c96b6965be19ca81fd759147e8d93f23cda04520fa6435d740f3c6",
+        "baseline.py": "80d14bf27e804ea4b87965ef57973e2d9e2df162610cebbf246bf33fb756a6d4",
+        "estimation/__init__.py": "96f7e35af1a5a8d6e232cbc509443e60611d2e76de09be2e85324bd90d69cf4b",
+        "estimation/fusion.py": "34b287fff56a0c948fc0d42e3781b892a19fefd07e2918599a40808748e87bf0",
+        "estimation/initialize.py": "eda2a404dcab1ddf8716899731e96a321559baf4c756fb24f591a5335cff0ede",
+        "estimation/marginals.py": "c59d4eccb5a9e62f157483ff7d890e9fb8ff3b746c4d9696ea10ea5467ffeb76",
+        "estimation/prepare.py": "af05e0bbd3dcf5e40db054bfdffbcaf04ae502a1aebe5914ae10c0fe125ce2d7",
+        "evaluation/__init__.py": "172b70191f5dd185b19be1d8c9aa780d959972c9b36ef24f6c57a7f4b97aff33",
+        "evaluation/batch_audit.py": "51bbadbbe3e0a99fdc7ffb1d99f59974a2135155fa45c22d9a8f9f98ef4af7f8",
+        "evaluation/doppler.py": "eade776f5a5eec7696f2b446890c3db9a68f81ed9b0dcfa5e729cb3c47ac96e9",
+        "evaluation/fused.py": "d520e81ee531dec4f0c67f7a3a3a6ff1e6ea45c22438f896b56fc57c9180da5a",
+        "evaluation/investigate.py": "bc9f236b7c59dc6a1b7e9f3e0185dbc5778711b5b488b5234baa07d3a1101752",
+        "evaluation/rtklib_reference.py": "ef26d6a9eaec03e79f41f48f4aecdf7adb396e2e4f17ea368f09f677553d1a02",
+        "gnss/__init__.py": "060a212bf64add72db21a0f0203ff18d851144fc00a6aa0a6b0bf8e79cf8c3e9",
+        "gnss/code_measurement.py": "66135c7b58ac3c6a6f67e6b1003471cb4c66e1585e787731e9309f516c626807",
+        "gnss/load.py": "9afd79b244668c0044286e4f7f883190f94e5b48c2824611ef8d7bd1a974282f",
+        "gnss/provider.py": "35fe79cca934c9b30dc4c726afcabb11fa6dc012dc2b3efe2d95d8599e7b6382",
+        "io/__init__.py": "04d89ca1172e29f02c54fe7d3ff9f215ad6538c99341880df950431343663363",
+        "io/imu.py": "3c40f53cbf1fe95d262b49d4590d50029abc0d3068d321c739c9bbc5303a1108",
+        "io/medium.py": "4313c11121d1372d17d9be20ab75bd67c1e19be1d14c0d0349356ccc725c3737",
+        "io/rinex.py": "af269f64dbb3beb5b87f433c17c6c76fa0d4c384b30095ab8ca59f0841057a02",
+        "time.py": "d9ccd98cf43b1c87115107cc0c9743ae25358be5bf60e5e789fa2a5a39aded29",
+        "workflow.py": "7116ea32f5757d01f7bc6a5174be0ec508a23513447664d5ecad5b23b51460bd"
+      },
+      "input_sha256": {
+        "observations": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+        "navigation": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915",
+        "plan": "f4f6cc2c0f30361902eed245c8981a0380bf243a0d0bbf95776376a47d06fe8d",
+        "inventory": "8e9dcc3e273683eaa61fde5a037817b2b18b66e6c10f90e4aa3fbf9a03c7cb29"
+      },
+      "executed_by": "user",
+      "complete": true,
+      "epochs": 60,
+      "solved": 50,
+      "failed": 10,
+      "truth_used": false,
+      "seed_changed": false,
+      "fusion_run": false,
+      "window_summaries": [
+        {
+          "id": "window_0100",
+          "epochs": 10,
+          "primary_status": {
+            "solved": 10
+          },
+          "header_status": {
+            "solved": 10
+          },
+          "max_condition_number": 12.697870996740694,
+          "max_residual_rms_mps": 0.5917037811010948,
+          "zero_residual_dof_solutions": 0,
+          "max_primary_minus_header_velocity_norm_mps": 0.14863831471670313,
+          "velocity_enu_range_mps": {
+            "east": [
+              -9.00471004283283,
+              -3.3654808921551456
+            ],
+            "north": [
+              -7.219377888280643,
+              -4.567077617293527
+            ],
+            "up": [
+              -6.720483069461724,
+              2.2754901969923425
+            ]
+          }
+        },
+        {
+          "id": "window_0210",
+          "epochs": 10,
+          "primary_status": {
+            "position_insufficient_satellites": 10
+          },
+          "header_status": {
+            "insufficient_satellites": 10
+          },
+          "max_condition_number": null,
+          "max_residual_rms_mps": null,
+          "zero_residual_dof_solutions": 0,
+          "max_primary_minus_header_velocity_norm_mps": null,
+          "velocity_enu_range_mps": null
+        },
+        {
+          "id": "window_0540",
+          "epochs": 10,
+          "primary_status": {
+            "solved": 10
+          },
+          "header_status": {
+            "solved": 10
+          },
+          "max_condition_number": 84.10156091224029,
+          "max_residual_rms_mps": 1.9344766142968766,
+          "zero_residual_dof_solutions": 3,
+          "max_primary_minus_header_velocity_norm_mps": 5.871359021457429,
+          "velocity_enu_range_mps": {
+            "east": [
+              -15.371189857639678,
+              -5.799976397562839
+            ],
+            "north": [
+              -7.5746983422071885,
+              -0.8414515634537572
+            ],
+            "up": [
+              -0.8952790310134601,
+              19.334024553539322
+            ]
+          }
+        },
+        {
+          "id": "window_0080",
+          "epochs": 10,
+          "primary_status": {
+            "solved": 10
+          },
+          "header_status": {
+            "solved": 10
+          },
+          "max_condition_number": 6.293317644302197,
+          "max_residual_rms_mps": 2.0083947745148616,
+          "zero_residual_dof_solutions": 0,
+          "max_primary_minus_header_velocity_norm_mps": 0.07989260599604033,
+          "velocity_enu_range_mps": {
+            "east": [
+              -6.255974884973183,
+              0.9009862666898023
+            ],
+            "north": [
+              -6.606070124530227,
+              -0.5759966339091178
+            ],
+            "up": [
+              -3.328156537920677,
+              6.158701335953106
+            ]
+          }
+        },
+        {
+          "id": "window_0300",
+          "epochs": 10,
+          "primary_status": {
+            "solved": 10
+          },
+          "header_status": {
+            "solved": 10
+          },
+          "max_condition_number": 26.469958135904424,
+          "max_residual_rms_mps": 0.2623984057781087,
+          "zero_residual_dof_solutions": 2,
+          "max_primary_minus_header_velocity_norm_mps": 0.4105700556479256,
+          "velocity_enu_range_mps": {
+            "east": [
+              -0.11946861343839014,
+              0.20265041027546565
+            ],
+            "north": [
+              -0.09491821309516238,
+              0.08543564226406956
+            ],
+            "up": [
+              -2.8910420934040735,
+              2.0955437356290583
+            ]
+          }
+        },
+        {
+          "id": "window_0480",
+          "epochs": 10,
+          "primary_status": {
+            "solved": 10
+          },
+          "header_status": {
+            "solved": 10
+          },
+          "max_condition_number": 13.639696570750601,
+          "max_residual_rms_mps": 2.6372156889825282,
+          "zero_residual_dof_solutions": 0,
+          "max_primary_minus_header_velocity_norm_mps": 0.16004873861732855,
+          "velocity_enu_range_mps": {
+            "east": [
+              -7.306995195865478,
+              4.862916469231614
+            ],
+            "north": [
+              -5.060363578555705,
+              0.037324885858829614
+            ],
+            "up": [
+              -0.3244239603572984,
+              6.113991952803463
+            ]
+          }
+        }
+      ],
+      "limits": "First-order fixed-transmit-state rate approximation; no atmosphere-rate, physical accuracy, covariance or runtime seed acceptance claim. Four-satellite fits have zero residual degrees of freedom.",
+      "interpretation": "50 numerical solves do not validate a replacement initializer. Window 0540 up reaches 19.33 m/s with 5.87 m/s position sensitivity. Review foundational findings before integration."
     }
   },
   "original_documents": {
