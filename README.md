@@ -17,7 +17,7 @@ uv run python experiments/prepared_fusion/run.py --output results/prepared_fusio
 
 Python 3.12 is required. The synthetic command needs no UrbanNav data or external GNSS checkout and exercises timestamp slicing → initialization → GNSS/IMU graph, including an outage. It checks ideal-data mechanics, not real accuracy. [Testing guide](docs/testing.md) explains expected outputs, real-data diagnostics and troubleshooting.
 
-For real Medium data, follow the [real-baseline run guide](docs/real-baseline.md). The new `config/medium_diagnostic.yaml` freezes a short diagnostic segment and records all unverified assumptions; it is separate from input-inventory configs.
+For real Medium data, follow the [real-baseline run guide](docs/real-baseline.md). For broader development coverage and a local batch command, use the [multi-interval workflow](docs/medium-workflow.md). The new `config/medium_diagnostic.yaml` freezes a short diagnostic segment and records all unverified assumptions; it is separate from input-inventory configs.
 
 ## Code and documents
 
@@ -45,4 +45,4 @@ The [manifest](data/UrbanNav-HK-Medium-Urban-1.manifest.yaml) locates existing U
 
 Keep raw observations, IMU, truth and synced `sources/` immutable. Write derived data under `processed/` and generated reports under `results/`, recording provenance. Use the local project for large files/processing, connected Drive for selected backups/results, ChatGPT project sources for small references, and Git for code/configuration/documentation. Do not duplicate the entire raw dataset or every intermediate into Git/Drive.
 
-The repository owns execution state, Notion holds literature notes and Miro the visual roadmap. [AGENTS.md](AGENTS.md) keeps that workflow concise. This branch changes repository documentation only; external pages are not synchronized automatically.
+The repository owns execution state, Notion holds literature notes and Miro the visual roadmap. [AGENTS.md](AGENTS.md) keeps that workflow concise. External pages are not synchronized automatically.
