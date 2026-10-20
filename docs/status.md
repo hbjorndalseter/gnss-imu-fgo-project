@@ -6,7 +6,7 @@ Updated 20 October 2026. Read this first; use [testing](testing.md) for commands
 
 Active `src/gnss_imu_fgo/` supplies provider/corrections, exact IMU slicing, initialization, short batch fusion and qualified reference evaluation. The real-data CLI `python -m gnss_imu_fgo.baseline` now runs preflight, a frozen Medium diagnostic, repeat checks and declared lever/noise sensitivities. It saves configuration/source/input provenance, failure reports, graph/preparation JSON, trajectory/error CSVs and a diagnostic plot. Raw input hashes are checked before/after; outputs cannot overwrite existing runs or write into raw/component/source folders.
 
-PRs #1–#11 are merged at `5934df6`. Documentation alignment was pushed on `hjalmar/docs-alignment` with user cleanup preserved. Current branch `codex/real-baseline-runner` starts from that aligned state; code commit `3b2ffc3` implements the real runner. Implementation, run guide and evidence are committed on this branch for push. The user creates the PR; no automatic merge or publication.
+PRs #1–#11 are merged at `5934df6`. Documentation alignment was pushed on `hjalmar/docs-alignment` with user cleanup preserved. Current branch `codex/real-baseline-runner` starts from that aligned state; code commit `3b2ffc3` implements the real runner. Implementation, run guide and evidence are committed and pushed on this branch. The user creates the PR; no automatic merge or publication.
 
 ## Checks and interpretation
 
