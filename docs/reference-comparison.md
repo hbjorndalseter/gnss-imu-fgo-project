@@ -79,7 +79,7 @@ integration mechanics; it does not calibrate actual UrbanNav timing or mounting.
 
 ## Reviewed full run
 
-The first full diagnostic covered all 60 epochs. All measurement masks matched;
+The final committed-source diagnostic (`2ed9a13`) covered all 60 epochs. All measurement masks matched;
 322 paired code residuals differed by at most 1.17e-8 m. Both equal-weight
 position implementations solved the same 50 epochs, with a maximum position
 difference of 0.285 mm. The three-code window remained ten explicit failures.
@@ -94,7 +94,10 @@ Doppler quality at code-fitted positions.
 
 The 2 s turning/accelerating IMU check reduced position error from 6.67 mm at
 10 ms steps to 1.67 mm at 2.5 ms; velocity error fell from 6.62 to 1.66 mm/s.
-Exact final hashes, additional rate-oracle results and validation logs belong in
+The exact-rotation rate oracle recovers velocity within 7.61e-8 m/s; applying the
+same rate equation to C/Python inputs gives a maximum real-data velocity
+difference of 0.000397 m/s. All 168 tests, Ruff and prepared/synthetic graph CLIs
+pass. Exact final hashes, rate-oracle results and validation logs are in
 `records.research-reference-comparison` in [evidence](../notes/evidence.json).
 
 The next baseline change should address initialization and observation-quality
