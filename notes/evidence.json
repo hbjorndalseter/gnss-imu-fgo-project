@@ -1,0 +1,947 @@
+{
+  "schema_version": 1,
+  "consolidated_at": "2026-10-20",
+  "original_revision": "5934df67e9c8df5d604239722a306bccd69691f4",
+  "interpretation": "Historical records retained verbatim as JSON objects; source hashes identify tested revisions, not current files.",
+  "original_notes": {
+    "notes/2026-10-13-adapter-progress.md": {
+      "sha256": "7c678654751ab839196a6e0d320569c7946682dad2b02010f5767a7f79a399b7",
+      "url": "https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5934df67e9c8df5d604239722a306bccd69691f4/notes/2026-10-13-adapter-progress.md"
+    },
+    "notes/2026-10-13-agent-workflow.md": {
+      "sha256": "e48cf9f65ba5dbb9b118ea89daa37a828e5468641264350d47525e42d4e80fd6",
+      "url": "https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5934df67e9c8df5d604239722a306bccd69691f4/notes/2026-10-13-agent-workflow.md"
+    },
+    "notes/2026-10-13-calibration-readiness.md": {
+      "sha256": "c4af040851e49affb4e2db6226f828917e90d26b511718e0e29d697e3c8bc9e0",
+      "url": "https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5934df67e9c8df5d604239722a306bccd69691f4/notes/2026-10-13-calibration-readiness.md"
+    },
+    "notes/2026-10-13-calibration-resolution.md": {
+      "sha256": "27bcb5e163ec6613229c7e1327aaaf2c6146adc56d832a32c818f64535156548",
+      "url": "https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5934df67e9c8df5d604239722a306bccd69691f4/notes/2026-10-13-calibration-resolution.md"
+    },
+    "notes/2026-10-13-foundation-feasibility.md": {
+      "sha256": "612480f23cff59f747518714b74af5c971d276b7bd3cde62fe72a6ad044df541",
+      "url": "https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5934df67e9c8df5d604239722a306bccd69691f4/notes/2026-10-13-foundation-feasibility.md"
+    },
+    "notes/2026-10-13-gnss-discrepancy.md": {
+      "sha256": "14e120a79d5b1828bac7a01e9e17a1974aa6e68aeed3f9a85a33c07b7580a850",
+      "url": "https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5934df67e9c8df5d604239722a306bccd69691f4/notes/2026-10-13-gnss-discrepancy.md"
+    },
+    "notes/2026-10-13-implementation-foundation.md": {
+      "sha256": "f1b7fdc11740ef309a2d4f0a0c0fe963abc078075bcdc0057c78aad812e0354d",
+      "url": "https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5934df67e9c8df5d604239722a306bccd69691f4/notes/2026-10-13-implementation-foundation.md"
+    },
+    "notes/2026-10-13-parameter-findings.md": {
+      "sha256": "ec4b7419b4a516fe71a9267f565e5a7b1443e101005df80c79110467b08792a5",
+      "url": "https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5934df67e9c8df5d604239722a306bccd69691f4/notes/2026-10-13-parameter-findings.md"
+    },
+    "notes/2026-10-20-preparation.md": {
+      "sha256": "e251c8c3f12037ad6cd6502dff3199f56a675d4c2f9e3303bf15c1db805dacd6",
+      "url": "https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5934df67e9c8df5d604239722a306bccd69691f4/notes/2026-10-20-preparation.md"
+    },
+    "notes/2026-10-20-provider-initialization.md": {
+      "sha256": "b1967c1710c3ccfa86efaa5d82a6fa1f181fcf702f130101cd2bd3e97fe140b8",
+      "url": "https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5934df67e9c8df5d604239722a306bccd69691f4/notes/2026-10-20-provider-initialization.md"
+    },
+    "notes/2026-10-20-runtime-fusion.md": {
+      "sha256": "f6881a12c4ccdb6b882a8c73cdaaaaf5f8fef1aefe1ea37b37811201a71412c4",
+      "url": "https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5934df67e9c8df5d604239722a306bccd69691f4/notes/2026-10-20-runtime-fusion.md"
+    },
+    "notes/README.md": {
+      "sha256": "8e766d393643b790f1fcad7088a4068009a178b56ab396c39a341a83c3edfdf5",
+      "url": "https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5934df67e9c8df5d604239722a306bccd69691f4/notes/README.md"
+    },
+    "notes/baseline-input-audit.md": {
+      "sha256": "34f1d30d9f12ee28674152a9b3491b448bb5251b7350373ac507a27c3fb98c49",
+      "url": "https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5934df67e9c8df5d604239722a306bccd69691f4/notes/baseline-input-audit.md"
+    },
+    "notes/gnss-only-reference.md": {
+      "sha256": "edcab45240a74059fe04560824a05b83c5ed5c5981b54bad82f1e9baf55bbee9",
+      "url": "https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5934df67e9c8df5d604239722a306bccd69691f4/notes/gnss-only-reference.md"
+    },
+    "notes/navigation-data.md": {
+      "sha256": "8500f2fd303bf598f2f052216d8a4b5d4384576231bae3d36422e616723dd6ae",
+      "url": "https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5934df67e9c8df5d604239722a306bccd69691f4/notes/navigation-data.md"
+    }
+  },
+  "records": {
+    "2026-10-13-adapter-summary": {
+      "matched": 377,
+      "reference_records": 377,
+      "reasons": {
+        "usable": 377
+      },
+      "max_difference": {
+        "residual_m": 1.1641532182693481e-08,
+        "variance_m2": 4.981224321909394e-10,
+        "corrected_code_m": 0.0
+      },
+      "constant_variance_changes_only_weight": true,
+      "base_commit": "131516cc550f1a692acf0357395832a7970273a6",
+      "source_sha256": {
+        "src/gnss_imu_fgo/gnss/code_measurement.py": "a41c4e300104b8efb835e0183832e7490d2cc5a270429f8dadfbd6a56fba729d",
+        "tests/test_code_measurement.py": "7b724120a977a2bf16a307e06899ee1d5d3e2759e9a6edb98089a16302b2a6b3",
+        "experiments/adapter_validation/check.py": "dcf7cc1c2cdc283d09952c3e3ab2e434fc7a87a23d12cb69d03bd78ceee4fef1"
+      },
+      "reference_csv_sha256": "b60fc79ca0e5f774c2dbb8a6721c426842bd5641c5a9c4cd50ecaab74e222e6a",
+      "input_sha256": {
+        "imu_text": "5c329bcafd781e9d00aca41b42d7e5822a8861f3b9d439666ea005f8613e802d",
+        "imu_csv": "6a3e0ab0209e032296dc750a491e27a4919473c875c5ec8f2dcd1bd3d796537d",
+        "truth": "9d48bb497878aafbd17290789560394c72ecafec20c9e0eaff448418695d92bf",
+        "observations": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+        "navigation": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915"
+      },
+      "interpretation": "Two-segment runtime-boundary agreement; no calibration default, real fusion or uncertainty-credibility acceptance."
+    },
+    "2026-10-13-calibration-summary": {
+      "input_sha256": {
+        "imu_text": "5c329bcafd781e9d00aca41b42d7e5822a8861f3b9d439666ea005f8613e802d",
+        "imu_csv": "6a3e0ab0209e032296dc750a491e27a4919473c875c5ec8f2dcd1bd3d796537d",
+        "truth": "9d48bb497878aafbd17290789560394c72ecafec20c9e0eaff448418695d92bf",
+        "observations": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+        "navigation": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915"
+      },
+      "upstream_sources": {
+        "extrinsic.yaml": {
+          "revision": "b9d4b9c0e0c2d4ccdb6411e0a36f9955d25483f4",
+          "sha256": "ab740437b6ede69f41196ca2e89eb99239714b8d1aec57463cfb0e7c9657c916",
+          "url": "https://github.com/IPNL-POLYU/UrbanNavDataset/blob/b9d4b9c0e0c2d4ccdb6411e0a36f9955d25483f4/UrbanNav-HK-Medium-Urban-1/extrinsic.yaml",
+          "local_snapshot": "results/calibration_readiness/upstream/extrinsic.yaml"
+        },
+        "xsens_imu_param.yaml": {
+          "revision": "b9d4b9c0e0c2d4ccdb6411e0a36f9955d25483f4",
+          "sha256": "55da278a30572015d2ab4024ae1dfc11abb1fb54f252498ce318152c6d39ecd5",
+          "url": "https://github.com/IPNL-POLYU/UrbanNavDataset/blob/b9d4b9c0e0c2d4ccdb6411e0a36f9955d25483f4/UrbanNav-HK-Medium-Urban-1/xsens_imu_param.yaml",
+          "local_snapshot": "results/calibration_readiness/upstream/xsens_imu_param.yaml"
+        }
+      },
+      "counts": {
+        "imu": 314194,
+        "truth": 787,
+        "gnss_epochs": 786,
+        "gps_code_observations": 4554
+      },
+      "cadence_s": {
+        "imu": {
+          "min": 0.00030899999546818435,
+          "median": 0.002498000001651235,
+          "max": 0.01021799999580253,
+          "gaps_over_2x_median": 29
+        },
+        "truth": {
+          "min": 1.0,
+          "median": 1.0,
+          "max": 1.0,
+          "gaps_over_2x_median": 0
+        },
+        "gnss": {
+          "min": 1.0,
+          "median": 1.0,
+          "max": 1.0,
+          "gaps_over_2x_median": 0
+        }
+      },
+      "common_overlap_gps_sow": [
+        95593.548635,
+        96378.006
+      ],
+      "gps_week": [
+        2158.0
+      ],
+      "gps_minus_utc_s": {
+        "imu": {
+          "min": 18.0,
+          "median": 18.0,
+          "max": 18.0
+        },
+        "truth": {
+          "min": 18.0,
+          "median": 18.0,
+          "max": 18.0
+        }
+      },
+      "csv_minus_text_timestamp_s": {
+        "min": -2.384185791015625e-07,
+        "median": 0.0,
+        "max": 2.384185791015625e-07
+      },
+      "receive_minus_header_s": {
+        "min": 0.00014138221740722656,
+        "median": 0.0003044605255126953,
+        "max": 0.007157564163208008
+      },
+      "raw_text_max_value_difference": {
+        "gyro": 5.000000413701855e-11,
+        "accel": 5.000000413701855e-11,
+        "quat": 5.000000413701855e-11
+      },
+      "frame_id_values": [
+        "/imu"
+      ],
+      "quaternion_norm": {
+        "min": 0.9999999999290998,
+        "median": 1.000000000000071,
+        "max": 1.000000000070302
+      },
+      "candidate_quiet_first_5s": {
+        "gyro_mean_rad_s": [
+          -0.0020307311154000003,
+          -0.00020867438619999982,
+          -0.0019979596574499973
+        ],
+        "gyro_std_rad_s": [
+          0.02417560995547318,
+          0.010056446342248442,
+          0.011179313725644225
+        ],
+        "accel_mean_m_s2": [
+          0.2645011567362003,
+          0.09009165861094995,
+          9.786912420749191
+        ],
+        "accel_std_m_s2": [
+          0.439006148915786,
+          0.11505236675462073,
+          0.08110719535511571
+        ],
+        "world_acceleration_median_m_s2": [
+          0.02982983238861978,
+          0.005605245464861377,
+          9.794328085736527
+        ]
+      },
+      "truth_quality_counts": {
+        "2": 590,
+        "3": 125,
+        "1": 56,
+        "4": 16
+      },
+      "attitude_difference_deg_quaternion_vs_upstream_truth_formula": {
+        "min": 0.2077926109875036,
+        "median": 4.159722690430958,
+        "max": 13.685941588979732
+      },
+      "yaw_rate_lag_diagnostic": {
+        "zero_lag": {
+          "lag_s": 8.881784197001252e-16,
+          "correlation": 0.9999654311667568
+        },
+        "best_grid": {
+          "lag_s": 8.881784197001252e-16,
+          "correlation": 0.9999654311667568
+        },
+        "grid": [
+          {
+            "lag_s": -1.0,
+            "correlation": 0.840151331864952
+          },
+          {
+            "lag_s": -0.95,
+            "correlation": 0.8537946679320808
+          },
+          {
+            "lag_s": -0.8999999999999999,
+            "correlation": 0.8670797497273988
+          },
+          {
+            "lag_s": -0.8499999999999999,
+            "correlation": 0.879968097681145
+          },
+          {
+            "lag_s": -0.7999999999999998,
+            "correlation": 0.8924779045727412
+          },
+          {
+            "lag_s": -0.7499999999999998,
+            "correlation": 0.9045918984805661
+          },
+          {
+            "lag_s": -0.6999999999999997,
+            "correlation": 0.9161460141289143
+          },
+          {
+            "lag_s": -0.6499999999999997,
+            "correlation": 0.9270768118132864
+          },
+          {
+            "lag_s": -0.5999999999999996,
+            "correlation": 0.9372854843583899
+          },
+          {
+            "lag_s": -0.5499999999999996,
+            "correlation": 0.9469094011616479
+          },
+          {
+            "lag_s": -0.49999999999999956,
+            "correlation": 0.9558188808581257
+          },
+          {
+            "lag_s": -0.4499999999999995,
+            "correlation": 0.9639240781816645
+          },
+          {
+            "lag_s": -0.39999999999999947,
+            "correlation": 0.9712064888711279
+          },
+          {
+            "lag_s": -0.3499999999999994,
+            "correlation": 0.9776846015978289
+          },
+          {
+            "lag_s": -0.2999999999999994,
+            "correlation": 0.9833743142741018
+          },
+          {
+            "lag_s": -0.24999999999999933,
+            "correlation": 0.9882691569309867
+          },
+          {
+            "lag_s": -0.1999999999999993,
+            "correlation": 0.9923213001889142
+          },
+          {
+            "lag_s": -0.14999999999999925,
+            "correlation": 0.9955196287472465
+          },
+          {
+            "lag_s": -0.0999999999999992,
+            "correlation": 0.9978823868231987
+          },
+          {
+            "lag_s": -0.049999999999999156,
+            "correlation": 0.999370193291542
+          },
+          {
+            "lag_s": 8.881784197001252e-16,
+            "correlation": 0.9999654311667568
+          },
+          {
+            "lag_s": 0.05000000000000093,
+            "correlation": 0.9996481105080438
+          },
+          {
+            "lag_s": 0.10000000000000098,
+            "correlation": 0.9984087165343947
+          },
+          {
+            "lag_s": 0.15000000000000102,
+            "correlation": 0.9962400756744909
+          },
+          {
+            "lag_s": 0.20000000000000107,
+            "correlation": 0.9931126109030944
+          },
+          {
+            "lag_s": 0.2500000000000011,
+            "correlation": 0.9890182779506151
+          },
+          {
+            "lag_s": 0.30000000000000115,
+            "correlation": 0.984039801259018
+          },
+          {
+            "lag_s": 0.3500000000000012,
+            "correlation": 0.978147512036775
+          },
+          {
+            "lag_s": 0.40000000000000124,
+            "correlation": 0.971442639504621
+          },
+          {
+            "lag_s": 0.4500000000000013,
+            "correlation": 0.9638991360850078
+          },
+          {
+            "lag_s": 0.5000000000000013,
+            "correlation": 0.9555972079691901
+          },
+          {
+            "lag_s": 0.5500000000000014,
+            "correlation": 0.9466558505076
+          },
+          {
+            "lag_s": 0.6000000000000014,
+            "correlation": 0.937162572674811
+          },
+          {
+            "lag_s": 0.6500000000000015,
+            "correlation": 0.9271065962057939
+          },
+          {
+            "lag_s": 0.7000000000000015,
+            "correlation": 0.9164887425438348
+          },
+          {
+            "lag_s": 0.7500000000000016,
+            "correlation": 0.9054371516350445
+          },
+          {
+            "lag_s": 0.8000000000000016,
+            "correlation": 0.8939171899748196
+          },
+          {
+            "lag_s": 0.8500000000000016,
+            "correlation": 0.8820688151371855
+          },
+          {
+            "lag_s": 0.9000000000000017,
+            "correlation": 0.8698249479001979
+          },
+          {
+            "lag_s": 0.9500000000000017,
+            "correlation": 0.857243174146323
+          },
+          {
+            "lag_s": 1.0000000000000018,
+            "correlation": 0.8443553178114648
+          }
+        ],
+        "interpretation": "1 Hz truth derivative limits resolution; not a fitted time correction"
+      },
+      "gnss_nearest_imu_distance_s": {
+        "min": 9.999930625781417e-07,
+        "median": 0.0006480000010924414,
+        "max": 0.542635000005248
+      },
+      "gnss_inside_common_overlap": 785,
+      "gnss_nearest_imu_inside_overlap_s": {
+        "min": 9.999930625781417e-07,
+        "median": 0.0006480000010924414,
+        "max": 0.0014330000121844932
+      },
+      "initial_truth_speed_first_5s_m_s": {
+        "min": 0.01019803902718557,
+        "median": 0.0141020778492542,
+        "max": 0.01676305461424021
+      },
+      "navigation_observation_checks": {
+        "reasons": {
+          "healthy_nearby": 4554
+        },
+        "max_transmit_time_toe_age_s": 2793.9312706898163,
+        "epochs_at_least_four_healthy_codes": 753,
+        "interpretation": "selected-transmit-time health/age coverage only; not elevation mask, positioning success or independent orbit validation"
+      },
+      "raw_files_unchanged": true,
+      "base_commit": "8ee088ee71e2a63d328aa53fcfbcaed93402e64c",
+      "tested_source_sha256": {
+        "experiments/calibration_readiness/audit.py": "3615b319850071b012e8f9cc1c8f29d543e2e01068b19fad0313930d46f9a772",
+        "tests/test_calibration_conventions.py": "234ef3cbfc46a83798320f5565743464feaf595bdca389e4d8416af2b24737e4"
+      },
+      "full_report_sha256": "eddd2a07842e2538427c070bc6b6917a1ebcfe10411f5a1552f3de6bf632acf7",
+      "ready_for_validated_real_fusion": false,
+      "blocking_confirmations": [
+        "splitter/geodetic antenna physical assignment and lever arm",
+        "SPAN reference point and signed body/SPAN transform",
+        "noise density and random-walk definitions",
+        "reference quality/covariance interpretation and AHRS attitude policy"
+      ],
+      "interpretation": "Descriptive data/source audit; raw files unchanged. Local upstream snapshots are ignored, reconstruct using immutable source URLs and hashes."
+    },
+    "2026-10-13-feasibility-summary": {
+      "date": "2026-10-13",
+      "base_commit": "bc4348a9bb961864214b5729d6bdcb4d137119bd",
+      "code_revision": "base commit plus feasibility diff in this PR; scripts unchanged by subsequent documentation commits",
+      "inputs_sha256": {
+        "UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+        "BRDM00DLR_S_20211370000_01D_MN.rnx": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915"
+      },
+      "raw_data_root": "Existing external project data; use manifest/local mapping to locate, not bundled",
+      "adapted_gnss": {
+        "revision": "5d8968d85902b94e29e5b221e5f7ba35b22ca8a4",
+        "epochs": 30,
+        "matched": 200,
+        "rejected": [],
+        "max_differences": {
+          "code_m": 0.0,
+          "cn0_dbhz": 0.0,
+          "position_m": 4.788845826753393e-08,
+          "clock_s": 5.421010862427522e-19,
+          "range_m": 1.1175870895385742e-08,
+          "iono_m": 4.881819393176556e-10,
+          "trop_m": 4.992002367032455e-10
+        },
+        "tolerances": {
+          "code_m": 1e-05,
+          "cn0_dbhz": 0.01,
+          "position_m": 0.1,
+          "clock_s": 1e-09,
+          "range_m": 0.1,
+          "iono_m": 0.1,
+          "trop_m": 0.1
+        },
+        "passed": true,
+        "c_reference_records": 200,
+        "standalone_diagnostic": {
+          "python_solutions": 30,
+          "c_solutions": 11,
+          "matched_solutions": 11,
+          "max_3d_difference_m": 29.16724984821512,
+          "median_3d_difference_m": 23.485685963181403,
+          "accepted": false,
+          "reason": "Native SPP mapping/variance and validity logic not aligned; no equivalence claim"
+        }
+      },
+      "before_boundary_fixes": {
+        "revision": "5d8968d85902b94e29e5b221e5f7ba35b22ca8a4",
+        "epochs": 30,
+        "matched": 200,
+        "rejected": [],
+        "max_differences": {
+          "code_m": 0.0,
+          "cn0_dbhz": 0.0,
+          "position_m": 4.788845826753393e-08,
+          "clock_s": 5.421010862427522e-19,
+          "range_m": 1.1175870895385742e-08,
+          "iono_m": 1.3344064405088485,
+          "trop_m": 4.992002367032455e-10
+        },
+        "tolerances": {
+          "code_m": 1e-05,
+          "cn0_dbhz": 0.01,
+          "position_m": 0.1,
+          "clock_s": 1e-09,
+          "range_m": 0.1,
+          "iono_m": 0.1,
+          "trop_m": 0.1
+        },
+        "passed": false
+      },
+      "synthetic": [
+        {
+          "sigma_m": 1.0,
+          "position_error_m": 5.729683979070958e-10,
+          "clock_error_m": 1.1213927564313053e-09,
+          "max_pose_jacobian_error": 2.3354267376096693e-06,
+          "position_covariance_nav_m2": [
+            [
+              0.11025564347444929,
+              0.0002594122034445158,
+              0.004033283767847453
+            ],
+            [
+              0.0002594122034445109,
+              0.11044324167920751,
+              0.008116215645155965
+            ],
+            [
+              0.0040332837678474535,
+              0.008116215645155966,
+              0.2222193517940488
+            ]
+          ],
+          "position_covariance_trace_m2": 0.4429182369477056,
+          "final_cost": 6.539884567746205e-19,
+          "factors": 21
+        },
+        {
+          "sigma_m": 10.0,
+          "position_error_m": 4.817495479867666e-13,
+          "clock_error_m": 1.440056962564995e-09,
+          "max_pose_jacobian_error": 2.3354267376096693e-06,
+          "position_covariance_nav_m2": [
+            [
+              0.25881118942768194,
+              6.7516853540916304e-06,
+              0.00011236100132665472
+            ],
+            [
+              6.751685354101767e-06,
+              0.25881101403620677,
+              0.00022607588363735012
+            ],
+            [
+              0.0001123610013266552,
+              0.00022607588363735,
+              0.2595809780251727
+            ]
+          ],
+          "position_covariance_trace_m2": 0.7772031814890614,
+          "final_cost": 4.889745199918066e-25,
+          "factors": 21
+        }
+      ],
+      "local_artifact_sha256": {
+        "results/feasibility/c-reference.csv": "29ad579d32583bd922822ea59f80893872b5a951cc52cd6af339a9a621505b71",
+        "results/feasibility/gnss.json": "5994d81b2a176ba0bf572fef082d64644a243c8bc250b805a1ca7f72d99f6bb3",
+        "results/feasibility/synthetic.json": "9ee9daec10fa36fa26f254efb8990ed36fed5eddd05d28687dfd9cea19c077c0",
+        "results/feasibility/c-spp.pos": "f75d9d2dc23dfc15b69ab3aaad191c09b2be7981aff10400ce005bfb43f12467",
+        "results/feasibility/gnss-unadapted.json": "f113ee5f08607f422720502d9454dab7f6564298e54482b025a63ffd7d7d0ec4"
+      },
+      "artifact_access": "Local-only ignored results/feasibility in this checkout; regenerate using experiments/feasibility/README.md",
+      "tested_source_sha256": {
+        "experiments/feasibility/gnss_probe.py": "62cb3585b71a54ce5151aad0ce0880940a34b2c5aacaca3d4dedc259359a0f02",
+        "experiments/feasibility/build_reference.py": "a9314aeeb8afa182366bd4670e22e62e72fe559042955ed9486c31e608c4e29a",
+        "experiments/feasibility/synthetic_graph.py": "d1809a6e566b1f5db1bbee5ecb6670650b53d4365f2b4fe8db44ad9a379119c1",
+        "experiments/feasibility/rtklib_probe.c": "b7b152ff220bf091ff2a287f57c0300264865fae5a0e00d3700bad8d01bd6084",
+        "tests/test_feasibility.py": "8f997e4945fac57ab5210feae64b62189599e0beeac194c6b850eaddc33dea85"
+      }
+    },
+    "2026-10-13-gnss-discrepancy-summary": {
+      "selection": "epochs 0..29 and 300..329, selected before evaluating fixes",
+      "forced_one_iteration_native_status": 5,
+      "c_rejection_reasons": {
+        "discovery": {
+          "chi-square error nv=10 vv=170.0 cs=16.3": 1,
+          "chi-square error nv=10 vv=202.8 cs=16.3": 1,
+          "chi-square error nv=10 vv=234.9 cs=16.3": 1,
+          "chi-square error nv=10 vv=267.7 cs=16.3": 1,
+          "chi-square error nv=10 vv=294.6 cs=16.3": 1,
+          "chi-square error nv=10 vv=382.7 cs=16.3": 1,
+          "chi-square error nv=10 vv=425.9 cs=16.3": 1,
+          "chi-square error nv=10 vv=449.6 cs=16.3": 1,
+          "chi-square error nv=10 vv=49.8 cs=16.3": 1,
+          "chi-square error nv=10 vv=515.5 cs=16.3": 1,
+          "chi-square error nv=10 vv=99.6 cs=16.3": 1,
+          "chi-square error nv=11 vv=308.8 cs=18.5": 1,
+          "chi-square error nv=11 vv=317.1 cs=18.5": 1,
+          "chi-square error nv=11 vv=346.9 cs=18.5": 1,
+          "chi-square error nv=11 vv=486.9 cs=18.5": 1,
+          "chi-square error nv=9 vv=141.1 cs=13.8": 1,
+          "chi-square error nv=9 vv=18.0 cs=13.8": 1,
+          "chi-square error nv=9 vv=19.8 cs=13.8": 1,
+          "chi-square error nv=9 vv=74.4 cs=13.8": 1
+        },
+        "verification": {
+          "chi-square error nv=10 vv=17.2 cs=16.3": 1,
+          "chi-square error nv=10 vv=26.1 cs=16.3": 1,
+          "chi-square error nv=11 vv=92.2 cs=18.5": 1,
+          "chi-square error nv=9 vv=30.6 cs=13.8": 1
+        }
+      },
+      "measurement_records": 377,
+      "fixed_state_max_difference": {
+        "raw_code": 0.0,
+        "corrected_code": 0.0,
+        "range": 1.1175870895385742e-08,
+        "clock": 5.421010862427522e-19,
+        "iono": 4.984759272019801e-10,
+        "trop": 4.992002367032455e-10,
+        "residual": 1.1641532182693481e-08,
+        "variance": 4.981224321909394e-10
+      },
+      "native_fixed_state_max_difference": {
+        "residual": 24.058069207239896,
+        "variance": 23.063563539090485
+      },
+      "summary": [
+        {
+          "segment": "discovery",
+          "stage": "native",
+          "reported_solutions": 30,
+          "c_accepted": 11,
+          "shared": 11,
+          "median_difference_m": 23.485650977314258,
+          "max_difference_m": 29.167208687249442,
+          "acceptance_mismatches": null
+        },
+        {
+          "segment": "discovery",
+          "stage": "single_trop_mapping",
+          "reported_solutions": 30,
+          "c_accepted": 11,
+          "shared": 11,
+          "median_difference_m": 0.9545956532216735,
+          "max_difference_m": 7.679011450917015,
+          "acceptance_mismatches": null
+        },
+        {
+          "segment": "discovery",
+          "stage": "explicit_model_native_weights",
+          "reported_solutions": 30,
+          "c_accepted": 11,
+          "shared": 11,
+          "median_difference_m": 0.9545956757519481,
+          "max_difference_m": 7.6790113759570815,
+          "acceptance_mismatches": null
+        },
+        {
+          "segment": "discovery",
+          "stage": "explicit_model_C_weights",
+          "reported_solutions": 30,
+          "c_accepted": 11,
+          "shared": 11,
+          "median_difference_m": 0.2620961986305824,
+          "max_difference_m": 1.0771004326928064,
+          "acceptance_mismatches": null
+        },
+        {
+          "segment": "discovery",
+          "stage": "explicit_model_C_weights_correct_URA",
+          "reported_solutions": 30,
+          "c_accepted": 11,
+          "shared": 11,
+          "median_difference_m": 7.2887520503711554e-09,
+          "max_difference_m": 1.6821913298394943e-08,
+          "acceptance_mismatches": 0
+        },
+        {
+          "segment": "verification",
+          "stage": "native",
+          "reported_solutions": 30,
+          "c_accepted": 26,
+          "shared": 26,
+          "median_difference_m": 26.259174984749773,
+          "max_difference_m": 32.08355210633728,
+          "acceptance_mismatches": null
+        },
+        {
+          "segment": "verification",
+          "stage": "single_trop_mapping",
+          "reported_solutions": 30,
+          "c_accepted": 26,
+          "shared": 26,
+          "median_difference_m": 2.100890908660395,
+          "max_difference_m": 4.507049101845237,
+          "acceptance_mismatches": null
+        },
+        {
+          "segment": "verification",
+          "stage": "explicit_model_native_weights",
+          "reported_solutions": 30,
+          "c_accepted": 26,
+          "shared": 26,
+          "median_difference_m": 2.100890959228236,
+          "max_difference_m": 4.50704912772789,
+          "acceptance_mismatches": null
+        },
+        {
+          "segment": "verification",
+          "stage": "explicit_model_C_weights",
+          "reported_solutions": 30,
+          "c_accepted": 26,
+          "shared": 26,
+          "median_difference_m": 0.7005870247900925,
+          "max_difference_m": 1.8885757547414093,
+          "acceptance_mismatches": null
+        },
+        {
+          "segment": "verification",
+          "stage": "explicit_model_C_weights_correct_URA",
+          "reported_solutions": 30,
+          "c_accepted": 26,
+          "shared": 26,
+          "median_difference_m": 7.700305675282213e-09,
+          "max_difference_m": 1.8089008144619904e-08,
+          "acceptance_mismatches": 0
+        }
+      ],
+      "base_commit": "69fa969a1853267a29cd906ebdf2439bb8246a30",
+      "component_revisions": {
+        "RTKLIB-py": "5d8968d85902b94e29e5b221e5f7ba35b22ca8a4",
+        "C-RTKLIB": "71db0ffa0d9735697c6adfd06fdf766d0e5ce807"
+      },
+      "input_sha256": {
+        "UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+        "BRDM00DLR_S_20211370000_01D_MN.rnx": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915"
+      },
+      "artifact_sha256": {
+        "results/gnss_discrepancy/report.json": "5d9e126e0ae8e102cff8f8773ce8ed1ec9250b8139a5b78212d11fb0e3f3e8f1",
+        "results/gnss_discrepancy/c-measurements.csv": "b60fc79ca0e5f774c2dbb8a6721c426842bd5641c5a9c4cd50ecaab74e222e6a",
+        "results/gnss_discrepancy/c-solutions.csv": "2c99fdd9efdef2064f9e3d10ca5c6c6d89f22f5956b4277b084282557c04faef"
+      },
+      "source_sha256": {
+        "experiments/gnss_discrepancy/run.py": "a90c43ee7a6884a4e218849127cdfcdc32f0f28848a148f3b9fc66454c105afc",
+        "experiments/gnss_discrepancy/investigate.py": "dc98ad4d5682e38a96df43ff47fc282a8749c3c0a32ccc93685ddf22f6fa4764",
+        "experiments/gnss_discrepancy/c_probe.c": "ad5d1c681da41256bad2e86e27e4c167eb5b3c17964e34f7bc68b2d6d8706330",
+        "tests/test_gnss_discrepancy.py": "eccf1533c8eacf79eb54aef9dfba6e7c0e987609404f3457b70c2d54d5133fc4"
+      },
+      "artifact_access": "Local-only ignored output; regenerate with experiment README. Metrics are implementation agreement, not ground-truth accuracy."
+    },
+    "2026-10-20-preparation-summary": {
+      "base_commit": "dae94d8",
+      "classification": "Engineering checks; real slicing only, synthetic fusion only",
+      "synthetic": {
+        "max_position_error_m": 5.086884673664979e-09,
+        "iterations": 1,
+        "repeat_identical": true,
+        "initialization_modes": [
+          "gnss_position_supplied_attitude_velocity_bias",
+          "gnss_position_inertial_attitude_velocity_bias",
+          "inertial_prediction_clock_seed_carried",
+          "gnss_position_inertial_attitude_velocity_bias"
+        ]
+      },
+      "medium_slicing": {
+        "imu_rows": 314194,
+        "gnss_epochs": 786,
+        "valid_intervals": 784,
+        "failed_intervals": [
+          {
+            "edge": 0,
+            "start_gps_s": 1305253993.006,
+            "end_gps_s": 1305253994.006,
+            "reason": "Requested interval is outside IMU support; extrapolation forbidden"
+          }
+        ],
+        "max_gap_policy_s": 0.02,
+        "max_source_gap_in_valid_s": 0.010217905044555664,
+        "max_full_stream_gap_s": 0.010217905044555664,
+        "max_duration_error_s": 0.0,
+        "split_pieces": 314388,
+        "imu_support_gps_s": [
+          1305253993.548635,
+          1305254779.021895
+        ],
+        "input_sha256": {
+          "imu": "5c329bcafd781e9d00aca41b42d7e5822a8861f3b9d439666ea005f8613e802d",
+          "observations": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+          "navigation": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915"
+        },
+        "interpretation": "Boundary coverage only; no latency, calibration or real fusion claim"
+      },
+      "artifact_sha256": {
+        "results/prepared_fusion/synthetic.json": "bbf0ed2651aaa04114fd89268987ad6b99a68399c81b11e35b79ff9f100ef1aa",
+        "results/prepared_fusion/medium_slicing.json": "49d5e81f8e3486415680fd6ec4507ebcb4821050468820ffcb277075c5d355ce"
+      },
+      "source_sha256": {
+        "src/gnss_imu_fgo/io/imu.py": "3c40f53cbf1fe95d262b49d4590d50029abc0d3068d321c739c9bbc5303a1108",
+        "src/gnss_imu_fgo/estimation/prepare.py": "af05e0bbd3dcf5e40db054bfdffbcaf04ae502a1aebe5914ae10c0fe125ce2d7",
+        "experiments/prepared_fusion/run.py": "38556cf3500563116260530b1550cd875308f17052d99cda930d581eb5d23dfc",
+        "experiments/prepared_fusion/check_medium_slicing.py": "ec890b9557e53940fe6c707efd6b72357a0b9d7d3c0ea34ef6b4e51073873e42"
+      }
+    },
+    "2026-10-20-provider-summary": {
+      "epochs": 786,
+      "matched": 377,
+      "reference_records": 377,
+      "max_difference": {
+        "residual_m": 1.1641532182693481e-08,
+        "variance_m2": 4.981224321909394e-10,
+        "corrected_code_m": 0.0
+      },
+      "rejections_at_header_position": {
+        "usable": 4554,
+        "missing_code": 372
+      },
+      "initialization_status": {
+        "converged": 753,
+        "insufficient_satellites": 33
+      },
+      "seed": "RINEX approximate antenna ECEF; zero clock; no truth",
+      "variance_m2": 25.0,
+      "input_sha256": {
+        "observations": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+        "navigation": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915",
+        "reference": "b60fc79ca0e5f774c2dbb8a6721c426842bd5641c5a9c4cd50ecaab74e222e6a"
+      },
+      "base_commit": "d34f14a",
+      "classification": "Verified diagnostic implementation; no real fusion or accuracy acceptance",
+      "artifacts_sha256": {
+        "results/provider_validation/report.json": "804e0a47754f020ed65a6c8b02db55e0f55d3c7e70587c6b76e5c018090ee7ba",
+        "results/provider_validation/synthetic_graph.json": "9ee9daec10fa36fa26f254efb8990ed36fed5eddd05d28687dfd9cea19c077c0"
+      }
+    },
+    "2026-10-20-runtime-fusion-summary": {
+      "base_commit": "ae41720",
+      "classification": "Synthetic mechanics validation only",
+      "cases": [
+        {
+          "status": "optimized",
+          "iterations": 3,
+          "iteration_limit_reached": false,
+          "initial_cost": 3423.0943178275484,
+          "final_cost": 1.4552960480554266e-24,
+          "factors": 33,
+          "seed_provenance": "Analytic synthetic first pose/velocity/known bias; perturbed later poses; no real truth",
+          "runtime_s": 0.06740133301354945,
+          "max_position_error_m": 9.179751458739948e-13,
+          "max_velocity_error_mps": 4.862819502441257e-13,
+          "max_bias_error": 1.0972125985553305e-16,
+          "outage": false,
+          "code_sigma_m": 5.0
+        },
+        {
+          "status": "optimized",
+          "iterations": 3,
+          "iteration_limit_reached": false,
+          "initial_cost": 3422.6446926546882,
+          "final_cost": 9.858303798049935e-25,
+          "factors": 27,
+          "seed_provenance": "Analytic synthetic first pose/velocity/known bias; perturbed later poses; no real truth",
+          "runtime_s": 0.044672208023257554,
+          "max_position_error_m": 4.3611421237747474e-13,
+          "max_velocity_error_mps": 2.385023301222255e-13,
+          "max_bias_error": 4.85722573273506e-17,
+          "outage": true,
+          "code_sigma_m": 5.0
+        },
+        {
+          "status": "optimized",
+          "iterations": 3,
+          "iteration_limit_reached": false,
+          "initial_cost": 3421.880254891979,
+          "final_cost": 4.293489537318804e-25,
+          "factors": 27,
+          "seed_provenance": "Analytic synthetic first pose/velocity/known bias; perturbed later poses; no real truth",
+          "runtime_s": 0.044613624981138855,
+          "max_position_error_m": 7.0734600693955e-14,
+          "max_velocity_error_mps": 3.89674082401281e-14,
+          "max_bias_error": 8.239936510889834e-18,
+          "outage": true,
+          "code_sigma_m": 10.0
+        }
+      ],
+      "repeat_identical_without_runtime": true,
+      "report_sha256": "c9d8674ec3756b291b2d8d0762fb2d29d31dd3e3a123271f1f0469930d54b218",
+      "source_sha256": {
+        "src/gnss_imu_fgo/estimation/fusion.py": "296f710d899ac2695ceda7c6c08bc9d0d4eb153415fad9d73c874ef8c9f73ed7",
+        "experiments/synthetic_fusion/run.py": "36323cda839a7024b154eb21e617ebefb42b3e9b3a7e88a5fe9ed72fde2c02cb",
+        "tests/test_runtime_fusion.py": "b49a8e797324fba9c7da524047c672a110c51ba4cf2640b5f83bcfe6fc6fdb97"
+      }
+    }
+  },
+  "original_documents": {
+    "PROJECT_REFERENCE.md": {
+      "sha256": "a9399e2339131c8b98b2db1364e19a049f909eff56193e2a3f30304babe6adee",
+      "url": "https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5934df67e9c8df5d604239722a306bccd69691f4/PROJECT_REFERENCE.md"
+    },
+    "docs/repository-review.md": {
+      "sha256": "8407e2831941618a733b9f06dd59962f3083382247c66abf3648a98bb1b21774",
+      "url": "https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5934df67e9c8df5d604239722a306bccd69691f4/docs/repository-review.md"
+    },
+    "tests/README.md": {
+      "sha256": "952be268eda0c41087730cd0d9921706249bbbaa7d60fe8dd6de7d26ac4bb1a0",
+      "url": "https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5934df67e9c8df5d604239722a306bccd69691f4/tests/README.md"
+    }
+  },
+  "parameter_source_sha256": {
+    "Paper": "0bbf71956c44c5882e25cece3b6f10f6f53d3830de8e750f1afb42d8cf6b98fd",
+    "IE manual": "c60a1605df86410334e4bdf3b5ed95a0d8dbae9011cf9b4c3d87258fc7e1d770",
+    "Medium noise YAML": "55da278a30572015d2ab4024ae1dfc11abb1fb54f252498ce318152c6d39ecd5",
+    "imu_utils export": "b6541d38f94a649ba921d4b5ecd85705d1979a489fd6c9d7f6cdb7cbde522b92",
+    "Gyro fitter": "f2d4d62fa3fef43abd05e0da427f3781d607c1e16f3d810a9857f138c884ab92",
+    "Accel fitter": "9abe7934360e04bf4fb05b505c1da9bd27ad05c0c48608eaa02724293826de69"
+  },
+  "documentation_alignment": {
+    "date": "2026-10-20",
+    "branch": "hjalmar/docs-alignment",
+    "base_revision": "5934df67e9c8df5d604239722a306bccd69691f4",
+    "authorization": "User requested consolidation and relevant-doc updates; user creates PR",
+    "checks": [
+      "uv sync --locked --offline (existing cache)",
+      "53 pytest tests pass",
+      "Ruff passes",
+      "prepared synthetic command repeats identically",
+      "graph synthetic command repeats excluding runtime",
+      "all relative Markdown file/heading links pass",
+      "7 original JSON objects structurally identical",
+      "all indexed original document hashes match pinned Git contents",
+      "active import resolves to this checkout/src/gnss_imu_fgo",
+      "source/executable tests/lockfile unchanged"
+    ],
+    "unrun": [
+      "optional real-data slicing/provider diagnostics",
+      "historical C reference rebuild/evaluation"
+    ],
+    "notes_prose_words_before": 10354,
+    "notes_prose_words_after_at_check": 1262,
+    "local_artifact_sha256": {
+      "results/docs_alignment/prepared.json": "bbf0ed2651aaa04114fd89268987ad6b99a68399c81b11e35b79ff9f100ef1aa",
+      "results/docs_alignment/graph.json": "b6b18e58384dee52982a51ea38ac232f9ffbc984f5187f945287a510aa00a5ee"
+    },
+    "limitation": "Documentation handoff verification and ideal synthetic results; no new real fused baseline or calibration acceptance",
+    "integrated_user_commit": "1cdae7f"
+  }
+}

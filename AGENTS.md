@@ -1,28 +1,20 @@
 # Working on this project
 
-## Start each session
+## Resume with little context
 
-1. Check repository root, branch, worktree status and recent commits. Preserve unfinished changes. Identify any active branch/PR in `docs/status.md`; do not assume main contains unmerged work. Fetch current remote state when available; report stale/offline context.
-2. Read `docs/status.md`, then the relevant sprint and `docs/decisions.md`. Read README for navigation/setup and `docs/project-overview.md` for research scope. Follow links to evidence as needed; do not reconstruct state from chat alone.
-3. Confirm the task and acceptance criteria. Distinguish accepted user decisions from agent proposals. If instructions conflict, apply the user's latest direction, record consequential supersession and resolve material ambiguity before dependent work.
+1. Check root, branch, worktree and remote state. Preserve unfinished work. Read [status](docs/status.md) and [README](README.md); then only task-relevant contracts/acceptance criteria. Do not load every historical note or the full evidence JSON.
+2. Current state belongs in status; scope in [overview](docs/project-overview.md), implementation in [architecture](docs/architecture.md), model/physical conventions in the contracts, acceptance in the [sprint](docs/sprints/01-baseline-readiness.md), authority in [decisions](docs/decisions.md).
+3. Read the relevant section of [evidence](notes/evidence.md) when needed; retrieve exact `records` keys from `notes/evidence.json` selectively. Historical hashes/results refer to their tested revisions, not necessarily current code.
 
-## During work
+## Work and validate
 
-- Use a dedicated `codex/` branch and PR. Keep changes focused and respect other unfinished work. Code deletion, stack replacement and substantial restructuring require the separately agreed assessment/review before execution.
-- Keep `docs/status.md` as the authoritative execution state. Notion holds literature notes; Miro is the visual roadmap. Neither overrides repository execution state silently. Record adopted changes and their source in the repo; external writes require authorization.
-- Treat `sources/` and raw sensor/reference files as read-only. Do not commit raw data, bulky generated artifacts, credentials or machine-specific environment files.
-- Existing implementation, tests, configs and stack are candidates for reassessment, not constraints or proof of progress. Preserve valid data/research documentation; revise execution guidance when decisions change.
-- Validate the tightly coupled baseline before weighting experiments. Keep ground truth out of measurement fitting and held-out weight tuning; disclose truth-based initialization.
-- Record consequential findings as they happen in dated `notes/` entries using `notes/README.md`. Use the decision log for accepted choices and supersession. State verified, reported, proposed, blocked or superseded explicitly.
-- Run checks appropriate to the change. For existing Python code, consult README for locked setup, pytest and Ruff. Documentation-only work requires file-link, consistency and diff checks; do not claim unrun scientific validation.
+- Use a dedicated `codex/` branch and PR unless the user specifies otherwise. Current docs alignment uses **`hjalmar/docs-alignment`; the user creates the PR**. Preserve existing work. Code deletion, stack replacement and substantial restructuring follow a separately agreed assessment; documentation consolidation does not authorize removing runtime/reference code.
+- Keep `sources/` and raw sensor/reference files immutable. Exclude large outputs, credentials and machine environment files from Git. Keep ground truth out of fitting/held-out tuning; disclose diagnostic truth-based initialization.
+- Validate the real tightly coupled baseline before weighting experiments. Numerical convergence/synthetic checks are not physical accuracy or calibrated uncertainty. Do not invent missing noise/mounting/reference defaults.
+- Use [testing](docs/testing.md) for relevant checks. Documentation edits require relative-link/anchor, consistency and diff checks. Run documented user-facing commands when validating a testing handoff; report what actually ran, not new scientific acceptance.
+- Record meaningful results compactly in the existing evidence section/JSON, with tested revision, inputs/commands, outcome/limits and artifact hashes/locations. Avoid a dated narrative for every handoff. Preserve historical provenance in Git/JSON. Accepted consequential choices belong in decisions, not inferred from code existence.
+- Repo owns execution state; Notion literature and Miro roadmap do not silently override it. External writes require authorization.
 
 ## Checkpoint and finish
 
-Update `docs/status.md` after meaningful milestones and before handoff, not after every minor edit. Keep it concise; link detailed evidence rather than copying it. Record:
-
-- Task outcome and affected files; implementation progress separately from documentation progress.
-- Checks run with outcomes, limitations and evidence links; failed/unrun checks and blockers.
-- Branch/PR and whether work is local, pushed, open for review or merged. Identify unfinished changes; never mark a proposed result as accepted main state.
-- The next executable task, its inputs and expected deliverable.
-
-Commit documentation with the work it describes. If work cannot be committed/pushed, say exactly where it remains. Before the final reply, ensure the state record matches the checkout and report any mismatch. A chat summary complements this record; it does not replace it.
+Update status at meaningful checkpoints: implementation versus documentation outcome, checks/limits, branch/PR and local/pushed/merged state, blockers and next concrete task. Commit documentation with its work. Report uncommitted/unpushed state if applicable. Follow explicit user branch/PR preferences; for this alignment push the named branch and leave PR creation to the user.

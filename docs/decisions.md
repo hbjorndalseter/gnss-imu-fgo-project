@@ -1,29 +1,24 @@
-# Decision log
+# Decision authority
 
-Status labels: **accepted** = adopted by the user; **proposed** = agent recommendation awaiting decision; **open** = unresolved; **superseded** = historical choice no longer governing work. Record date, authority/source, rationale and consequences. Never infer user acceptance from the existence of code or an agent-written note.
+Accepted = explicit user direction; implemented = code merged under that scope, not scientific acceptance; proposed/open = unresolved; superseded = historical. Keep IDs stable and add consequential decisions here. [Status](status.md) owns current tasks, [evidence](../notes/evidence.md) measured support.
 
-| ID / date | Decision | Status / authority | Rationale and consequence |
-| --- | --- | --- | --- |
-| D01 / 2026-10-13 | Repo owns execution state; Notion owns literature notes; Miro is visual roadmap | Accepted — user agreed in the workflow review and authorized implementation | Maintain `status.md`, sprint and evidence in Git; external summaries link back |
-| D02 / 2026-10-13 | Low-cost GNSS + MEMS IMU; UrbanNav Medium baseline before weighting; accuracy and covariance credibility; GSDC later | Accepted — user's project scope | These outcomes govern the implementation assessment; no novelty, gain or transfer claimed |
-| D03 / 2026-10-13 | Mandatory preservation of Python/uv/GTSAM and existing audit/reference workflow | Superseded — earlier agent recommendation was incorrectly labelled adopted; user reopened existing implementation | Stack, code, configs and tests are reassessment candidates; no deletion authorized by this documentation task |
-| D04 / 2026-10-13 | Compare adapting existing fusion code, assembling components, and building the pipeline | Accepted workflow — user approved the review plan and requested implementation | Sprint starts with a recommendation and keep/replace/remove assessment; substantial changes discussed separately |
-| D05 / 2026-10-13 | F9P splitter + Xsens first pair | Proposed — prior config/audit evidence | Confirm pair, mounting, timing and calibration; existing config does not make it final |
-| D06 / 2026-10-13 | GPS L1 first, custom satellite model, short batch graph, later sliding window | Proposed — prior architecture suggestion | Assess reuse and solver capabilities first; independent GNSS validation is required but custom propagation is not mandated |
-| D07 / 2026-10-13 | Uniform/elevation/C/N0, controlled robust loss, adaptive per-satellite comparisons | Planned under accepted research scope | Freeze protocol after baseline; exact formulas, bounds, diagnostics and tuning splits remain open |
-| D08 / 2026-10-13 | HK-Deep held-out environment; learned/context-aware extensions | Proposed/deferred — project planning recommendation | Revisit after baseline and feasibility evidence; no unconditional ML requirement |
-| D09 / 2026-10-13 | Established GNSS components + small Python/GTSAM fusion graph; RTKLIB-py first feasibility candidate | Accepted for bounded feasibility only — user explicitly authorized proceeding; production dependency choice remains open | See [assessment](../notes/2026-10-13-implementation-foundation.md); no code deletion, dependency adoption or migration approved |
-| D10 / 2026-10-13 | Component direction conditionally feasible; stock RTKLIB-py SPP not accepted | Proposed conclusion from [feasibility evidence](../notes/2026-10-13-foundation-feasibility.md) | Adapted primitive checks and synthetic graph pass; real-data fusion, calibration and controlled standalone model remain open |
-| D11 / 2026-10-13 | Avoid native pntpos/fork patching; explicit GPS measurement/validity contract over checked primitives, C offline reference | Proposed from [resolved discrepancy](../notes/2026-10-13-gnss-discrepancy.md); user authorized bounded diagnosis and simplest-solution assessment | Two-segment solution/acceptance agreement achieved; no new dependencies. Calibration and minimal production adapter remain next, not full stack migration |
-
-| D12 / 2026-10-13 | Data/time/navigation coverage verified; real calibration not yet accepted | Verified audit with open physical/noise/reference gates; user authorized audit | See [contract](calibration-contract.md) and [evidence](../notes/2026-10-13-calibration-readiness.md). Splitter is geodetic-antenna debugging candidate; do not assume low-cost antenna or executable lever-arm/noise defaults |
-
-| D13 / 2026-10-13 | Minimal normalized GPS C1C residual/variance/rejection boundary; no implicit mounting defaults | Implemented within user-authorized adapter scope, not full provider/estimator adoption | [Adapter contract](gnss-adapter.md); checked against 377 C records. Calibration/receiver policies in the [resolution note](../notes/2026-10-13-calibration-resolution.md) remain proposed, not accepted |
-
-| D14 / 2026-10-13 | Parameter provenance partially recovered; no new defaults or receiver change | Verified source review / inferred dataset mappings, within user-authorized investigation | [Findings](../notes/2026-10-13-parameter-findings.md): probable noise exporter is frequency-scaled and instability-based; IE Q meanings provisional; IMU model/precision conflicts and signed offsets remain open. Author questions prepared, not sent; no exploratory-policy acceptance implied |
-
-When resolving an open choice, append or update an entry with evidence link, explicit authority and consequences. Preserve the former rationale and point to the replacing entry when superseded. Update `status.md` for execution impact; do not duplicate the full decision there.
-
-| D15 / 2026-10-20 | Wire the previously checked GNSS component explicitly and validate position/clock initialization plus synthetic scaling | User authorized starting the proposed next engineering work; implemented on dedicated branch pending review | [Evidence](../notes/2026-10-20-provider-initialization.md). External pinned clean checkout remains opt-in, no lockfile adoption. Numerical convergence is separate from solution accuracy; real fusion and physical calibration remain open |
-
-| D16 / 2026-10-20 | Implement explicit short batch graph and synthetic motion/bias validation | User requested continuing the proposed next engineering work; branch implementation pending review | [Contract](runtime-fusion.md) and [evidence](../notes/2026-10-20-runtime-fusion.md). No real calibration defaults adopted; no robust/adaptive weighting; ideal known-state tests do not establish real initialization or bias identification |
+| ID / date | Decision and authority | Consequence / status |
+| --- | --- | --- |
+| D01 / Oct 13 | User agreed repo execution state, Notion literature, Miro roadmap | Accepted workflow; external writes need authorization |
+| D02 / Oct 13 | User scope: low-cost GNSS/MEMS, Medium baseline before weighting; accuracy and uncertainty credibility | Accepted; no novelty, gain or transfer demonstrated |
+| D03 / Oct 13 | Earlier agent treated preservation of Python/stack as mandatory | Superseded by user's reopening of foundation choices; no automatic preservation/migration rule |
+| D04 / Oct 13 | User approved comparison of full-system adaptation, component assembly and custom pipeline | Assessment completed; [findings](../notes/evidence.md#implementation-choice); substantial replacement still needs agreement |
+| D05 / Oct 13 | Splitter F9P + Xsens debugging pair | Proposed physical/receiver policy; continuous data does not prove antenna assignment or low-cost antenna scope |
+| D06 / Oct 13 | GPS L1 custom model, short batch then sliding window | Historical proposal: current engineering uses checked GNSS primitives and short batch graph; custom orbit model/window extension not mandated |
+| D07 / Oct 13 | Uniform/elevation/C/N0, separately controlled robust loss, then adaptive reliability | Planned under accepted scope; gated by real baseline, formulas/splits still open |
+| D08 / Oct 13 | Deep held-out; learned/context and cross-device extensions | Proposed/deferred evaluation detail; no unconditional ML requirement |
+| D09 / Oct 13 | User authorized bounded RTKLIB-py + GTSAM feasibility | Implemented engineering direction after further authorization; external component remains opt-in, no locked dependency adoption |
+| D10 / Oct 13 | Feasibility conditionally supported components; native Python SPP rejected | Verified engineering evidence; real calibration/accuracy remained open |
+| D11 / Oct 13 | User authorized simplest discrepancy diagnosis; explicit correction/rejection boundary and offline C reference recommended | Two-segment model/solution agreement verified; no upstream positioning fork adopted |
+| D12 / Oct 13 | User authorized data/calibration audit | Coverage verified; physical/noise/truth gates remain open in [contract](calibration-contract.md) |
+| D13 / Oct 13 | User authorized normalized GPS residual/variance/rejection boundary | Implemented and merged #7; no implicit mounting defaults |
+| D14 / Oct 13 | User authorized public-source parameter recovery | Partial provenance/inferred mappings; hardware/offset/noise/reference conflicts remain; author questions unsent |
+| D15 / Oct 20 | User requested provider/position-clock initialization and synthetic scaling | Implemented and merged #9; convergence separate from accuracy |
+| D16 / Oct 20 | User requested continuing with graph/motion/bias checks | Implemented and merged #10; known-state synthetic checks are not real initialization/consistency evidence |
+| D17 / Oct 20 | User requested finishing planned slicing/initialization before documentation alignment | Implemented and merged #11; explicit supplied seeds and exact support checks, no calibrated real run |
+| D18 / Oct 20 | User authorized relevant-doc alignment, compressed notes and branch `hjalmar/docs-alignment`; user creates PR | Current documentation work; exact summary objects retained, prose recoverable from Git; no runtime/test removal or new scientific acceptance |
