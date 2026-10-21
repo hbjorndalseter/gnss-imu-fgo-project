@@ -6,9 +6,10 @@
 
 - **Goal:** test whether adapting each satellite's measurement uncertainty improves tightly coupled GNSS/IMU positioning and gives trustworthy uncertainty, for low-cost hardware.
 - **Where we are:** step 1 of 5 in the [comparison sequence](project-overview.md#comparison-sequence), the baseline (Stage B). No adaptive-weighting work has started.
-- **Baseline quality:** on six 10-epoch windows (legacy evaluation) the GPS+Galileo fused result was about 17 m horizontal and 62 m vertical RMSE. The official UrbanNav paper reports 16.7 m RMSE for GNSS-only WLS and 8.0 m for GNSS-only FGO on the same receiver and scene, using all constellations.
-- **Exit criterion (D28):** full-sequence evaluation; all-constellation RTKLIB sanity check near 16.7 m; tightly coupled horizontal RMSE ≤ 10 m. See the [sprint](sprints/01-baseline-readiness.md#exit-criterion-user-agreed-21-oct-2026-d28).
-- **Next:** test whether using all constellations explains most of the gap.
+- **Reference check (criterion 2): met.** Our own all-constellation RTKLIB run reproduces the published GNSS-only result (17.4 m vs 16.7 m horizontal RMSE, same availability). Data handling is sound.
+- **Main finding:** GNSS-only accuracy roughly halves when going from GPS (36.9 m) to all constellations (17.4 m), and the large positive height bias seen in our fused baseline is already present in plain WLS.
+- **Exit criterion (D28):** full-sequence tightly coupled horizontal RMSE ≤ 10 m, better than our RTKLIB on the same epochs. See the [sprint](sprints/01-baseline-readiness.md#exit-criterion-user-agreed-21-oct-2026-d28).
+- **Next:** first full-sequence run of our own fused graph, then add BeiDou. Receiver choice awaits the user ([D30](decisions.md#d30--oct-21--receiver-and-next-steps-for-the-full-sequence-baseline)).
 
 Updated 21 October 2026. The repository was cleaned of windowed-era experiments ([D29](decisions.md#d29--oct-21--legacy-cleanup-for-full-sequence-work), [plan](legacy-cleanup-plan.md)). The complete pre-cleanup state is commit `5be4a71` on main, also kept as branch `claude/legacy-windowed-v1`.
 
@@ -31,6 +32,11 @@ These findings are established and need not be repeated. Exact provenance is in 
 
 ## Planned steps for the next conversation
 
-**One next task (D28):** run an all-constellation RTKLIB single-point solution on the full Medium sequence and score it with `evaluation/rtklib_reference.py` (exit criterion 2). Expect a result near the published 16.67 m RMSE; a large difference points to a data-handling problem to fix first. Then estimate how much of the fused-baseline gap all constellations explain, which requires GLONASS/BeiDou support in our graph. Script-first; record commands and results in [results log](../notes/results.md).
+**Done (21 Oct):** exit criterion 2, see [results log](../notes/results.md) and [experiment](../experiments/rtklib_reference/README.md).
+
+**Next tasks (proposed in D30, awaiting the user's receiver choice):**
+
+1. Adapt `baseline.py` into a full-sequence runner and score our tightly coupled graph (GPS+Galileo, Doppler, IMU) on the whole drive, against RTKLIB on the same epochs.
+2. Add BeiDou code factors with their own receiver-clock offset, following the Galileo pattern, and rerun. GLONASS after that if still needed.
 
 The user's local results move is pending: run the command in the cleanup PR to move existing result folders into `results/legacy_windowed/`.

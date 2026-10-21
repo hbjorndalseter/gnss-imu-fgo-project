@@ -1,0 +1,13 @@
+diff --git a/src/pntpos.c b/src/pntpos.c
+index 29b2460..5d296fb 100644
+--- a/src/pntpos.c
++++ b/src/pntpos.c
+@@ -346,7 +346,7 @@ static int valsol(const double *azel, const int *vsat, int n,
+     
+     /* Chi-square validation of residuals */
+     vv=dot(v,v,nv);
+-    if (nv>nx&&vv>chisqr[nv-nx-1]) {
++    if (0&&nv>nx&&vv>chisqr[nv-nx-1]) { /* diagnostic: chi-square rejection disabled */
+         sprintf(msg,"chi-square error nv=%d vv=%.1f cs=%.1f",nv,vv,chisqr[nv-nx-1]);
+         return 0;
+     }

@@ -62,3 +62,8 @@ After merging PR #42, the user requested continuing the documented comparison ta
 ## D29 / Oct 21 — legacy cleanup for full-sequence work
 
 **User-accepted in conversation, 21 Oct 2026.** Execute the [keep/retire assessment](legacy-cleanup-plan.md): retire the windowed-era experiments, their evaluation modules, tests, configuration and run guides; keep the readers, GNSS models, factor graph, initialization, evaluation metrics, RTKLIB scorer and `baseline.py`. The pre-cleanup state is commit `5be4a71` on main (branch `claude/legacy-windowed-v1`); `notes/evidence.*` is frozen as the legacy record and new results go to `notes/results.md`. Links to removed files in kept documents point to that commit.
+
+## D30 / Oct 21 — receiver and next steps for the full-sequence baseline
+
+**Proposed, awaiting the user.** Criterion 2 used C RTKLIB 2.4.3 b34 (`180043ee`). Matching the paper's availability required disabling RTKLIB's chi-square rejection in a diagnostic build; that build is the like-for-like reference ([experiment](../experiments/rtklib_reference/README.md)). Open choice: which F9P file the fused baseline uses. The ordinary F9P (patch antenna, 657/787 epochs, about a 2-minute data gap) is the receiver the paper used and the more representative low-cost setup; its gap is a real GNSS outage the IMU should bridge. The splitter F9P (geodetic antenna shared with truth, 786/787 epochs) is what the windowed baseline used. Recommendation: the ordinary F9P as primary, the splitter as a secondary check. Next steps: full-sequence runner, then BeiDou factors.
+

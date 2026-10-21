@@ -27,22 +27,14 @@ Do not modify the checkout or use a moving branch. Run each command that loads i
 
 ## RTKLIB single-point reference (exit criterion 2)
 
-Requires the RTKLIB `rnx2rtkp` binary and the Medium raw files listed in the [manifest](../data/UrbanNav-HK-Medium-Urban-1.manifest.yaml). The existing configuration is GPS-only; the all-constellation configuration is the next task.
+Requires the RTKLIB `rnx2rtkp` binary and the Medium raw files listed in the [manifest](../data/UrbanNav-HK-Medium-Urban-1.manifest.yaml). Build `rnx2rtkp` from C RTKLIB 2.4.3 b34 (`180043ee`), and the chi-square-disabled variant with `experiments/rtklib_reference/disable-chisquare.patch`; see the [experiment README](../experiments/rtklib_reference/README.md) for build notes and results.
 
 ```sh
-MEDIUM_RAW=/absolute/path/to/HK-Medium-Urban-1/raw
-mkdir -p results/full_sequence
-rnx2rtkp -k config/medium_rtklib_gps_single.conf \
-  -o results/full_sequence/rtklib_gps_single.pos \
-  "$MEDIUM_RAW/gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs" \
-  "$MEDIUM_RAW/gnss/BRDM00DLR_S_20211370000_01D_MN.rnx"
-uv run python -m gnss_imu_fgo.evaluation.rtklib_reference \
-  results/full_sequence/rtklib_gps_single.pos \
-  --truth "$MEDIUM_RAW/ground_truth/UrbanNav_TST_GT_raw.txt" \
-  --output results/full_sequence/rtklib_gps_single_summary.json
+RNX2RTKP=/path/to/rnx2rtkp MEDIUM_RAW=/absolute/path/to/HK-Medium-Urban-1/raw \
+  experiments/rtklib_reference/run.sh results/full_sequence/rtklib_reference/no_chi2
 ```
 
-The evaluator matches the nearest GPST truth epoch within 0.5 s and applies no physical reference-point correction.
+The evaluator matches the nearest GPST truth epoch within 0.5 s and applies no physical reference-point correction. It reports horizontal, vertical and 3D RMSE/mean/STD/max and availability over the 787 truth epochs.
 
 ## If a command fails
 
