@@ -8,7 +8,7 @@ import gtsam
 import numpy as np
 import pytest
 
-from gnss_imu_fgo.estimation.fusion import ImuSample, bias_walk_sigmas, preintegrate
+from gnss_imu_fgo.estimation.fusion import ImuSample, bias_walk_sigmas, preintegrate, solve_batch
 
 SCENARIO = runpy.run_path(str(Path(__file__).parents[1] / "tools/synthetic_fusion.py"))
 
@@ -164,3 +164,28 @@ def test_unrelated_marginal_failure_propagates(monkeypatch):
     monkeypatch.setattr(gtsam, "Marginals", unrelated)
     with pytest.raises(RuntimeError, match="unrelated library failure"):
         SCENARIO["scenario"]()
+
+
+def test_optional_marginals_keep_solution_and_record_failure(monkeypatch):
+    epochs, intervals, seeds, frame, policy, *_ = SCENARIO["build_scenario"](outage=True)
+    reference = solve_batch(epochs, intervals, seeds, frame, policy, seed_provenance="synthetic")
+
+    def indeterminate(*args):
+        raise RuntimeError("covariance recovery failed")
+
+    monkeypatch.setattr(gtsam, "Marginals", indeterminate)
+    with pytest.raises(RuntimeError, match="Marginal covariance calculation failed"):
+        solve_batch(epochs, intervals, seeds, frame, policy, seed_provenance="synthetic")
+    report = solve_batch(
+        epochs,
+        intervals,
+        seeds,
+        frame,
+        policy,
+        seed_provenance="synthetic",
+        require_marginals=False,
+    )
+    assert report["covariance_diagnostics"]["method"] == "failed"
+    assert all(e["imu_position_covariance_enu_m2"] is None for e in report["epochs"])
+    for a, b in zip(report["epochs"], reference["epochs"], strict=True):
+        assert a["imu_position_enu_m"] == b["imu_position_enu_m"]

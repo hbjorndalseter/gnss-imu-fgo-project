@@ -6,10 +6,10 @@
 
 - **Goal:** test whether adapting each satellite's measurement uncertainty improves tightly coupled GNSS/IMU positioning and gives trustworthy uncertainty, for low-cost hardware.
 - **Where we are:** step 1 of 5 in the [comparison sequence](project-overview.md#comparison-sequence), the baseline (Stage B). No adaptive-weighting work has started.
-- **Reference check (criterion 2): met.** Our own all-constellation RTKLIB run reproduces the published GNSS-only result (17.4 m vs 16.7 m horizontal RMSE, same availability). Data handling is sound.
-- **Main finding:** GNSS-only accuracy roughly halves when going from GPS (36.9 m) to all constellations (17.4 m), and the large positive height bias seen in our fused baseline is already present in plain WLS.
-- **Exit criterion (D28):** full-sequence tightly coupled horizontal RMSE ≤ 10 m, better than our RTKLIB on the same epochs. See the [sprint](sprints/01-baseline-readiness.md#exit-criterion-user-agreed-21-oct-2026-d28).
-- **Next:** first full-sequence run of our own fused graph, then add BeiDou. Primary receiver: ordinary F9P ([D30](decisions.md#d30--oct-21--receiver-and-next-steps-for-the-full-sequence-baseline)).
+- **Reference check (criterion 2): met.** Our all-constellation RTKLIB run reproduces the published GNSS-only result (17.4 m vs 16.7 m horizontal RMSE).
+- **First full-sequence fused run (criterion 3): 16.6–18.5 m horizontal RMSE, target ≤ 10 m.** Fusion beats GNSS-only WLS with the same constellations (18.3 vs 26.7 m). Realistic IMU noise was the key fix for the 2-minute GNSS gap (148 m → 13–21 m). Remaining error comes from the GNSS measurements, including a large upward height bias also present in plain WLS.
+- **Open decision:** which IMU noise values become the default ([D31](decisions.md#d31--oct-21--imu-noise-values-for-the-full-sequence-baseline), proposed: the dataset's own calibration).
+- **Next:** add BeiDou to the graph (largest gain in RTKLIB after Galileo).
 
 Updated 21 October 2026. The repository was cleaned of windowed-era experiments ([D29](decisions.md#d29--oct-21--legacy-cleanup-for-full-sequence-work), [plan](legacy-cleanup-plan.md)). The complete pre-cleanup state is commit `5be4a71` on main, also kept as branch `claude/legacy-windowed-v1`.
 
@@ -34,9 +34,12 @@ These findings are established and need not be repeated. Exact provenance is in 
 
 **Done (21 Oct):** exit criterion 2, see [results log](../notes/results.md) and [experiment](../experiments/rtklib_reference/README.md).
 
-**Next tasks (D30), on the ordinary F9P (`ublox.f9p.obs`):**
+**Done (21 Oct):** first full-sequence fused run with three IMU noise cases, see [results log](../notes/results.md) and [experiment](../experiments/full_sequence_baseline/README.md).
 
-1. Adapt `baseline.py` into a full-sequence runner and score our tightly coupled graph (GPS+Galileo, Doppler, IMU) on the whole drive, including bridging its 2-minute GNSS gap with the IMU,, against RTKLIB on the same epochs.
-2. Add BeiDou code factors with their own receiver-clock offset, following the Galileo pattern, and rerun. GLONASS after that if still needed.
+**Next tasks:**
+
+1. User decision D31 on the default IMU noise values.
+2. Add BeiDou B1I code factors with their own clock offset (following the Galileo pattern) and rerun the full sequence. GLONASS after that if still needed.
+3. Then, if still above 10 m: Doppler lever-arm support so the published front-antenna lever can be used.
 
 The user's local results move is pending: run the command in the cleanup PR to move existing result folders into `results/legacy_windowed/`.

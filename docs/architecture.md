@@ -6,12 +6,13 @@
 | --- | --- | --- |
 | Read inputs | `io/medium.py`, `io/rinex.py`, `time.py` | Xsens IMU and ground-truth readers, RINEX navigation scan, GPS/UTC time conversions. GNSS observations are decoded through the external loader. |
 | Slice IMU | `io/imu.py` | Strict GPS-timestamped slicing between GNSS epochs; source-gap checks; no extrapolation. |
-| GNSS measurements | `gnss/load.py`, `gnss/provider.py`, `gnss/code_measurement.py`, `gnss/galileo.py`, `gnss/range_rate.py` | GPS C1C and Galileo E1 pseudoranges with satellite/correction data, Doppler range rates. GLONASS and BeiDou are not implemented. Model contract: [GNSS adapter](gnss-adapter.md). |
+| GNSS measurements | `gnss/load.py`, `gnss/provider.py`, `gnss/code_measurement.py`, `gnss/galileo.py`, `gnss/range_rate.py` | GPS C1C and Galileo E1 pseudoranges with satellite/correction data, Doppler range rates. Satellite orbit/clock state is cached per (epoch, satellite, code) because it does not depend on the receiver position; position-dependent terms are recomputed every call. GLONASS and BeiDou are not implemented. Model contract: [GNSS adapter](gnss-adapter.md). |
 | Measurement weighting | `gnss/quality.py` | Declared constant, elevation and C/N0 variance policies and the Huber weight; used in Stage C. |
 | Initialization | `estimation/initialize.py`, `estimation/bootstrap.py`, `estimation/prepare.py` | GNSS position/clock fix, truth-free position/velocity bootstrap, and state seeds for the graph. |
 | Factor graph | `estimation/fusion.py`, `estimation/doppler.py`, `estimation/marginals.py` | Pose, velocity and bias states; pseudorange, optional Doppler and IMU-preintegration factors; batch solve; residuals and local covariance. Model contract: [runtime fusion](runtime-fusion.md). |
 | Evaluate | `evaluation/fused.py`, `evaluation/rtklib_reference.py` | Reference interpolation and error metrics; scoring of an RTKLIB solution against UrbanNav truth (exit criterion 2). |
-| Real-data runner | `baseline.py` | Wires real Medium inputs, the frozen assumptions in `config/medium_diagnostic.yaml`, seeds and fusion, then scores against the reference. Still windowed; to be adapted to the full sequence. |
+| Full-sequence runner | `full_sequence.py` | Stage B runner (D28/D30): one 1 Hz batch graph over the whole Medium drive on the ordinary F9P, GPS+Galileo code, GPS Doppler, IMU; IMU-only states where the receiver has no data. Assumptions in `config/medium_full_sequence.yaml`; scores with the RTKLIB scorer after optimization. |
+| Windowed runner (legacy) | `baseline.py` | Windowed-era real-data diagnostic on the splitter receiver with `config/medium_diagnostic.yaml`. Superseded by `full_sequence.py`; kept for reproducing legacy runs. |
 
 `tools/synthetic_fusion.py` and `tools/prepared_fusion.py` run the graph on an analytic synthetic trajectory with known initial conditions. They check mechanics, not real accuracy.
 

@@ -56,6 +56,7 @@ class GpsGalileoProvider:
     def __init__(self, gps):
         self.gps = gps
         self.gn, self.eph, self.nav = gps.gn, gps.eph, gps.nav
+        self._state_cache = {}
         self.provenance = (
             gps.provenance + "; Galileo E1 C1C/S1C I/NAV E1/E5b BGD; GPS Klobuchar approximation"
         )
@@ -78,6 +79,22 @@ class GpsGalileoProvider:
             return None
         return min(reversed(candidates), key=lambda e: abs(self.gn.timediff(time, e.toe)))
 
+    def galileo_state(self, obs, satellite, code):
+        """Receiver-independent Galileo state; cached exactly like the GPS state."""
+        key = (self.absolute(obs.t), satellite, code)
+        if key in self._state_cache:
+            return self._state_cache[key]
+        gn = self.gn
+        tx, selected, state, clock = obs.t, None, None, 0.0
+        if np.isfinite(code) and code > 0:
+            tx = gn.timeadd(obs.t, -code / gn.rCST.CLIGHT)
+            selected = self.select_galileo(tx, satellite)
+            if selected is not None:
+                tx = gn.timeadd(tx, -self.eph.ephclk(tx, selected))
+                state, _, clock = self.eph.satpos(tx, selected)
+        self._state_cache[key] = (tx, selected, state, clock)
+        return self._state_cache[key]
+
     def records(self, obs, receiver_ecef_m):
         receiver = np.asarray(receiver_ecef_m, dtype=float)
         if receiver.shape != (3,) or not np.isfinite(receiver).all():
@@ -93,13 +110,7 @@ class GpsGalileoProvider:
             if system != gn.uGNSS.GAL:
                 raise ValueError("GPS+Galileo provider rejects other systems")
             code = float(obs.P[i, 0])
-            tx, selected, state, clock = obs.t, None, None, 0.0
-            if np.isfinite(code) and code > 0:
-                tx = gn.timeadd(obs.t, -code / gn.rCST.CLIGHT)
-                selected = self.select_galileo(tx, int(satellite))
-                if selected is not None:
-                    tx = gn.timeadd(tx, -self.eph.ephclk(tx, selected))
-                    state, _, clock = self.eph.satpos(tx, selected)
+            tx, selected, state, clock = self.galileo_state(obs, int(satellite), code)
             elevation, ion, trop = 0.0, 0.0, 0.0
             if state is not None:
                 _, direction = gn.geodist(state[:3], receiver)

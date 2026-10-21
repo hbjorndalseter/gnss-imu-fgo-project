@@ -221,12 +221,15 @@ def solve_batch(
     controls=None,
     doppler=None,
     galileo_offsets_m=None,
+    require_marginals=True,
 ):
     """Optimize supplied states. No truth access, automatic attitude or tuning.
 
     Independent epoch clocks have no drift/evolution factor. At code-free epochs
     no clock variable exists; inertial propagation still supplies pose/velocity.
     Numerical optimization/marginals do not certify physical accuracy.
+    With require_marginals=False a failed covariance recovery is recorded in the
+    report and per-epoch covariances are None, instead of discarding the solution.
     """
     if not seed_provenance or not isinstance(seed_provenance, str):
         raise ValueError("Explicit initialization provenance is required")
@@ -406,21 +409,27 @@ def solve_batch(
     try:
         covariances, covariance_diagnostics = pose_covariances(graph, values, keys["x"])
     except (RuntimeError, ValueError) as error:
-        raise RuntimeError(
-            f"Marginal covariance calculation failed after optimization: "
-            f"iterations={optimizer.iterations()}, final_cost={graph.error(values)}; {error}"
-        ) from error
+        if not require_marginals:
+            covariances = [None] * n
+            covariance_diagnostics = {"method": "failed", "error": str(error)}
+        else:
+            raise RuntimeError(
+                f"Marginal covariance calculation failed after optimization: "
+                f"iterations={optimizer.iterations()}, final_cost={graph.error(values)}; {error}"
+            ) from error
     output = []
     for i, epoch in enumerate(epochs):
         pose = values.atPose3(keys["x"][i])
         covariance = covariances[i]
         rotation = pose.rotation().matrix()
-        position_covariance = rotation @ covariance[3:, 3:] @ rotation.T
-        if (
-            not np.all(np.isfinite(position_covariance))
-            or np.min(np.linalg.eigvalsh(position_covariance)) <= 0
-        ):
-            raise ValueError("Nonfinite or nonpositive IMU-position marginal")
+        position_covariance = None
+        if covariance is not None:
+            position_covariance = rotation @ covariance[3:, 3:] @ rotation.T
+            if (
+                not np.all(np.isfinite(position_covariance))
+                or np.min(np.linalg.eigvalsh(position_covariance)) <= 0
+            ):
+                raise ValueError("Nonfinite or nonpositive IMU-position marginal")
         clock = values.atDouble(keys["c"][i]) if admitted[i] else None
         residuals = {}
         if clock is not None:
@@ -454,7 +463,9 @@ def solve_batch(
                 "code_residuals_m": residuals,
                 "admitted_satellites": admitted[i],
                 "seed_rejections": rejected[i],
-                "imu_position_covariance_enu_m2": position_covariance.tolist(),
+                "imu_position_covariance_enu_m2": None
+                if position_covariance is None
+                else position_covariance.tolist(),
             }
         )
     if any(any(s.startswith("E") for s in support) for support in admitted):
