@@ -10517,6 +10517,110 @@
         "Prior external reference has shared RTKLIB ancestry; no 100 percent guarantee"
       ],
       "next_task": "Resume frozen 0300 code/reference residual and convention diagnosis; no tuning/refitting implied"
+    },
+    "window-0300-height-diagnosis": {
+      "base_revision": "c69a627",
+      "authority": "User authorized bounded B1\u2013B3 height diagnosis after correctness audit",
+      "checkpoints": {
+        "B1": "Offset/drift split complete",
+        "B2": "Saved code residual replay, finite-difference ENU/clock projection and satellite diagnostics complete",
+        "B3": "Same frozen reference matching verified; no unique correction supported; physical metadata remains unresolved"
+      },
+      "doppler_vertical": {
+        "epochs": 10,
+        "rmse_m": 44.325279318854534,
+        "mean_m": 44.18542940375563,
+        "centered_rms_m": 3.5182687646343322,
+        "bias_squared_fraction": 0.9936997894550678,
+        "slope_mps": -1.2247591450942041,
+        "endpoint_rate_mps": -1.2253444272640535,
+        "detrended_rms_m": 0.05409853411626148
+      },
+      "baseline_vertical": {
+        "epochs": 10,
+        "rmse_m": 39.857276172046156,
+        "mean_m": 38.63604841550424,
+        "centered_rms_m": 9.790721459094357,
+        "bias_squared_fraction": 0.9396587699751079,
+        "slope_mps": -3.4086833177251665,
+        "endpoint_rate_mps": -3.4100724831434057,
+        "detrended_rms_m": 0.021691360801417564
+      },
+      "geometry": {
+        "formal_uncalibrated_code_only_up_sigma_m": [
+          34.98458511950496,
+          79.93682382194412
+        ],
+        "per_epoch_residual_degrees_of_freedom": [
+          0,
+          1
+        ]
+      },
+      "clock_profiled_code_cost": {
+        "fitted_positions": 1.135358545596648,
+        "reference_positions": 17.41183606628572,
+        "limits": "Reference comparison also fixes horizontal position; does not isolate height or cause"
+      },
+      "reference_check": {
+        "truth_sha256": "9d48bb497878aafbd17290789560394c72ecafec20c9e0eaff448418695d92bf",
+        "header": "UTCTime       Week   GPSTime         Latitude        Longitude        H-Ell VelBdyX VelBdyY VelBdyZ AccBdyX AccBdyY AccBdyZ           Roll          Pitch        Heading Q",
+        "same_frozen_timestamps_and_1p1s_matching": true,
+        "max_saved_reference_reconstruction_difference_m": 0.0,
+        "raw_truth_parsed_for_matching_check_only": true,
+        "new_scoring_or_fitting": false,
+        "interpretation": "H-Ell supports ellipsoidal height; export point remains unknown. Blank receiver/antenna RINEX header fields and zero delta fields do not establish actual mounting."
+      },
+      "validation": {
+        "tests": 235,
+        "new_cases": 3,
+        "ruff": "pass",
+        "docs_report": "results/height_0300/validation/docs.json"
+      },
+      "command": ".venv/bin/python experiments/height_diagnosis/run.py --fit results/doppler_fusion/run01 --reference results/doppler_fusion/reference-guarded --component /Users/hjalmarbjorndalseter/Programmering/RTKLIB-py --output results/height_0300/verified.json",
+      "input_sha256": {
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/run01/review.json": "c132c75c1ba76762cff5230a137c33350d965b1674e9d0de343c6b6d3d381896",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/reference-guarded/review.json": "affb46372a5e735f4c790f2df4bb92e3084a2b2bb28e5b4c4f686d8370e13396",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/review.json": "232a31380811ba06d3f6e2d96bd9a7280bb763826a4b5d76d2425c5e93728da7",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/config/doppler_fusion.json": "d54741aba16ee4aeb6a1eac749f36c41c07db85ee9ae3da4c668ed5bcb4928ae",
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_workflow_01/plan/plan.json": "12508c22f40d8eacde3dcae659567f716fb903d1447baf245024eff0dc44dbec",
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/BRDM00DLR_S_20211370000_01D_MN.rnx": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915",
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/imu/xsense_imu_medium_urban1_update.txt": "5c329bcafd781e9d00aca41b42d7e5822a8861f3b9d439666ea005f8613e802d",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0100-motion-1p0-warm_start_only/graph-1.json": "0711adc35a4ab7c8c0f879f7d4a502ae190ad9e028141ac534d7292a0c3339a8",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0100-motion-1p0-warm_start_only/graph-2.json": "0711adc35a4ab7c8c0f879f7d4a502ae190ad9e028141ac534d7292a0c3339a8",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0100-motion-1p0-warm_start_only/preparation.json": "88127f9c3501d43c74444cdc1905b9e2cb899356421f46bb672ac8f93db6c387",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0540-motion-1p0-warm_start_only/graph-1.json": "259f4f1a451a8320b9ac24d72f53452545630f502b9a6e4515a1630e003ef8f5",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0540-motion-1p0-warm_start_only/graph-2.json": "259f4f1a451a8320b9ac24d72f53452545630f502b9a6e4515a1630e003ef8f5",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0540-motion-1p0-warm_start_only/preparation.json": "0048b33009d7667cd543dbcfc231d6088bcc3219695fdd818a4abdd73bc5b805",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0080-motion-1p0-warm_start_only/graph-1.json": "d4efd4adb2405c1d524db2d75c84076e84bc5bb55afc9731b327d52e95cf28fe",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0080-motion-1p0-warm_start_only/graph-2.json": "d4efd4adb2405c1d524db2d75c84076e84bc5bb55afc9731b327d52e95cf28fe",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0080-motion-1p0-warm_start_only/preparation.json": "a9f2971d0a89ea449da5c143b1b6a7004d98cd3de517d1f68bab86729709faf5",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0300-motion-1p0-warm_start_only/graph-1.json": "6bb955846d6ac6dc20f7bb4fbcbe08b58ce4c010102ac7272d8ca69881524d3d",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0300-motion-1p0-warm_start_only/graph-2.json": "6bb955846d6ac6dc20f7bb4fbcbe08b58ce4c010102ac7272d8ca69881524d3d",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0300-motion-1p0-warm_start_only/preparation.json": "9d0dcef85f63f7c1d5c08a4c919fd5e2e16a780b465aadc1e5cfdc20e7c34df6",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0480-motion-1p0-warm_start_only/graph-1.json": "a6d03d45f839cd0030bf5f16d1346f8261eaae5be956d71fc3b6f9f2070e897b",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0480-motion-1p0-warm_start_only/graph-2.json": "a6d03d45f839cd0030bf5f16d1346f8261eaae5be956d71fc3b6f9f2070e897b",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0480-motion-1p0-warm_start_only/preparation.json": "8cdd9356af12b37180ae19217340b566b7213faf9472a22cdecc80521d741b7c",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/run01/window_0300/graph-1.json": "b78d9988c3c6cf0c274191bdd020cd400bfd47c354de979edf1f75e369eefc82",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/run01/window_0300/preparation.json": "261b83f869f56a069389d5f4723d84e7551eac170eab77b21deef1b70554e46b"
+      },
+      "artifact_sha256": {
+        "experiments/height_diagnosis/run.py": "59cbfd58adc28f38b1ca86075caa9269fb5b434cd2e34952404340453a0a96f7",
+        "tests/test_height_diagnosis.py": "ea86c689d182e17d986367f62b43eb5903ee2a3723c0eda59dcb781827c2cda3",
+        "results/height_0300/verified.json": "3bd5b02026137d973f4bfe32d39037cf65d8c4c15c78028e3f05a7c042ea0fb8",
+        "results/height_0300/reference-check.json": "18ae7ece341ef428abf3187e2b409977ceff9d2b158d2bca808700f0d4f8bfaf",
+        "results/height_0300/validation/pytest.log": "ebf1b430c8ccd3180e0bb42e7b541331d68308731fe5f53614f4bcfb99626a1f",
+        "results/height_0300/validation/verified.log": "73008072820954f61463666d93e8a5d950c23a07f9f0f0311d0fc698bc246b62",
+        "results/height_0300/validation/ruff.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "results/height_0300/validation/final.log": "73008072820954f61463666d93e8a5d950c23a07f9f0f0311d0fc698bc246b62",
+        "results/height_0300/validation/diagnosis.log": "73008072820954f61463666d93e8a5d950c23a07f9f0f0311d0fc698bc246b62"
+      },
+      "limits": "Reference point reconstructed from saved errors; clock profiling and error decomposition are post-fit diagnostics, not a corrected trajectory or truth-based fitting. Geometry sigma is formal/unverified.",
+      "optimization_run": false,
+      "runtime_or_config_change": false,
+      "historical_workflows_rerun": false,
+      "reserved_scored": false,
+      "next_action": "Resolve or bound Medium splitter signed antenna mapping and IE export-point/datum provenance; no unsupported offset or satellite deletion"
     }
   },
   "original_documents": {
