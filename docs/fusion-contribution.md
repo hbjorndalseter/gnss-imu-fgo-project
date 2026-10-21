@@ -253,3 +253,42 @@ Atmosphere must also be declared before fitting. A bounded first engineering mod
 ```
 
 The runner verifies raw observation/navigation hashes, fixed source indices, a fresh protected output and input immutability. It consumes the raw prefix only to reach those indices and interprets observations only at the selected 60 epochs; it does not inventory intervening development/reserved observations. Its RINEX 3 long-record parser rejects unsupported event/wrapped epochs rather than silently reindexing. The full-day navigation metadata inventory is not trajectory expansion. Four independent fixtures check signal/LLI separation, frozen indexing, Galileo message fields and nonfinite/wrapped refusal. All **243 tests and Ruff pass**. Final artifact: `results/constellation_assessment/verified.json`; exact hashes, source snapshots and limits: `records.multiconstellation-assessment`.
+
+## Galileo E1 boundary verification
+
+Following merged PR #41, the opt-in [runtime boundary](runtime-fusion.md#optional-galileo-e1-code-boundary) is implemented: GPS code behavior delegates unchanged, Galileo E1 uses explicitly paired I/NAV E1/E5b clock/BGD and SISA validation, and admitted Galileo epochs add an independent code-clock offset. Defaults, initialization, real-run CLI, noise/physical parameters and historical artifacts are unchanged. No new real-data fitting or truth scoring occurred; only independent synthetic graphs were optimized in tests.
+
+On the original 60 development epochs at the RINEX header position, an independent C/Python check decodes **285 positive Galileo codes**, including rejected health cases. Source bits/health/selected TOE agree. **225** are usable under the code boundary; **60** reject as unhealthy. Maximum satellite-position difference is **3.48e-8 m**, satellite-clock difference **1.50e-9 m**, and corrected-code residual difference **7.69e-9 m**. Raw code and selected BGD agree exactly. Ionosphere/troposphere differences are below 5.1e-13 m. These checks establish numerical agreement, not signal truth, calibrated noise or fused accuracy.
+
+The historical C revision `71db0ff` caps Galileo at PRN 30 and cannot cover observed E33. The new Galileo-only reference is pinned separately to [RTKLIB `180043ee24b6d2b168f98b64be15f69d50046b1a`](https://github.com/tomojitakasu/RTKLIB/tree/180043ee24b6d2b168f98b64be15f69d50046b1a), compiled in a fresh disposable tree. The upstream checkout remains immutable; only a POSIX compatibility macro is changed in the build copy. The C wrapper independently reads RINEX/selects the matching I/NAV family and invokes C orbit/clock/atmosphere primitives, applying the ICD E1/E5b BGD explicitly. Native C `pntpos` BGD shortcuts/variance are not treated as an oracle. The earlier limited probe attempt was rejected and retained; only the final full-support comparison is current evidence. Neither historical C workflows nor old trajectory fits were repeated.
+
+The GPS-only and mixed loaders/providers give **exactly identical 358 GPS code records and 322 GPS rate records** at these timestamps/header position, including original correction/state metadata. Mixed output retains raw observation ordering for Doppler indexing. This checks the observation boundary; it does not rerun old fused trajectories. An independent synthetic static/IMU problem recovers three varying Galileo offsets (-31, +44, +12 m) and GPS clocks (17, 21, 25 m) within 1e-6 m, both with and without GPS Doppler. An empty Galileo opt-in gives the entire GPS synthetic report identically. Twelve new cases also check scalar clock/BGD sign, SISA/rejection semantics, source selection without hidden unhealthy-message fallback, wrong/ambiguous clock-source refusal, missing GPS anchor both clock Jacobians and a rotated-lever pose Jacobian against an independent scalar gradient. All **255 tests and Ruff pass**.
+
+### Reproduce Galileo boundary checks
+
+Run each loader mode in a fresh process. `--fit` refers to the preserved bound review solely for original indices/raw hashes; its old source hash is intentionally historical. These commands do not refit it:
+
+```sh
+.venv/bin/python experiments/height_diagnosis/verify_galileo.py --mode gps \
+  --fit results/doppler_fusion/run01 --component /absolute/path/to/RTKLIB-py \
+  --output results/galileo_boundary/new-gps.json
+.venv/bin/python experiments/height_diagnosis/verify_galileo.py --mode mixed \
+  --fit results/doppler_fusion/run01 --component /absolute/path/to/RTKLIB-py \
+  --output results/galileo_boundary/new-mixed.json
+.venv/bin/python experiments/height_diagnosis/build_galileo_reference.py \
+  --rtklib /absolute/path/to/RTKLIB-at-180043ee --output results/galileo_boundary/new-c-build
+```
+
+The existing final C build manifest records the exact build command and source hashes; the probe takes observation file, broadcast file, selection file and fresh output CSV in that order. `results/galileo_boundary/selection.txt` contains the frozen 60 indices, and `c-reference-command.json` records the actual invocation. Compare the saved final outputs without any new raw-data processing:
+
+```sh
+.venv/bin/python experiments/height_diagnosis/verify_galileo.py --mode compare \
+  --gps results/galileo_boundary/gps-final.json \
+  --mixed results/galileo_boundary/mixed-final.json \
+  --c-csv results/galileo_boundary/c-verified.csv \
+  --output results/galileo_boundary/new-comparison.json
+```
+
+Export modes check the frozen review/raw hashes, external component pin/cleanliness, current core source hashes and fresh protected output. Compare requires matching GPS/mixed input/source bindings, identical GPS records/rates, matching Galileo support/message metadata and a 1e-4 m maximum numerical-difference gate. No calibration or position-accuracy threshold is implied. Final report is `final-comparison.json`; exact commands/build/input/source/artifact hashes are in `records.galileo-e1-boundary`.
+
+**Next gate:** freeze a single paired-support GPS+Galileo code comparison before fitting. Preserve the GPS-code/IMU/GPS-Doppler baseline, original controls/priors and known failures. Compare the original 50 paired epochs as primary support; if 0210 requires a new initializer, keep it failed/deferred for this first comparison or declare its bootstrap and new coverage separately before execution. No truth-based seed, bias/weight search, extra constellation or broader protocol is authorized by these engineering checks. The current baseline remains physically unaccepted.

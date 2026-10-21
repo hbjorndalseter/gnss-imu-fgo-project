@@ -32,6 +32,15 @@ def gps_ionosphere(path):
 
 
 def load_gps(component, observations, navigation, *, max_epochs):
+    return _load(component, observations, navigation, max_epochs=max_epochs, galileo=False)
+
+
+def load_gps_galileo(component, observations, navigation, *, max_epochs):
+    """Opt-in E1 C1C/S1C, conservative I/NAV, GPS Klobuchar approximation."""
+    return _load(component, observations, navigation, max_epochs=max_epochs, galileo=True)
+
+
+def _load(component, observations, navigation, *, max_epochs, galileo):
     component = Path(component).resolve()
     if not isinstance(max_epochs, int) or max_epochs < 1:
         raise ValueError("max_epochs must be a positive integer")
@@ -53,7 +62,7 @@ def load_gps(component, observations, navigation, *, max_epochs):
     sys.modules["__ppk_config"] = cfg
     gn = importlib.import_module("rtkcmn")
     gn.tracelevel(0)
-    cfg.gnss_t = [gn.uGNSS.GPS]
+    cfg.gnss_t = [gn.uGNSS.GPS, gn.uGNSS.GAL] if galileo else [gn.uGNSS.GPS]
     # Restrict accepted signals rather than silently using another L1 code.
     cfg.sig_tbl = {"1C": gn.rSIG.L1C}
     nav = importlib.import_module("rtkpos").rtkinit(cfg)
@@ -62,4 +71,8 @@ def load_gps(component, observations, navigation, *, max_epochs):
     decoder.decode_nav(str(navigation), nav)
     nav.ion = ion  # prevent QZSS header coefficients overwriting GPSA/B
     provider = GpsProvider(gn, importlib.import_module("ephemeris"), nav, revision=revision)
+    if galileo:
+        from gnss_imu_fgo.gnss.galileo import GpsGalileoProvider
+
+        provider = GpsGalileoProvider(provider)
     return provider, decoder
