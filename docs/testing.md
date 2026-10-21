@@ -150,3 +150,7 @@ The [declared fit/evaluate commands](fusion-contribution.md#run-the-declared-cor
 ## Current baseline correctness audit
 
 The [A1–A4 plan and checkpoints](reviews/current-baseline-correctness.md) distinguish verified declared-model behavior from remaining physical assumptions. Nine independent-oracle cases and current Doppler saved-objective/reference replay pass; the full suite passes 232 tests and Ruff. Use the linked bounded commands; no historical fit or external-reference workflow rerun is needed.
+
+## Window 0300 height diagnosis
+
+The [bounded diagnosis command](fusion-contribution.md#reproduce-the-bounded-height-diagnostic) replays saved residuals and reports offset/drift and local clock/height geometry without optimization. `.venv/bin/pytest -q tests/test_height_diagnosis.py` covers three algebra/degeneracy/projection checks. The full suite passes 235 tests and Ruff. The separate raw-header/matching check parsed only the existing frozen reference timestamps; no new trajectory or reference scores were fitted.

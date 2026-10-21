@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. Main `4bd510e` includes merged PRs #13–#36. The user-requested bounded correctness audit A1–A4 is complete on `codex/baseline-correctness-audit`: independent observable/Jacobian and turning-motion checks pass; ten current Doppler objectives replay within 2.3e-13. No implementation defect was exposed. This is bounded engineering evidence, not 100% correctness or physical acceptance; the user merges the review PR.
+Updated 21 October 2026. Main `c69a627` includes merged PRs #13–#37. The window-0300 height diagnosis B1–B3 is complete on `codex/window-0300-height-diagnosis`: Doppler reduces drift but leaves a +44.19 m mean offset under weak height/clock geometry. Satellite-dependent reference residuals are identified; no unique cause or justified software height correction is established. The user merges the review PR.
 
 ## Resume here
 
@@ -17,7 +17,7 @@ The editable checkout used in this conversation is `/Users/hjalmarbjorndalseter/
 - The bounded GSDC assessment supports retaining UrbanNav; the inspected smartphone fixture has no IMU data. No dataset migration or full GSDC estimator run occurred. [Assessment](dataset-assessment.md).
 - Repository-informed classical policies are complete: uniform/elevation/CN0 × L2/Huber, original non-quality controls fixed. Of 36 attempts, 25 optimized, five hit the fixed iteration budget and six retain geometry failure. All 30 executable cases have identical repeats; each policy supplies 50/60 selected epochs. Uniform/L2 graphs were reused, not refitted. [Full protocol/results](observation-quality.md).
 
-Latest engineering validation: **232 tests and Ruff pass**, including nine new independent-oracle cases. The eleven Doppler factor/protocol tests remain included. The earlier 202-test/prepared/synthetic CLI validation remains historical; those CLI workflows were not repeated. Tests establish engineering behavior, not scientific acceptance. Optional variance maps/Huber preserve default behavior; runtime initialization and physical/noise defaults are unchanged.
+Latest engineering validation: **235 tests and Ruff pass**, including three new height-diagnosis tests. The nine independent-oracle cases remain included. The eleven Doppler factor/protocol tests remain included. The earlier 202-test/prepared/synthetic CLI validation remains historical; those CLI workflows were not repeated. Tests establish engineering behavior, not scientific acceptance. Optional variance maps/Huber preserve default behavior; runtime initialization and physical/noise defaults are unchanged.
 
 ## Current findings and limits
 
@@ -41,7 +41,9 @@ The [saved-artifact audit](fusion-contribution.md) answers the descriptive compa
 
 **Correctness checkpoint:** [A1–A4](reviews/current-baseline-correctness.md#completed-checkpoints) are complete, with source-compatible reuse of prior external-reference checks, independent synthetic oracles and current saved-objective/reference reconstruction. All 232 tests and Ruff pass; no runtime estimator or historical fit changed. Read the listed remaining physical/model limitations before interpreting results.
 
-**One next task:** resume the 0300 absolute-vertical-discrepancy investigation using its frozen code/reference residual structure and conventions. Separate demonstrated implementation behavior from unverified physics. Preserve the Doppler improvement; no tuning, refitting, height clamp, expanded support or paper replication follows from the audit. Save a checkpoint after each bounded diagnostic subtask.
+**Completed B1–B3:** [0300 diagnosis](fusion-contribution.md#window-0300-height-diagnosis) separates a +44.185 m mean offset from 3.518 m centered RMS and -1.225 m/s drift. Mean offset accounts for 99.37% of squared vertical discrepancy. Four/five admitted codes give weak Up versus horizontal/clock separation (formal code-only Up sigma 34.98–79.94 m under uncalibrated sigma 10 m). Low-C/N0 G16/G04 have large reference-point clock-centered residuals; no satellite is deleted. Saved/reference ECEF matching and the raw H-Ell header are consistent; no conversion bug is demonstrated.
+
+**One next action:** resolve or explicitly bound the missing Medium splitter antenna/signed point assignment and IE reference export-point/datum provenance before applying a physical correction. The available residuals do not uniquely separate GNSS observation/correction errors from reference conventions. Missing metadata is not proof of a 44 m point offset. Prepared author questions remain unsent; do not contact authors without explicit authorization. If provenance is unavailable, state that limit rather than invent an offset, tune noise, remove truth-selected satellites or refit the old windows. The baseline remains diagnostic and physically unaccepted.
 
 **Workflow:** reproduce saved objective → identify factor residual/sensitivity cause → specify one justified correction → regression-check and evaluate only its frozen support. This file alone assigns current tasks. Old next-step prose in run guides is historical unless activated here. No paper search, weighting experiment, 46-window run, dataset expansion or held-out scoring while baseline work remains open.
 
