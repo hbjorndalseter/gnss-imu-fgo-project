@@ -1,7 +1,5 @@
 # Active work
 
-The bounded baseline-foundations falsification review is **queued, not started**. Finish and review the organizational PR first. [Current status](../../docs/status.md) owns authorization and sequencing.
+The [bounded baseline-foundations review](baseline_foundations/README.md) is complete at its declared stopping rule: a supported measurement/model explanation, with physical/input hypotheses still unresolved. [Current status](../../docs/status.md) assigns the next bounded code/Doppler consistency check. No fit/tuning/deletion or expansion follows from this index.
 
-The proposed review will trace one saved epoch's physical/time/reference comparison, examine within-constellation code patterns and height leverage, and separate inherited GNSS discrepancy from fusion assumptions. Reuse saved artifacts first. Preserve completed fits; no tuning, observation deletion or new fitting is authorized by this index.
-
-Completed mixed-height replay and its limitations remain under [height diagnosis](../completed/height_diagnosis/README.md) and the [investigation overview](../completed/fusion_contribution/report.md).
+The review traces one raw reference bracket and uses the existing ten saved 0480 discrepancies; completed fits and reference scores remain unchanged. The [prior height diagnosis](../completed/height_diagnosis/README.md) and [investigation overview](../completed/fusion_contribution/report.md) remain historical evidence.
