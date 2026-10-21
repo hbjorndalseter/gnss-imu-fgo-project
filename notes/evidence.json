@@ -12727,6 +12727,411 @@
         "sha256": "b2ef1bd1656aa19d3a49830cab88f51dbeef206d8ad685925340391c15805de1",
         "limits": "Initial raw-truth-scope metadata overstated parser restriction; final run02 corrects metadata. Numeric rows agree exactly."
       }
+    },
+    "code-doppler-0480": {
+      "tested_base_revision": "7c646fc8cf8aa95f3507b02821ae7763a729a70c",
+      "report": "results/code_doppler_0480/run02/review.json",
+      "report_sha256": "3884d6b1a5f2d0f7a034c044c9b09502082200340633783495469d473c220746",
+      "raw_verification": "results/code_doppler_0480/raw02.json",
+      "raw_verification_sha256": "1315066576da864e80a0f1ad00a4e3a18196428bd910d34a1b366eb30a1613e3",
+      "commands": [
+        ".venv/bin/python experiments/active/baseline_foundations/code_doppler.py --fit results/galileo_protocol/fit01 --preflight results/galileo_protocol/preflight-final --component /Users/hjalmarbjorndalseter/Programmering/RTKLIB-py --output results/code_doppler_0480/run02",
+        ".venv/bin/python experiments/active/baseline_foundations/verify_raw.py --review results/code_doppler_0480/run02/review.json --expected-review-sha256 3884d6b1a5f2d0f7a034c044c9b09502082200340633783495469d473c220746 --observations /Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs --output results/code_doppler_0480/raw02.json"
+      ],
+      "input_sha256": {
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_protocol/fit01/review.json": "ac6a29ff1fe7f5bc359500b82aa51fe20fbb037ec248bddba4dbbdd4565ebaf2",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_protocol/fit01/protocol.json": "4913d5cb316f30acbb75e5aafca6a8ba846282d6e0bb9e0372390b5762fd58be",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/experiments/active/baseline_foundations/run.py": "326503e9a9f6e071da661885f935de968be752b0bd854f91da9bfd84d454116e",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_protocol/preflight-final/window_0480/preparation.json": "84db60420db02a44c9dbf026fb882b4babea05e5e6f9422278586884ee6980d5",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_protocol/fit01/window_0480/graph-1.json": "fc3c4ba4903bfe9be6d89d7cb497d412f59a81dd88f0ec0c887af683c06f9cf9",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_protocol/fit01/window_0480/graph-2.json": "fc3c4ba4903bfe9be6d89d7cb497d412f59a81dd88f0ec0c887af683c06f9cf9",
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/BRDM00DLR_S_20211370000_01D_MN.rnx": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915"
+      },
+      "raw_verification_input_sha256": {
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/code_doppler_0480/run02/review.json": "3884d6b1a5f2d0f7a034c044c9b09502082200340633783495469d473c220746",
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f"
+      },
+      "script_sha256": "75b9f49808baeac8af8e921d1911a4b1aa84eb4efedb45ff9018d3e183eb75d4",
+      "raw_verifier_sha256": "ef22efab73065682b00b3a93eac1c22b3a603ca18679f6fc4b76cab8090a0e9c",
+      "source_bridge": {
+        "revision": "a626d03abc154b8c4c5be50bc3b7f45c6d24a5d0",
+        "changed_module": "evaluation/reference_comparison.py",
+        "historical_sha256": "1609d754b356e8ebe59fbcf9d0267b4e32e7faa5c607e26960932050f4700284",
+        "current_sha256": "8b36db062a0c9c2070b45d17a5367dc271934e68bb3de757c84c5e39786ce5ee",
+        "exact_path_only_edit": true
+      },
+      "epochs": 10,
+      "admitted_codes": 66,
+      "shared_code_rate_links": 54,
+      "intervals": 9,
+      "max_abs_pairwise_model_closure_m": 0.15586265104475677,
+      "pairwise_interval_results": [
+        {
+          "left_index": 480,
+          "relative_to_G07": {
+            "G04": {
+              "raw_code_minus_doppler_m": -7.557464845150093,
+              "model_closure_m": 0.09269211496281742,
+              "model_adjusted_closure_m": -7.650156960112911
+            },
+            "G07": {
+              "raw_code_minus_doppler_m": 0.0,
+              "model_closure_m": 0.0,
+              "model_adjusted_closure_m": 0.0
+            },
+            "G08": {
+              "raw_code_minus_doppler_m": 3.017564532568599,
+              "model_closure_m": -0.046332561905381424,
+              "model_adjusted_closure_m": 3.0638970944739805
+            },
+            "G09": {
+              "raw_code_minus_doppler_m": -90.63114471022959,
+              "model_closure_m": 0.08907575150174242,
+              "model_adjusted_closure_m": -90.72022046173134
+            },
+            "G16": {
+              "raw_code_minus_doppler_m": -12.080937814270555,
+              "model_closure_m": -0.06377225416170125,
+              "model_adjusted_closure_m": -12.017165560108854
+            },
+            "G21": {
+              "raw_code_minus_doppler_m": 0.11847489030429159,
+              "model_closure_m": 0.022779238185054305,
+              "model_adjusted_closure_m": 0.09569565211923728
+            },
+            "G27": {
+              "raw_code_minus_doppler_m": -0.4175960723908929,
+              "model_closure_m": -0.09082928377883928,
+              "model_adjusted_closure_m": -0.3267667886120536
+            },
+            "G30": {
+              "raw_code_minus_doppler_m": -0.09603325703074006,
+              "model_closure_m": -0.03654734138319816,
+              "model_adjusted_closure_m": -0.0594859156475419
+            }
+          },
+          "code_not_shared": [],
+          "shared_code_without_two_rates": []
+        },
+        {
+          "left_index": 481,
+          "relative_to_G07": {
+            "G04": {
+              "raw_code_minus_doppler_m": 6.885040423676742,
+              "model_closure_m": -0.03747535986470377,
+              "model_adjusted_closure_m": 6.922515783541446
+            },
+            "G07": {
+              "raw_code_minus_doppler_m": 0.0,
+              "model_closure_m": 0.0,
+              "model_adjusted_closure_m": 0.0
+            },
+            "G09": {
+              "raw_code_minus_doppler_m": -10.687334951091145,
+              "model_closure_m": -0.02254779813387017,
+              "model_adjusted_closure_m": -10.664787152957276
+            },
+            "G16": {
+              "raw_code_minus_doppler_m": -15.87571080843071,
+              "model_closure_m": -0.031555754614859155,
+              "model_adjusted_closure_m": -15.844155053815852
+            },
+            "G21": {
+              "raw_code_minus_doppler_m": 0.14333102527338326,
+              "model_closure_m": -0.02066665767330935,
+              "model_adjusted_closure_m": 0.16399768294669262
+            },
+            "G30": {
+              "raw_code_minus_doppler_m": 0.02064405788746626,
+              "model_closure_m": -0.004190428502674242,
+              "model_adjusted_closure_m": 0.0248344863901405
+            }
+          },
+          "code_not_shared": [
+            "G08",
+            "G27"
+          ],
+          "shared_code_without_two_rates": []
+        },
+        {
+          "left_index": 482,
+          "relative_to_G07": {
+            "G04": {
+              "raw_code_minus_doppler_m": -1.4996738184588594,
+              "model_closure_m": 0.003641530252499709,
+              "model_adjusted_closure_m": -1.503315348711359
+            },
+            "G07": {
+              "raw_code_minus_doppler_m": 0.0,
+              "model_closure_m": 0.0,
+              "model_adjusted_closure_m": 0.0
+            },
+            "G09": {
+              "raw_code_minus_doppler_m": -1.7033715279911235,
+              "model_closure_m": 0.01619205427545906,
+              "model_adjusted_closure_m": -1.7195635822665827
+            },
+            "G16": {
+              "raw_code_minus_doppler_m": -13.320559760483434,
+              "model_closure_m": -0.048432544178950515,
+              "model_adjusted_closure_m": -13.272127216304483
+            },
+            "G21": {
+              "raw_code_minus_doppler_m": 0.06289089141483473,
+              "model_closure_m": -0.01475036179276967,
+              "model_adjusted_closure_m": 0.0776412532076044
+            },
+            "G30": {
+              "raw_code_minus_doppler_m": 0.10049761917980504,
+              "model_closure_m": -0.0073997253145517555,
+              "model_adjusted_closure_m": 0.1078973444943568
+            }
+          },
+          "code_not_shared": [
+            "G08"
+          ],
+          "shared_code_without_two_rates": []
+        },
+        {
+          "left_index": 483,
+          "relative_to_G07": {
+            "G04": {
+              "raw_code_minus_doppler_m": -1.0126290060510428,
+              "model_closure_m": -0.005560357135884595,
+              "model_adjusted_closure_m": -1.0070686489151581
+            },
+            "G07": {
+              "raw_code_minus_doppler_m": 0.0,
+              "model_closure_m": 0.0,
+              "model_adjusted_closure_m": 0.0
+            },
+            "G08": {
+              "raw_code_minus_doppler_m": 0.9512184200527258,
+              "model_closure_m": -0.009367760090836296,
+              "model_adjusted_closure_m": 0.9605861801435621
+            },
+            "G09": {
+              "raw_code_minus_doppler_m": 12.666984309420627,
+              "model_closure_m": 0.005115073029862439,
+              "model_adjusted_closure_m": 12.661869236390766
+            },
+            "G16": {
+              "raw_code_minus_doppler_m": -13.214089743255158,
+              "model_closure_m": -0.027989918495146593,
+              "model_adjusted_closure_m": -13.186099824760012
+            },
+            "G21": {
+              "raw_code_minus_doppler_m": 0.10899611182537683,
+              "model_closure_m": -0.017972800588989517,
+              "model_adjusted_closure_m": 0.12696891241436634
+            },
+            "G30": {
+              "raw_code_minus_doppler_m": 0.4459730331755054,
+              "model_closure_m": 0.003995807285252091,
+              "model_adjusted_closure_m": 0.4419772258902533
+            }
+          },
+          "code_not_shared": [
+            "G01",
+            "G27"
+          ],
+          "shared_code_without_two_rates": []
+        },
+        {
+          "left_index": 484,
+          "relative_to_G07": {
+            "G01": {
+              "raw_code_minus_doppler_m": -6.718182393311395,
+              "model_closure_m": 0.15586265104475677,
+              "model_adjusted_closure_m": -6.874045044356151
+            },
+            "G07": {
+              "raw_code_minus_doppler_m": 0.0,
+              "model_closure_m": 0.0,
+              "model_adjusted_closure_m": 0.0
+            },
+            "G08": {
+              "raw_code_minus_doppler_m": -4.520683679551439,
+              "model_closure_m": -0.0021589212600336555,
+              "model_adjusted_closure_m": -4.518524758291405
+            },
+            "G16": {
+              "raw_code_minus_doppler_m": -43.77181850007781,
+              "model_closure_m": 0.09510097824443055,
+              "model_adjusted_closure_m": -43.866919478322245
+            },
+            "G21": {
+              "raw_code_minus_doppler_m": 0.4345080695499952,
+              "model_closure_m": 0.11659556963748044,
+              "model_adjusted_closure_m": 0.3179124999125148
+            },
+            "G30": {
+              "raw_code_minus_doppler_m": -1.6211696807010867,
+              "model_closure_m": -0.05876498888557685,
+              "model_adjusted_closure_m": -1.56240469181551
+            }
+          },
+          "code_not_shared": [
+            "G04",
+            "G09",
+            "G27"
+          ],
+          "shared_code_without_two_rates": []
+        },
+        {
+          "left_index": 485,
+          "relative_to_G07": {
+            "G01": {
+              "raw_code_minus_doppler_m": -3.68559477683948,
+              "model_closure_m": 0.008231611749930963,
+              "model_adjusted_closure_m": -3.693826388589411
+            },
+            "G07": {
+              "raw_code_minus_doppler_m": 0.0,
+              "model_closure_m": 0.0,
+              "model_adjusted_closure_m": 0.0
+            },
+            "G08": {
+              "raw_code_minus_doppler_m": -2.8027093459322145,
+              "model_closure_m": -0.01664536108848951,
+              "model_adjusted_closure_m": -2.786063984843725
+            },
+            "G16": {
+              "raw_code_minus_doppler_m": -23.962072165743734,
+              "model_closure_m": -0.03191422388093669,
+              "model_adjusted_closure_m": -23.930157941862795
+            },
+            "G21": {
+              "raw_code_minus_doppler_m": 2.6485607066013994,
+              "model_closure_m": -0.0014989514608019922,
+              "model_adjusted_closure_m": 2.6500596580622013
+            }
+          },
+          "code_not_shared": [
+            "G30"
+          ],
+          "shared_code_without_two_rates": []
+        },
+        {
+          "left_index": 486,
+          "relative_to_G07": {
+            "G01": {
+              "raw_code_minus_doppler_m": -7.9494485635700585,
+              "model_closure_m": -0.09686863220029385,
+              "model_adjusted_closure_m": -7.852579931369765
+            },
+            "G07": {
+              "raw_code_minus_doppler_m": 0.0,
+              "model_closure_m": 0.0,
+              "model_adjusted_closure_m": 0.0
+            },
+            "G08": {
+              "raw_code_minus_doppler_m": -4.06934150042008,
+              "model_closure_m": -0.02748482305782526,
+              "model_adjusted_closure_m": -4.041856677362254
+            },
+            "G16": {
+              "raw_code_minus_doppler_m": -12.300014510317055,
+              "model_closure_m": -0.11818350323300456,
+              "model_adjusted_closure_m": -12.181831007084051
+            },
+            "G21": {
+              "raw_code_minus_doppler_m": 4.210539570507986,
+              "model_closure_m": -0.08886705885168095,
+              "model_adjusted_closure_m": 4.299406629359668
+            }
+          },
+          "code_not_shared": [],
+          "shared_code_without_two_rates": []
+        },
+        {
+          "left_index": 487,
+          "relative_to_G07": {
+            "G01": {
+              "raw_code_minus_doppler_m": -11.61480413073241,
+              "model_closure_m": -0.06475774385806331,
+              "model_adjusted_closure_m": -11.550046386874346
+            },
+            "G07": {
+              "raw_code_minus_doppler_m": 0.0,
+              "model_closure_m": 0.0,
+              "model_adjusted_closure_m": 0.0
+            },
+            "G08": {
+              "raw_code_minus_doppler_m": -7.061176364535299,
+              "model_closure_m": -0.028299864180855193,
+              "model_adjusted_closure_m": -7.032876500354444
+            },
+            "G16": {
+              "raw_code_minus_doppler_m": -4.600798656051666,
+              "model_closure_m": -0.10956206118117104,
+              "model_adjusted_closure_m": -4.491236594870495
+            },
+            "G21": {
+              "raw_code_minus_doppler_m": -1.8390584939066468,
+              "model_closure_m": -0.059516262724724586,
+              "model_adjusted_closure_m": -1.7795422311819222
+            }
+          },
+          "code_not_shared": [
+            "G09"
+          ],
+          "shared_code_without_two_rates": []
+        },
+        {
+          "left_index": 488,
+          "relative_to_G07": {
+            "G01": {
+              "raw_code_minus_doppler_m": -1.8506245463705682,
+              "model_closure_m": -0.0672688089494879,
+              "model_adjusted_closure_m": -1.78335573742108
+            },
+            "G07": {
+              "raw_code_minus_doppler_m": 0.0,
+              "model_closure_m": 0.0,
+              "model_adjusted_closure_m": 0.0
+            },
+            "G08": {
+              "raw_code_minus_doppler_m": -1.4031242386992062,
+              "model_closure_m": -0.02916930349229125,
+              "model_adjusted_closure_m": -1.373954935206915
+            },
+            "G09": {
+              "raw_code_minus_doppler_m": -23.255608303551014,
+              "model_closure_m": -0.007915397937359452,
+              "model_adjusted_closure_m": -23.247692905613654
+            },
+            "G16": {
+              "raw_code_minus_doppler_m": -10.334068621851543,
+              "model_closure_m": -0.10443216130730525,
+              "model_adjusted_closure_m": -10.229636460544238
+            },
+            "G21": {
+              "raw_code_minus_doppler_m": -11.4057969082535,
+              "model_closure_m": -0.06662333549611213,
+              "model_adjusted_closure_m": -11.339173572757385
+            }
+          },
+          "code_not_shared": [],
+          "shared_code_without_two_rates": []
+        }
+      ],
+      "raw_fields_all_match": true,
+      "toe_changes": [],
+      "validation": {
+        "pytest": "278 passed in 8.57s",
+        "ruff": "passed",
+        "local_links": "378 links/anchors pass",
+        "preservation": "All bound input hashes unchanged; run01/run02 epochs and intervals identical; all old evidence records preserved."
+      },
+      "optimization_run": false,
+      "truth_loaded": false,
+      "new_trajectory_scoring": false,
+      "reserved_inspected": false,
+      "accepted_real_baseline": false,
+      "limits": "Adjacent admitted endpoints only; trapezoidal Doppler is not exact carrier integration. Pair differences remove common GPS code/rate clock increments, not satellite-specific biases. GPS-only diagnostic leaves Galileo code/offsets untouched. Saved poses/velocities used only for model decomposition; raw code-Doppler closure itself is trajectory/reference independent. Atmosphere rates, receiver filtering and latency remain possible causes; no fault classification.",
+      "next_task": "Bounded phase/LLI/receiver smoothing/time metadata check before correction decision."
     }
   },
   "original_documents": {

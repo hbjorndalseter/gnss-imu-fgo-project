@@ -177,3 +177,8 @@ Run `.venv/bin/python tools/check_repository_links.py` from the repository root 
 ## Bounded baseline-foundations review
 
 The [active review report](../experiments/active/baseline_foundations/README.md) gives the no-fit raw-bracket/residual command and saved-report summary command. `.venv/bin/pytest -q tests/test_baseline_foundations.py` checks independent WGS84 axes, separate-clock spatial recovery, rank degeneracy and refusal to present rank-deficient Galileo as a full 3D solution. Full validation passes 275 tests and Ruff. The real diagnostic scans to and analyzes only the first 0480 raw reference bracket, reconstructs admitted GNSS residuals and reuses saved errors; it runs no optimizer or new trajectory scoring.
+
+
+## Admitted GPS code/Doppler consistency
+
+Follow the [bounded consistency commands](../experiments/active/baseline_foundations/code-doppler.md#reproduce-this-diagnostic-only). `tests/test_code_doppler_consistency.py` checks an independent known code-bias/correction identity, common-clock cancellation and fixed-field RINEX C1C/D1C/S1C/time selection. The full suite passes 278 tests and Ruff. Actual residual/closure and independent raw-verification commands ran without truth, optimizer use, new trajectory scoring or changes to saved fits.
