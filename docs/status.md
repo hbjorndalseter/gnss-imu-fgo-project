@@ -1,12 +1,21 @@
 # Current execution state
 
+## At a glance
+
+*Plain-language summary; keep it under 150 words and update it with every status change.*
+
+- **Goal:** test whether adapting each satellite's measurement uncertainty improves tightly coupled GNSS/IMU positioning and gives trustworthy uncertainty, for low-cost hardware.
+- **Where we are:** step 1 of 5 in the [comparison sequence](project-overview.md#comparison-sequence), the baseline. No adaptive-weighting work has started.
+- **Baseline quality:** the pipeline runs and 278 tests pass, but on six 10-epoch development windows the GPS+Galileo fused result is still far from the reference (about 17 m horizontal and 62 m vertical RMSE). For context only, a published elevation-weighted GNSS-only result on the same receiver and city (different epochs and constellations, mean not RMSE) reports about 11 m mean horizontal error.
+- **Open user decision:** when is the baseline good enough to move to step 2? The sprint has no numerical exit criterion yet.
+
 Updated 21 October 2026. Main `99a503a` includes merged PRs #13–#47. The frozen GPS+Galileo comparison is complete and preserved: ten fits converge in identical repeat pairs; matching 50-epoch horizontal/vertical RMSE changes from 22.10/69.20 to 17.11/61.70 m. Vertical worsens in 0080/0480; mean Up remains +52.61 m. The new saved-only 0480 diagnosis reconstructs all 179 factors within 2.27e-13 cost. Both code groups resist the mean-height correction even after independent clock profiling; the inherited anchor is secondary. No fit, tuning, runtime or acceptance change. Diagnosis [PR #44](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/44) is merged. Organizational [PR #45](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/45) is merged. Foundations [PR #46](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/46) is merged. The admitted code/Doppler diagnostic ([PR #47](https://github.com/hbjorndalseter/gnss-imu-fgo-project/pull/47), `codex/code-doppler-consistency`) is merged. No runtime or fit changed; acceptance remains false. [Experiment index](../experiments/README.md) separates completed bounded work, paused planning and the queued active review.
 
 ## Resume here
 
 Read `AGENTS.md`, this file, then only the contracts and saved evidence needed for the fusion-contribution question below. The [observation-quality comparison](../experiments/completed/observation_quality/report.md) is complete; its paper review is context, not the active workstream. Read only relevant evidence records; do not reload or rerun the full historical investigation. Keep documents aligned with implementation and preserve all commands/results. The user authorized complete agent-run testing for this investigation. Use focused branches/PRs; the user merges. Do not send prepared author questions without explicit authorization.
 
-Agent checkouts vary by tool: Codex has used `/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review` (agent-run `results/` live there); Claude works in a fresh cloud clone without local results or raw data unless the user connects a local folder. Original user checkout/data are `/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project`; raw inputs are under `data/UrbanNav/HK-Medium-Urban-1/raw`. Synced project `sources/` and raw/reference files remain immutable. Results are local and ignored by Git: a fresh clone will not contain them. Check availability before claiming reproduction.
+Agent checkouts vary by tool: Codex has used `/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review` ; Claude works in a fresh cloud clone and reads results/raw data from the user checkout when that folder is connected to the conversation. Original user checkout/data are `/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project`; raw inputs are under `data/UrbanNav/HK-Medium-Urban-1/raw`. Synced project `sources/` and raw/reference files remain immutable. Results are local and ignored by Git: a fresh clone will not contain them. Check availability before claiming reproduction.
 
 ## Completed and verified
 
@@ -73,8 +82,8 @@ The six completed development windows and all 16 reserved windows remain protect
 
 ## Artifacts and provenance
 
-Original user-run artifacts remain in the original checkout: `results/medium_workflow_01`, `medium_gnss_audit_01`, `doppler_velocity_01`, and `selection_impact_01`. The Doppler inventory is already complete; do not ask the user to rerun it. Six frozen development windows are 0100, 0210, 0540, 0080, 0300 and 0480. Each has ten epochs; 0210 has only three admitted GPS codes.
+All results now live in the user checkout's `results/` (Codex's agent-run results were copied there on 21 Oct without overwriting user runs). Original user-run artifacts: `results/medium_workflow_01`, `medium_gnss_audit_01`, `doppler_velocity_01`, and `selection_impact_01`. The Doppler inventory is already complete; do not ask the user to rerun it. Six frozen development windows are 0100, 0210, 0540, 0080, 0300 and 0480. Each has ten epochs; 0210 has only three admitted GPS codes.
 
-Agent-run artifacts are in the editable checkout's `results/reference_comparison`, `staged_bootstrap`, `fusion_seed_comparison` and `observation_quality`. The last contains `final/review.json`, `reference/review.json`, full bound case artifacts, `research/manifest.json`, validation command/log records, plots, the preserved failed `run01`, and `paper-comparison.json`. No old workflow needs rerunning.
+Agent-run artifacts include `results/reference_comparison`, `staged_bootstrap`, `fusion_seed_comparison` and `observation_quality`. The last contains `final/review.json`, `reference/review.json`, full bound case artifacts, `research/manifest.json`, validation command/log records, plots, the preserved failed `run01`, and `paper-comparison.json`. No old workflow needs rerunning.
 
 [Compact evidence](../notes/evidence.md) provides findings; [JSON](../notes/evidence.json) holds exact provenance. Retrieve keys selectively: `research-reference-comparison`, `gsdc-dataset-feasibility`, `staged-gnss-bootstrap`, `fusion-seed-comparison`, `observation-quality-baselines` (including `paper_comparison`). Historical test counts/revisions in these records remain historical. Earlier experiment handoffs made no external updates. This cleanup synchronizes Miro progress/priority with the repository; Notion is unchanged. The repository remains authoritative for execution state.
