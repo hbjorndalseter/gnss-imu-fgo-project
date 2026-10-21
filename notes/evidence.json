@@ -10815,6 +10815,58 @@
       "reserved_scored": false,
       "next_scope_decision": "User authorization required before assessing multi-constellation absolute-position support on existing development windows; no extension/fitting/expanded scoring started",
       "documented_reproduction_command_ran": true
+    },
+    "multiconstellation-assessment": {
+      "base_revision": "1e649b2",
+      "authority": "User merged PR40 and authorized continuing the proposed bounded multi-constellation assessment",
+      "component_revision": "5d8968d85902b94e29e5b221e5f7ba35b22ca8a4",
+      "input_sha256": {
+        "results/doppler_fusion/run01/review.json": "c132c75c1ba76762cff5230a137c33350d965b1674e9d0de343c6b6d3d381896",
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/BRDM00DLR_S_20211370000_01D_MN.rnx": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915"
+      },
+      "artifact_sha256": {
+        "experiments/height_diagnosis/constellation_inventory.py": "cca1735c0521394a3af27ce88d9fc633add3250e3092377e0c28d35bdb8ec30c",
+        "tests/test_constellation_inventory.py": "d2c9f8959f2284e6cf02485284a8b286a4a5ab5d6110714c6e20580455f644f4",
+        "results/constellation_assessment/verified.json": "91b1b3f812af617f293e61d246f8d626838d25eceab3880c6fb0b5fd491e8ce3",
+        "results/constellation_assessment/validation/pytest.log": "8d3e19efa81d8afe80aebb042f77dac66a5f4079e9b09ad624385d64511f4440",
+        "results/constellation_assessment/validation/ruff.log": "6af3ebb5c8235b336f157012f95bc0eea485148be901b1333f57acc167190ca9",
+        "results/constellation_assessment/validation/final-focused.log": "d161a71b963882cba02d9bdbbed80589c4c38da80a1833e2bfba476f94a0aebb",
+        "results/constellation_assessment/validation/cli.log": "07bc0cfcd885ff8766d108d90cb7882ea2ccf5110e6685db634ac31caf6d47b3",
+        "results/constellation_assessment/validation/ruff-final.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "results/constellation_assessment/sources/rtklib-py-rinex.py": "99fda1ae27c7905afab609f4033225f4fbee678e1d0e7c0b1625d75ab4876571",
+        "results/constellation_assessment/sources/rtklib-py-config_f9p.py": "9ded65c5f8825e41a5a5d5229c38647e8b5aaf054019924bcf5913a59f240707",
+        "results/constellation_assessment/sources/rtklib-py-ephemeris.py": "00df57cb1601bb9c654d42850851c5223d8a1d022ed54d1687392ce429fd2104",
+        "results/constellation_assessment/sources/rtklib-py-pntpos.py": "3338bda47e3e168e269cb28b6fcb0e35453a7f8d2923fcaed9b7c7bd68d748d7",
+        "results/constellation_assessment/validation/docs.json": "62a42801368a7121d780ce23795ceaaaf1c6189ef221d032d8b2de7523bf6489",
+        "results/constellation_assessment/validation/pytest-final.log": "d9ff7d7d06a3523fb6197b45742ede424a9be495e2ba58ae5e283f40e9386d5e",
+        "results/constellation_assessment/validation/documented-cli.log": "07bc0cfcd885ff8766d108d90cb7882ea2ccf5110e6685db634ac31caf6d47b3"
+      },
+      "command": ".venv/bin/python experiments/height_diagnosis/constellation_inventory.py --fit results/doppler_fusion/run01 --expected-sha256 c132c75c1ba76762cff5230a137c33350d965b1674e9d0de343c6b6d3d381896 --output results/constellation_assessment/verified.json",
+      "epochs": 60,
+      "positive_galileo_codes": 285,
+      "conservative_message_candidates": 225,
+      "failed_candidate_satellite": "E18",
+      "primary_sources": [
+        "https://www.gsc-europa.eu/gsc-products/galileo-rinex-navigation-parameters",
+        "https://www.gsc-europa.eu/sites/default/files/sites/all/files/Galileo_OS_SIS_ICD_v2.1.pdf",
+        "https://gssc.esa.int/navipedia/index.php/Principles_of_Interoperability_among_GNSS",
+        "https://gssc.esa.int/navipedia/index.php/Instrumental_Delay"
+      ],
+      "validation": {
+        "tests": 243,
+        "new_cases": 4,
+        "ruff": "pass",
+        "docs_report": "results/constellation_assessment/validation/docs.json",
+        "initial_and_final_inventory_rows": "identical after parser style cleanup",
+        "documented_cli_reproduction": "identical"
+      },
+      "limits": "Positive finite raw codes and conservative Galileo zero-health I/NAV E1/E5b clock-message presence within 2h TOE only. Not elevation admission, valid corrected observables, geometry improvement or accuracy. No non-Galileo message health/time interpretation. RINEX 3 long satellite records only; event/wrapped epochs fail explicitly.",
+      "optimization_run": false,
+      "truth_loaded": false,
+      "reserved_inspected": false,
+      "runtime_or_config_change": false,
+      "next_task": "Opt-in Galileo E1 code and independent inter-system clock boundary; source/synthetic/GPS parity before any frozen-support fitting"
     }
   },
   "original_documents": {

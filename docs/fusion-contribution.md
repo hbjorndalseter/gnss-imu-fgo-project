@@ -213,3 +213,43 @@ As a sign/scale check, the reference-minus-fitted residual difference is predict
 ```
 
 The runner accepts only the bound completed 0300 diagnosis, rejects rank-deficient ENU/clock designs and finite-displacement inconsistency above 1 cm, and requires a fresh output outside the input tree. The bound saved JSON retains original satellite insertion order matching design rows. It reads no raw data, runs no optimizer and uses saved reference discrepancies only diagnostically. Final output is `results/code_height_sensitivity/verified.json`; source/result hashes are in `records.code-height-sensitivity`. Four independent known-design tests cover signed recovery, pure clock common mode, minimum-norm scale/orthogonality and unobservable-height refusal. All **239 tests and Ruff pass**; runtime/configuration and historical artifacts remain unchanged.
+
+## Multi-constellation support assessment
+
+The user authorized this bounded assessment after merging PR #40. It inspects only raw signals at the original six development windows and existing broadcast navigation metadata; no position solution, satellite propagation, truth parsing, reserved scoring or historical workflow runs. The new inventory is separate from the GPS-only runtime loader and does not change its signal policy.
+
+| Window | Positive GPS C1C per epoch | Positive Galileo C1C per epoch | Galileo candidates with conservative message support |
+| --- | ---: | ---: | ---: |
+| 0100 | 5–7 | 4–6 | 3–5 |
+| 0210 | 3 | 4–6 | 3–5 |
+| 0540 | 4–6 | 4–5 | 3–4 |
+| 0080 | 6–8 | 3–5 | 2–4 |
+| 0300 | 4–5 | 6 | 5 |
+| 0480 | 5–9 | 3–4 | 2–3 |
+
+“Conservative message support” means positive finite E1 C1C plus at least one I/NAV record with E1/E5b clock-source bit, zero full health mask and TOE within two hours. It is **not estimator admission**: elevation, exact transmit-time selection, SISA and corrected observable validity remain untested. Full zero health is deliberately stricter than signal-specific health; two hours is an inventory screen, not a newly selected runtime policy. Raw Galileo totals are **285 code observations**, of which **225** pass this screen; all 225 also have D1C. E18 accounts for all 60 failures and has nonzero recorded health masks. No truth or residual ranking selected satellites. Candidate C/N0 spans 12–43 dB-Hz; no new C/N0 cutoff is applied.
+
+The same selected epochs contain GLONASS C1C (1–6 per epoch across windows), BeiDou C2I (4–8) and QZSS C1C (1–4). The broadcast file contains G/R/E/C/J messages (404/1153/5183/1096/96 records over its full navigation day). Message count does not prove healthy epoch coverage for those other systems. BeiDou is absent from the pinned Python decoder's system table; GLONASS adds FDMA/frequency-dependent bias handling, while QZSS needs its own signal/time/group-delay audit. Galileo is the smallest useful first candidate because E1 uses the L1 frequency, the pinned decoder/Kepler propagator already have Galileo branches, and it offers several message-supported observations throughout these frozen windows. This is an engineering scope recommendation, not a result-selected policy or demonstrated geometry/accuracy improvement.
+
+### Required Galileo conventions and proposed implementation boundary
+
+The checked component remains RTKLIB-py `5d8968d85902b94e29e5b221e5f7ba35b22ca8a4`, unmodified. Existing GPS validation does not validate its Galileo branches. Its `rinex.py` retains both BGDs and the source/health bits; `ephemeris.py` uses Galileo constants and message-source selection; but `pntpos.prange` always requests `tgd[0]`. The current project loader, provider, code boundary and initializer explicitly accept GPS only. Enabling Galileo in configuration alone would therefore be incorrect.
+
+The [GSC RINEX description](https://www.gsc-europa.eu/gsc-products/galileo-rinex-navigation-parameters) distinguishes I/NAV source bits 0/2, E1/E5b clock bit 9, health fields and both BGD values. The [Galileo OS SIS ICD §5.1.5, Table 71](https://www.gsc-europa.eu/sites/default/files/sites/all/files/Galileo_OS_SIS_ICD_v2.1.pdf) pairs single-frequency E1 with I/NAV E1/E5b clock and the matching BGD. Select the matching message and BGD deliberately; do not inherit the Python `tgd[0]` shortcut. Decode/reject message health and unavailable SISA with Galileo semantics rather than GPS URA semantics. Common GPS-time tagging must preserve the RINEX week/time convention; the navigation header's GAGP/GST offset must not be applied twice.
+
+A proposed first extension adds **Galileo E1 C1C pseudorange only** to the existing optional GPS-code/IMU/GPS-Doppler path. Keep the GPS measurement path unchanged and introduce one unconstrained Galileo clock-offset scalar per epoch relative to the GPS code clock, with explicit absence/rank handling. This absorbs inter-system time/hardware code offsets without assuming a known constant or adding a strong prior. It costs an additional nuisance dimension; one Galileo satellite alone cannot add net independent position information. The [interoperability reference](https://gssc.esa.int/navipedia/index.php/Principles_of_Interoperability_among_GNSS) describes the additional unknown alternative to a supplied time-system correction. GPS Doppler factors/clock-rate states remain unchanged; Galileo Doppler, additional constellations, carrier phase and dual-frequency combinations are outside this proposed first change.
+
+Atmosphere must also be declared before fitting. A bounded first engineering model can reuse the GPS Klobuchar coefficients at the common E1/L1 frequency and existing troposphere model, explicitly as an approximation matching a conventional RTKLIB broadcast-ionosphere route; it must not feed the three Galileo NeQuick coefficients into Klobuchar or claim native Galileo ionosphere correction. Satellite clock/BGD consistency remains mandatory regardless of that approximation. [Instrumental delay conventions](https://gssc.esa.int/navipedia/index.php/Instrumental_Delay) explain why single-frequency group delays must match the clock/code definition.
+
+**Implementation gate:** verify decoding and Galileo state/clock/BGD residuals against a pinned independent C reference on this support; add independent scalar/finite-difference tests, synthetic separate-clock recovery and GPS-only parity before any new fit. No truth-derived corrections, satellite exclusions, weights or uncertainty calibration. Then declare a frozen comparison with original controls/priors and the existing 50-epoch paired support; report potential new 0210 coverage separately rather than pooling it into the old paired metric. Its initializer/clock handling needs a protocol because the original window failed. No new estimator extension or fitting ran in this assessment. The broader 46-window/paper protocol remains paused.
+
+### Reproduce the signal and message inventory
+
+```sh
+.venv/bin/python experiments/height_diagnosis/constellation_inventory.py \
+  --fit results/doppler_fusion/run01 \
+  --expected-sha256 c132c75c1ba76762cff5230a137c33350d965b1674e9d0de343c6b6d3d381896 \
+  --output results/constellation_assessment/new.json
+```
+
+The runner verifies raw observation/navigation hashes, fixed source indices, a fresh protected output and input immutability. It consumes the raw prefix only to reach those indices and interprets observations only at the selected 60 epochs; it does not inventory intervening development/reserved observations. Its RINEX 3 long-record parser rejects unsupported event/wrapped epochs rather than silently reindexing. The full-day navigation metadata inventory is not trajectory expansion. Four independent fixtures check signal/LLI separation, frozen indexing, Galileo message fields and nonfinite/wrapped refusal. All **243 tests and Ruff pass**. Final artifact: `results/constellation_assessment/verified.json`; exact hashes, source snapshots and limits: `records.multiconstellation-assessment`.
