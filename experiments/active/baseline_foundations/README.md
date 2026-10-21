@@ -54,3 +54,8 @@ The full first command reconstructs admitted GNSS residuals using the bound raw 
 ```
 
 Both commands ran with the exact review hash retained in `records.baseline-foundations` in [evidence](../../../notes/evidence.json). Use fresh outputs; do not rerun completed fits. The summary command reads only saved reports. Raw reference use is disclosed and restricted to arithmetic diagnosis, with no new trajectory scores or truth-based fitting/selection. Full validation: 275 tests and Ruff pass, including four independent algebra/coordinate/degeneracy/summary cases. [Historical evidence](../../../notes/evidence.md) remains unchanged except for this new record.
+
+
+## Completed code/Doppler follow-up
+
+The [temporal consistency report](code-doppler.md) independently checks the admitted code/Doppler stream and raw RINEX fields without truth or fits. It confirms disagreements up to 90.63 m relative to another satellite, versus total differential model contributions below 0.156 m. It does not establish a unique faulty observable or receiver mechanism. Current validation is 278 tests/Ruff; the 275-test result above belongs to the original bounded review.
