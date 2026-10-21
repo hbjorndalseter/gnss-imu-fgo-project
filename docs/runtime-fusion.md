@@ -1,6 +1,6 @@
 # Short batch GNSS/IMU graph
 
-**Implemented and synthetic-tested; not an accepted real-data baseline.** Runtime API is `gnss_imu_fgo.estimation.fusion.solve_batch`. [Runnable example](../experiments/completed/synthetic_fusion/run.py) constructs all inputs. No new library or sensor-calibration defaults are introduced.
+**Implemented and synthetic-tested; not an accepted real-data baseline.** Runtime API is `gnss_imu_fgo.estimation.fusion.solve_batch`. [Runnable example](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5be4a719b0ff6df780e6845a65266b8cd74c23e0/experiments/completed/synthetic_fusion/run.py) constructs all inputs. No new library or sensor-calibration defaults are introduced.
 
 ## Input and frame contract
 
@@ -42,7 +42,7 @@ Run `uv run python experiments/completed/synthetic_fusion/run.py --output result
 
 ## Real-data command
 
-`python -m gnss_imu_fgo.baseline` now connects these APIs to real Medium inputs under an explicitly diagnostic, hash-pinned protocol. It supplies a disclosed AHRS initial seed, offline GNSS displacement velocity and zero-bias hypothesis, then evaluates only after optimization. See [real-baseline guide](real-baseline.md) for commands, output semantics and unresolved scientific gates.
+`python -m gnss_imu_fgo.baseline` now connects these APIs to real Medium inputs under an explicitly diagnostic, hash-pinned protocol. It supplies a disclosed AHRS initial seed, offline GNSS displacement velocity and zero-bias hypothesis, then evaluates only after optimization. See [real-baseline guide](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5be4a719b0ff6df780e6845a65266b8cd74c23e0/docs/real-baseline.md) for commands, output semantics and unresolved scientific gates.
 
 
 ## Short-graph covariance recovery
@@ -59,11 +59,11 @@ Graph outputs now declare `code_admission_schema: 1`; every epoch carries its or
 
 ## Controlled starting-point experiments
 
-`solve_batch(..., controls=GraphControls(...))` explicitly pins first prior means, per-epoch code admission and per-edge IMU integration biases independently of starting states. Default callers retain their existing seed-based behavior and output. Missing/invalid controlled admissions fail; code-free epochs retain no clock. Controlled output records the applied priors/support/bias points. The [fusion seed comparison](../experiments/completed/fusion_seed_comparison/report.md) uses this to distinguish warm-start changes from recentered prior means without changing noise or adding factors. It does not provide calibrated priors or certify historical graphs.
+`solve_batch(..., controls=GraphControls(...))` explicitly pins first prior means, per-epoch code admission and per-edge IMU integration biases independently of starting states. Default callers retain their existing seed-based behavior and output. Missing/invalid controlled admissions fail; code-free epochs retain no clock. Controlled output records the applied priors/support/bias points. The [fusion seed comparison](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5be4a719b0ff6df780e6845a65266b8cd74c23e0/experiments/completed/fusion_seed_comparison/report.md) uses this to distinguish warm-start changes from recentered prior means without changing noise or adding factors. It does not provide calibrated priors or certify historical graphs.
 
 ## Explicit classical code-noise policies
 
-`GraphControls.code_variances_m2` optionally supplies one positive finite variance per admitted satellite/epoch, with exact support coverage. `GraphControls.huber_k` optionally wraps each scalar code noise model in GTSAM Huber loss on its whitened residual. Default calls retain uniform Gaussian code factors. Controlled metadata records applied maps/loss; code-free epochs remain code-free. The [observation-quality comparison](../experiments/completed/observation_quality/report.md) freezes weights independently of final estimates and crosses classical models with robust loss. These variances and robust-weighted local marginals are not calibrated uncertainty.
+`GraphControls.code_variances_m2` optionally supplies one positive finite variance per admitted satellite/epoch, with exact support coverage. `GraphControls.huber_k` optionally wraps each scalar code noise model in GTSAM Huber loss on its whitened residual. Default calls retain uniform Gaussian code factors. Controlled metadata records applied maps/loss; code-free epochs remain code-free. The [observation-quality comparison](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5be4a719b0ff6df780e6845a65266b8cd74c23e0/experiments/completed/observation_quality/report.md) freezes weights independently of final estimates and crosses classical models with robust loss. These variances and robust-weighted local marginals are not calibrated uncertainty.
 
 ## Optional direct Doppler measurements
 
@@ -73,7 +73,7 @@ The extension currently **requires an explicit zero IMU-to-antenna lever arm**. 
 
 Each epoch with rates has an independent receiver range-clock-rate state in m/s, initialized at zero. It has no continuity prior and no artificial coupling to the pseudorange clock bias. Rate-free epochs add no clock-rate variable and report null clock rate. The caller supplies a positive finite sigma explicitly; the bounded correction uses 1 m/s and L2 as an engineering assumption inherited from prior diagnostics, not calibrated noise. Rate/code correlation and physical timing remain unverified.
 
-Outputs add clock rate, Doppler residuals, admitted rate satellites, sigma and schema only when enabled. Position marginals remain local numerical information, not calibrated uncertainty. The [frozen correction protocol/results](../experiments/completed/fusion_contribution/report.md#doppler-correction-on-the-original-development-support) retain the unchanged baseline and all failures; no runtime default replacement is made.
+Outputs add clock rate, Doppler residuals, admitted rate satellites, sigma and schema only when enabled. Position marginals remain local numerical information, not calibrated uncertainty. The [frozen correction protocol/results](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5be4a719b0ff6df780e6845a65266b8cd74c23e0/experiments/completed/fusion_contribution/report.md#doppler-correction-on-the-original-development-support) retain the unchanged baseline and all failures; no runtime default replacement is made.
 
 ## Optional Galileo E1 code boundary
 
@@ -83,4 +83,4 @@ Pass a finite `galileo_offsets_m` vector of epoch starting values to `solve_batc
 
 Mixed record order matches decoded observation row order. Existing GPS rate collection is supported only with GPS-filtered code support; Galileo rates are refused. GPS-code/IMU/GPS-Doppler factors and zero-lever rate restriction retain their meanings. Galileo code factors still support the explicit code lever arm. Initializer/real-run CLI/default policies are unchanged; supplying validated seeds remains the caller's responsibility. A new five-window comparison must freeze controls before execution; the previously failed 0210 needs separately specified initialization and coverage reporting.
 
-[Boundary verification and reproduction](../experiments/completed/fusion_contribution/report.md#galileo-e1-boundary-verification) records the independent C observables, scalar tests, separate-clock synthetic recovery, GPS parity and remaining limits. Engineering parity is not physical acceptance or an accuracy improvement result.
+[Boundary verification and reproduction](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5be4a719b0ff6df780e6845a65266b8cd74c23e0/experiments/completed/fusion_contribution/report.md#galileo-e1-boundary-verification) records the independent C observables, scalar tests, separate-clock synthetic recovery, GPS parity and remaining limits. Engineering parity is not physical acceptance or an accuracy improvement result.

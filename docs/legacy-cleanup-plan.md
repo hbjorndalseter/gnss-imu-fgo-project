@@ -1,6 +1,6 @@
 # Legacy cleanup: keep/retire assessment
 
-**Status: proposed, awaiting the user's review.** Nothing is removed until the user approves this list in conversation. Required by `AGENTS.md` before code deletion or substantial restructuring.
+**Status: approved by the user on 21 Oct 2026 ([D29](decisions.md#d29--oct-21--legacy-cleanup-for-full-sequence-work)) and executed.** Required by `AGENTS.md` before code deletion or substantial restructuring.
 
 ## Why
 
@@ -8,8 +8,8 @@
 
 ## Safety net
 
-1. Tag the last pre-cleanup commit as **`legacy-windowed-v1`** and push the tag. Every removed file, experiment, command, result reference and hash stays reproducible from it.
-2. `notes/evidence.json` and `notes/evidence.md` stay in the repo, unchanged, as the frozen legacy record. Their paths resolve against the tag.
+1. The last pre-cleanup state is commit **`5be4a71`** on main, also named by branch **`claude/legacy-windowed-v1`**. Every removed file, experiment, command, result reference and hash stays reproducible from it. (Creating Git tags is not permitted from the agent session; the user can add a tag with `git tag legacy-windowed-v1 5be4a71 && git push origin legacy-windowed-v1`.)
+2. `notes/evidence.json` and `notes/evidence.md` stay in the repo, unchanged, as the frozen legacy record. Their paths resolve against commit `5be4a71`.
 3. Raw data and `sources/` are untouched.
 
 ## Package code (`src/gnss_imu_fgo/`)
@@ -36,7 +36,7 @@ Result: about 2,850 lines kept, about 4,650 retired.
 
 | Item | Decision | Reason |
 | --- | --- | --- |
-| All 24 folders under `completed/`, `paused/`, `active/` | Retire | Bounded windowed investigations; findings live in `notes/evidence.*` and under the tag. |
+| All 24 folders under `completed/`, `paused/`, `active/` | Retire | Bounded windowed investigations; findings live in `notes/evidence.*` and at commit `5be4a71`. |
 | `experiments/README.md`, `path-map.json` | Replace | New short README for full-sequence experiments. The path map is only needed for the retired layout. |
 
 ## Tests (`tests/`)
@@ -63,7 +63,7 @@ The cleanup PR reports the test count before and after, and every remaining test
 | File | Decision |
 | --- | --- |
 | `README.md`, `AGENTS.md`, `CLAUDE.md`, PR template | Keep; update paths. |
-| `docs/status.md` | Rewrite short: the "At a glance" summary, the next task and a pointer to the tag. Windowed history moves to the tag. |
+| `docs/status.md` | Rewrite short: the "At a glance" summary, the next task and a pointer to commit `5be4a71`. Windowed history stays at that commit. |
 | `docs/project-overview.md`, `docs/sprints/01-baseline-readiness.md`, `docs/decisions.md` | Keep; trim references to retired files. |
 | `docs/calibration-contract.md` | Keep in full. It holds the real findings on antenna offsets, reference point and noise. |
 | `docs/runtime-fusion.md`, `docs/gnss-adapter.md` | Keep; they define the factor and GNSS models of kept code. |
@@ -81,7 +81,14 @@ The GNSS provider supports GPS C1C and Galileo E1 only. GLONASS and BeiDou are n
 
 ## Execution order after approval
 
-1. Tag `legacy-windowed-v1`.
+1. Name the snapshot (branch `claude/legacy-windowed-v1` at `5be4a71`).
 2. One cleanup PR doing the removals and documentation rewrites above, with tests passing.
 3. Local results move.
 4. Start the all-constellation RTKLIB check on the clean base.
+
+## As executed
+
+- Two synthetic scenario scripts that kept tests depend on moved instead of being retired: `experiments/completed/synthetic_fusion/run.py` → `tools/synthetic_fusion.py` and `experiments/completed/prepared_fusion/run.py` → `tools/prepared_fusion.py`.
+- Seven test functions in `test_graph_controls.py` and `test_bootstrap.py` were dropped because they tested retired evaluation modules; all other tests in the five mixed files stayed.
+- Tests: 278 before, 96 after, all passing.
+- Links to removed files in kept documents, including the frozen evidence log, now point to the same file at commit `5be4a71`.

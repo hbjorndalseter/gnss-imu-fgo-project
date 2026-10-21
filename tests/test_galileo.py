@@ -20,7 +20,7 @@ from gnss_imu_fgo.gnss.galileo import (
 )
 from gnss_imu_fgo.gnss.range_rate import RangeRate
 
-SCENARIO = runpy.run_path(str(Path(__file__).parents[1] / "experiments/completed/synthetic_fusion/run.py"))
+SCENARIO = runpy.run_path(str(Path(__file__).parents[1] / "tools/synthetic_fusion.py"))
 
 
 def record(stamp=1305254000.0, satellite="E01", xyz=(2.2e7, 1.1e7, 1.8e7)):

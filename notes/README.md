@@ -1,7 +1,6 @@
-# Evidence storage
+# Notes
 
-Read [current status](../docs/status.md) to resume work. Read [evidence](evidence.md) only for the relevant finding; consult [exact metrics and provenance](evidence.json) selectively by `records` key. Do not load the entire history by default.
+- [results.md](results.md): the current log for full-sequence work. Add a short entry for every meaningful result.
+- [evidence.md](evidence.md) and `evidence.json`: the **frozen** record of the windowed era (13–21 Oct 2026). Do not edit. File paths inside them refer to commit `5be4a71` (branch `claude/legacy-windowed-v1`); links to removed files point there.
 
-Keep a compact evidence row/section when a result changes: tested revision, method/inputs, checks, limits and artifact location. Preserve exact hashes/metrics in JSON, separating historical records from new runs. Keep large outputs in ignored `results/`, raw inputs immutable, and current tasks in status rather than creating another dated handoff note. Decisions belong in [the decision log](../docs/decisions.md).
-
-The consolidated JSON retains all seven original summary objects without modifying their contents. `original_notes` links the former prose files to their immutable Git revision and SHA-256; historical source paths inside records are provenance, not current file links.
+Decisions belong in the [decision log](../docs/decisions.md), current tasks in [status](../docs/status.md).

@@ -13,7 +13,7 @@ from gnss_imu_fgo.io.output import check_new_file, write_new_text
 
 
 def build_inputs():
-    build = runpy.run_path(str(Path(__file__).parents[1] / "synthetic_fusion/run.py"))[
+    build = runpy.run_path(str(Path(__file__).parent / "synthetic_fusion.py"))[
         "build_scenario"
     ]
     epochs, intervals, known, frame, settings, truth, _, _, _ = build()
