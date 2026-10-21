@@ -8,6 +8,14 @@
 4. Use [the experiment index](experiments/README.md) for completed/paused work and [the path map](experiments/path-map.json) for historical locations. Keep experiment protocols/results beside their code; reserve `docs/` for general contracts, workflows, architecture, acceptance and current status. Do not rewrite frozen provenance or relax hash guards after moves.
 5. Read the relevant section of [evidence](notes/evidence.md) when needed; retrieve exact `records` keys from `notes/evidence.json` selectively. Historical hashes/results refer to their tested revisions, not necessarily current code.
 
+## Stay anchored to the research goal
+
+- **The goal is owned by the user, not the agent.** The research question is the Notion "Working research question" and the [overview](docs/project-overview.md) comparison sequence. Agents do not edit the research question, the Notion reading notes, or user-authored Miro content unless the user asks for that specific edit. Agent-maintained Miro/Notion content must be labelled as agent-maintained so it is never mistaken for an independent check.
+- **Every PR states its link to the goal.** Fill in the [PR template](.github/pull_request_template.md): which comparison-sequence step it advances, a plain-language summary a non-specialist reviewer can check, what was verified versus assumed, and what would make the work wrong.
+- **Diagnostics are time-boxed.** When three consecutive PRs leave the same [sprint gate](docs/sprints/01-baseline-readiness.md) open, stop and give the user a short go/no-go note: what was learned, the simplest explanation consistent with the evidence, and the options (continue, accept with stated limits, change approach). Do not start a fourth without the user's answer.
+- **Prefer the simplest explanation first.** Before a detailed diagnosis, state the most mundane cause that fits the evidence (e.g. weak geometry, too few satellites, wrong input) and test that first.
+- **Merging a PR is not a scientific decision.** Record a decision as user-accepted only when the user stated it in conversation; otherwise record it as proposed.
+
 ## Work and validate
 
 - User preference: **script-first**. Implement the full reproducible workflow, unit tests and small smoke checks; let the user run substantial real-data computations locally. The user may explicitly authorize complete agent-run testing; store all commands/results when doing so. Review compact reports first. Do not rerun completed user batches or load large epoch/graph outputs unless a specific unresolved question requires them.
