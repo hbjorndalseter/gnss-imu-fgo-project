@@ -2,7 +2,7 @@
 
 [Current execution state](../docs/status.md) is the only work queue. Folder status describes the bounded experiment, not scientific acceptance of the baseline.
 
-- **[Active](active/README.md):** authorized current work; the foundations review is queued and has not started.
+- **[Active](active/README.md):** authorized current work; the bounded foundations review has reached its stopping rule and its report assigns no fits.
 - **Completed:** bounded experiments and supporting validation workflows whose recorded scope is complete. Commands are retained for reproducibility, not instructions to rerun saved batches. Open calibration questions do not make the completed audit unfinished.
 - **[Paused](paused/development_validation/README.md):** broader validation planning with execution explicitly deferred.
 - **Abandoned:** no experiment is assigned this label. Failure cases inside a completed experiment remain evidence rather than abandoned work.

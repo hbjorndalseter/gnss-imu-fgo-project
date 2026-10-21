@@ -172,3 +172,8 @@ The [bounded mixed replay](../experiments/completed/fusion_contribution/report.m
 ## Repository organization checks
 
 Run `.venv/bin/python tools/check_repository_links.py` from the repository root for local Markdown links and heading anchors. The [experiment index](../experiments/README.md) and [path map](../experiments/path-map.json) describe relocated entry points. Current commands use the new paths; historical evidence JSON, frozen configs and generated artifacts retain original paths and hashes. Source/runner guards may reject historical replay after path edits; use the recorded revision rather than relaxing guards or regenerating completed results.
+
+
+## Bounded baseline-foundations review
+
+The [active review report](../experiments/active/baseline_foundations/README.md) gives the no-fit raw-bracket/residual command and saved-report summary command. `.venv/bin/pytest -q tests/test_baseline_foundations.py` checks independent WGS84 axes, separate-clock spatial recovery, rank degeneracy and refusal to present rank-deficient Galileo as a full 3D solution. Full validation passes 275 tests and Ruff. The real diagnostic scans to and analyzes only the first 0480 raw reference bracket, reconstructs admitted GNSS residuals and reuses saved errors; it runs no optimizer or new trajectory scoring.
