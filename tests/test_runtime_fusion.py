@@ -10,7 +10,7 @@ import pytest
 
 from gnss_imu_fgo.estimation.fusion import ImuSample, bias_walk_sigmas, preintegrate
 
-SCENARIO = runpy.run_path(str(Path(__file__).parents[1] / "experiments/synthetic_fusion/run.py"))
+SCENARIO = runpy.run_path(str(Path(__file__).parents[1] / "experiments/completed/synthetic_fusion/run.py"))
 
 
 def test_acceleration_known_sensor_bias_and_code_outage():

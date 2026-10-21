@@ -12,7 +12,7 @@ from test_graph_controls import fixture, run
 from gnss_imu_fgo.evaluation.fusion_seed_comparison import controls_metadata
 
 spec = importlib.util.spec_from_file_location(
-    "vertical_replay", Path(__file__).resolve().parents[1] / "experiments/vertical_replay/run.py"
+    "vertical_replay", Path(__file__).resolve().parents[1] / "experiments/completed/vertical_replay/run.py"
 )
 replay = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(replay)

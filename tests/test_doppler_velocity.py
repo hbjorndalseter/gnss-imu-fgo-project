@@ -150,7 +150,7 @@ def test_enu_rotation_preserves_velocity_norm():
 
 
 def runner_module():
-    directory = Path(__file__).parents[1] / "experiments/doppler_initialization"
+    directory = Path(__file__).parents[1] / "experiments/completed/doppler_initialization"
     sys.path.insert(0, str(directory))
     try:
         spec = importlib.util.spec_from_file_location("doppler_runner", directory / "solve.py")

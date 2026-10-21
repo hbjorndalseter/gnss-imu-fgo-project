@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 spec = importlib.util.spec_from_file_location(
-    "galileo_protocol", Path(__file__).resolve().parents[1] / "experiments/galileo_fusion/run.py"
+    "galileo_protocol", Path(__file__).resolve().parents[1] / "experiments/completed/galileo_fusion/run.py"
 )
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)

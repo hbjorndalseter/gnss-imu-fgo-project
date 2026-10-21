@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1] / "experiments/feasibility"
+ROOT = Path(__file__).resolve().parents[1] / "experiments/completed/feasibility"
 
 
 def test_mixed_header_preserves_gps_coefficients(tmp_path):

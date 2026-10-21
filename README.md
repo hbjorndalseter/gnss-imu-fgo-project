@@ -12,12 +12,12 @@ From the repository root, with `uv` installed:
 uv sync --locked
 uv run pytest
 uv run ruff check .
-uv run python experiments/prepared_fusion/run.py --output results/prepared_fusion/synthetic.json
+uv run python experiments/completed/prepared_fusion/run.py --output results/prepared_fusion/synthetic.json
 ```
 
 Python 3.12 is required. The synthetic command needs no UrbanNav data or external GNSS checkout and exercises timestamp slicing → initialization → GNSS/IMU graph, including an outage. It checks ideal-data mechanics, not real accuracy. [Testing guide](docs/testing.md) explains expected outputs, real-data diagnostics and troubleshooting.
 
-The [saved comparison](docs/fusion-contribution.md) shows that pooled fusion gains are dominated by one window, while large vertical drift remains. The optional [direct Doppler correction](docs/fusion-contribution.md#doppler-correction-on-the-original-development-support) reduces the demonstrated vertical drift and improves pooled development discrepancies; substantial absolute errors remain. The subsequent [frozen Galileo E1 comparison](docs/fusion-contribution.md#completed-frozen-comparison-results) improves pooled development discrepancies on the same 50 epochs but retains large height errors and two vertical regressions. [Status](docs/status.md#planned-steps-for-the-next-conversation) assigns the remaining baseline diagnosis. Paper replication and the frozen 46-window expansion are paused. See [status](docs/status.md#planned-steps-for-the-next-conversation) before launching any real-data command. The [real-baseline](docs/real-baseline.md) and [multi-interval](docs/medium-workflow.md) guides preserve reproduction procedures; completed workflows do not need rerunning. `config/medium_diagnostic.yaml` freezes the diagnostic assumptions separately from input inventories.
+The [saved comparison](experiments/completed/fusion_contribution/report.md) shows that pooled fusion gains are dominated by one window, while large vertical drift remains. The optional [direct Doppler correction](experiments/completed/fusion_contribution/report.md#doppler-correction-on-the-original-development-support) reduces the demonstrated vertical drift and improves pooled development discrepancies; substantial absolute errors remain. The subsequent [frozen Galileo E1 comparison](experiments/completed/fusion_contribution/report.md#completed-frozen-comparison-results) improves pooled development discrepancies on the same 50 epochs but retains large height errors and two vertical regressions. [Status](docs/status.md#planned-steps-for-the-next-conversation) assigns the remaining baseline diagnosis. Paper replication and the frozen 46-window expansion are paused. See [status](docs/status.md#planned-steps-for-the-next-conversation) before launching any real-data command. The [real-baseline](docs/real-baseline.md) and [multi-interval](docs/medium-workflow.md) guides preserve reproduction procedures; completed workflows do not need rerunning. `config/medium_diagnostic.yaml` freezes the diagnostic assumptions separately from input inventories.
 
 ## Code and documents
 
@@ -30,7 +30,7 @@ The [saved comparison](docs/fusion-contribution.md) shows that pooled fusion gai
 | `src/gnss_imu_fgo/estimation/` | Position/clock initialization, explicit seed preparation and batch fusion |
 | `src/gnss_imu_fgo/evaluation/` | Historical RTKLIB evaluator plus bounded fused diagnostic metrics and plots |
 | `src/gnss_imu_fgo/{audit,time}.py` | Input audit and explicit time conversions |
-| `experiments/`, `tests/` | Runnable validations, reference reproduction and regression checks |
+| [`experiments/`](experiments/README.md), `tests/` | Active/queued, completed and paused investigations with local guides; regression checks |
 | `config/`, `data/` | Input/reference settings and dataset manifest; large inputs excluded |
 | `results/` | Generated local outputs, excluded from Git |
 | `docs/status.md` | Short authoritative execution state and next task |

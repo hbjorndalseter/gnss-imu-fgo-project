@@ -7,7 +7,7 @@ import pytest
 
 spec = importlib.util.spec_from_file_location(
     "constellation_inventory",
-    Path(__file__).resolve().parents[1] / "experiments/height_diagnosis/constellation_inventory.py",
+    Path(__file__).resolve().parents[1] / "experiments/completed/height_diagnosis/constellation_inventory.py",
 )
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)

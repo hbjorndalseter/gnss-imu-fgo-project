@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 AUDIT = runpy.run_path(
-    str(Path(__file__).resolve().parents[1] / "experiments/calibration_readiness/audit.py")
+    str(Path(__file__).resolve().parents[1] / "experiments/completed/calibration_readiness/audit.py")
 )
 
 

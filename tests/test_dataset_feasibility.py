@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-AUDIT = runpy.run_path(str(Path(__file__).parents[1] / "experiments/dataset_feasibility/audit.py"))
+AUDIT = runpy.run_path(str(Path(__file__).parents[1] / "experiments/completed/dataset_feasibility/audit.py"))
 
 
 def write_table(path, fields, rows):
