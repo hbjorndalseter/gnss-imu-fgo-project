@@ -2,6 +2,15 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-10-21 · BeiDou added to the full-sequence baseline: beats RTKLIB, 10 m not met
+
+- **Code:** branch `claude/beidou-factors`: `gnss/beidou.py` (in-repo BeiDou B1I, verified against C RTKLIB 2.4.3 b34), BeiDou clock offset in `solve_batch`, `constellations` config option. 114 tests pass.
+- **Command:** `experiments/full_sequence_baseline/run.sh` with the default config (GPS+Galileo+BeiDou, dataset IMU noise, D31) and `configs/noise_manufacturer_beidou.yaml`.
+- **Inputs:** as the previous entry.
+- **Outcome:** horizontal RMSE at the 656 GNSS epochs 14.55 m (was 17.96 m without BeiDou), all-constellation RTKLIB on the same epochs 17.38 m; full sequence 16.36 m (gap 23.4 m). Manufacturer noise sensitivity: 13.86 / 13.65 m. Mean Up error still about +38 m.
+- **Limits:** as before; BeiDou Doppler not used; no GLONASS; the F9P tracks no BeiDou GEO satellites.
+- **Outputs:** `results/full_sequence/fused_baseline/beidou_default/` and `.../beidou_manufacturer/`.
+
 ## 2026-10-21 · Full-sequence tightly coupled baseline (exit criterion 3): not met yet
 
 - **Code:** branch `claude/full-sequence-runner`: `gnss_imu_fgo.full_sequence`, exact provider cache, optional marginals in `solve_batch`. 107 tests pass.

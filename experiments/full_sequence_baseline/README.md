@@ -48,7 +48,27 @@ The placeholder accelerometer noise is about 9× the dataset value and 170× the
 | GPS+Galileo (same as the graph) | 26.65 | 18.27 |
 | All five | 17.38 | 18.27 |
 
-## Interpretation
+## Adding BeiDou (21 Oct 2026, D31 default noise)
+
+BeiDou B1I is added with `gnss/beidou.py` (the pinned RTKLIB-py has BeiDou disabled). Verification before use:
+
+- **Orbits and clocks** match C RTKLIB 2.4.3 b34 `eph2pos` to under 1 micrometre and 1e-19 s on 40 states, 28 of them GEO (harness: `eph2pos` linked from the pinned C build, values embedded in `tests/test_beidou.py`).
+- **Transmit-time satellite states** match the C RTKLIB `rnx2rtkp` trace on our F9P data within print resolution (1.3 mm, 0.5 ps; trace time printed to 1 microsecond) for 54 states. The F9P tracks no GEO satellites, so all real-data states are IGSO/MEO.
+- Code model as RTKLIB single-frequency: code - c*TGD1, GPS Klobuchar scaled to B1I by (fL1/fB1I)^2, separate per-epoch BeiDou-GPS clock offset.
+
+Run: `config/medium_full_sequence.yaml` (now GPS+Galileo+BeiDou, dataset IMU noise) and `configs/noise_manufacturer_beidou.yaml`. 3,786 GPS, 2,475 Galileo and 3,936 BeiDou code factors; no epoch lacked a GPS anchor.
+
+| Constellations | IMU noise | Iterations | Covariance | GNSS epochs (656) H RMSE | Gap (130) H RMSE | Full sequence (786) H RMSE / mean / max | Full V RMSE / mean Up |
+| --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
+| GPS+Galileo | dataset | 29 | ok | 17.96 | 20.79 | 18.46 / 14.19 / 44.8 | 55.29 / +40.7 |
+| **GPS+Galileo+BeiDou** | **dataset (default)** | 20 | ok | **14.55** | 23.42 | **16.36** / 12.75 / 46.5 | 48.63 / +37.7 |
+| GPS+Galileo+BeiDou | manufacturer | 6 | failed | 13.86 | 12.55 | 13.65 / 10.92 / 29.3 | 48.96 / +40.5 |
+
+All-constellation RTKLIB on the same 656 epochs: 17.38 m. GPS+Galileo+BeiDou RTKLIB on all its epochs: 19.63 m.
+
+**Reading:** BeiDou cuts the GNSS-epoch error by about a fifth (18.0 → 14.6 m) and the fused solution now beats our all-constellation RTKLIB on the same epochs, which meets the second half of criterion 3. The 10 m threshold is still not met. The remaining error sits in the deepest street-canyon stretches and in a large upward height bias, both present in plain WLS too: systematic GNSS measurement errors (multipath/NLOS) rather than a fusion fault.
+
+## Interpretation (GPS+Galileo runs)
 
 1. **Fusion works.** With the same constellations, the graph cuts horizontal RMSE from 26.7 m (WLS) to 18.3 m, and removes WLS spikes (max 51 m vs 152 m).
 2. **The IMU noise model decided the gap.** Realistic values bring the 2-minute IMU-only stretch from 148 m to 13–21 m RMSE and the full-sequence RMSE from 62 m to 17–18 m.

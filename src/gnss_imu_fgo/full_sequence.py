@@ -34,7 +34,7 @@ from gnss_imu_fgo.estimation.initialize import initialize_position
 from gnss_imu_fgo.evaluation.fused import enu_frame
 from gnss_imu_fgo.evaluation.rtklib_reference import load_rtklib_xyz, score
 from gnss_imu_fgo.gnss.galileo import evaluate_mixed
-from gnss_imu_fgo.gnss.load import load_gps_galileo
+from gnss_imu_fgo.gnss.load import load_gps_galileo, load_gps_galileo_beidou
 from gnss_imu_fgo.gnss.provider import PIN
 from gnss_imu_fgo.gnss.range_rate import collect_rates
 from gnss_imu_fgo.io.imu import xsens_stream
@@ -51,6 +51,7 @@ TRUTH_FILE = "ground_truth/UrbanNav_TST_GT_raw.txt"
 CONFIG_KEYS = {
     "mode",
     "receiver",
+    "constellations",
     "grid_step_s",
     "lever_imu_to_antenna_body_m",
     "lever_source",
@@ -76,6 +77,8 @@ def load_config(path: Path) -> tuple[dict, Settings]:
         raise ValueError("Only diagnostic mode is supported; no calibrated baseline claimed")
     if config["receiver"] not in RECEIVER_FILES:
         raise ValueError(f"Receiver must be one of {sorted(RECEIVER_FILES)}")
+    if config["constellations"] not in (["GPS", "Galileo"], ["GPS", "Galileo", "BeiDou"]):
+        raise ValueError("Constellations must be [GPS, Galileo] or [GPS, Galileo, BeiDou]")
     if not config["grid_step_s"] > 0:
         raise ValueError("Positive grid step required")
     lever = np.asarray(config["lever_imu_to_antenna_body_m"], dtype=float)
@@ -122,8 +125,8 @@ class CachedRecords:
     identical antenna positions during each linearization.
     """
 
-    def __init__(self, fetch, *, drop_galileo=False, size=64):
-        self.fetch, self.drop_galileo, self.size = fetch, drop_galileo, size
+    def __init__(self, fetch, *, drop_systems=(), size=64):
+        self.fetch, self.drop_systems, self.size = fetch, tuple(drop_systems), size
         self.cache: OrderedDict = OrderedDict()
         self.misses = 0
 
@@ -134,9 +137,7 @@ class CachedRecords:
             return self.cache[key]
         self.misses += 1
         records = tuple(
-            r
-            for r in self.fetch(np.array(key))
-            if not (self.drop_galileo and r.satellite.startswith("E"))
+            r for r in self.fetch(np.array(key)) if r.satellite[0] not in self.drop_systems
         )
         self.cache[key] = records
         if len(self.cache) > self.size:
@@ -281,9 +282,12 @@ def main() -> None:
             report["code_revision"] = "unavailable"
 
         phase = "input_loading"
-        provider, decoder = load_gps_galileo(
+        beidou = "BeiDou" in config["constellations"]
+        loader = load_gps_galileo_beidou if beidou else load_gps_galileo
+        provider, decoder = loader(
             args.component, files["observations"], files["navigation"], max_epochs=100000
         )
+        rate_provider = provider.gps_galileo if beidou else provider
         imu = load_xsens(files["imu"])
         stream = xsens_stream(imu)
         gnss_times = [provider.absolute(obs.t) for obs in decoder.obslist]
@@ -322,14 +326,15 @@ def main() -> None:
         )
 
         phase = "admission"
-        epochs, rates, galileo_dropped = [], [], 0
-        gps_admitted, galileo_admitted = [], []
+        epochs, rates, anchorless_dropped = [], [], 0
+        gps_admitted, galileo_admitted, beidou_admitted = [], [], []
         for i, (stamp, j) in enumerate(grid):
             if j is None:
                 epochs.append(Epoch(stamp, no_records))
                 rates.append(())
                 gps_admitted.append(0)
                 galileo_admitted.append(0)
+                beidou_admitted.append(0)
                 continue
             antenna = frame.antenna(seeds[i].pose)
             records = provider.records(decoder.obslist[j], antenna)
@@ -342,12 +347,16 @@ def main() -> None:
             ]
             gps = [s for s in usable if s.startswith("G")]
             gal = [s for s in usable if s.startswith("E")]
-            drop = bool(gal) and not gps  # Galileo offset needs a GPS clock anchor
-            galileo_dropped += int(drop)
-            epochs.append(Epoch(stamp, CachedRecords(fetchers[i], drop_galileo=drop)))
+            bds = [s for s in usable if s.startswith("C")]
+            drop = bool(gal or bds) and not gps  # system offsets need a GPS clock anchor
+            anchorless_dropped += int(drop)
+            epochs.append(
+                Epoch(stamp, CachedRecords(fetchers[i], drop_systems=("E", "C") if drop else ()))
+            )
             gps_admitted.append(len(gps))
             galileo_admitted.append(0 if drop else len(gal))
-            epoch_rates, _ = collect_rates(provider, decoder.obslist[j], antenna, gps)
+            beidou_admitted.append(0 if drop else len(bds))
+            epoch_rates, _ = collect_rates(rate_provider, decoder.obslist[j], antenna, gps)
             rates.append(epoch_rates)
         doppler = DopplerControls(tuple(rates), float(config["doppler_sigma_mps"]))
 
@@ -370,6 +379,7 @@ def main() -> None:
             seed_provenance="; ".join(f"{k}: {v}" for k, v in config["seed_policy"].items()),
             doppler=doppler,
             galileo_offsets_m=np.zeros(n),
+            beidou_offsets_m=np.zeros(n) if beidou else None,
             require_marginals=False,  # accuracy is the Stage B criterion; covariance is recorded
         )
         solve_runtime = time.perf_counter() - solve_started
@@ -425,6 +435,7 @@ def main() -> None:
             row.update(
                 gps_admitted=gps_admitted[i],
                 galileo_admitted=galileo_admitted[i],
+                beidou_admitted=beidou_admitted[i],
                 doppler=len(rates[i]),
                 seed_fix_converged=int(fix_ok[i]),
             )
@@ -445,7 +456,7 @@ def main() -> None:
             rows.append(row)
         h = metrics["fused_all_epochs"]["horizontal_error_m"]
         summary_title = (
-            f"{config['receiver']} GPS+Galileo+Doppler+IMU, full sequence: "
+            f"{config['receiver']} {'+'.join(config['constellations'])}+Doppler+IMU, full sequence: "
             f"horizontal RMSE {h['rmse']:.1f} m"
         )
         write_products(out, rows, {"title": summary_title})
@@ -454,8 +465,12 @@ def main() -> None:
             epochs=n,
             gnss_epochs=int(has_gnss.sum()),
             seed_fixes_converged=int(fix_ok.sum()),
-            galileo_dropped_no_gps_anchor=galileo_dropped,
-            code_factors=int(sum(gps_admitted) + sum(galileo_admitted)),
+            epochs_without_gps_anchor=anchorless_dropped,
+            code_factors_by_system={
+                "GPS": int(sum(gps_admitted)),
+                "Galileo": int(sum(galileo_admitted)),
+                "BeiDou": int(sum(beidou_admitted)),
+            },
             doppler_factors=int(sum(len(r) for r in rates)),
             iterations=graph["iterations"],
             initial_cost=graph["initial_cost"],
