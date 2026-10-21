@@ -11066,6 +11066,634 @@
       "historical_workflows_rerun": false,
       "limits": "Numerical component agreement shares RTKLIB ancestry and explicit ICD BGD equation; does not establish physical truth, calibrated uncertainty, validated mixed initialization or real fused performance.",
       "next_task": "Freeze original 50-epoch paired comparison controls/provenance, retaining 0210 failure unless an independent initialization protocol is declared; no real fits yet"
+    },
+    "galileo-fusion-comparison": {
+      "base_revision": "a90bda0",
+      "authority": "D27; user merged PR42 and requested continuation; protocol frozen before new fits under existing complete-testing authorization",
+      "policy_sha256": "ff0444cc8e5956d6abe55839147748e5c3e03c937aeda5dba84d0722c6b2c774",
+      "plan_sha256": "4913d5cb316f30acbb75e5aafca6a8ba846282d6e0bb9e0372390b5762fd58be",
+      "baseline_review_sha256": "c132c75c1ba76762cff5230a137c33350d965b1674e9d0de343c6b6d3d381896",
+      "source_compatibility": {
+        "estimation/fusion.py": {
+          "historical": "22310029a54d4c2315bb9a648aae9d8d2b01d97e5a4ab2ceda60eff4697dc491",
+          "current": "8f6ef317dc8e82bd4eb06fb3b406ac16df976535c56fa5e58571d0a80b9395fa"
+        },
+        "gnss/code_measurement.py": {
+          "historical": "66135c7b58ac3c6a6f67e6b1003471cb4c66e1585e787731e9309f516c626807",
+          "current": "d63ad1de8d2f58d6971871d12a8c627a25d5ad9bdaa210bcd26ce1dd1592febe"
+        },
+        "gnss/galileo.py": {
+          "historical": null,
+          "current": "0ded34e0fb35746316b66981176153aa7bc1a972b0023bc7eb9fcc3b369db1c0"
+        },
+        "gnss/load.py": {
+          "historical": "9afd79b244668c0044286e4f7f883190f94e5b48c2824611ef8d7bd1a974282f",
+          "current": "e627a842d1acb65c7ee0ba6c2c259a24db52d426b2744f215a52b0db23aa17a8"
+        }
+      },
+      "preflight": {
+        "replayed_objectives": 10,
+        "max_initial_cost_difference": 1.1641532182693481e-10,
+        "max_final_cost_difference": 2.2737367544323206e-13,
+        "galileo_factors_per_repeat_arm": 184,
+        "no_optimization_or_truth": true
+      },
+      "selected_epochs": 60,
+      "primary_paired_epochs": 50,
+      "new_fits": 10,
+      "historical_fits_rerun": 0,
+      "baseline_metric_parity": "Exact equality to saved results/doppler_fusion/reference-guarded pooled new metrics",
+      "pooled": {
+        "new": {
+          "epochs": 50,
+          "horizontal_m": {
+            "rmse": 17.112555718381284,
+            "median": 5.600324815576942,
+            "p95": 37.322140185364944,
+            "max": 37.65979291687408,
+            "mean": 11.614967210433075
+          },
+          "vertical_abs_m": {
+            "rmse": 61.701937824271475,
+            "median": 31.550700966326342,
+            "p95": 107.11639442447701,
+            "max": 107.97547796698889,
+            "mean": 52.6076906832459
+          },
+          "three_d_m": {
+            "rmse": 64.03099791885933,
+            "median": 31.604845072478106,
+            "p95": 113.51383477116913,
+            "max": 114.09245254322451,
+            "mean": 54.32671790661625
+          },
+          "vertical_bias_m": 52.6076906832459
+        },
+        "baseline": {
+          "epochs": 50,
+          "horizontal_m": {
+            "rmse": 22.099098089984892,
+            "median": 12.291203371316065,
+            "p95": 45.06327442001971,
+            "max": 45.33460604971915,
+            "mean": 16.81768813394981
+          },
+          "vertical_abs_m": {
+            "rmse": 69.19825839721263,
+            "median": 44.127238377564325,
+            "p95": 104.10772526733315,
+            "max": 108.64326518181089,
+            "mean": 60.45895515037514
+          },
+          "three_d_m": {
+            "rmse": 72.64137320837335,
+            "median": 44.22009257951591,
+            "p95": 112.59902382796753,
+            "max": 113.01501169026777,
+            "mean": 63.447313038702525
+          },
+          "vertical_bias_m": 60.45895515037514
+        },
+        "qualified_new": {
+          "epochs": 50,
+          "horizontal_m": {
+            "rmse": 17.112555718381284,
+            "median": 5.600324815576942,
+            "p95": 37.322140185364944,
+            "max": 37.65979291687408,
+            "mean": 11.614967210433075
+          },
+          "vertical_abs_m": {
+            "rmse": 61.701937824271475,
+            "median": 31.550700966326342,
+            "p95": 107.11639442447701,
+            "max": 107.97547796698889,
+            "mean": 52.6076906832459
+          },
+          "three_d_m": {
+            "rmse": 64.03099791885933,
+            "median": 31.604845072478106,
+            "p95": 113.51383477116913,
+            "max": 114.09245254322451,
+            "mean": 54.32671790661625
+          },
+          "vertical_bias_m": 52.6076906832459
+        },
+        "qualified_baseline": {
+          "epochs": 50,
+          "horizontal_m": {
+            "rmse": 22.099098089984892,
+            "median": 12.291203371316065,
+            "p95": 45.06327442001971,
+            "max": 45.33460604971915,
+            "mean": 16.81768813394981
+          },
+          "vertical_abs_m": {
+            "rmse": 69.19825839721263,
+            "median": 44.127238377564325,
+            "p95": 104.10772526733315,
+            "max": 108.64326518181089,
+            "mean": 60.45895515037514
+          },
+          "three_d_m": {
+            "rmse": 72.64137320837335,
+            "median": 44.22009257951591,
+            "p95": 112.59902382796753,
+            "max": 113.01501169026777,
+            "mean": 63.447313038702525
+          },
+          "vertical_bias_m": 60.45895515037514
+        }
+      },
+      "windows": [
+        {
+          "window": "window_0100",
+          "status": "optimized",
+          "repeat_identical": true,
+          "source_indices": [
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107,
+            108,
+            109
+          ],
+          "repeats": [
+            {
+              "repeat": 1,
+              "status": "optimized",
+              "graph": "window_0100/graph-1.json",
+              "sha256": "f31fd77313b5e8bf66016d9fe6038e49ac2a1c1026dd932fbf549466cf0342a1",
+              "iterations": 7,
+              "initial_cost": 281015.5340652361,
+              "final_cost": 65.64284781361522,
+              "runtime_s": 31.143987708026543
+            },
+            {
+              "repeat": 2,
+              "status": "optimized",
+              "graph": "window_0100/graph-2.json",
+              "sha256": "f31fd77313b5e8bf66016d9fe6038e49ac2a1c1026dd932fbf549466cf0342a1",
+              "iterations": 7,
+              "initial_cost": 281015.5340652361,
+              "final_cost": 65.64284781361522,
+              "runtime_s": 38.8052674169885
+            }
+          ],
+          "paired_new": {
+            "epochs": 10,
+            "horizontal_m": {
+              "rmse": 3.908398758317506,
+              "median": 3.6544517706112707,
+              "p95": 5.342141835362984,
+              "max": 6.050891208973014
+            },
+            "vertical_abs_m": {
+              "rmse": 25.89117443797141,
+              "median": 25.173033093288872,
+              "p95": 28.56462319539215,
+              "max": 29.06300867955035
+            },
+            "three_d_m": {
+              "rmse": 26.18450867653396,
+              "median": 25.316061208513034,
+              "p95": 29.067610796653415,
+              "max": 29.68622168499127
+            }
+          },
+          "paired_baseline": {
+            "epochs": 10,
+            "horizontal_m": {
+              "rmse": 8.019828355098596,
+              "median": 7.711348282071089,
+              "p95": 9.75733801027203,
+              "max": 9.86100274826044
+            },
+            "vertical_abs_m": {
+              "rmse": 36.19701286496494,
+              "median": 35.74673584146883,
+              "p95": 38.08276440202591,
+              "max": 38.48932771665198
+            },
+            "three_d_m": {
+              "rmse": 37.07480798590441,
+              "median": 36.68990591099289,
+              "p95": 39.071964202368655,
+              "max": 39.675905920731886
+            }
+          }
+        },
+        {
+          "window": "window_0210",
+          "status": "deferred_original_geometry_failure",
+          "repeat_identical": null,
+          "source_indices": [
+            210,
+            211,
+            212,
+            213,
+            214,
+            215,
+            216,
+            217,
+            218,
+            219
+          ],
+          "repeats": []
+        },
+        {
+          "window": "window_0540",
+          "status": "optimized",
+          "repeat_identical": true,
+          "source_indices": [
+            540,
+            541,
+            542,
+            543,
+            544,
+            545,
+            546,
+            547,
+            548,
+            549
+          ],
+          "repeats": [
+            {
+              "repeat": 1,
+              "status": "optimized",
+              "graph": "window_0540/graph-1.json",
+              "sha256": "72764d97471354b98d96771221492063aff381d16e0407a9858145bb4ef28995",
+              "iterations": 5,
+              "initial_cost": 247885.31362448173,
+              "final_cost": 276.34455580623734,
+              "runtime_s": 17.055059334030375
+            },
+            {
+              "repeat": 2,
+              "status": "optimized",
+              "graph": "window_0540/graph-2.json",
+              "sha256": "72764d97471354b98d96771221492063aff381d16e0407a9858145bb4ef28995",
+              "iterations": 5,
+              "initial_cost": 247885.31362448173,
+              "final_cost": 276.34455580623734,
+              "runtime_s": 17.229310958005954
+            }
+          ],
+          "paired_new": {
+            "epochs": 10,
+            "horizontal_m": {
+              "rmse": 6.094740202865298,
+              "median": 5.309235944381667,
+              "p95": 8.752372571834284,
+              "max": 9.5821985884658
+            },
+            "vertical_abs_m": {
+              "rmse": 76.78791100287752,
+              "median": 76.28424365404602,
+              "p95": 83.31930466723163,
+              "max": 84.18668092084994
+            },
+            "three_d_m": {
+              "rmse": 77.0294043487697,
+              "median": 76.42923605397802,
+              "p95": 83.78169254208903,
+              "max": 84.73025300480221
+            }
+          },
+          "paired_baseline": {
+            "epochs": 10,
+            "horizontal_m": {
+              "rmse": 17.371826193354362,
+              "median": 17.154318520476338,
+              "p95": 18.362274330539627,
+              "max": 18.663758554828373
+            },
+            "vertical_abs_m": {
+              "rmse": 100.35283242069598,
+              "median": 99.85864891709105,
+              "p95": 107.68800488391837,
+              "max": 108.64326518181089
+            },
+            "three_d_m": {
+              "rmse": 101.84533037969096,
+              "median": 101.29254276480867,
+              "p95": 109.24240192426248,
+              "max": 110.23472661896618
+            }
+          }
+        },
+        {
+          "window": "window_0080",
+          "status": "optimized",
+          "repeat_identical": true,
+          "source_indices": [
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88,
+            89
+          ],
+          "repeats": [
+            {
+              "repeat": 1,
+              "status": "optimized",
+              "graph": "window_0080/graph-1.json",
+              "sha256": "cc327a8cde45a8f80935b9302528a5b124700bb688cc5bdb9b547807183ab5cc",
+              "iterations": 9,
+              "initial_cost": 331405.6701196854,
+              "final_cost": 193.34967239453582,
+              "runtime_s": 31.799988666025456
+            },
+            {
+              "repeat": 2,
+              "status": "optimized",
+              "graph": "window_0080/graph-2.json",
+              "sha256": "cc327a8cde45a8f80935b9302528a5b124700bb688cc5bdb9b547807183ab5cc",
+              "iterations": 9,
+              "initial_cost": 331405.6701196854,
+              "final_cost": 193.34967239453582,
+              "runtime_s": 32.380760750034824
+            }
+          ],
+          "paired_new": {
+            "epochs": 10,
+            "horizontal_m": {
+              "rmse": 9.813062338084032,
+              "median": 9.14659427325889,
+              "p95": 12.063149819975747,
+              "max": 12.26936658305513
+            },
+            "vertical_abs_m": {
+              "rmse": 25.081168904094614,
+              "median": 25.42119507909373,
+              "p95": 26.32856663976198,
+              "max": 26.39099788875786
+            },
+            "three_d_m": {
+              "rmse": 26.932530999645127,
+              "median": 27.017807427026455,
+              "p95": 28.961092994090517,
+              "max": 29.10364454692593
+            }
+          },
+          "paired_baseline": {
+            "epochs": 10,
+            "horizontal_m": {
+              "rmse": 12.549016255662076,
+              "median": 12.291203371316065,
+              "p95": 15.542370807436761,
+              "max": 15.722711115714723
+            },
+            "vertical_abs_m": {
+              "rmse": 20.979918538322693,
+              "median": 21.243972618097665,
+              "p95": 21.606892638457524,
+              "max": 21.618225536163475
+            },
+            "three_d_m": {
+              "rmse": 24.446570124651988,
+              "median": 24.82874624624404,
+              "p95": 26.18134327261762,
+              "max": 26.191766290754465
+            }
+          }
+        },
+        {
+          "window": "window_0300",
+          "status": "optimized",
+          "repeat_identical": true,
+          "source_indices": [
+            300,
+            301,
+            302,
+            303,
+            304,
+            305,
+            306,
+            307,
+            308,
+            309
+          ],
+          "repeats": [
+            {
+              "repeat": 1,
+              "status": "optimized",
+              "graph": "window_0300/graph-1.json",
+              "sha256": "44a03315d31dc32d52f1a592a5c1ec092b831eccf0bddd19255a50d841a6a3d7",
+              "iterations": 4,
+              "initial_cost": 220289.2874916845,
+              "final_cost": 8.838310848565873,
+              "runtime_s": 17.539631374995224
+            },
+            {
+              "repeat": 2,
+              "status": "optimized",
+              "graph": "window_0300/graph-2.json",
+              "sha256": "44a03315d31dc32d52f1a592a5c1ec092b831eccf0bddd19255a50d841a6a3d7",
+              "iterations": 4,
+              "initial_cost": 220289.2874916845,
+              "final_cost": 8.838310848565873,
+              "runtime_s": 21.36758187500527
+            }
+          ],
+          "paired_new": {
+            "epochs": 10,
+            "horizontal_m": {
+              "rmse": 2.769029034122614,
+              "median": 2.1071863646869398,
+              "p95": 4.357379301184809,
+              "max": 4.610284820338367
+            },
+            "vertical_abs_m": {
+              "rmse": 31.883556466946235,
+              "median": 31.550700966326342,
+              "p95": 38.303131091491764,
+              "max": 39.042500431074714
+            },
+            "three_d_m": {
+              "rmse": 32.003573156333076,
+              "median": 31.604845072478106,
+              "p95": 38.358874779280654,
+              "max": 39.102181564335886
+            }
+          },
+          "paired_baseline": {
+            "epochs": 10,
+            "horizontal_m": {
+              "rmse": 2.966170628503967,
+              "median": 2.8621251114557875,
+              "p95": 3.963750412041028,
+              "max": 4.075472274418112
+            },
+            "vertical_abs_m": {
+              "rmse": 44.325279318854534,
+              "median": 44.127238377564325,
+              "p95": 49.21164221908169,
+              "max": 49.78792356133938
+            },
+            "three_d_m": {
+              "rmse": 44.42441395102329,
+              "median": 44.22009257951591,
+              "p95": 49.371066837413046,
+              "max": 49.95444731762452
+            }
+          }
+        },
+        {
+          "window": "window_0480",
+          "status": "optimized",
+          "repeat_identical": true,
+          "source_indices": [
+            480,
+            481,
+            482,
+            483,
+            484,
+            485,
+            486,
+            487,
+            488,
+            489
+          ],
+          "repeats": [
+            {
+              "repeat": 1,
+              "status": "optimized",
+              "graph": "window_0480/graph-1.json",
+              "sha256": "fc3c4ba4903bfe9be6d89d7cb497d412f59a81dd88f0ec0c887af683c06f9cf9",
+              "iterations": 9,
+              "initial_cost": 329249.2983080025,
+              "final_cost": 617.1896001438107,
+              "runtime_s": 37.80310037499294
+            },
+            {
+              "repeat": 2,
+              "status": "optimized",
+              "graph": "window_0480/graph-2.json",
+              "sha256": "fc3c4ba4903bfe9be6d89d7cb497d412f59a81dd88f0ec0c887af683c06f9cf9",
+              "iterations": 9,
+              "initial_cost": 329249.2983080025,
+              "final_cost": 617.1896001438107,
+              "runtime_s": 46.99484504095744
+            }
+          ],
+          "paired_new": {
+            "epochs": 10,
+            "horizontal_m": {
+              "rmse": 36.16369260509969,
+              "median": 36.793132562192085,
+              "p95": 37.6089841069684,
+              "max": 37.65979291687408
+            },
+            "vertical_abs_m": {
+              "rmse": 104.0350097794552,
+              "median": 104.93983989243755,
+              "p95": 107.93917703689128,
+              "max": 107.97547796698889
+            },
+            "three_d_m": {
+              "rmse": 110.14125440836182,
+              "median": 111.38146666917874,
+              "p95": 114.04009815216327,
+              "max": 114.09245254322451
+            }
+          },
+          "paired_baseline": {
+            "epochs": 10,
+            "horizontal_m": {
+              "rmse": 43.69755957298122,
+              "median": 44.60157976741243,
+              "p95": 45.28476174478393,
+              "max": 45.33460604971915
+            },
+            "vertical_abs_m": {
+              "rmse": 100.77793777541382,
+              "median": 101.85129294680512,
+              "p95": 103.60537908194996,
+              "max": 103.63253956115065
+            },
+            "three_d_m": {
+              "rmse": 109.84384122425536,
+              "median": 111.31752151261213,
+              "p95": 112.9866083639675,
+              "max": 113.01501169026777
+            }
+          }
+        }
+      ],
+      "runtime_s": 292.1195334990625,
+      "artifact_sha256": {
+        "experiments/galileo_fusion/run.py": "f67fa9d3110bad04f9c299e529a8ec137fea3eef16119101f8f93da1c800d105",
+        "tests/test_galileo_protocol.py": "c5c3fbe2e0ecfc54f36bb7e493e21ca1b1ebf2313892bc41a3cd89d694c4ab82",
+        "config/galileo_fusion.json": "ff0444cc8e5956d6abe55839147748e5c3e03c937aeda5dba84d0722c6b2c774",
+        "results/galileo_protocol/preflight-final/plan.json": "4913d5cb316f30acbb75e5aafca6a8ba846282d6e0bb9e0372390b5762fd58be",
+        "results/galileo_protocol/validation/pytest.log": "922797b0d1bf3f6f18d82b51aa15d82fcf1fe79d1d9416ffdf5fe0b080e63b57",
+        "results/galileo_protocol/validation/fit01.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "results/galileo_protocol/validation/preflight-01.log": "7c02fda962cf031793e4632aef6d32f19e50121b3dac00e9113345d067c7d6f1",
+        "results/galileo_protocol/validation/protocol-tests.log": "c2682b548e75989f5ccc94242c9bd8c8538c0b15b976161754c4df0c73a47826",
+        "results/galileo_protocol/validation/preflight-final.log": "7c02fda962cf031793e4632aef6d32f19e50121b3dac00e9113345d067c7d6f1",
+        "results/galileo_protocol/validation/ruff.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "results/galileo_protocol/validation/reference01.log": "3036161f2f72877e673d52f72a7fbb57e95c5ef0bc9a5ae3794f0be026bef635",
+        "results/galileo_protocol/fit01/review.json": "ac6a29ff1fe7f5bc359500b82aa51fe20fbb037ec248bddba4dbbdd4565ebaf2",
+        "results/galileo_protocol/fit01/protocol.json": "4913d5cb316f30acbb75e5aafca6a8ba846282d6e0bb9e0372390b5762fd58be",
+        "results/galileo_protocol/reference01/review.json": "e45746b8dbcc4e6879f56a68f68d24e575c2204c21a9e45dc34b5263c0034dd4",
+        "results/galileo_protocol/preflight-final/window_0540/preparation.json": "7392f6e919b9e9c9c15b863490cc3d0ab0c24ce4dec5f7fcb6c5290f6e95c88e",
+        "results/galileo_protocol/preflight-final/window_0100/preparation.json": "f6b46692dc8008a285dca6e7a10e45627b0cb2d13d1b211ec29775bc5bfbf9c7",
+        "results/galileo_protocol/preflight-final/window_0480/preparation.json": "84db60420db02a44c9dbf026fb882b4babea05e5e6f9422278586884ee6980d5",
+        "results/galileo_protocol/preflight-final/window_0080/preparation.json": "8a92daf0fbe8b0d6fea5b590716b27c3f37f153c9a95341db5135922ff04baf8",
+        "results/galileo_protocol/preflight-final/window_0300/preparation.json": "9c008237fdda3ef3bc80c6d8eda32b1a08397feaebece8f3131c82c288408f04",
+        "results/galileo_protocol/fit01/window_0540/graph-2.json": "72764d97471354b98d96771221492063aff381d16e0407a9858145bb4ef28995",
+        "results/galileo_protocol/fit01/window_0540/graph-1.json": "72764d97471354b98d96771221492063aff381d16e0407a9858145bb4ef28995",
+        "results/galileo_protocol/fit01/window_0100/graph-2.json": "f31fd77313b5e8bf66016d9fe6038e49ac2a1c1026dd932fbf549466cf0342a1",
+        "results/galileo_protocol/fit01/window_0100/graph-1.json": "f31fd77313b5e8bf66016d9fe6038e49ac2a1c1026dd932fbf549466cf0342a1",
+        "results/galileo_protocol/fit01/window_0480/graph-2.json": "fc3c4ba4903bfe9be6d89d7cb497d412f59a81dd88f0ec0c887af683c06f9cf9",
+        "results/galileo_protocol/fit01/window_0480/graph-1.json": "fc3c4ba4903bfe9be6d89d7cb497d412f59a81dd88f0ec0c887af683c06f9cf9",
+        "results/galileo_protocol/fit01/window_0080/graph-2.json": "cc327a8cde45a8f80935b9302528a5b124700bb688cc5bdb9b547807183ab5cc",
+        "results/galileo_protocol/fit01/window_0080/graph-1.json": "cc327a8cde45a8f80935b9302528a5b124700bb688cc5bdb9b547807183ab5cc",
+        "results/galileo_protocol/fit01/window_0300/graph-2.json": "44a03315d31dc32d52f1a592a5c1ec092b831eccf0bddd19255a50d841a6a3d7",
+        "results/galileo_protocol/fit01/window_0300/graph-1.json": "44a03315d31dc32d52f1a592a5c1ec092b831eccf0bddd19255a50d841a6a3d7",
+        "results/galileo_protocol/validation/docs.json": "c96a9ab580c64ab51805068bc0544d94d9a7bc3bc8e623187b201124568a5d64"
+      },
+      "commands": {
+        "preflight": [
+          "experiments/galileo_fusion/run.py",
+          "preflight",
+          "--baseline",
+          "results/doppler_fusion/run01",
+          "--boundary",
+          "results/galileo_boundary/final-comparison.json",
+          "--component",
+          "/Users/hjalmarbjorndalseter/Programmering/RTKLIB-py",
+          "--config",
+          "config/galileo_fusion.json",
+          "--output",
+          "results/galileo_protocol/preflight-final"
+        ],
+        "fit": ".venv/bin/python experiments/galileo_fusion/run.py fit --plan results/galileo_protocol/preflight-final/plan.json --expected-plan-sha256 4913d5cb316f30acbb75e5aafca6a8ba846282d6e0bb9e0372390b5762fd58be --component /Users/hjalmarbjorndalseter/Programmering/RTKLIB-py --output results/galileo_protocol/fit01",
+        "evaluate": ".venv/bin/python experiments/galileo_fusion/run.py evaluate --fit results/galileo_protocol/fit01 --truth /Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/ground_truth/UrbanNav_TST_GT_raw.txt --output results/galileo_protocol/reference01"
+      },
+      "validation": {
+        "tests": 269,
+        "new_cases": 14,
+        "ruff": "pass",
+        "docs_report": "results/galileo_protocol/validation/docs.json",
+        "post_run_bindings": "Current runner/core/all bound inputs and new fit artifacts agree"
+      },
+      "truth_policy": "Original hash/all Q/1.1s ECEF interpolation; parsed only in separate post-fit process",
+      "reserved_scored": false,
+      "accepted_real_baseline": false,
+      "defaults_replaced": false,
+      "limits": "Development raw-reference discrepancies, GPS Klobuchar approximation, unverified physical/noise/reference conventions. Galileo improves pooled metrics but vertical worsens in two windows; no global fault attribution, tuned policy or calibrated uncertainty.",
+      "next_task": "Saved new 0480 GPS/Galileo/anchor family-height sensitivity without optimization"
     }
   },
   "original_documents": {

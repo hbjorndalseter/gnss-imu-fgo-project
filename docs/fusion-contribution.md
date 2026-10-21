@@ -292,3 +292,58 @@ The existing final C build manifest records the exact build command and source h
 Export modes check the frozen review/raw hashes, external component pin/cleanliness, current core source hashes and fresh protected output. Compare requires matching GPS/mixed input/source bindings, identical GPS records/rates, matching Galileo support/message metadata and a 1e-4 m maximum numerical-difference gate. No calibration or position-accuracy threshold is implied. Final report is `final-comparison.json`; exact commands/build/input/source/artifact hashes are in `records.galileo-e1-boundary`.
 
 **Next gate:** freeze a single paired-support GPS+Galileo code comparison before fitting. Preserve the GPS-code/IMU/GPS-Doppler baseline, original controls/priors and known failures. Compare the original 50 paired epochs as primary support; if 0210 requires a new initializer, keep it failed/deferred for this first comparison or declare its bootstrap and new coverage separately before execution. No truth-based seed, bias/weight search, extra constellation or broader protocol is authorized by these engineering checks. The current baseline remains physically unaccepted.
+
+## Frozen GPS+Galileo comparison
+
+[D27](decisions.md#d27--oct-21--frozen-gpsgalileo-comparison) freezes the first extension in `config/galileo_fusion.json`, separately from the earlier GPS+Doppler protocol. The original six windows/60 selected epochs remain listed; **0210 stays explicitly deferred** because its original GPS geometry/initialization failed. The primary paired support is at most the original **50 epochs**. This comparison does not test a mixed initializer or claim recovery of that window.
+
+Original warm-arm starts and first priors, GPS code support/100 m² variance, saved GPS rate factors/1 m/s sigma, IMU samples/integration bias points, gravity/noise, zero-lever placeholder, L2 loss and 30-iteration budget remain fixed. Only Galileo E1 C1C factors at **100 m²** and independent epoch code-clock offsets initialized at **zero** are added. Admission uses the established I/NAV/BGD/SISA/health/elevation boundary at the unchanged original starts; all accepted satellites and rejection reasons are frozen before optimization. There are **184 Galileo code additions** and 50 offset variables over the executable windows. No offset prior/continuity, Galileo Doppler, dual-frequency, weight/noise search or reference-dependent admission occurs.
+
+### Preflight and historical source compatibility
+
+The runner requires the exact policy and original baseline-review hashes, the completed PR #42 boundary qualification, and a declared source bridge. The only historical/current source differences are the three modified boundary/fusion modules and added `gnss/galileo.py`, each pinned to its reviewed hash; every other core file must match. Current GPS/mixed boundary exports must bind the same current source map. This is an explicit compatibility qualification, not a relaxation of existing historical replay guards.
+
+At unchanged saved starts and final states, the preflight reconstructs all **ten** original GPS-code/IMU/GPS-Doppler objectives, code/rate residuals, admissions and factor counts without optimizing or parsing truth. Maximum initial/final cost differences are **1.17e-10/2.28e-13**. It checks original IMU slice lengths, copies the original seeds/controls/rates, and freezes new admission and preparation hashes. All 14 new protocol tests and the full **269-test/Ruff** suite pass. Tests cover policy tuning/coverage refusal, exact source bridge, preservation of seeds/GPS support/rates/offset starts, plan tampering before engine calls, bound inputs before reference processing and path escape refusal.
+
+### Run the declared comparison
+
+These are fresh-output reproduction commands, not instructions to repeat completed runs. The first preflight was preserved; the final bound preflight is `results/galileo_protocol/preflight-final/plan.json`.
+
+```sh
+.venv/bin/python experiments/galileo_fusion/run.py preflight \
+  --baseline results/doppler_fusion/run01 \
+  --boundary results/galileo_boundary/final-comparison.json \
+  --component /absolute/path/to/RTKLIB-py --config config/galileo_fusion.json \
+  --output results/galileo_protocol/new-preflight
+
+.venv/bin/python experiments/galileo_fusion/run.py fit \
+  --plan results/galileo_protocol/preflight-final/plan.json \
+  --expected-plan-sha256 4913d5cb316f30acbb75e5aafca6a8ba846282d6e0bb9e0372390b5762fd58be \
+  --component /absolute/path/to/RTKLIB-py --output results/galileo_protocol/new-fit
+
+.venv/bin/python experiments/galileo_fusion/run.py evaluate \
+  --fit results/galileo_protocol/new-fit \
+  --truth /absolute/path/to/HK-Medium-Urban-1/raw/ground_truth/UrbanNav_TST_GT_raw.txt \
+  --output results/galileo_protocol/new-reference
+```
+
+The fit command requires the exact plan hash, runner/core/helper hashes, bound raw/artifact hashes and unchanged copied starts/controls/rates. Fresh outputs protect raw/reference, component and previous result trees. It attempts both repeats independently, retaining failures and limits; the baseline is not refitted. Evaluation runs in a separate process after checking source/fit/input/artifact bindings and the original truth hash. It reuses the established evaluator with the saved GPS+Doppler graphs as its baseline, all Q and 1.1 s ECEF reference matching. All-computed repeat-1 and matching convergence-qualified pooled metrics retain their actual paired counts; both repeats and all failures remain visible. Convergence qualification alone is not repeat agreement, physical accuracy or calibrated uncertainty.
+
+### Completed frozen comparison results
+
+The declared ten new fits completed: all five executable windows converge within 30 iterations and both repeats are byte-identical. Iterations per repeat are 7 (0100), 5 (0540), 9 (0080), 4 (0300) and 9 (0480); total recorded optimization/marginal runtime is approximately 292 s. 0210 remains deferred with no new fit or score. All-computed and convergence-qualified supports coincide at **50/60 selected epochs**. The baseline is the saved GPS-code/IMU/GPS-Doppler system; no baseline optimization was repeated, and its paired metrics match the existing saved reference report exactly.
+
+| Window | Horizontal RMSE m, baseline → +Galileo | Vertical RMSE m, baseline → +Galileo |
+| --- | ---: | ---: |
+| 0100 | 8.020 → 3.908 | 36.197 → 25.891 |
+| 0540 | 17.372 → 6.095 | 100.353 → 76.788 |
+| 0080 | 12.549 → 9.813 | 20.980 → 25.081 |
+| 0300 | 2.966 → 2.769 | 44.325 → 31.884 |
+| 0480 | 43.698 → 36.164 | 100.778 → 104.035 |
+| **Pooled, same 50 epochs** | **22.099 → 17.113** | **69.198 → 61.702** |
+
+Horizontal mean changes from 16.818 to 11.615 m; 3D RMSE from 72.641 to 64.031 m. Signed mean Up discrepancy remains large and positive: **+60.459 → +52.608 m**. The report retains each repeat, signed error, all Q, quantiles, counts and the deferred window. Pooled improvements do not erase vertical regressions in 0080/0480, and no parameter/weight/satellite policy is selected from these results.
+
+Additional absolute GNSS observations improve pooled discrepancies on this development support, but do not resolve the height problem or establish physical accuracy. No baseline default is replaced, and `accepted_real_baseline: false` remains. The next bounded question concerns which GPS/Galileo code and first-prior terms constrain absolute height in the **new 0480 objective**; this is distinct from repeating the completed GPS-only seed/drift studies. Use saved-state family-cost/sensitivity analysis, not another fit or tuning sweep.
+
+Completed artifacts are `results/galileo_protocol/preflight-final`, `fit01`, and `reference01`; these local outputs are ignored by Git. Fourteen new protocol guards, the full 269-test/Ruff suite, input/source/plan bindings, exact repeat comparison and baseline-metric parity pass. The actual preflight, fit and separate evaluate commands ran. Original results, raw inputs and reference files remain immutable. Exact hashes/commands/results: `records.galileo-fusion-comparison` in [evidence JSON](../notes/evidence.json).
