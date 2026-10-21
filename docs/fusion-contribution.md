@@ -347,3 +347,40 @@ Horizontal mean changes from 16.818 to 11.615 m; 3D RMSE from 72.641 to 64.031 m
 Additional absolute GNSS observations improve pooled discrepancies on this development support, but do not resolve the height problem or establish physical accuracy. No baseline default is replaced, and `accepted_real_baseline: false` remains. The next bounded question concerns which GPS/Galileo code and first-prior terms constrain absolute height in the **new 0480 objective**; this is distinct from repeating the completed GPS-only seed/drift studies. Use saved-state family-cost/sensitivity analysis, not another fit or tuning sweep.
 
 Completed artifacts are `results/galileo_protocol/preflight-final`, `fit01`, and `reference01`; these local outputs are ignored by Git. Fourteen new protocol guards, the full 269-test/Ruff suite, input/source/plan bindings, exact repeat comparison and baseline-metric parity pass. The actual preflight, fit and separate evaluate commands ran. Original results, raw inputs and reference files remain immutable. Exact hashes/commands/results: `records.galileo-fusion-comparison` in [evidence JSON](../notes/evidence.json).
+
+## Window 0480 mixed absolute-height constraint
+
+The saved GPS+Galileo objective from PR #43 was reconstructed on main `2f8e702`, without fitting or changing any completed output. Both saved repeats agree. All 179 factors and every saved GPS/Galileo code and GPS Doppler residual match; final cost is 617.189600143811 versus recorded 617.189600143811 (difference 2.27e-13). Raw GNSS/IMU are read only to reconstruct the frozen factors; no raw truth is read. The already-saved ten reference discrepancies define a single coherent ENU Up translation of −103.969447 m. This removes the mean Up discrepancy while keeping horizontal position, rotation, velocity and bias fixed; it does not move every epoch onto the reference trajectory or produce a corrected estimate.
+
+| Family | Saved cost | Cost increase at −103.969447 m, both code clocks profiled | Local gradient per m | Local curvature per m² |
+| --- | ---: | ---: | ---: | ---: |
+| GPS code | 439.521498 | 196.395382 | +0.126206 | 0.038766 |
+| Galileo code | 22.987317 | 33.640418 | −0.027305 | 0.005700 |
+| Initial pose prior | 5.083864 | 15.942690 | −0.095545 | 0.001112 |
+| Initial velocity prior | 5.540662 | 0 | 0 | 0 |
+| IMU | 0.590434 | <1e-11 | approximately 0 | approximately 0 |
+| GPS Doppler | 141.325801 | 0.350721 | −0.003355 | 0.00000035 |
+| Bias prior / walk | 2.109483 / 0.030541 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+Costs use the frozen objective's half squared whitened residual convention. Derivatives use ±0.1 m and are confirmed with ±0.05 m (largest curvature difference below 4.4e-6 per m²). Positive translation is Up. GPS `c` and Galileo total clock `c+g` are independently profiled per epoch: subtract the GPS mean residual from `c`, then change `g` by GPS mean minus Galileo mean. Profiling only `c` would couple the two groups incorrectly. This is exact analytic clock elimination under the existing uniform L2 variance, not trajectory optimization.
+
+With fixed clocks, GPS/Galileo curvature is 0.277359/0.159561 per m²; profiling reduces it to 0.038766/0.005700. Fixed-clock cost increases at the diagnostic shift are 1485.953978/865.236111, so fixed-clock probes greatly overstate the height constraint. Even after profiling, code contributes about 97.6% of the total conditional curvature and 230.04 of the 246.33 total cost increase; the pose prior contributes 15.94. Both code groups and the inherited pose anchor resist this finite downward displacement. The anchor alone does not explain the remaining height discrepancy.
+
+The local gradients sum to approximately 4.5e-7 per m: GPS code locally favors downward motion, while Galileo code, pose prior and Doppler favor upward motion. Thus finite resistance by Galileo must not be confused with its local gradient direction. IMU translation invariance and the unchanged velocity prior explain why those families do not anchor absolute height. Doppler's small position-dependent effect comes from its range-rate geometry; clock-rate states remain at their saved values.
+
+These are conditional sensitivities, with only code clocks eliminated. They are not full-graph marginal height uncertainty, a satellite fault attribution, evidence that the reference is exact, or a noise calibration. The prior mean itself is inherited and GNSS-derived. No parameter correction, prior removal, reference-selected deletion or default replacement is justified by this cost decomposition alone. Physical/export/noise/reference gates remain open. The next bounded diagnostic is to separate the saved within-constellation differential code residual patterns and their Up leverage in 0480, retaining both clock groups and all observations, before proposing any correction.
+
+### Reproduce the mixed saved-height replay
+
+Use a fresh output directory; completed fit, preparation and reference trees are protected. No fit/evaluate command is invoked:
+
+```sh
+.venv/bin/python experiments/height_diagnosis/mixed_replay.py \
+  --fit results/galileo_protocol/fit01 \
+  --preflight results/galileo_protocol/preflight-final \
+  --reference results/galileo_protocol/reference01 \
+  --component /Users/hjalmarbjorndalseter/Programmering/RTKLIB-py \
+  --output results/mixed_height_0480/run01
+```
+
+This exact command completed. The report binds input/source/script hashes and retains per-factor residuals, fixed/profiled costs, two finite-difference steps and ±1 m/the saved-reference-mean shift probes. Existing result hashes were checked before and after replay. Two independent synthetic tests verify separate-clock coupling, known raw/conditional curvature, no optimizer use and translation preservation. Full validation: 271 tests and Ruff pass. Local report: `results/mixed_height_0480/run01/review.json`; exact provenance: `records.mixed-height-0480` in [evidence](../notes/evidence.json). Results are ignored local artifacts, not included in a fresh clone.
