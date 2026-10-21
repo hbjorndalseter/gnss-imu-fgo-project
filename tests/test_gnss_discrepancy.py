@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 FUNCTIONS = runpy.run_path(
-    str(Path(__file__).resolve().parents[1] / "experiments/gnss_discrepancy/investigate.py")
+    str(Path(__file__).resolve().parents[1] / "experiments/completed/gnss_discrepancy/investigate.py")
 )
 
 

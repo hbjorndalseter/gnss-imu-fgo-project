@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 M = runpy.run_path(
-    str(Path(__file__).resolve().parents[1] / "experiments/height_diagnosis/mixed_replay.py")
+    str(Path(__file__).resolve().parents[1] / "experiments/completed/height_diagnosis/mixed_replay.py")
 )
 
 

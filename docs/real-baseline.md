@@ -79,7 +79,7 @@ Reference positions are linearly interpolated in ECEF only inside truth support 
 
 ## What remains scientifically open
 
-The runner/testing workflow is implemented. A validated real baseline still needs the signed antenna/truth mapping, documented noise interpretation, justified initial-state/reference uncertainty and suitability of the short local-frame model. [Calibration contract](calibration-contract.md) retains the author questions and sources. The current diagnostic is the way to inspect execution and failure behavior while those questions remain open; it does not establish scientific acceptance or demonstrate a positioning gain. The later user-authorized [classical engineering comparison](observation-quality.md) includes robust loss under fixed controls; adaptive weighting and physical acceptance remain gated.
+The runner/testing workflow is implemented. A validated real baseline still needs the signed antenna/truth mapping, documented noise interpretation, justified initial-state/reference uncertainty and suitability of the short local-frame model. [Calibration contract](calibration-contract.md) retains the author questions and sources. The current diagnostic is the way to inspect execution and failure behavior while those questions remain open; it does not establish scientific acceptance or demonstrate a positioning gain. The later user-authorized [classical engineering comparison](../experiments/completed/observation_quality/report.md) includes robust loss under fixed controls; adaptive weighting and physical acceptance remain gated.
 
 ## Investigate saved results
 
@@ -104,7 +104,7 @@ uv run python -m gnss_imu_fgo.baseline \
 
 This changes only the white-noise densities and their explanatory provenance relative to the original configuration. Bias evolution, gravity, priors, geometry, interval and input hashes remain the original hypotheses. Nominal spectral density is treated as continuous density for sensitivity only; spectral conventions, device identity and effective filtering remain unverified. The 2020 brochure's bias stability is not converted to Brownian bias walk.
 
-**Current outcome:** all four manufacturer-noise cases complete reproducibly with the bounded dense QR covariance fallback. The original GTSAM extraction failures remain recorded in evidence. Each `graph-N.json` records `covariance_diagnostics`: default GTSAM method or the fallback's rank, condition, inverse-residual and original error. Oversized/rank-deficient systems remain failures. This numerical recovery does not calibrate the noise model or fix the ~31 m vertical discrepancy. See [investigation findings](medium-investigation.md#covariance-recovery-follow-up) and [numerical policy](runtime-fusion.md#short-graph-covariance-recovery).
+**Current outcome:** all four manufacturer-noise cases complete reproducibly with the bounded dense QR covariance fallback. The original GTSAM extraction failures remain recorded in evidence. Each `graph-N.json` records `covariance_diagnostics`: default GTSAM method or the fallback's rank, condition, inverse-residual and original error. Oversized/rank-deficient systems remain failures. This numerical recovery does not calibrate the noise model or fix the ~31 m vertical discrepancy. See [investigation findings](../experiments/completed/gnss_discrepancy/report.md#covariance-recovery-follow-up) and [numerical policy](runtime-fusion.md#short-graph-covariance-recovery).
 
 
 ## Broader development coverage

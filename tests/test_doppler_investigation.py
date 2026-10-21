@@ -10,7 +10,7 @@ import pytest
 from gnss_imu_fgo.gnss.code_measurement import OMEGA_E, C
 
 module = runpy.run_path(
-    str(Path(__file__).parents[1] / "experiments/doppler_initialization/investigate.py")
+    str(Path(__file__).parents[1] / "experiments/completed/doppler_initialization/investigate.py")
 )
 
 

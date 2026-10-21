@@ -9,7 +9,7 @@ import pytest
 
 spec = importlib.util.spec_from_file_location(
     "fusion_contribution_audit",
-    Path(__file__).resolve().parents[1] / "experiments/fusion_contribution/audit.py",
+    Path(__file__).resolve().parents[1] / "experiments/completed/fusion_contribution/audit.py",
 )
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)

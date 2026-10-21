@@ -115,7 +115,7 @@ def test_inventory_rejects_unsafe_outputs_before_loading(tmp_path, monkeypatch, 
         "plan_child": prior / "new.json",
         "existing": existing,
     }
-    module = runpy.run_path(str(ROOT / "experiments/doppler_initialization/investigate.py"))
+    module = runpy.run_path(str(ROOT / "experiments/completed/doppler_initialization/investigate.py"))
 
     def unexpected(*args, **kwargs):
         pytest.fail("Unsafe output reached provider loader")
@@ -268,34 +268,34 @@ def test_legacy_compact_summary_does_not_invent_paired_metric_support():
     "script,options",
     [
         (
-            "experiments/provider_validation/check.py",
+            "experiments/completed/provider_validation/check.py",
             ["component", "observations", "navigation", "reference"],
         ),
         (
-            "experiments/adapter_validation/check.py",
+            "experiments/completed/adapter_validation/check.py",
             ["component", "observations", "navigation", "reference"],
         ),
         (
-            "experiments/feasibility/gnss_probe.py",
+            "experiments/completed/feasibility/gnss_probe.py",
             ["component", "observations", "navigation", "reference"],
         ),
         (
-            "experiments/gnss_discrepancy/investigate.py",
+            "experiments/completed/gnss_discrepancy/investigate.py",
             ["component", "observations", "navigation", "c-measurements", "c-solutions"],
         ),
-        ("experiments/calibration_readiness/audit.py", ["raw", "upstream", "component"]),
+        ("experiments/completed/calibration_readiness/audit.py", ["raw", "upstream", "component"]),
         (
-            "experiments/prepared_fusion/check_medium_slicing.py",
+            "experiments/completed/prepared_fusion/check_medium_slicing.py",
             ["component", "observations", "navigation", "imu", "max-gap-s"],
         ),
-        ("experiments/feasibility/build_reference.py", ["rtklib"]),
+        ("experiments/completed/feasibility/build_reference.py", ["rtklib"]),
         (
-            "experiments/gnss_discrepancy/run.py",
+            "experiments/completed/gnss_discrepancy/run.py",
             ["rtklib", "component", "observations", "navigation"],
         ),
-        ("experiments/prepared_fusion/run.py", []),
-        ("experiments/synthetic_fusion/run.py", []),
-        ("experiments/feasibility/synthetic_graph.py", []),
+        ("experiments/completed/prepared_fusion/run.py", []),
+        ("experiments/completed/synthetic_fusion/run.py", []),
+        ("experiments/completed/feasibility/synthetic_graph.py", []),
     ],
 )
 def test_older_writers_reject_existing_output_before_computation(
@@ -316,9 +316,9 @@ def test_older_writers_reject_existing_output_before_computation(
 def test_existing_inventory_remains_usable_as_explicitly_historical_provenance():
     import sys
 
-    sys.path.insert(0, str(ROOT / "experiments/doppler_initialization"))
+    sys.path.insert(0, str(ROOT / "experiments/completed/doppler_initialization"))
     try:
-        module = runpy.run_path(str(ROOT / "experiments/doppler_initialization/solve.py"))
+        module = runpy.run_path(str(ROOT / "experiments/completed/doppler_initialization/solve.py"))
     finally:
         sys.path.pop(0)
     fingerprint = module["LEGACY_INVENTORY_SCRIPT"]

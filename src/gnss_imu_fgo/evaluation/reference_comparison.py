@@ -406,7 +406,7 @@ def main():
         run(
             [
                 sys.executable,
-                repo / "experiments/feasibility/build_reference.py",
+                repo / "experiments/completed/feasibility/build_reference.py",
                 "--rtklib",
                 args.rtklib,
                 "--output",
@@ -429,7 +429,7 @@ def main():
                 "-DENAGAL",
                 "-DNFREQ=3",
                 "-I" + str(build / "src"),
-                repo / "experiments/reference_comparison/c_probe.c",
+                repo / "experiments/completed/reference_comparison/c_probe.c",
                 *objects,
                 "-lm",
                 "-o",
@@ -494,7 +494,7 @@ def main():
                     "reference-probe",
                 )
             },
-            "harness_sha256": sha(repo / "experiments/reference_comparison/c_probe.c"),
+            "harness_sha256": sha(repo / "experiments/completed/reference_comparison/c_probe.c"),
             "overall": summarize(details),
             "windows": {
                 w["id"]: summarize([d for d in details if d["window"] == w["id"]]) for w in windows

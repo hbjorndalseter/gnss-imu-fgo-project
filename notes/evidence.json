@@ -12142,6 +12142,35 @@
       "raw_truth_loaded": false,
       "saved_reference_used_for_diagnostic_shift_only": true,
       "completed_results_preserved": true
+    },
+    "repository-organization": {
+      "tested_base_revision": "a626d03abc154b8c4c5be50bc3b7f45c6d24a5d0",
+      "branch": "codex/organize-experiments",
+      "scope": "Organization only; no real-data fitting/scoring or baseline-foundations investigation.",
+      "path_map": "experiments/path-map.json",
+      "path_map_sha256": "d0e1973a2717e0e9535d0acfef1a4e0a329caf930cafea9903798b1331912379",
+      "moved_tracked_paths": 51,
+      "validation": {
+        "pytest": {
+          "command": ".venv/bin/pytest -q",
+          "result": "271 passed in 4.99s; initial seven stale-directory failures corrected before this run"
+        },
+        "ruff": {
+          "command": ".venv/bin/ruff check .",
+          "result": "passed"
+        },
+        "links": {
+          "command": ".venv/bin/python tools/check_repository_links.py",
+          "result": "passed; initial 353 links before final index/evidence additions"
+        },
+        "smoke_commands": [
+          ".venv/bin/python experiments/completed/prepared_fusion/run.py --output /tmp/reorg-prepared-fusion-20261021.json",
+          ".venv/bin/python experiments/completed/feasibility/synthetic_graph.py --output /tmp/reorg-synthetic-graph-20261021.json"
+        ],
+        "smoke_outcome": "Both synthetic commands passed; prepared repeat identical; no real-data fitting.",
+        "preservation": "53 bound inputs unchanged; 2 relocated historical source bindings verified at base revision; frozen config JSON unchanged; all existing evidence records preserved."
+      },
+      "limits": "Path-bearing helper source hashes change. Historical guards remain strict; use recorded revisions or explicitly reviewed compatibility bridges. Generated results and raw inputs were not moved."
     }
   },
   "original_documents": {

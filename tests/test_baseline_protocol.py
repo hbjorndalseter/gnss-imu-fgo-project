@@ -116,7 +116,7 @@ def test_completed_cli_binds_preparation_and_both_graphs_in_summary(monkeypatch,
     from gnss_imu_fgo.estimation.prepare import prepare_batch
     from gnss_imu_fgo.evaluation.batch_audit import verify_fused_artifacts
 
-    build = runpy.run_path(str(CONFIG.parents[1] / "experiments/prepared_fusion/run.py"))[
+    build = runpy.run_path(str(CONFIG.parents[1] / "experiments/completed/prepared_fusion/run.py"))[
         "build_inputs"
     ]
     epochs, stream, frame, settings, initial, _ = build()
