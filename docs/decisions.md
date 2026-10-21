@@ -42,3 +42,7 @@ The user requested focus on fixing the baseline rather than trying unrelated alt
 ## D24 / Oct 20 — optional direct Doppler correction
 
 After the saved replay identified the absolute-velocity limitation, the assistant proposed actual Doppler measurement factors, fixed modeling conventions, synthetic tests and an original-six-window controlled comparison. The user said “Keep working” and asked for aligned workflow documentation. This authorizes the bounded optional pseudorange/Doppler/IMU correction and its separate reference evaluation, preserving unchanged baseline controls and all outcomes. It does not select a tuned noise model, replace the default, remove physical gates or authorize broader/reserved scoring.
+
+## D25 / Oct 20 — bounded correctness audit before interpretation
+
+The user requested verifying current implementation accuracy before proceeding, with a resumable plan split into bounded subtasks because usage was limited. Audit independent measurements/Jacobians, independent motion recovery and current saved-artifact reconstruction, then state bounded conclusions and remaining assumptions. Preserve all results and avoid historical reruns. A1–A4 passed without exposing a defect; this permits specific residual diagnosis under the declared model, not absolute correctness or physical acceptance.

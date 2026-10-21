@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 20 October 2026. Main `7d00d66` includes merged PRs #13–#35. The user-authorized optional direct Doppler correction and original-six-window comparison are complete on `codex/doppler-fusion-correction`. It reduces the targeted vertical descent and improves pooled H/V discrepancies, but absolute errors remain and 0300 vertical RMSE worsens. Default pseudorange/IMU and scientific acceptance are unchanged; the user merges the review PR.
+Updated 20 October 2026. Main `4bd510e` includes merged PRs #13–#36. The user-requested bounded correctness audit A1–A4 is complete on `codex/baseline-correctness-audit`: independent observable/Jacobian and turning-motion checks pass; ten current Doppler objectives replay within 2.3e-13. No implementation defect was exposed. This is bounded engineering evidence, not 100% correctness or physical acceptance; the user merges the review PR.
 
 ## Resume here
 
@@ -17,7 +17,7 @@ The editable checkout used in this conversation is `/Users/hjalmarbjorndalseter/
 - The bounded GSDC assessment supports retaining UrbanNav; the inspected smartphone fixture has no IMU data. No dataset migration or full GSDC estimator run occurred. [Assessment](dataset-assessment.md).
 - Repository-informed classical policies are complete: uniform/elevation/CN0 × L2/Huber, original non-quality controls fixed. Of 36 attempts, 25 optimized, five hit the fixed iteration budget and six retain geometry failure. All 30 executable cases have identical repeats; each policy supplies 50/60 selected epochs. Uniform/L2 graphs were reused, not refitted. [Full protocol/results](observation-quality.md).
 
-Latest engineering validation: **223 tests and Ruff pass**, including eleven new Doppler factor/protocol tests. The earlier 202-test/prepared/synthetic CLI validation remains historical; those CLI workflows were not repeated. Tests establish engineering behavior, not scientific acceptance. Optional variance maps/Huber preserve default behavior; runtime initialization and physical/noise defaults are unchanged.
+Latest engineering validation: **232 tests and Ruff pass**, including nine new independent-oracle cases. The eleven Doppler factor/protocol tests remain included. The earlier 202-test/prepared/synthetic CLI validation remains historical; those CLI workflows were not repeated. Tests establish engineering behavior, not scientific acceptance. Optional variance maps/Huber preserve default behavior; runtime initialization and physical/noise defaults are unchanged.
 
 ## Current findings and limits
 
@@ -39,7 +39,9 @@ The [saved-artifact audit](fusion-contribution.md) answers the descriptive compa
 
 **Completed correction:** [D24](decisions.md#d24--oct-20--optional-direct-doppler-correction) authorized actual Doppler factors as an optional model extension. The [frozen comparison](fusion-contribution.md#doppler-correction-on-the-original-development-support) adds only rate factors/independent clock-rate states, with one declared 1 m/s sigma, L2 and unchanged original starts/priors/code/IMU/budget. Five windows converge twice identically; 0210 remains failed. On 50/60 paired epochs, H/V RMSE changes from 25.70/73.37 to 22.10/69.20 m. In 0480 vertical-error endpoint rate changes from -23.96 to +0.945 m/s. No parameter search or old workflow rerun occurred.
 
-**One next task:** explain remaining absolute vertical discrepancy, using 0300 as the explicit counterexample (V RMSE 39.86 → 44.33 m despite reduced drift). Inspect its frozen code/reference residual structure and conventions before proposing a correction. Do not tune Doppler sigma, invent height constraints, repeat the seed studies or expand support. Physical/reference/noise gates remain open, and optional Doppler is not a default replacement.
+**Correctness checkpoint:** [A1–A4](reviews/current-baseline-correctness.md#completed-checkpoints) are complete, with source-compatible reuse of prior external-reference checks, independent synthetic oracles and current saved-objective/reference reconstruction. All 232 tests and Ruff pass; no runtime estimator or historical fit changed. Read the listed remaining physical/model limitations before interpreting results.
+
+**One next task:** resume the 0300 absolute-vertical-discrepancy investigation using its frozen code/reference residual structure and conventions. Separate demonstrated implementation behavior from unverified physics. Preserve the Doppler improvement; no tuning, refitting, height clamp, expanded support or paper replication follows from the audit. Save a checkpoint after each bounded diagnostic subtask.
 
 **Workflow:** reproduce saved objective → identify factor residual/sensitivity cause → specify one justified correction → regression-check and evaluate only its frozen support. This file alone assigns current tasks. Old next-step prose in run guides is historical unless activated here. No paper search, weighting experiment, 46-window run, dataset expansion or held-out scoring while baseline work remains open.
 
