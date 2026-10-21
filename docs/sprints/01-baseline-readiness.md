@@ -19,6 +19,8 @@ Source: L.-T. Hsu et al., "Hong Kong UrbanNav: An Open-Source Multisensory Datas
 | 4 | WLS (RTKLIB), GNSS-only | 83.61% | 16.67 m | 10.86 m | 12.65 m | 75.59 m |
 | 6 | FGO pseudorange/Doppler (GraphGNSSLib), GNSS-only | 99.74% | 7.997 m | 6.34 m | 4.86 m | 35.21 m |
 
+**Criterion 3 status: met as amended (21 Oct 2026, frozen baseline).** 13.49 m horizontal RMSE at the 656 GNSS epochs against 17.38 m for our RTKLIB; paired 95% interval for the difference [−6.8, −1.1] m (30 s blocks) and [−7.3, −0.4] m (60 s); comparable to the published 13.8 m. Full sequence 18.0 m, of which the 130 s IMU-only gap is 32.3 m. See [the experiment](../../experiments/full_sequence_baseline/README.md#frozen-stage-b-baseline-d32-21-oct-2026). **Stage B passes; the baseline is frozen.**
+
 **Criterion 2 status: met (21 Oct 2026).** All-constellation RTKLIB on the ordinary F9P file, with the chi-square rejection disabled to match the paper's availability, gives 83.5% availability and 17.39 m horizontal RMSE; our 3D RMSE is 65.6 m, so the paper's errors are horizontal. See [the experiment](../../experiments/rtklib_reference/README.md).
 
 Original caveats: the paper does not state whether errors are 2D or 3D, uses all constellations the receiver tracks, and may use a different F9P unit from our splitter/geodetic-antenna receiver ([issue 11](https://github.com/IPNL-POLYU/UrbanNavDataset/issues/11)). Criterion 2 is therefore our own like-for-like comparison, not reliance on the paper alone.

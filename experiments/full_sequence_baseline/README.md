@@ -68,6 +68,27 @@ All-constellation RTKLIB on the same 656 epochs: 17.38 m. GPS+Galileo+BeiDou RTK
 
 **Reading:** BeiDou cuts the GNSS-epoch error by about a fifth (18.0 → 14.6 m) and the fused solution now beats our all-constellation RTKLIB on the same epochs, which meets the second half of criterion 3. The 10 m threshold is still not met. The remaining error sits in the deepest street-canyon stretches and in a large upward height bias, both present in plain WLS too: systematic GNSS measurement errors (multipath/NLOS) rather than a fusion fault.
 
+## Frozen Stage B baseline (D32, 21 Oct 2026)
+
+D32 (option B) adds Galileo/BeiDou Doppler and the dataset's front-antenna lever arm (`ANTENNA_T_IMU` `[0, 0.86, -0.31]` m, UrbanNav `extrinsic.yaml`, direction from issue #89), then freezes `config/medium_full_sequence.yaml` for all Stage C/D comparisons, whatever the result. Two attribution cases were declared before the run: `configs/d32_zero_lever.yaml` and `configs/d32_gps_doppler.yaml`. Run in the cloud session at commit `0bc707c` (clean tree), one at a time.
+
+| Case | Doppler | Lever (m) | Iterations | GNSS epochs (656) H RMSE | Gap (130) H RMSE | Full (786) H RMSE / mean / median | Full V RMSE / mean Up |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Previous default (BeiDou PR) | GPS | 0 | 20 | 14.55 | 23.42 | 16.36 / 12.75 / – | 48.6 / +37.7 |
+| d32_gps_doppler | GPS | front | 21 | 14.56 | 23.81 | 16.45 | 48.6 |
+| d32_zero_lever | GPS+GAL+BDS | 0 | 33 | 13.49 | 31.46 | 17.76 | 48.6 |
+| **Frozen baseline** | **GPS+GAL+BDS** | **front** | 19 | **13.49** | **32.33** | **18.02 / 12.53 / 7.16** | **48.6 / +38.2** |
+
+GNSS-epoch detail for the frozen baseline: mean 10.43, median 6.52, p95 26.74, max 32.0 m. Covariance recovered. 3,786 GPS, 2,475 Galileo and 3,936 BeiDou code factors, and the same number of Doppler factors. Scoring the IMU point instead of the antenna changes the full-sequence RMSE by 0.05 m.
+
+**Doppler check.** Post-fit Doppler residuals are centred for every system (mean GPS −0.005, Galileo +0.034, BeiDou −0.016 m/s; std 1.8, 0.9, 1.1 m/s), so wavelengths and signs are right.
+
+**Criterion 3 (amended by D32).** (a) Paired moving-block bootstrap against all-constellation RTKLIB on the same 656 epochs (`python -m gnss_imu_fgo.evaluation.block_bootstrap trajectory.csv`, 4,000 draws, seed 0): difference −3.89 m, 95% interval [−6.79, −1.06] m with 30 s blocks and [−7.31, −0.40] m with 60 s blocks; fused better in 99.6% / 98.5% of resamples. Fused RMSE interval [9.7, 16.8] / [8.0, 17.4] m. **Met.** (b) 13.49 m against 13.8 m for least-squares tightly coupled FGO on UrbanNav deep urban (Ahmadi et al. 2025). **Met.**
+
+**Attribution.** The Galileo/BeiDou Doppler factors cause both effects: they cut the GNSS-epoch error by about 1 m and raise the gap error by about 8 m. The lever arm changes either by under 1 m.
+
+**Why the gap got worse (simplest explanation, not proven).** The gap is a two-minute IMU-only bridge anchored at both ends (entry and exit errors are about 5 m in all cases); the mid-gap bulge is set by the effective horizontal acceleration error. With both ends fixed, a constant error δa gives a peak deviation of about δa·T²/8 ≈ 2,100 s² × δa, so the 49 m and 72 m peaks correspond to only 0.023 and 0.034 m/s². The estimated x-accelerometer bias at gap entry is −0.25 to −0.32 m/s² in every case, about a 1.5–2° tilt equivalent; it most likely absorbs attitude/mounting error (the AHRS seed differs from the truth attitude by a median of 4°, calibration contract). Small changes to the GNSS constraints shift this estimate enough to move the gap error by several metres. The gap is a single sample and is fragile; it is reported, but GNSS-epoch and paired metrics are the primary Stage C comparison. Not pursued further under D32 (no new diagnosis before Stage C).
+
 ## Interpretation (GPS+Galileo runs)
 
 1. **Fusion works.** With the same constellations, the graph cuts horizontal RMSE from 26.7 m (WLS) to 18.3 m, and removes WLS spikes (max 51 m vs 152 m).
@@ -78,7 +99,8 @@ All-constellation RTKLIB on the same 656 epochs: 17.38 m. GPS+Galileo+BeiDou RTK
 
 ## Limits
 
-- Zero lever arm (required by the Doppler factor); the published front-antenna lever is about 0.9 m.
+- Runs before D32 used a zero lever arm; the frozen baseline uses the dataset's front-antenna vector (±0.1 m per the dataset).
+- The accelerometer bias estimate (about −0.3 m/s² on x) likely absorbs attitude/mounting error; the IMU-only gap is sensitive to it.
 - IMU noise semantics are unverified for both sources (calibration contract). The manufacturer case's covariance recovery failed (GTSAM reported an indeterminate system); its positions are kept and the failure is recorded.
 - The noise cases were compared on the development data with truth. Choosing a default from them is a user decision (D31) and must be justified by provenance, not by which scored best.
 - Runs were made in the cloud session on the branch working tree; code changes after the placeholder and dataset runs only affect the covariance-failure path.

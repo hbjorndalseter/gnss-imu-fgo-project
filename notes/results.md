@@ -2,6 +2,15 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-10-21 · Frozen Stage B baseline (D32): criterion 3 met as amended
+
+- **Code:** branch `claude/stage-b-freeze` at `0bc707c`: Galileo/BeiDou Doppler (`collect_multi_rates`), lever-arm antenna velocity in the Doppler factor, dataset front-antenna lever arm, `evaluation/block_bootstrap.py`. 121 tests pass.
+- **Command:** `experiments/full_sequence_baseline/run.sh` with the frozen `config/medium_full_sequence.yaml`; attribution cases `configs/d32_zero_lever.yaml` and `configs/d32_gps_doppler.yaml` (declared before the run); `python -m gnss_imu_fgo.evaluation.block_bootstrap trajectory.csv`.
+- **Inputs:** as the previous entries; lever arm from UrbanNav `extrinsic.yaml` at revision `e53717a4`.
+- **Outcome:** horizontal RMSE at the 656 GNSS epochs 13.49 m (mean 10.4, median 6.5) vs 17.38 m for all-constellation RTKLIB; paired difference −3.89 m, 95% interval [−6.8, −1.1] (30 s blocks) / [−7.3, −0.4] m (60 s); comparable to 13.8 m for published least-squares tightly coupled FGO. Criterion 3 (a) and (b) met. Gap (IMU only) 32.3 m and full sequence 18.0 m, both worse than before (23.4 / 16.4 m); attribution: the Galileo/BeiDou Doppler factors, not the lever arm. Doppler residuals centred for all systems.
+- **Limits:** the IMU-only gap is one fragile sample; its error tracks an accelerometer-bias estimate (about −0.3 m/s²) that likely absorbs attitude/mounting error. Vertical RMSE 48.6 m (mean Up +38 m) unchanged. No GLONASS. Runs in the cloud session.
+- **Outputs:** `results/full_sequence/fused_baseline/d32_{baseline,zero_lever,gps_doppler}/` in the user's checkout.
+
 ## 2026-10-21 · BeiDou added to the full-sequence baseline: beats RTKLIB, 10 m not met
 
 - **Code:** branch `claude/beidou-factors`: `gnss/beidou.py` (in-repo BeiDou B1I, verified against C RTKLIB 2.4.3 b34), BeiDou clock offset in `solve_batch`, `constellations` config option. 114 tests pass.
