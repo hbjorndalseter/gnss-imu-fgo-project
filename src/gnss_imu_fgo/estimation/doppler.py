@@ -42,8 +42,8 @@ class DopplerControls:
 def antenna_velocity_ecef(frame, rotation, velocity_enu, angular_rate_body):
     """v_ANT = v_IMU + R_ENU_BODY (omega_body x lever), rotated to ECEF.
 
-    The gyro rate is the measured rate at the epoch; its bias (about 1e-4 rad/s
-    here) changes the lever term by under 1e-3 m/s and is not modelled.
+    The gyro rate is the measured rate at the epoch; its bias is not removed
+    (0.01 rad/s would change the lever term by under 0.01 m/s).
     """
     lever = np.asarray(frame.lever_imu_to_antenna_body_m)
     velocity = np.asarray(velocity_enu, dtype=float)
