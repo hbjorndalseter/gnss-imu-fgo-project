@@ -188,3 +188,28 @@ The splitter RINEX header leaves receiver and antenna identity fields blank and 
 The runner checks fitted core-source/input and graph/preparation/reference hashes, selected epochs and saved residual replay before calculating finite-difference geometry. Only 0300 is evaluated. Reference points come from saved errors; clock profiling is an explicitly post-fit diagnostic. Earlier results are preserved; the final artifact is `results/height_0300/verified.json`, with a separate `reference-check.json` for the raw-header/matching check.
 
 Three new tests distinguish bias/drift/scatter, exact vertical/clock degeneracy and a known full-rank projection scale. All 235 tests, Ruff and documentation checks pass. No runtime/configuration or historical result changed. [Status](status.md#planned-steps-for-the-next-conversation) records the next action; B1–B3 are complete.
+
+## Saved code-to-height sensitivity
+
+The saved 0300 design now quantifies positive code-observation perturbations through `delta_ENU_clock = pinv(A) * delta_code`, with equal per-epoch code weights and the original four/five satellites. This is a local code-only diagnostic, not a fused-graph response or a new estimate. `A` differentiates predicted code in East/North/Up/clock at the saved fitted position; positive receiver clock adds to predicted code. All ten epochs and satellite rows are retained.
+
+A common +1 m code perturbation produces +1 m clock and less than 2e-15 m position change. Satellite-dependent perturbations behave very differently: the largest absolute height gain is **5.309 m per metre of code**, for G21 in epoch 302. In 300–301 G16's gain is approximately +1.354; in 304–309 G04's is +1.862 to +1.867. Other admitted satellites also have substantial signed gains. C/N0 does not determine height leverage, and these coefficients do not certify faults.
+
+Let `h` be the Up row of `pinv(A)`. The minimum Euclidean-norm code pattern producing a declared height shift `u` is `delta_code = u*h/dot(h,h)`. This permits horizontal and clock shifts; it is not the minimum pattern for a pure Up-only displacement or the temporally coupled fused graph. For the actual saved per-epoch height discrepancies **38.760–49.788 m**, its code RMS is only **2.876–6.364 m**. This shows that metre-scale satellite-dependent disagreements are geometrically sufficient to reach the observed height scale; it does not measure actual satellite errors or attribute their cause.
+
+Projecting the saved clock-centered reference residual vector into the local code-only model gives Up shifts **13.663–58.671 m** across epochs. These are linear projections, not new GNSS solutions or fused/reference scores. In four-code epochs 302–303 the projections are about +14.40/+13.66 m, while actual fused discrepancies remain +47.22/+45.98 m. The graph's temporal/IMU/Doppler/prior coupling therefore cannot be replaced by independent per-epoch code geometry in an attribution claim. Per-satellite signed projection terms are retained but depend on the shared residual/clock convention; they are not causal fault contributions.
+
+As a sign/scale check, the reference-minus-fitted residual difference is predicted by the centered design times the saved full ENU displacement to within **0.000126 m** per code. Its inverse projection reproduces the saved Up displacement. This is a finite-displacement consistency check on already-bound inputs, not independent validation of reference truth or the full nonlinear model.
+
+**Conclusion:** the recorded weak geometry is quantitatively sufficient to amplify modest differential code errors to tens of metres in height. Common receiver-clock bias is not the direct height mechanism in this local model. No unique code defect, satellite deletion, weight, constant height shift or runtime correction is justified. Together with the mounting bound, this closes the declared sensitivity question; further identical replay will not supply missing absolute GNSS information. A next scope decision is whether to assess multi-constellation code support on the existing development windows before specifying a frozen extension. That assessment and any implementation/fitting remain unstarted and require explicit authorization; the paused broader protocol is not activated.
+
+### Reproduce the saved sensitivity check
+
+```sh
+.venv/bin/python experiments/height_diagnosis/code_sensitivity.py \
+  --diagnosis results/height_0300/verified.json \
+  --expected-sha256 3bd5b02026137d973f4bfe32d39037cf65d8c4c15c78028e3f05a7c042ea0fb8 \
+  --output results/code_height_sensitivity/new.json
+```
+
+The runner accepts only the bound completed 0300 diagnosis, rejects rank-deficient ENU/clock designs and finite-displacement inconsistency above 1 cm, and requires a fresh output outside the input tree. The bound saved JSON retains original satellite insertion order matching design rows. It reads no raw data, runs no optimizer and uses saved reference discrepancies only diagnostically. Final output is `results/code_height_sensitivity/verified.json`; source/result hashes are in `records.code-height-sensitivity`. Four independent known-design tests cover signed recovery, pure clock common mode, minimum-norm scale/orthogonality and unobservable-height refusal. All **239 tests and Ruff pass**; runtime/configuration and historical artifacts remain unchanged.

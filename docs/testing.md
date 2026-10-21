@@ -154,3 +154,5 @@ The [A1–A4 plan and checkpoints](reviews/current-baseline-correctness.md) dist
 ## Window 0300 height diagnosis
 
 The [bounded diagnosis command](fusion-contribution.md#reproduce-the-bounded-height-diagnostic) replays saved residuals and reports offset/drift and local clock/height geometry without optimization. `.venv/bin/pytest -q tests/test_height_diagnosis.py` covers three algebra/degeneracy/projection checks. The full suite passes 235 tests and Ruff. The separate raw-header/matching check parsed only the existing frozen reference timestamps; no new trajectory or reference scores were fitted.
+
+The [saved code-to-height sensitivity command](fusion-contribution.md#reproduce-the-saved-sensitivity-check) reads only the bound diagnosis JSON; it runs no historical workflow or optimizer. `tests/test_code_height_sensitivity.py` checks independent signed recovery, common clock mode, minimum-norm scale and height-unobservable rejection. A successful run writes ten diagnostic rows to a fresh output; it does not validate physical accuracy or generate a corrected estimate.
