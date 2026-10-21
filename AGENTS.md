@@ -5,8 +5,8 @@
 1. Check root, branch, worktree and remote state. Preserve unfinished work. Read [status](docs/status.md) and [README](README.md); then only task-relevant contracts/acceptance criteria. Do not load every historical note or the full evidence JSON.
 2. Current state belongs in status; scope in [overview](docs/project-overview.md), implementation in [architecture](docs/architecture.md), model/physical conventions in the contracts, acceptance in the [sprint](docs/sprints/01-baseline-readiness.md), authority in [decisions](docs/decisions.md).
 3. **Only [status](docs/status.md#planned-steps-for-the-next-conversation) assigns current work.** Old next-step text in experiment/run guides is historical unless status explicitly activates it. The baseline is judged by the [exit criterion](docs/sprints/01-baseline-readiness.md#exit-criterion-user-agreed-21-oct-2026-d28) on a continuous stretch of Medium. Test the simplest explanation first, then do targeted diagnosis only where needed. No new weighting experiments until Stage B passes.
-4. Use [the experiment index](experiments/README.md) for completed/paused work and [the path map](experiments/path-map.json) for historical locations. Keep experiment protocols/results beside their code; reserve `docs/` for general contracts, workflows, architecture, acceptance and current status. Do not rewrite frozen provenance or relax hash guards after moves.
-5. Read the relevant section of [evidence](notes/evidence.md) when needed; retrieve exact `records` keys from `notes/evidence.json` selectively. Historical hashes/results refer to their tested revisions, not necessarily current code.
+4. New experiments go under [experiments](experiments/README.md), one folder each with its goal, step, command and output location. Reserve `docs/` for general contracts, architecture, acceptance and current status.
+5. Log results in [notes/results.md](notes/results.md). The windowed-era record in `notes/evidence.*` is frozen; its paths refer to commit `5be4a71` (branch `claude/legacy-windowed-v1`). Consult it only for a specific finding.
 
 ## Stay anchored to the research goal
 
@@ -26,7 +26,7 @@
 - Keep `sources/` and raw sensor/reference files immutable. Exclude large outputs, credentials and machine environment files from Git. Keep ground truth out of fitting/held-out tuning; disclose diagnostic truth-based initialization.
 - Validate the real tightly coupled baseline before weighting experiments. Numerical convergence/synthetic checks are not physical accuracy or calibrated uncertainty. Do not invent missing noise/mounting/reference defaults.
 - Use [testing](docs/testing.md) for relevant checks. Documentation edits require relative-link/anchor, consistency and diff checks. Run documented user-facing commands when validating a testing handoff; report what actually ran, not new scientific acceptance.
-- Record meaningful results compactly in the existing evidence section/JSON, with tested revision, inputs/commands, outcome/limits and artifact hashes/locations. Avoid a dated narrative for every handoff. Preserve historical provenance in Git/JSON. Accepted consequential choices belong in decisions, not inferred from code existence.
+- Record meaningful results compactly in [notes/results.md](notes/results.md), with tested commit, inputs/commands, outcome/limits and output location. Avoid a dated narrative for every handoff. Do not edit the frozen `notes/evidence.*`. Accepted consequential choices belong in decisions, not inferred from code existence.
 - Repo owns execution state; Notion literature and Miro roadmap do not silently override it. External writes require authorization.
 
 ## Checkpoint and finish

@@ -2,9 +2,9 @@
 
 [Status](../status.md) records progress; this file defines acceptance. Engineering checks are implemented, but the real-data baseline gate remains open. No adaptive tuning in this sprint.
 
-## Exit criterion (user-agreed 21 Oct 2026, [D28](../decisions.md#d28--oct-21--numeric-baseline-exit-criterion-on-the-full-sequence))
+## Exit criterion (user-agreed 21 Oct 2026, D28)
 
-Stage B passes when all three hold:
+Recorded as [D28](../decisions.md#d28--oct-21--numeric-baseline-exit-criterion-on-the-full-sequence). Stage B passes when all three hold:
 
 1. **Continuous evaluation.** Score one continuous stretch of UrbanNav HK-Medium-Urban-1, preferably the full sequence, and report availability. Scattered short windows are no longer an acceptance basis.
 2. **Independent GNSS-only sanity check.** An RTKLIB single-point (WLS) solution on our own data, using every constellation the receiver tracks, lands near the published 16.67 m RMSE. This checks our data handling before the factor graph is judged.
@@ -30,4 +30,4 @@ Caveats: the paper does not state whether errors are 2D or 3D, uses all constell
 | Short fused baseline | Explicit state/factor/prior/clock/bias/preintegration models; synthetic and stationary checks followed by frozen real segment | Synthetic graph/preparation pass. Frozen real diagnostic runner and raw-reference interpolation/metrics are implemented; calibration/physical point correction and scientific suitability acceptance remain open |
 | Real acceptance | Repeatable finite trajectory, residuals, position covariance/frame, convergence, aligned error plots, common-epoch errors, full-run coverage/failures and runtime; qualified uncertainty interpretation | Not scientifically accepted. Repeatable real diagnostic output exists under disclosed assumptions; extend to full Medium only after short segment acceptance; compare like reference points and account for reference uncertainty |
 
-Keep raw/reference files immutable. Store full outputs outside Git in the agreed artifact location, with commands, code/config/input revisions, limitations and artifact checksums in [compact evidence](../../notes/README.md). Existing baseline/comparison repeats are complete; do not rerun historical batches merely for handoff. [D21](../decisions.md#d21--oct-20--repository-informed-engineering-baselines) explicitly authorized the completed bounded classical engineering comparison without scientific acceptance. The broader plan is frozen but execution is paused under [D22](../decisions.md#d22--oct-20--diagnose-fusion-contribution-before-expansion). The [active task](../status.md#planned-steps-for-the-next-conversation) diagnoses fusion contribution from saved evidence before additional computation. Adaptive/learned weighting and scientific acceptance remain gated; changing acceptance requires an explicit decision rather than silently weakening criteria.
+Keep raw/reference files immutable. Store full outputs outside Git under `results/full_sequence/`, and log commands, tested commit, inputs, limitations and output locations in [notes/results.md](../../notes/results.md). Windowed-era runs (D21–D27) are historical evidence, not acceptance. Changing the exit criterion requires an explicit user decision rather than silently weakening it.

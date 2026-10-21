@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def test_timestamped_preparation_to_fusion_is_repeatable():
-    run = runpy.run_path(str(Path(__file__).parents[1] / "experiments/completed/prepared_fusion/run.py"))[
+    run = runpy.run_path(str(Path(__file__).parents[1] / "tools/prepared_fusion.py"))[
         "run"
     ]
     a, b = run(), run()
@@ -22,7 +22,7 @@ def test_initialization_requires_first_fix_and_explicit_sources():
     from gnss_imu_fgo.estimation.fusion import Epoch
     from gnss_imu_fgo.estimation.prepare import prepare_batch
 
-    build = runpy.run_path(str(Path(__file__).parents[1] / "experiments/completed/prepared_fusion/run.py"))[
+    build = runpy.run_path(str(Path(__file__).parents[1] / "tools/prepared_fusion.py"))[
         "build_inputs"
     ]
     epochs, stream, frame, policy, initial, _ = build()
@@ -49,7 +49,7 @@ def test_preparation_uses_rotated_lever_and_rejects_changed_epoch_times():
 
     from gnss_imu_fgo.estimation.prepare import prepare_batch, solve_prepared
 
-    build = runpy.run_path(str(Path(__file__).parents[1] / "experiments/completed/prepared_fusion/run.py"))[
+    build = runpy.run_path(str(Path(__file__).parents[1] / "tools/prepared_fusion.py"))[
         "build_inputs"
     ]
     epochs, stream, frame, policy, initial, _ = build()
@@ -70,7 +70,7 @@ def test_later_rank_failure_is_not_silently_treated_as_outage():
     from gnss_imu_fgo.estimation.fusion import Epoch
     from gnss_imu_fgo.estimation.prepare import prepare_batch
 
-    build = runpy.run_path(str(Path(__file__).parents[1] / "experiments/completed/prepared_fusion/run.py"))[
+    build = runpy.run_path(str(Path(__file__).parents[1] / "tools/prepared_fusion.py"))[
         "build_inputs"
     ]
     epochs, stream, frame, policy, initial, _ = build()
