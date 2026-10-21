@@ -2,6 +2,25 @@
 
 [Status](../status.md) records progress; this file defines acceptance. Engineering checks are implemented, but the real-data baseline gate remains open. No adaptive tuning in this sprint.
 
+## Exit criterion (user-agreed 21 Oct 2026, [D28](../decisions.md#d28--oct-21--numeric-baseline-exit-criterion-on-the-full-sequence))
+
+Stage B passes when all three hold:
+
+1. **Continuous evaluation.** Score one continuous stretch of UrbanNav HK-Medium-Urban-1, preferably the full sequence, and report availability. Scattered short windows are no longer an acceptance basis.
+2. **Independent GNSS-only sanity check.** An RTKLIB single-point (WLS) solution on our own data, using every constellation the receiver tracks, lands near the published 16.67 m RMSE. This checks our data handling before the factor graph is judged.
+3. **Pass threshold.** Our tightly coupled GNSS/IMU solution reaches horizontal RMSE ≤ 10 m and beats our own RTKLIB solution on the same epochs. Vertical error is always reported alongside.
+
+### Published reference values
+
+Source: L.-T. Hsu et al., "Hong Kong UrbanNav: An Open-Source Multisensory Dataset for Benchmarking Urban Navigation Algorithms", *NAVIGATION* 70(4), 2023, [navi.602](https://navi.ion.org/content/70/4/navi.602) ([full PDF](https://navi.ion.org/content/navi/70/4/navi.602.full.pdf)). Scenario "Middle-Class Urban", receiver u-blox F9P:
+
+| Table | Method | Availability | RMSE | Mean | STD | Max |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 4 | WLS (RTKLIB), GNSS-only | 83.61% | 16.67 m | 10.86 m | 12.65 m | 75.59 m |
+| 6 | FGO pseudorange/Doppler (GraphGNSSLib), GNSS-only | 99.74% | 7.997 m | 6.34 m | 4.86 m | 35.21 m |
+
+Caveats: the paper does not state whether errors are 2D or 3D, uses all constellations the receiver tracks, and may use a different F9P unit from our splitter/geodetic-antenna receiver ([issue 11](https://github.com/IPNL-POLYU/UrbanNavDataset/issues/11)). Criterion 2 is therefore our own like-for-like comparison, not reliance on the paper alone.
+
 | Gate | Required acceptance | Current evidence / remaining work |
 | --- | --- | --- |
 | Foundation | Traceable comparison of adapting a full system, assembling components and building the pipeline; explicit choice/authority and per-satellite variance/loss/marginal access | Assessment and user-authorized component implementation recorded in [decisions](../decisions.md) / [evidence](../../notes/evidence.md#implementation-choice). No wholesale dependency/stack adoption implied |
