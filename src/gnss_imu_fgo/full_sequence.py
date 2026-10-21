@@ -1,7 +1,8 @@
 """Full-sequence tightly coupled GNSS/IMU run on UrbanNav Medium (Stage B, D28/D30).
 
-One batch graph over the whole drive at 1 Hz: GPS C1C and Galileo E1 code factors,
-GPS Doppler factors, IMU preintegration and bias random walk. Epochs where the
+One batch graph over the whole drive at 1 Hz: GPS, Galileo and (optionally) BeiDou
+code factors, Doppler factors for the configured systems, IMU preintegration and
+bias random walk, with the configured IMU-to-antenna lever arm. Epochs where the
 receiver has no data (the ordinary F9P's ~2-minute gap) keep IMU-only states.
 Truth is read only after optimization, for scoring. Diagnostic: noise, mounting
 and seed assumptions are declared in the configuration, not calibrated.
@@ -36,7 +37,7 @@ from gnss_imu_fgo.evaluation.rtklib_reference import load_rtklib_xyz, score
 from gnss_imu_fgo.gnss.galileo import evaluate_mixed
 from gnss_imu_fgo.gnss.load import load_gps_galileo, load_gps_galileo_beidou
 from gnss_imu_fgo.gnss.provider import PIN
-from gnss_imu_fgo.gnss.range_rate import collect_rates
+from gnss_imu_fgo.gnss.range_rate import collect_multi_rates
 from gnss_imu_fgo.io.imu import xsens_stream
 from gnss_imu_fgo.io.medium import load_ground_truth, load_xsens
 from gnss_imu_fgo.time import GPS_EPOCH_UNIX_SECONDS
@@ -63,6 +64,7 @@ CONFIG_KEYS = {
     "assumptions",
     "expected_input_sha256",
 }
+OPTIONAL_KEYS = {"doppler_constellations"}  # default [GPS], the pre-D32 behaviour
 
 
 def sha(path: Path) -> str:
@@ -71,8 +73,15 @@ def sha(path: Path) -> str:
 
 def load_config(path: Path) -> tuple[dict, Settings]:
     config = yaml.safe_load(Path(path).read_text())
-    if not isinstance(config, dict) or set(config) != CONFIG_KEYS:
-        raise ValueError(f"Configuration keys must be exactly {sorted(CONFIG_KEYS)}")
+    if not isinstance(config, dict) or not CONFIG_KEYS <= set(config) <= CONFIG_KEYS | OPTIONAL_KEYS:
+        raise ValueError(
+            f"Configuration keys must be {sorted(CONFIG_KEYS)} plus optional {sorted(OPTIONAL_KEYS)}"
+        )
+    config.setdefault("doppler_constellations", ["GPS"])
+    if not set(config["doppler_constellations"]) <= set(config["constellations"]) or (
+        "GPS" not in config["doppler_constellations"]
+    ):
+        raise ValueError("Doppler constellations must include GPS and be a subset of constellations")
     if config["mode"] != "diagnostic":
         raise ValueError("Only diagnostic mode is supported; no calibrated baseline claimed")
     if config["receiver"] not in RECEIVER_FILES:
@@ -287,7 +296,10 @@ def main() -> None:
         provider, decoder = loader(
             args.component, files["observations"], files["navigation"], max_epochs=100000
         )
-        rate_provider = provider.gps_galileo if beidou else provider
+        doppler_prefixes = tuple(
+            {"GPS": "G", "Galileo": "E", "BeiDou": "C"}[name]
+            for name in config["doppler_constellations"]
+        )
         imu = load_xsens(files["imu"])
         stream = xsens_stream(imu)
         gnss_times = [provider.absolute(obs.t) for obs in decoder.obslist]
@@ -356,9 +368,16 @@ def main() -> None:
             gps_admitted.append(len(gps))
             galileo_admitted.append(0 if drop else len(gal))
             beidou_admitted.append(0 if drop else len(bds))
-            epoch_rates, _ = collect_rates(rate_provider, decoder.obslist[j], antenna, gps)
+            support = [s for s in (gps if drop else usable) if s.startswith(doppler_prefixes)]
+            epoch_rates, _ = collect_multi_rates(provider, decoder.obslist[j], antenna, support)
             rates.append(epoch_rates)
-        doppler = DopplerControls(tuple(rates), float(config["doppler_sigma_mps"]))
+        # Measured gyro at each epoch (left-held sample) for the lever-arm velocity term.
+        sample = np.searchsorted(stream.times, times, side="right") - 1
+        doppler = DopplerControls(
+            tuple(rates),
+            float(config["doppler_sigma_mps"]),
+            tuple(stream.gyro[k].copy() for k in sample),
+        )
 
         phase = "imu_slicing"
         intervals = [
@@ -402,6 +421,13 @@ def main() -> None:
             if (~has_gnss).any()
             else None,
         }
+        imu_ecef = np.array(
+            [frame.origin_ecef_m + frame.enu_to_ecef @ np.asarray(e["imu_position_enu_m"])
+             for e in graph["epochs"]]
+        )
+        # Sensitivity only: the truth export point is unresolved (calibration contract);
+        # the primary metric scores the antenna, as RTKLIB and the paper do.
+        metrics["fused_imu_point_all_epochs"] = score(stamps, imu_ecef, counts, truth)
         seed_ecef = np.array([fix.antenna_ecef_m for fix, ok in zip(fixes, fix_ok) if ok])
         metrics["gnss_wls_seed_fixes"] = score(
             stamps[fix_ok],
@@ -472,6 +498,10 @@ def main() -> None:
                 "BeiDou": int(sum(beidou_admitted)),
             },
             doppler_factors=int(sum(len(r) for r in rates)),
+            doppler_factors_by_system={
+                name: int(sum(r.satellite.startswith(p) for rs in rates for r in rs))
+                for name, p in (("GPS", "G"), ("Galileo", "E"), ("BeiDou", "C"))
+            },
             iterations=graph["iterations"],
             initial_cost=graph["initial_cost"],
             final_cost=graph["final_cost"],

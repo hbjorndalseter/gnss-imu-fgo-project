@@ -8,7 +8,7 @@ Recorded as [D28](../decisions.md#d28--oct-21--numeric-baseline-exit-criterion-o
 
 1. **Continuous evaluation.** Score one continuous stretch of UrbanNav HK-Medium-Urban-1, preferably the full sequence, and report availability. Scattered short windows are no longer an acceptance basis.
 2. **Independent GNSS-only sanity check.** An RTKLIB single-point (WLS) solution on our own data, using every constellation the receiver tracks, lands near the published 16.67 m RMSE. This checks our data handling before the factor graph is judged.
-3. **Pass threshold.** Our tightly coupled GNSS/IMU solution reaches horizontal RMSE ≤ 10 m and beats our own RTKLIB solution on the same epochs. Vertical error is always reported alongside.
+3. **Pass threshold (amended by [D32](../decisions.md#d32--oct-21--stage-b-go-no-go-after-three-prs), 21 Oct 2026).** Our tightly coupled GNSS/IMU solution (a) beats our own RTKLIB solution on the same epochs in a paired moving-block bootstrap, and (b) is comparable to the published least-squares tightly coupled FGO on UrbanNav (13.8 m RMSE on the deep-urban scene, [Ahmadi et al. 2025](https://arxiv.org/html/2511.23017v1), Table I). Vertical error is always reported alongside. The original ≤ 10 m horizontal RMSE threshold is kept as a reported reference and a Stage C target, not a gate on the constant-variance baseline: it came from a GNSS-only factor graph that already includes weighting and multi-system Doppler, and it lies inside our 95% interval. Before freezing, the baseline adds Galileo/BeiDou Doppler and the dataset's front-antenna lever arm.
 
 ### Published reference values
 

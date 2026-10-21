@@ -9,7 +9,7 @@ from dataclasses import dataclass
 import gtsam
 import numpy as np
 
-from gnss_imu_fgo.estimation.doppler import range_rate_factor
+from gnss_imu_fgo.estimation.doppler import antenna_velocity_ecef, range_rate_factor
 from gnss_imu_fgo.estimation.marginals import pose_covariances
 from gnss_imu_fgo.gnss.code_measurement import evaluate_code
 from gnss_imu_fgo.gnss.galileo import evaluate_mixed
@@ -250,8 +250,12 @@ def solve_batch(
     if n < 2 or len(seeds) != n or len(imu_intervals) != n - 1:
         raise ValueError("Need at least two epochs, seeds and one IMU interval per edge")
     if doppler is not None:
-        if len(doppler.epochs) != n or np.any(frame.lever_imu_to_antenna_body_m):
-            raise ValueError("Doppler requires matching epoch coverage and zero lever arm")
+        if len(doppler.epochs) != n:
+            raise ValueError("Doppler requires matching epoch coverage")
+        if np.any(frame.lever_imu_to_antenna_body_m) and any(
+            rates and doppler.angular_rate(i) is None for i, rates in enumerate(doppler.epochs)
+        ):
+            raise ValueError("Doppler with a nonzero lever arm needs an angular rate per epoch")
         if any(
             abs(r.gps_s - e.gps_s) > 1e-6
             for e, rates in zip(epochs, doppler.epochs, strict=True)
@@ -381,7 +385,13 @@ def solve_batch(
                 for rate in rates:
                     graph.add(
                         range_rate_factor(
-                            rate, keys["x"][i], keys["v"][i], key, frame, doppler.sigma_mps
+                            rate,
+                            keys["x"][i],
+                            keys["v"][i],
+                            key,
+                            frame,
+                            doppler.sigma_mps,
+                            doppler.angular_rate(i),
                         )
                     )
     graph.add(
@@ -510,7 +520,12 @@ def solve_batch(
                 - predict_rate(
                     r,
                     np.asarray(row["antenna_ecef_m"]),
-                    frame.enu_to_ecef @ np.asarray(row["velocity_enu_mps"]),
+                    antenna_velocity_ecef(
+                        frame,
+                        np.asarray(row["rotation_enu_body"]),
+                        row["velocity_enu_mps"],
+                        doppler.angular_rate(i),
+                    ),
                     drift,
                 )[0]
                 for r in rates
