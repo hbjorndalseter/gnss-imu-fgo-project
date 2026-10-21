@@ -10621,6 +10621,165 @@
       "historical_workflows_rerun": false,
       "reserved_scored": false,
       "next_action": "Resolve or bound Medium splitter signed antenna mapping and IE export-point/datum provenance; no unsupported offset or satellite deletion"
+    },
+    "medium-provenance-bound": {
+      "base_revision": "be09ac9",
+      "upstream_revision": "e53717a40c94803cd479a140433f6d803b1a0876",
+      "checked_utc_date": "2026-10-21",
+      "vectors_as_written_rfu_m": {
+        "front_yaml": [
+          0,
+          0.86,
+          -0.31
+        ],
+        "splitter_GNSS_to_Reference_issue20_37": [
+          0,
+          -0.56,
+          -0.07
+        ],
+        "splitter_GNSS_to_Xsens_issue34": [
+          0,
+          -0.56,
+          -0.21
+        ]
+      },
+      "orientation_independent_direct_point_transfer_bounds": {
+        "front_nominal_norm_m": 0.914166286842826,
+        "rear_to_reference_nominal_norm_m": 0.5643580423808985,
+        "rear_to_xsens_nominal_norm_m": 0.5980802621722272,
+        "rear_reference_sign_reversal_bound_m": 1.128716084761797,
+        "rear_xsens_sign_reversal_bound_m": 1.1961605243444544,
+        "front_vs_rear_imu_orientation_independent_bound_m": 1.5122465490150532,
+        "conditional_axiswise_0p1m_error_norm_bound_m": 0.17320508075688773,
+        "conditional_rear_reference_omission_bound_m": 0.7375631231377862,
+        "conditional_rear_reference_sign_reversal_bound_m": 1.4751262462755723
+      },
+      "formula": "For orthogonal R, abs(e_Up.T @ R @ v) <= norm(v). A sign reversal changes a point by <= 2 norm(v).",
+      "assumptions": [
+        "Norm bounds are sign independent; source direction labels remain ambiguous and are not silently converted into executable IMU-to-antenna vectors.",
+        "Axiswise +/-0.1 m is an illustrative conservative box inherited from the YAML comment, not a validated uncertainty for the rear antenna.",
+        "Bounds concern direct coordinate/point transfer of a fixed trajectory, not changes in an ill-conditioned refitted estimator.",
+        "Unknown IE export point/datum and unmodelled physical errors have no finite verified bound from these records."
+      ],
+      "outcome": "Published mounting vectors cannot directly account for the +44.185 m mean discrepancy; broad splitter identity is resolved, exact export settings and signed executable mapping remain open.",
+      "public_sources": {
+        "splitter_reference": "https://github.com/IPNL-POLYU/UrbanNavDataset/issues/37#issuecomment-1477896168",
+        "medium_linked_reference": "https://github.com/IPNL-POLYU/UrbanNavDataset/issues/20#issuecomment-1226702584",
+        "splitter_xsens": "https://github.com/IPNL-POLYU/UrbanNavDataset/issues/34#issuecomment-1367958518",
+        "export_metadata_pending": "https://github.com/IPNL-POLYU/UrbanNavDataset/issues/95",
+        "std_export_available": "https://github.com/IPNL-POLYU/UrbanNavDataset/issues/53#issuecomment-1873209155",
+        "high_rate_reference_available": "https://github.com/IPNL-POLYU/UrbanNavDataset/issues/54#issuecomment-1890938592"
+      },
+      "limits": [
+        "No fit, new truth scoring, calibrated uncertainty, datum correction, raw data change or author contact.",
+        "Issue95 is an unanswered third-party question, not verified processing metadata.",
+        "Issue53 extended export header/common fields were checked separately; no new trajectory scoring. Issue54 high-rate export was not downloaded."
+      ],
+      "source_sha256": {
+        "results/medium_provenance/sources/upstream-README.md": "af9412786eb7c9bdf6ae9440335a4a6347d77b951ff108c711fe0848ab7365f5",
+        "results/medium_provenance/sources/UrbanNav_TST_GT_raw_with_std.txt": "f6ea85e34a3e52ec31cd521e6f9c12fbddde63458c81405eadf61c25ca3f9366",
+        "results/medium_provenance/sources/medium-extrinsic.yaml": "ab740437b6ede69f41196ca2e89eb99239714b8d1aec57463cfb0e7c9657c916",
+        "results/medium_provenance/sources/convert_novatel_to_pose.py": "4b0ae6d94162c7162f8f9824ba5c9a60bbac3fa5a225a7ab46c18a848a9fa15a",
+        "results/medium_provenance/sources/issue-95.json": "19527eb9fc6b25eda6033ed9a6f5fe3a6f940401ac8b2e1fee198d9383620ef9",
+        "results/medium_provenance/sources/issue-comments.json": "824632f59f79578259b2f473f1917829e3fb54d0238fde7847d55d9778474b46"
+      },
+      "reference_export_check": {
+        "original_sha256": "9d48bb497878aafbd17290789560394c72ecafec20c9e0eaff448418695d92bf",
+        "extended_sha256": "f6ea85e34a3e52ec31cd521e6f9c12fbddde63458c81405eadf61c25ca3f9366",
+        "all_legacy_fields_equal": true,
+        "rows": 787,
+        "bracketing_window_0300_rows": [
+          {
+            "gps_s": 1305254293.0,
+            "SDNorth_m": 0.068,
+            "SDEast_m": 0.053,
+            "SDHeight_m": 0.066
+          },
+          {
+            "gps_s": 1305254294.0,
+            "SDNorth_m": 0.054,
+            "SDEast_m": 0.053,
+            "SDHeight_m": 0.064
+          },
+          {
+            "gps_s": 1305254295.0,
+            "SDNorth_m": 0.054,
+            "SDEast_m": 0.053,
+            "SDHeight_m": 0.06
+          },
+          {
+            "gps_s": 1305254296.0,
+            "SDNorth_m": 0.053,
+            "SDEast_m": 0.053,
+            "SDHeight_m": 0.06
+          },
+          {
+            "gps_s": 1305254297.0,
+            "SDNorth_m": 0.053,
+            "SDEast_m": 0.052,
+            "SDHeight_m": 0.06
+          },
+          {
+            "gps_s": 1305254298.0,
+            "SDNorth_m": 0.053,
+            "SDEast_m": 0.052,
+            "SDHeight_m": 0.06
+          },
+          {
+            "gps_s": 1305254299.0,
+            "SDNorth_m": 0.053,
+            "SDEast_m": 0.052,
+            "SDHeight_m": 0.06
+          },
+          {
+            "gps_s": 1305254300.0,
+            "SDNorth_m": 0.053,
+            "SDEast_m": 0.052,
+            "SDHeight_m": 0.06
+          },
+          {
+            "gps_s": 1305254301.0,
+            "SDNorth_m": 0.053,
+            "SDEast_m": 0.052,
+            "SDHeight_m": 0.059
+          },
+          {
+            "gps_s": 1305254302.0,
+            "SDNorth_m": 0.052,
+            "SDEast_m": 0.05,
+            "SDHeight_m": 0.058
+          },
+          {
+            "gps_s": 1305254303.0,
+            "SDNorth_m": 0.049,
+            "SDEast_m": 0.047,
+            "SDHeight_m": 0.059
+          }
+        ],
+        "SDHeight_range_m": [
+          0.058,
+          0.066
+        ],
+        "header": "UTCTime       Week   GPSTime         Latitude        Longitude        H-Ell VelBdyX VelBdyY VelBdyZ AccBdyX AccBdyY AccBdyZ           Roll          Pitch        Heading Q      SDNorth       SDEast     SDHeight         HdngSD     SD-VN     SD-VE     SD-VH         RollSD        PitchSD        AzStDev",
+        "limits": "Reported postprocessor standard deviations, not independently validated accuracy, full covariance or proof of export point/datum. No interpolation of uncertainty, fitting or new trajectory scoring."
+      },
+      "commands": [
+        ".venv/bin/python results/medium_provenance/calculate_bound.py",
+        ".venv/bin/python results/medium_provenance/check_reference_export.py"
+      ],
+      "artifact_sha256": {
+        "results/medium_provenance/bound.json": "cdbee59435b1d27a747096b028bbead55c39744c6e95a3290a56935d961399c4",
+        "results/medium_provenance/check_reference_export.py": "fe4e2afcaf5aea7c87948b68f3f75c0bc4e993677873b88856afaec327a0fdcb",
+        "results/medium_provenance/calculate_bound.py": "5786dd1ff887ed04dcdc1a88c5cc9826fae5072891f4b5297b70e26d32af4d4e",
+        "results/medium_provenance/reference-export-check.json": "2cd57bb0e4ea42ee490bc00c0382c141a9bfd9364f7ccc61efab09bb92db5bef",
+        "results/medium_provenance/validation/docs.json": "9eddcf4eaa70f8dfee22964f6bcbf87f9a781eaebe341d44683c0b403b7d3b02",
+        "results/medium_provenance/validation/bound.log": "10394f762a515e4142671c76839e009f0b1f2e994ea8a08220b5821ac743c7a9",
+        "results/medium_provenance/validation/reference-parity.log": "a2962d7c3a6c39d597b4cc69f9f5462ddaf5ceb7d896f606dbaed90909a70313"
+      },
+      "validation": {
+        "docs_report": "results/medium_provenance/validation/docs.json",
+        "runtime_tests": "Not rerun; no estimator code/config changes; historical 235-test/Ruff result preserved"
+      }
     }
   },
   "original_documents": {
