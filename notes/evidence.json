@@ -11694,6 +11694,454 @@
       "defaults_replaced": false,
       "limits": "Development raw-reference discrepancies, GPS Klobuchar approximation, unverified physical/noise/reference conventions. Galileo improves pooled metrics but vertical worsens in two windows; no global fault attribution, tuned policy or calibrated uncertainty.",
       "next_task": "Saved new 0480 GPS/Galileo/anchor family-height sensitivity without optimization"
+    },
+    "mixed-height-0480": {
+      "tested_base_revision": "2f8e702",
+      "report": "results/mixed_height_0480/run01/review.json",
+      "report_sha256": "8186aa92c65adf0b9a256cd670e8d0c1647c06dfb20282f02c098240b6400c1b",
+      "command": ".venv/bin/python experiments/height_diagnosis/mixed_replay.py --fit results/galileo_protocol/fit01 --preflight results/galileo_protocol/preflight-final --reference results/galileo_protocol/reference01 --component /Users/hjalmarbjorndalseter/Programmering/RTKLIB-py --output results/mixed_height_0480/run01",
+      "validation": {
+        "pytest": "271 passed",
+        "ruff": "passed"
+      },
+      "script_sha256": "b0cf431e141ef1a9f64f2e6f750643453d0ac82b17de510733e18e9b58cbad82",
+      "source_sha256": {
+        "__init__.py": "8bf3e5f9517686902cabc13991cdf7ded29837af430bd2032bdfa8f65505b223",
+        "audit.py": "46720c7205a94d19d1cbb7284dc070091eb83e540787da92764d698076beb3fe",
+        "baseline.py": "c94615698ea01b68c8ddf605dac343ffc7ba7e98a48f87c2d7bb9f62089fb024",
+        "estimation/__init__.py": "96f7e35af1a5a8d6e232cbc509443e60611d2e76de09be2e85324bd90d69cf4b",
+        "estimation/bootstrap.py": "1d8f6a5a45a5ff61b64069acaa2c0d1be909a3b220cccd93a7c9b850c917e11a",
+        "estimation/doppler.py": "06cc8b84627d0dc6d42fc27801a50bfd7390617fc2eb20317438f39d82a0192b",
+        "estimation/fusion.py": "8f6ef317dc8e82bd4eb06fb3b406ac16df976535c56fa5e58571d0a80b9395fa",
+        "estimation/initialize.py": "eda2a404dcab1ddf8716899731e96a321559baf4c756fb24f591a5335cff0ede",
+        "estimation/marginals.py": "c59d4eccb5a9e62f157483ff7d890e9fb8ff3b746c4d9696ea10ea5467ffeb76",
+        "estimation/prepare.py": "af05e0bbd3dcf5e40db054bfdffbcaf04ae502a1aebe5914ae10c0fe125ce2d7",
+        "evaluation/__init__.py": "172b70191f5dd185b19be1d8c9aa780d959972c9b36ef24f6c57a7f4b97aff33",
+        "evaluation/batch_audit.py": "7fb5b1ba5fb4e5ffa4cf1b70617e92f282f5b2ecf26224322afe5f42a0c178c8",
+        "evaluation/bootstrap.py": "5eb4386c970c0ca43008d2a0725527322440ad9064d09456fd4cbfce8fba8747",
+        "evaluation/bootstrap_reference.py": "3960c86360db6198322d6389292dce44201d2a229df13cd3a2581e65b7af394f",
+        "evaluation/doppler.py": "ccc99c257e5abe25e7e3f884acf7ddc7447506e02fe504fdce1999be8f7bef2f",
+        "evaluation/fused.py": "d520e81ee531dec4f0c67f7a3a3a6ff1e6ea45c22438f896b56fc57c9180da5a",
+        "evaluation/fusion_seed_comparison.py": "8eba03b77124b87894068da76fe6940ce6ffc849309ef3d999bc268ea8ecc51e",
+        "evaluation/fusion_seed_reference.py": "45982b2d42667b45231814a2b43bf022b8964e9e5465eb2767d4430e69f95d42",
+        "evaluation/investigate.py": "bc9f236b7c59dc6a1b7e9f3e0185dbc5778711b5b488b5234baa07d3a1101752",
+        "evaluation/observation_quality.py": "d3f6bf3873df2d880c3fbf8aa50343381ff826e3ed0be0f23ddc5fcff51f8df4",
+        "evaluation/observation_quality_reference.py": "48c33d0eef379bd7930bd5af94132049880e7a1bf9384bdfaae82b8d45c86b8a",
+        "evaluation/reference_comparison.py": "1609d754b356e8ebe59fbcf9d0267b4e32e7faa5c607e26960932050f4700284",
+        "evaluation/rtklib_reference.py": "9d8bd2a8cafcc1fa5a4120e7de0701bfa38547428f44ddf03f4918f2fb9273c0",
+        "evaluation/selection_impact.py": "a2a2bae453dc92417e5e3b821e0d597df2b2a1752f4455442c5992bbf737605b",
+        "gnss/__init__.py": "060a212bf64add72db21a0f0203ff18d851144fc00a6aa0a6b0bf8e79cf8c3e9",
+        "gnss/code_measurement.py": "d63ad1de8d2f58d6971871d12a8c627a25d5ad9bdaa210bcd26ce1dd1592febe",
+        "gnss/galileo.py": "0ded34e0fb35746316b66981176153aa7bc1a972b0023bc7eb9fcc3b369db1c0",
+        "gnss/load.py": "e627a842d1acb65c7ee0ba6c2c259a24db52d426b2744f215a52b0db23aa17a8",
+        "gnss/provider.py": "c8a6d8974f4fd6a2d89f9e69e6b5fdc798dfc1e43822a3a97ea336b7923fd7a4",
+        "gnss/quality.py": "27b566fc30a661131bfd483d1a7758e7a60b94a557b07dbbd95f827ea8eff6eb",
+        "gnss/range_rate.py": "b240e4503c89c7fe1a405ba295b2fd4cab2a7aedb2b224462622c1881af04f99",
+        "io/__init__.py": "04d89ca1172e29f02c54fe7d3ff9f215ad6538c99341880df950431343663363",
+        "io/imu.py": "3c40f53cbf1fe95d262b49d4590d50029abc0d3068d321c739c9bbc5303a1108",
+        "io/medium.py": "4313c11121d1372d17d9be20ab75bd67c1e19be1d14c0d0349356ccc725c3737",
+        "io/output.py": "a5a9ab996c9a6b24b435e520076f4baa68205ca2f116d3fa6de151e7df80be0d",
+        "io/rinex.py": "af269f64dbb3beb5b87f433c17c6c76fa0d4c384b30095ab8ca59f0841057a02",
+        "time.py": "d9ccd98cf43b1c87115107cc0c9743ae25358be5bf60e5e789fa2a5a39aded29",
+        "workflow.py": "6f339b50730e54fefef40a9b587a0e66123f4171a62f96b43da61ab587d72318"
+      },
+      "input_sha256": {
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_protocol/fit01/review.json": "ac6a29ff1fe7f5bc359500b82aa51fe20fbb037ec248bddba4dbbdd4565ebaf2",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_protocol/fit01/protocol.json": "4913d5cb316f30acbb75e5aafca6a8ba846282d6e0bb9e0372390b5762fd58be",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_protocol/reference01/review.json": "e45746b8dbcc4e6879f56a68f68d24e575c2204c21a9e45dc34b5263c0034dd4",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/config/galileo_fusion.json": "ff0444cc8e5956d6abe55839147748e5c3e03c937aeda5dba84d0722c6b2c774",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/run01/review.json": "c132c75c1ba76762cff5230a137c33350d965b1674e9d0de343c6b6d3d381896",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_boundary/final-comparison.json": "fade54b6c3788e17fc682aca6eedd8f0e915e6942cccfdd2c524676460273419",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_boundary/gps-final.json": "914260df7075f94720f8648214ef550ab9b6794dd78e300a09c0e2b6f3ced618",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_boundary/mixed-final.json": "dcb0ba1743ee2db0191e40b5f02adff199dcd8123ba270015182dc49aa8595ca",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_boundary/c-verified.csv": "ac826b6643bbedb465af51ef69a243fb24ba1454379d14acbfd2004997e0b6ea",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/review.json": "232a31380811ba06d3f6e2d96bd9a7280bb763826a4b5d76d2425c5e93728da7",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/config/doppler_fusion.json": "d54741aba16ee4aeb6a1eac749f36c41c07db85ee9ae3da4c668ed5bcb4928ae",
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/results/medium_workflow_01/plan/plan.json": "12508c22f40d8eacde3dcae659567f716fb903d1447baf245024eff0dc44dbec",
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs": "919e7bbf582ab999a956855e886f829a5833d5d39183dec3a70d04d60d9da40f",
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/BRDM00DLR_S_20211370000_01D_MN.rnx": "5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915",
+        "/Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/imu/xsense_imu_medium_urban1_update.txt": "5c329bcafd781e9d00aca41b42d7e5822a8861f3b9d439666ea005f8613e802d",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0100-motion-1p0-warm_start_only/graph-1.json": "0711adc35a4ab7c8c0f879f7d4a502ae190ad9e028141ac534d7292a0c3339a8",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0100-motion-1p0-warm_start_only/graph-2.json": "0711adc35a4ab7c8c0f879f7d4a502ae190ad9e028141ac534d7292a0c3339a8",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0100-motion-1p0-warm_start_only/preparation.json": "88127f9c3501d43c74444cdc1905b9e2cb899356421f46bb672ac8f93db6c387",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0540-motion-1p0-warm_start_only/graph-1.json": "259f4f1a451a8320b9ac24d72f53452545630f502b9a6e4515a1630e003ef8f5",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0540-motion-1p0-warm_start_only/graph-2.json": "259f4f1a451a8320b9ac24d72f53452545630f502b9a6e4515a1630e003ef8f5",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0540-motion-1p0-warm_start_only/preparation.json": "0048b33009d7667cd543dbcfc231d6088bcc3219695fdd818a4abdd73bc5b805",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0080-motion-1p0-warm_start_only/graph-1.json": "d4efd4adb2405c1d524db2d75c84076e84bc5bb55afc9731b327d52e95cf28fe",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0080-motion-1p0-warm_start_only/graph-2.json": "d4efd4adb2405c1d524db2d75c84076e84bc5bb55afc9731b327d52e95cf28fe",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0080-motion-1p0-warm_start_only/preparation.json": "a9f2971d0a89ea449da5c143b1b6a7004d98cd3de517d1f68bab86729709faf5",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0300-motion-1p0-warm_start_only/graph-1.json": "6bb955846d6ac6dc20f7bb4fbcbe08b58ce4c010102ac7272d8ca69881524d3d",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0300-motion-1p0-warm_start_only/graph-2.json": "6bb955846d6ac6dc20f7bb4fbcbe08b58ce4c010102ac7272d8ca69881524d3d",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0300-motion-1p0-warm_start_only/preparation.json": "9d0dcef85f63f7c1d5c08a4c919fd5e2e16a780b465aadc1e5cfdc20e7c34df6",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0480-motion-1p0-warm_start_only/graph-1.json": "a6d03d45f839cd0030bf5f16d1346f8261eaae5be956d71fc3b6f9f2070e897b",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0480-motion-1p0-warm_start_only/graph-2.json": "a6d03d45f839cd0030bf5f16d1346f8261eaae5be956d71fc3b6f9f2070e897b",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/fusion_seed_comparison/final/window_0480-motion-1p0-warm_start_only/preparation.json": "8cdd9356af12b37180ae19217340b566b7213faf9472a22cdecc80521d741b7c",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/experiments/vertical_replay/run.py": "a0cbe4834d2f24cc8a12048752264312fa10695b09c05a0001f08ec74dd6ecfd",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/experiments/doppler_fusion/run.py": "4234b1e4b42539440a0ad346adba8a0a5d6a8d9077ca7fd57c3f776b9ee97067",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/run01/window_0100/preparation.json": "aab86472df3effac53b89ba6cae875ec864b1b4d36b3bd70496b2cdef5dfbb60",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/run01/window_0100/graph-1.json": "2302a0cca6254391f4eddf96c00d3c97e1fb767660ddfef9baadc2123af311fd",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/run01/window_0100/graph-2.json": "2302a0cca6254391f4eddf96c00d3c97e1fb767660ddfef9baadc2123af311fd",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/run01/window_0540/preparation.json": "23066ffce575b8bf80eaa3afa05c43e1c74d814720f9e67b0575eaf6cfa671b5",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/run01/window_0540/graph-1.json": "d921c93745dce351074748f79b7afcbbdcffe65c9294639bf76ccd90567d2c98",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/run01/window_0540/graph-2.json": "d921c93745dce351074748f79b7afcbbdcffe65c9294639bf76ccd90567d2c98",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/run01/window_0080/preparation.json": "d108047fb4e210adafa8d1a362e20423f4b3f42f00edbf5dd0b6159f4f1f4593",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/run01/window_0080/graph-1.json": "e42321efcac557a70c91a3e4ad2ffcc8fd880c3c42987f3ba148ef0b300f14ee",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/run01/window_0080/graph-2.json": "e42321efcac557a70c91a3e4ad2ffcc8fd880c3c42987f3ba148ef0b300f14ee",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/run01/window_0300/preparation.json": "261b83f869f56a069389d5f4723d84e7551eac170eab77b21deef1b70554e46b",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/run01/window_0300/graph-1.json": "b78d9988c3c6cf0c274191bdd020cd400bfd47c354de979edf1f75e369eefc82",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/run01/window_0300/graph-2.json": "b78d9988c3c6cf0c274191bdd020cd400bfd47c354de979edf1f75e369eefc82",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/run01/window_0480/preparation.json": "48179fd6a9b2adc1feacfc713afbd65ed3064cbe84b83efca47013f9e8b4e019",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/run01/window_0480/graph-1.json": "311b6ba58da9a8ef5cd86af8aa2980a0ccc31cb113a626cc278df4acff73f4ad",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/doppler_fusion/run01/window_0480/graph-2.json": "311b6ba58da9a8ef5cd86af8aa2980a0ccc31cb113a626cc278df4acff73f4ad",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_protocol/preflight-final/plan.json": "4913d5cb316f30acbb75e5aafca6a8ba846282d6e0bb9e0372390b5762fd58be",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_protocol/preflight-final/window_0100/preparation.json": "f6b46692dc8008a285dca6e7a10e45627b0cb2d13d1b211ec29775bc5bfbf9c7",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_protocol/preflight-final/window_0540/preparation.json": "7392f6e919b9e9c9c15b863490cc3d0ab0c24ce4dec5f7fcb6c5290f6e95c88e",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_protocol/preflight-final/window_0080/preparation.json": "8a92daf0fbe8b0d6fea5b590716b27c3f37f153c9a95341db5135922ff04baf8",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_protocol/preflight-final/window_0300/preparation.json": "9c008237fdda3ef3bc80c6d8eda32b1a08397feaebece8f3131c82c288408f04",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_protocol/preflight-final/window_0480/preparation.json": "84db60420db02a44c9dbf026fb882b4babea05e5e6f9422278586884ee6980d5",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_protocol/fit01/window_0480/graph-1.json": "fc3c4ba4903bfe9be6d89d7cb497d412f59a81dd88f0ec0c887af683c06f9cf9",
+        "/Users/hjalmarbjorndalseter/.codex/.chatgpt-projects/g-p-6a997b8244a08191b116bcd00d7b6c64/repository-review/results/galileo_protocol/fit01/window_0480/graph-2.json": "fc3c4ba4903bfe9be6d89d7cb497d412f59a81dd88f0ec0c887af683c06f9cf9"
+      },
+      "recorded_cost": 617.1896001438107,
+      "replayed_cost": 617.1896001438109,
+      "cost_difference": 2.2737367544323206e-13,
+      "factor_count": 179,
+      "reference_mean_up_m": 103.96944688534623,
+      "family_costs": {
+        "pose_prior": 5.083863687396218,
+        "velocity_prior": 5.540662301424303,
+        "bias_prior": 2.1094829373073227,
+        "gps_code": 439.52149790379394,
+        "imu": 0.5904340200975007,
+        "bias_walk": 0.030541318510213463,
+        "galileo_code": 22.98731668984144,
+        "gps_doppler": 141.32580128543995
+      },
+      "modes": {
+        "fixed_clocks": {
+          "zero_costs": {
+            "pose_prior": 5.083863687396218,
+            "velocity_prior": 5.540662301424303,
+            "bias_prior": 2.1094829373073227,
+            "gps_code": 439.52149790379394,
+            "imu": 0.5904340200975007,
+            "bias_walk": 0.030541318510213463,
+            "galileo_code": 22.98731668984144,
+            "gps_doppler": 141.32580128543995
+          },
+          "finite_differences": [
+            {
+              "step_m": 0.1,
+              "families": {
+                "pose_prior": {
+                  "gradient_per_m": -0.09554523807054682,
+                  "curvature_per_m2": 0.0011117671901317292
+                },
+                "velocity_prior": {
+                  "gradient_per_m": 0.0,
+                  "curvature_per_m2": 0.0
+                },
+                "bias_prior": {
+                  "gradient_per_m": 0.0,
+                  "curvature_per_m2": 0.0
+                },
+                "gps_code": {
+                  "gradient_per_m": 0.1262056358280006,
+                  "curvature_per_m2": 0.27735942626350146
+                },
+                "imu": {
+                  "gradient_per_m": 1.1018963519404679e-12,
+                  "curvature_per_m2": 1.0773604230962516e-10
+                },
+                "bias_walk": {
+                  "gradient_per_m": 0.0,
+                  "curvature_per_m2": 0.0
+                },
+                "galileo_code": {
+                  "gradient_per_m": -0.027304877223404134,
+                  "curvature_per_m2": 0.1595610914058909
+                },
+                "gps_doppler": {
+                  "gradient_per_m": -0.0033551030752221322,
+                  "curvature_per_m2": 3.507750534481601e-07
+                }
+              }
+            },
+            {
+              "step_m": 0.05,
+              "families": {
+                "pose_prior": {
+                  "gradient_per_m": -0.09554523807050685,
+                  "curvature_per_m2": 0.0011117671910199076
+                },
+                "velocity_prior": {
+                  "gradient_per_m": 0.0,
+                  "curvature_per_m2": 0.0
+                },
+                "bias_prior": {
+                  "gradient_per_m": 0.0,
+                  "curvature_per_m2": 0.0
+                },
+                "gps_code": {
+                  "gradient_per_m": 0.12620579459735382,
+                  "curvature_per_m2": 0.2773640088435058
+                },
+                "imu": {
+                  "gradient_per_m": -6.430411758628907e-12,
+                  "curvature_per_m2": -2.087219286295294e-11
+                },
+                "bias_walk": {
+                  "gradient_per_m": 0.0,
+                  "curvature_per_m2": 0.0
+                },
+                "galileo_code": {
+                  "gradient_per_m": -0.027304871658060392,
+                  "curvature_per_m2": 0.1595615633817715
+                },
+                "gps_doppler": {
+                  "gradient_per_m": -0.003355103054616393,
+                  "curvature_per_m2": 3.4890490496763954e-07
+                }
+              }
+            }
+          ],
+          "probes": [
+            {
+              "shift_m": -1.0,
+              "family_costs": {
+                "pose_prior": 5.1799648090620805,
+                "velocity_prior": 5.540662301424303,
+                "bias_prior": 2.1094829373073227,
+                "gps_code": 439.5339711668178,
+                "imu": 0.590434020098221,
+                "bias_walk": 0.030541318510213463,
+                "galileo_code": 23.094401870589166,
+                "gps_doppler": 141.32915656360956
+              },
+              "cost_delta": {
+                "pose_prior": 0.09610112166586227,
+                "velocity_prior": 0.0,
+                "bias_prior": 0.0,
+                "gps_code": 0.01247326302387819,
+                "imu": 7.203126983768016e-13,
+                "bias_walk": 0.0,
+                "galileo_code": 0.10708518074772755,
+                "gps_doppler": 0.0033552781696073453
+              }
+            },
+            {
+              "shift_m": 1.0,
+              "family_costs": {
+                "pose_prior": 4.9888743329209735,
+                "velocity_prior": 5.540662301424303,
+                "bias_prior": 2.1094829373073227,
+                "gps_code": 439.7863825480537,
+                "imu": 0.5904340200975613,
+                "bias_walk": 0.030541318510213463,
+                "galileo_code": 23.03979209364503,
+                "gps_doppler": 141.32244635742907
+              },
+              "cost_delta": {
+                "pose_prior": -0.0949893544752447,
+                "velocity_prior": 0.0,
+                "bias_prior": 0.0,
+                "gps_code": 0.2648846442597801,
+                "imu": 6.061817714453355e-14,
+                "bias_walk": 0.0,
+                "galileo_code": 0.05247540380359084,
+                "gps_doppler": -0.003354928010878666
+              }
+            },
+            {
+              "shift_m": -103.96944688534623,
+              "family_costs": {
+                "pose_prior": 21.02655406103826,
+                "velocity_prior": 5.540662301424303,
+                "bias_prior": 2.1094829373073227,
+                "gps_code": 1925.4754757129804,
+                "imu": 0.5904340200984153,
+                "bias_walk": 0.030541318510213463,
+                "galileo_code": 888.2234278592393,
+                "gps_doppler": 141.67652200651847
+              },
+              "cost_delta": {
+                "pose_prior": 15.942690373642044,
+                "velocity_prior": 0.0,
+                "bias_prior": 0.0,
+                "gps_code": 1485.9539778091864,
+                "imu": 9.14601727686204e-13,
+                "bias_walk": 0.0,
+                "galileo_code": 865.2361111693979,
+                "gps_doppler": 0.3507207210785168
+              }
+            }
+          ]
+        },
+        "profiled": {
+          "zero_costs": {
+            "pose_prior": 5.083863687396218,
+            "velocity_prior": 5.540662301424303,
+            "bias_prior": 2.1094829373073227,
+            "gps_code": 439.52149790379383,
+            "imu": 0.5904340200975007,
+            "bias_walk": 0.030541318510213463,
+            "galileo_code": 22.987316689841442,
+            "gps_doppler": 141.32580128543995
+          },
+          "finite_differences": [
+            {
+              "step_m": 0.1,
+              "families": {
+                "pose_prior": {
+                  "gradient_per_m": -0.09554523807054682,
+                  "curvature_per_m2": 0.0011117671901317292
+                },
+                "velocity_prior": {
+                  "gradient_per_m": 0.0,
+                  "curvature_per_m2": 0.0
+                },
+                "bias_prior": {
+                  "gradient_per_m": 0.0,
+                  "curvature_per_m2": 0.0
+                },
+                "gps_code": {
+                  "gradient_per_m": 0.12620564909894938,
+                  "curvature_per_m2": 0.038765753947700425
+                },
+                "imu": {
+                  "gradient_per_m": 1.1018963519404679e-12,
+                  "curvature_per_m2": 1.0773604230962516e-10
+                },
+                "bias_walk": {
+                  "gradient_per_m": 0.0,
+                  "curvature_per_m2": 0.0
+                },
+                "galileo_code": {
+                  "gradient_per_m": -0.027304874288205383,
+                  "curvature_per_m2": 0.005699527400082615
+                },
+                "gps_doppler": {
+                  "gradient_per_m": -0.0033551030752221322,
+                  "curvature_per_m2": 3.507750534481601e-07
+                }
+              }
+            },
+            {
+              "step_m": 0.05,
+              "families": {
+                "pose_prior": {
+                  "gradient_per_m": -0.09554523807050685,
+                  "curvature_per_m2": 0.0011117671910199076
+                },
+                "velocity_prior": {
+                  "gradient_per_m": 0.0,
+                  "curvature_per_m2": 0.0
+                },
+                "bias_prior": {
+                  "gradient_per_m": 0.0,
+                  "curvature_per_m2": 0.0
+                },
+                "gps_code": {
+                  "gradient_per_m": 0.12620576600340883,
+                  "curvature_per_m2": 0.03877006538459681
+                },
+                "imu": {
+                  "gradient_per_m": -6.430411758628907e-12,
+                  "curvature_per_m2": -2.087219286295294e-11
+                },
+                "bias_walk": {
+                  "gradient_per_m": 0.0,
+                  "curvature_per_m2": 0.0
+                },
+                "galileo_code": {
+                  "gradient_per_m": -0.027304860281489596,
+                  "curvature_per_m2": 0.00570002330562147
+                },
+                "gps_doppler": {
+                  "gradient_per_m": -0.003355103054616393,
+                  "curvature_per_m2": 3.4890490496763954e-07
+                }
+              }
+            }
+          ],
+          "probes": [
+            {
+              "shift_m": -1.0,
+              "family_costs": {
+                "pose_prior": 5.1799648090620805,
+                "velocity_prior": 5.540662301424303,
+                "bias_prior": 2.1094829373073227,
+                "gps_code": 439.41467426250705,
+                "imu": 0.590434020098221,
+                "bias_walk": 0.030541318510213463,
+                "galileo_code": 23.017471037681112,
+                "gps_doppler": 141.32915656360956
+              },
+              "cost_delta": {
+                "pose_prior": 0.09610112166586227,
+                "velocity_prior": 0.0,
+                "bias_prior": 0.0,
+                "gps_code": -0.10682364128678046,
+                "imu": 7.203126983768016e-13,
+                "bias_walk": 0.0,
+                "galileo_code": 0.030154347839669526,
+                "gps_doppler": 0.0033552781696073453
+              }
+            },
+            {
+              "shift_m": 1.0,
+              "family_costs": {
+                "pose_prior": 4.9888743329209735,
+                "velocity_prior": 5.540662301424303,
+                "bias_prior": 2.1094829373073227,
+                "gps_code": 439.66708568839306,
+                "imu": 0.5904340200975613,
+                "bias_walk": 0.030541318510213463,
+                "galileo_code": 22.962861274765924,
+                "gps_doppler": 141.32244635742907
+              },
+              "cost_delta": {
+                "pose_prior": -0.0949893544752447,
+                "velocity_prior": 0.0,
+                "bias_prior": 0.0,
+                "gps_code": 0.14558778459922905,
+                "imu": 6.061817714453355e-14,
+                "bias_walk": 0.0,
+                "galileo_code": -0.024455415075518516,
+                "gps_doppler": -0.003354928010878666
+              }
+            },
+            {
+              "shift_m": -103.96944688534623,
+              "family_costs": {
+                "pose_prior": 21.02655406103826,
+                "velocity_prior": 5.540662301424303,
+                "bias_prior": 2.1094829373073227,
+                "gps_code": 635.9168800228019,
+                "imu": 0.5904340200984153,
+                "bias_walk": 0.030541318510213463,
+                "galileo_code": 56.62773503485554,
+                "gps_doppler": 141.67652200651847
+              },
+              "cost_delta": {
+                "pose_prior": 15.942690373642044,
+                "velocity_prior": 0.0,
+                "bias_prior": 0.0,
+                "gps_code": 196.3953821190081,
+                "imu": 9.14601727686204e-13,
+                "bias_walk": 0.0,
+                "galileo_code": 33.6404183450141,
+                "gps_doppler": 0.3507207210785168
+              }
+            }
+          ]
+        }
+      },
+      "limits": "Conditional coherent ENU Up translation only; horizontal/rotation/velocity/bias fixed. Raw GNSS/IMU read only to reconstruct saved factors. No optimizer, parameter selection, new trajectory score or unique fault attribution.",
+      "optimization_run": false,
+      "raw_truth_loaded": false,
+      "saved_reference_used_for_diagnostic_shift_only": true,
+      "completed_results_preserved": true
     }
   },
   "original_documents": {
