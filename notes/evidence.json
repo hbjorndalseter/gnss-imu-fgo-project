@@ -10780,6 +10780,41 @@
         "docs_report": "results/medium_provenance/validation/docs.json",
         "runtime_tests": "Not rerun; no estimator code/config changes; historical 235-test/Ruff result preserved"
       }
+    },
+    "code-height-sensitivity": {
+      "base_revision": "01d1717",
+      "authority": "User merged PR39 and authorized continuing the declared saved-geometry sensitivity check",
+      "input_sha256": {
+        "results/height_0300/verified.json": "3bd5b02026137d973f4bfe32d39037cf65d8c4c15c78028e3f05a7c042ea0fb8"
+      },
+      "artifact_sha256": {
+        "experiments/height_diagnosis/code_sensitivity.py": "71eaf38706894e033de087bf05fcf27a830b6c45cf3f0d99c45892d64344eec8",
+        "tests/test_code_height_sensitivity.py": "13ce1c726560d9f893cdcce5a83b3d8b910de7023b2e514d71387666a7309f79",
+        "results/code_height_sensitivity/verified.json": "c298efffee87d5c8d0cb2f4596da91b1a26e1dea3028ab50780cab115cdeb89b",
+        "results/code_height_sensitivity/validation/pytest.log": "19ab2612f084d4d513e1ec81e495f3a802f905be414cd3952b0d873398714273",
+        "results/code_height_sensitivity/validation/ruff.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "results/code_height_sensitivity/validation/docs.json": "272c09bdc892037155784b2beff5452a9bc3373180952ced790b22ec188c9ccf",
+        "results/code_height_sensitivity/validation/cli.log": "33bcbc757afab013c149c5fca9275fe327de3ef37428396bd982ba143f9898de"
+      },
+      "command": ".venv/bin/python experiments/height_diagnosis/code_sensitivity.py --diagnosis results/height_0300/verified.json --expected-sha256 3bd5b02026137d973f4bfe32d39037cf65d8c4c15c78028e3f05a7c042ea0fb8 --output results/code_height_sensitivity/verified.json",
+      "minimum_code_rms_range_m": [
+        2.8764903405106423,
+        6.364470589628279
+      ],
+      "max_linearization_error_m": 0.00012558169952114895,
+      "epochs": 10,
+      "validation": {
+        "tests": 239,
+        "new_cases": 4,
+        "ruff": "pass",
+        "docs_report": "results/code_height_sensitivity/validation/docs.json"
+      },
+      "limits": "Equal-weight per-epoch code-only linear sensitivity at saved fitted positions, not a fused-graph response, new position estimate, fault attribution or correction. Minimum pattern minimizes Euclidean code-error norm while permitting East/North/clock shifts. Reference residuals are diagnostic disagreements, not known satellite errors. All satellites remain admitted.",
+      "optimization_run": false,
+      "raw_data_loaded": false,
+      "reserved_scored": false,
+      "next_scope_decision": "User authorization required before assessing multi-constellation absolute-position support on existing development windows; no extension/fitting/expanded scoring started",
+      "documented_reproduction_command_ran": true
     }
   },
   "original_documents": {
