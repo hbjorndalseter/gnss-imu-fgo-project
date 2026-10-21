@@ -150,7 +150,16 @@ def bias_walk_sigmas(density, duration):
 
 
 def code_factor(
-    epoch, satellite, pose_key, clock_key, frame, variance, *, huber_k=None, galileo_offset_key=None
+    epoch,
+    satellite,
+    pose_key,
+    clock_key,
+    frame,
+    variance,
+    *,
+    huber_k=None,
+    galileo_offset_key=None,
+    beidou_offset_key=None,
 ):
     """Refresh corrections even at trial poses; finite-difference pose derivative.
 
@@ -160,6 +169,9 @@ def code_factor(
 
     if galileo_offset_key is not None and not satellite.startswith("E"):
         raise ValueError("Galileo clock offset is restricted to Galileo factors")
+    if beidou_offset_key is not None and not satellite.startswith("C"):
+        raise ValueError("BeiDou clock offset is restricted to BeiDou factors")
+    offset_key = galileo_offset_key if galileo_offset_key is not None else beidou_offset_key
 
     def residual(pose, clock):
         antenna = frame.antenna(pose)
@@ -169,7 +181,7 @@ def code_factor(
         record = records[0]
         if abs(record.receive_gps_s - epoch.gps_s) > 1e-6:
             raise ValueError("Measurement epoch does not match graph time")
-        evaluator = evaluate_code if galileo_offset_key is None else evaluate_mixed
+        evaluator = evaluate_code if offset_key is None else evaluate_mixed
         result = evaluator(record, antenna, clock, constant_variance_m2=variance)
         if not result.usable:
             raise ValueError(f"Selected measurement became invalid: {result.reason}")
@@ -177,7 +189,7 @@ def code_factor(
 
     def error(this, values, jacobians):
         pose, clock = values.atPose3(pose_key), values.atDouble(clock_key)
-        offset = values.atDouble(galileo_offset_key) if galileo_offset_key is not None else 0.0
+        offset = values.atDouble(offset_key) if offset_key is not None else 0.0
         clock += offset
         value = residual(pose, clock)
         if jacobians is not None:
@@ -191,7 +203,7 @@ def code_factor(
                     residual(pose.retract(tangent), clock) - residual(pose.retract(-tangent), clock)
                 ) / (2 * step)
             jacobians[0], jacobians[1] = derivative, np.ones((1, 1), order="F")
-            if galileo_offset_key is not None:
+            if offset_key is not None:
                 jacobians[2] = np.ones((1, 1), order="F")
         return np.array([value])
 
@@ -205,8 +217,8 @@ def code_factor(
             gtsam.noiseModel.mEstimator.Huber.Create(huber_k), noise
         )
     factor_keys = [pose_key, clock_key]
-    if galileo_offset_key is not None:
-        factor_keys.append(galileo_offset_key)
+    if offset_key is not None:
+        factor_keys.append(offset_key)
     return gtsam.CustomFactor(noise, factor_keys, error)
 
 
@@ -222,6 +234,7 @@ def solve_batch(
     doppler=None,
     galileo_offsets_m=None,
     require_marginals=True,
+    beidou_offsets_m=None,
 ):
     """Optimize supplied states. No truth access, automatic attitude or tuning.
 
@@ -247,7 +260,18 @@ def solve_batch(
             raise ValueError("Doppler timestamp mismatch")
     if galileo_offsets_m is not None:
         vector(galileo_offsets_m, n, "Galileo offset seeds")
-    evaluator = evaluate_code if galileo_offsets_m is None else evaluate_mixed
+    if beidou_offsets_m is not None:
+        vector(beidou_offsets_m, n, "BeiDou offset seeds")
+    mixed = galileo_offsets_m is not None or beidou_offsets_m is not None
+    evaluator = evaluate_mixed if mixed else evaluate_code
+
+    def system_offset(i, satellite, source):
+        if satellite.startswith("E") and galileo_offsets_m is not None:
+            return source(gtsam.symbol("g", i), galileo_offsets_m[i])
+        if satellite.startswith("C") and beidou_offsets_m is not None:
+            return source(gtsam.symbol("h", i), beidou_offsets_m[i])
+        return 0.0
+
     prior_seed = seeds[0] if controls is None else controls.prior_seed
     if controls is not None:
         if len(controls.admitted_satellites) != n or len(controls.integration_biases) != n - 1:
@@ -301,12 +325,7 @@ def solve_batch(
             result = evaluator(
                 record,
                 frame.antenna(seed.pose),
-                seed.clock_m
-                + (
-                    galileo_offsets_m[i]
-                    if galileo_offsets_m is not None and record.satellite.startswith("E")
-                    else 0
-                ),
+                seed.clock_m + system_offset(i, record.satellite, lambda _key, seed: seed),
                 constant_variance_m2=settings.code_variance_m2,
             )
             if requested is not None and record.satellite not in requested:
@@ -329,6 +348,9 @@ def solve_batch(
                         galileo_offset_key=gtsam.symbol("g", i)
                         if galileo_offsets_m is not None and record.satellite.startswith("E")
                         else None,
+                        beidou_offset_key=gtsam.symbol("h", i)
+                        if beidou_offsets_m is not None and record.satellite.startswith("C")
+                        else None,
                     )
                 )
             else:
@@ -341,6 +363,10 @@ def solve_batch(
                     "Galileo offset requires admitted GPS anchor at every Galileo epoch"
                 )
             initial.insert(gtsam.symbol("g", i), float(galileo_offsets_m[i]))
+        if any(s.startswith("C") for s in usable):
+            if not any(s.startswith("G") for s in usable):
+                raise ValueError("BeiDou offset requires admitted GPS anchor at every BeiDou epoch")
+            initial.insert(gtsam.symbol("h", i), float(beidou_offsets_m[i]))
         admitted.append(usable)
         rejected.append(failures)
         if usable:
@@ -439,10 +465,8 @@ def solve_batch(
                         record,
                         frame.antenna(pose),
                         clock
-                        + (
-                            values.atDouble(gtsam.symbol("g", i))
-                            if record.satellite.startswith("E")
-                            else 0
+                        + system_offset(
+                            i, record.satellite, lambda key, _seed: values.atDouble(key)
                         ),
                         constant_variance_m2=settings.code_variance_m2,
                     )
@@ -472,6 +496,10 @@ def solve_batch(
         for i, row in enumerate(output):
             key = gtsam.symbol("g", i)
             row["galileo_offset_m"] = values.atDouble(key) if values.exists(key) else None
+    if any(any(s.startswith("C") for s in support) for support in admitted):
+        for i, row in enumerate(output):
+            key = gtsam.symbol("h", i)
+            row["beidou_offset_m"] = values.atDouble(key) if values.exists(key) else None
     if doppler is not None:
         for i, row in enumerate(output):
             rates = doppler.epochs[i]
@@ -523,6 +551,12 @@ def solve_batch(
         report["galileo_code_schema"] = 1
         report["galileo_clock_policy"] = (
             "independent per-epoch offset relative to GPS code clock; no prior or continuity"
+        )
+    if any("beidou_offset_m" in row for row in output):
+        report["beidou_code_schema"] = 1
+        report["beidou_clock_policy"] = (
+            "independent per-epoch BeiDou-GPS offset (absorbs BDT-GPST and B1I-L1 biases); "
+            "no prior or continuity"
         )
     if doppler is not None:
         report["doppler_schema"] = 1

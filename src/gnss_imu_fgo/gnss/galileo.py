@@ -40,6 +40,10 @@ def evaluate_galileo(record, receiver, clock, **policy):
 def evaluate_mixed(record, receiver, clock, **policy):
     if record.satellite.startswith("E"):
         return evaluate_galileo(record, receiver, clock, **policy)
+    if record.satellite.startswith("C"):
+        from gnss_imu_fgo.gnss.beidou import evaluate_beidou
+
+        return evaluate_beidou(record, receiver, clock, **policy)
     return evaluate_code(record, receiver, clock, **policy)
 
 

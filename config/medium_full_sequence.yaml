@@ -1,6 +1,7 @@
 # Full-sequence tightly coupled GNSS/IMU diagnostic (Stage B, D28/D30). Not calibrated.
 mode: diagnostic
 receiver: ublox.f9p
+constellations: [GPS, Galileo, BeiDou]
 grid_step_s: 1.0
 lever_imu_to_antenna_body_m: [0, 0, 0]
 lever_source: >-
@@ -21,10 +22,10 @@ seed_policy:
   clock: "WLS receiver clock; interpolated where no fix converged."
 settings:
   gravity_mps2: 9.81
-  accel_density: 0.1
-  gyro_density: 0.01
+  accel_density: 0.011197412605492375
+  gyro_density: 0.010270904839480961
   integration_covariance: 0.00000001
-  bias_walk_density: [0.01, 0.01, 0.01, 0.001, 0.001, 0.001]
+  bias_walk_density: [0.00011751767903346351, 0.00011751767903346351, 0.00011751767903346351, 0.000091355383994881894, 0.000091355383994881894, 0.000091355383994881894]
   pose_prior_sigmas: [0.2, 0.2, 0.2, 30, 30, 30]
   velocity_prior_sigmas: [10, 10, 10]
   bias_prior_sigmas: [0.2, 0.2, 0.2, 0.02, 0.02, 0.02]
@@ -32,7 +33,7 @@ settings:
   max_imu_dt_s: 0.02
   max_iterations: 60
 assumptions:
-  noise: "IMU densities and bias walk copied from config/medium_diagnostic.yaml; explicit hypotheses, not converted from manufacturer data."
+  noise: "D31 default: UrbanNav xsens_imu_param.yaml average-axis acc_n/gyr_n as continuous white-noise densities and acc_w/gyr_w as bias random-walk densities (Kalibr/imu_utils convention). Semantics unverified (calibration contract)."
   code: "Uniform 10 m code sigma for GPS C1C and Galileo E1, L2 loss: the Stage B constant-variance baseline."
   doppler: "GPS D1C only, 1 m/s sigma (D24), independent clock-rate state per epoch."
   galileo: "Independent per-epoch Galileo-GPS clock offset; Galileo dropped at epochs with no admitted GPS anchor."

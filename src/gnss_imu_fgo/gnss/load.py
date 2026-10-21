@@ -40,6 +40,17 @@ def load_gps_galileo(component, observations, navigation, *, max_epochs):
     return _load(component, observations, navigation, max_epochs=max_epochs, galileo=True)
 
 
+def load_gps_galileo_beidou(component, observations, navigation, *, max_epochs):
+    """Opt-in GPS+Galileo (pinned component) plus in-repo BeiDou B1I records."""
+    from gnss_imu_fgo.gnss.beidou import BeidouSource, GpsGalileoBeidouProvider
+
+    provider, decoder = load_gps_galileo(component, observations, navigation, max_epochs=max_epochs)
+    beidou = BeidouSource(
+        observations, navigation, provider.gn, provider.nav, provenance=provider.provenance
+    )
+    return GpsGalileoBeidouProvider(provider, beidou), decoder
+
+
 def _load(component, observations, navigation, *, max_epochs, galileo):
     component = Path(component).resolve()
     if not isinstance(max_epochs, int) or max_epochs < 1:

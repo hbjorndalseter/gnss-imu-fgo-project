@@ -42,7 +42,7 @@ def test_cached_records_are_exact_per_antenna_and_can_drop_galileo():
         calls.append(tuple(p))
         return [SimpleNamespace(satellite="G01", x=p[0]), SimpleNamespace(satellite="E05", x=p[0])]
 
-    cached = CachedRecords(fetch, drop_galileo=True, size=2)
+    cached = CachedRecords(fetch, drop_systems=("E",), size=2)
     a = cached(np.array([1.0, 2.0, 3.0]))
     assert [r.satellite for r in a] == ["G01"]
     assert cached([1.0, 2.0, 3.0]) is a and len(calls) == 1
@@ -72,5 +72,6 @@ def test_seeds_interpolate_missing_fixes_and_differentiate_velocity():
 def test_committed_config_is_valid_and_targets_the_ordinary_f9p():
     config, settings = load_config(CONFIG)
     assert config["receiver"] == "ublox.f9p"
+    assert config["constellations"] == ["GPS", "Galileo", "BeiDou"]
     assert settings.code_variance_m2 == 100.0
     assert config["velocity_median_window"] % 2 == 1

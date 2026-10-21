@@ -1,6 +1,7 @@
 # Sensitivity case 'dataset noise' (declared 21 Oct before outcomes). Only IMU noise differs from config/medium_full_sequence.yaml.
 mode: diagnostic
 receiver: ublox.f9p
+constellations: [GPS, Galileo]
 grid_step_s: 1.0
 lever_imu_to_antenna_body_m: [0, 0, 0]
 lever_source: >-

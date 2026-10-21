@@ -1,0 +1,46 @@
+# Historical case 'placeholder noise' (first full-sequence run, 21 Oct). Superseded by D31.
+mode: diagnostic
+receiver: ublox.f9p
+constellations: [GPS, Galileo]
+grid_step_s: 1.0
+lever_imu_to_antenna_body_m: [0, 0, 0]
+lever_source: >-
+  Zero-lever placeholder, required by the current Doppler factor. The published front-antenna
+  vector [0, 0.86, -0.31] m (calibration contract) is about 0.9 m, far below the 10 m criterion;
+  it is a planned sensitivity case once the Doppler factor supports a lever arm.
+doppler_sigma_mps: 1.0
+velocity_median_window: 5
+# The ordinary F9P RINEX header has no approximate position (all zeros). Coarse Hong Kong
+# seed rounded to 1 km, used only to start the first WLS solve; the local ENU origin is
+# the first converged WLS fix.
+approximate_position_ecef_m: [-2419000.0, 5385000.0, 2405000.0]
+seed_policy:
+  position: "GPS-only WLS fix per epoch (checked initializer); linear interpolation across epochs without a converged fix, including the receiver gap. Seed only."
+  attitude: "Interpolated Xsens AHRS quaternion at every epoch, assumed body-to-ENU. Seed only; no attitude factor."
+  velocity: "Gradient of seed positions, 5-sample median filter. Seed only; no velocity factor beyond the first-epoch prior."
+  bias: "Zero accelerometer and gyro bias seed; estimated with a random walk."
+  clock: "WLS receiver clock; interpolated where no fix converged."
+settings:
+  gravity_mps2: 9.81
+  accel_density: 0.1
+  gyro_density: 0.01
+  integration_covariance: 0.00000001
+  bias_walk_density: [0.01, 0.01, 0.01, 0.001, 0.001, 0.001]
+  pose_prior_sigmas: [0.2, 0.2, 0.2, 30, 30, 30]
+  velocity_prior_sigmas: [10, 10, 10]
+  bias_prior_sigmas: [0.2, 0.2, 0.2, 0.02, 0.02, 0.02]
+  code_variance_m2: 100.0
+  max_imu_dt_s: 0.02
+  max_iterations: 60
+assumptions:
+  noise: "Placeholder IMU densities and bias walk copied from config/medium_diagnostic.yaml; no source. Superseded by D31."
+  code: "Uniform 10 m code sigma for GPS C1C and Galileo E1, L2 loss: the Stage B constant-variance baseline."
+  doppler: "GPS D1C only, 1 m/s sigma (D24), independent clock-rate state per epoch."
+  galileo: "Independent per-epoch Galileo-GPS clock offset; Galileo dropped at epochs with no admitted GPS anchor."
+  frame: "Fixed local ENU at the RINEX header position; Earth curvature over ~2 km ignored."
+  reference: "Antenna position scored against raw truth export point at the nearest truth epoch (0.5 s); about 0.5-1 m point offsets unresolved."
+expected_input_sha256:
+  observations: 49712e514efde9d3e042c2deb3c49d93556c61463b0b566869f27058642b31eb
+  navigation: 5bb4e5ee76b4b8b014ab35aa578c7bb0ce64639366ecd24410cf1ac522c6e915
+  imu: 5c329bcafd781e9d00aca41b42d7e5822a8861f3b9d439666ea005f8613e802d
+  truth: 9d48bb497878aafbd17290789560394c72ecafec20c9e0eaff448418695d92bf
