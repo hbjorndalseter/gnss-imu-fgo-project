@@ -2,9 +2,9 @@
 
 [Status](../status.md) records progress; this file defines acceptance. Engineering checks are implemented, but the real-data baseline gate remains open. No adaptive tuning in this sprint.
 
-## Exit criterion (user-agreed 21 Oct 2026, [D28](../decisions.md#d28--oct-21--numeric-baseline-exit-criterion-on-the-full-sequence))
+## Exit criterion (user-agreed 21 Oct 2026, D28)
 
-Stage B passes when all three hold:
+Recorded as [D28](../decisions.md#d28--oct-21--numeric-baseline-exit-criterion-on-the-full-sequence). Stage B passes when all three hold:
 
 1. **Continuous evaluation.** Score one continuous stretch of UrbanNav HK-Medium-Urban-1, preferably the full sequence, and report availability. Scattered short windows are no longer an acceptance basis.
 2. **Independent GNSS-only sanity check.** An RTKLIB single-point (WLS) solution on our own data, using every constellation the receiver tracks, lands near the published 16.67 m RMSE. This checks our data handling before the factor graph is judged.
