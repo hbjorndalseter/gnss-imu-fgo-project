@@ -36,6 +36,18 @@ RNX2RTKP=/path/to/rnx2rtkp MEDIUM_RAW=/absolute/path/to/HK-Medium-Urban-1/raw \
 
 The evaluator matches the nearest GPST truth epoch within 0.5 s and applies no physical reference-point correction. It reports horizontal, vertical and 3D RMSE/mean/STD/max and availability over the 787 truth epochs.
 
+## Full-sequence fused run (exit criterion 3)
+
+Needs the external GNSS component, the Medium raw files and, for the same-epoch comparison, an RTKLIB `.pos` from the step above. Takes about 12 minutes on one core.
+
+```sh
+MEDIUM_RAW=/absolute/path/to/HK-Medium-Urban-1/raw COMPONENT=/path/to/RTKLIB-py \
+RTKLIB_POS=results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos \
+  experiments/full_sequence_baseline/run.sh results/full_sequence/fused_baseline/base
+```
+
+Outputs: `summary.json` (metrics, counts, hashes), `graph.json` (full solution), `trajectory.csv` and `errors.png`. See the [experiment README](../experiments/full_sequence_baseline/README.md).
+
 ## If a command fails
 
 - Import failure: run `uv sync --locked` and use this repository's `.venv`, not a system Python.

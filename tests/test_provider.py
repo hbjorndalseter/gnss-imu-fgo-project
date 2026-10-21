@@ -49,7 +49,20 @@ def test_provider_refresh_and_continuous_week_rollover():
     assert a[0].ionosphere_m != b[0].ionosphere_m
     results = provider.evaluate(obs, [6378137.0, 0.0, 0.0], 0.0)
     assert results[0].usable and results[1].reason == "missing_ephemeris"
-    assert len(calls) == 6
+    # Satellite state is receiver-independent and cached per (time, satellite, code):
+    # one ephemeris selection per satellite, while position-dependent terms refresh.
+    assert len(calls) == 2
+    fresh = GpsProvider(
+        gn,
+        eph,
+        SimpleNamespace(ion=np.zeros((2, 4)), eph_index=np.zeros(200, dtype=int)),
+        revision=PIN,
+    )
+    assert fresh.records(obs, [6378237.0, 0.0, 0.0]) == b
+    changed = SimpleNamespace(
+        t=604800.01, sat=[1, 2], P=np.array([[2.5e7], [2.4e7]]), S=np.array([[35.0], [35.0]])
+    )
+    assert provider.records(changed, [6378137.0, 0.0, 0.0])[0].transmit_gps_s != a[0].transmit_gps_s
     with pytest.raises(ValueError):
         GpsProvider(gn, eph, None, revision="different")
 

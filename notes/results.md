@@ -2,6 +2,15 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-10-21 · Full-sequence tightly coupled baseline (exit criterion 3): not met yet
+
+- **Code:** branch `claude/full-sequence-runner`: `gnss_imu_fgo.full_sequence`, exact provider cache, optional marginals in `solve_batch`. 107 tests pass.
+- **Command:** `experiments/full_sequence_baseline/run.sh` (and `configs/noise_*.yaml`), ordinary F9P, GPS+Galileo code, GPS Doppler, IMU, 786 epochs at 1 Hz. Details: [experiment README](../experiments/full_sequence_baseline/README.md).
+- **Inputs (SHA-256):** `ublox.f9p.obs` `49712e51…31eb`, nav `5bb4e5ee…e915`, IMU `5c329bca…802d`, truth `9d48bb49…92bf`; RTKLIB comparison `no_chi2/f9p_all.pos`.
+- **Outcome:** full-sequence horizontal RMSE 62.4 m with placeholder IMU noise, 18.5 m with the UrbanNav dataset values, 16.6 m with manufacturer white noise. In the 130 s GNSS gap: 148 → 21 → 13 m. At the 656 GNSS epochs: 18.3 / 18.0 / 17.2 m, versus 26.7 m for GPS+Galileo RTKLIB and 17.4 m for all-constellation RTKLIB. Fused height still carries the GNSS bias (mean Up about +46 m).
+- **Limits:** zero lever arm; IMU noise semantics unverified; manufacturer case covariance recovery failed (positions kept); noise cases compared with truth on development data, so the default is a user decision (D31).
+- **Outputs:** `results/full_sequence/fused_baseline/{placeholder,noise_dataset,noise_manufacturer}/` in the user's checkout.
+
 ## 2026-10-21 · RTKLIB single-point reference (exit criterion 2): met
 
 - **Code:** branch `claude/rtklib-all-constellation` (scorer extended with RMSE/mean/STD, vertical and availability; 5 new tests).

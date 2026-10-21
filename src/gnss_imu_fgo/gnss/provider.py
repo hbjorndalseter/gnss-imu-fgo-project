@@ -19,6 +19,10 @@ class GpsProvider:
             raise ValueError("Unverified GNSS component revision")
         self.gn, self.eph, self.nav = gn, ephemeris, navigation
         self.provenance = f"RTKLIB-py@{revision}; GPS C1C/S1C; broadcast; GPSA/B"
+        # Satellite state depends only on the observation (receive time, satellite,
+        # raw code) and the fixed navigation data, never on the receiver position,
+        # so caching it is exact. Position-dependent terms are still refreshed.
+        self._state_cache = {}
 
     def absolute(self, time):
         week, sow = self.gn.time2gpst(time)
@@ -45,6 +49,12 @@ class GpsProvider:
         if not 1 <= satellite <= 32:
             raise ValueError("Provider requires GPS-only decoded epochs")
         code = float(obs.P[index, 0])
+        key = (self.absolute(obs.t), satellite, code)
+        if key not in self._state_cache:
+            self._state_cache[key] = self._satellite_state(obs, satellite, code)
+        return self._state_cache[key]
+
+    def _satellite_state(self, obs, satellite, code):
         if not np.isfinite(code) or code <= 0:
             return obs.t, None, None, 0.0
         tx = self.gn.timeadd(obs.t, -code / self.gn.rCST.CLIGHT)

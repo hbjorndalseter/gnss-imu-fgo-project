@@ -1,0 +1,485 @@
+"""Full-sequence tightly coupled GNSS/IMU run on UrbanNav Medium (Stage B, D28/D30).
+
+One batch graph over the whole drive at 1 Hz: GPS C1C and Galileo E1 code factors,
+GPS Doppler factors, IMU preintegration and bias random walk. Epochs where the
+receiver has no data (the ordinary F9P's ~2-minute gap) keep IMU-only states.
+Truth is read only after optimization, for scoring. Diagnostic: noise, mounting
+and seed assumptions are declared in the configuration, not calibrated.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import os
+import platform
+import subprocess
+import time
+from collections import OrderedDict
+from importlib.metadata import version
+from itertools import pairwise
+from pathlib import Path
+
+import gtsam
+import numpy as np
+import yaml
+from scipy.ndimage import median_filter
+from scipy.spatial.transform import Rotation, Slerp
+
+from gnss_imu_fgo.estimation.doppler import DopplerControls
+from gnss_imu_fgo.estimation.fusion import Epoch, Frame, Seed, Settings, solve_batch
+from gnss_imu_fgo.estimation.initialize import initialize_position
+from gnss_imu_fgo.evaluation.fused import enu_frame
+from gnss_imu_fgo.evaluation.rtklib_reference import load_rtklib_xyz, score
+from gnss_imu_fgo.gnss.galileo import evaluate_mixed
+from gnss_imu_fgo.gnss.load import load_gps_galileo
+from gnss_imu_fgo.gnss.provider import PIN
+from gnss_imu_fgo.gnss.range_rate import collect_rates
+from gnss_imu_fgo.io.imu import xsens_stream
+from gnss_imu_fgo.io.medium import load_ground_truth, load_xsens
+from gnss_imu_fgo.time import GPS_EPOCH_UNIX_SECONDS
+
+RECEIVER_FILES = {
+    "ublox.f9p": "gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.obs",
+    "ublox.f9p.splitter": "gnss/UrbanNav-HK-Medium-Urban-1.ublox.f9p.splitter.obs",
+}
+NAVIGATION_FILE = "gnss/BRDM00DLR_S_20211370000_01D_MN.rnx"
+IMU_FILE = "imu/xsense_imu_medium_urban1_update.txt"
+TRUTH_FILE = "ground_truth/UrbanNav_TST_GT_raw.txt"
+CONFIG_KEYS = {
+    "mode",
+    "receiver",
+    "grid_step_s",
+    "lever_imu_to_antenna_body_m",
+    "lever_source",
+    "doppler_sigma_mps",
+    "velocity_median_window",
+    "approximate_position_ecef_m",
+    "seed_policy",
+    "settings",
+    "assumptions",
+    "expected_input_sha256",
+}
+
+
+def sha(path: Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def load_config(path: Path) -> tuple[dict, Settings]:
+    config = yaml.safe_load(Path(path).read_text())
+    if not isinstance(config, dict) or set(config) != CONFIG_KEYS:
+        raise ValueError(f"Configuration keys must be exactly {sorted(CONFIG_KEYS)}")
+    if config["mode"] != "diagnostic":
+        raise ValueError("Only diagnostic mode is supported; no calibrated baseline claimed")
+    if config["receiver"] not in RECEIVER_FILES:
+        raise ValueError(f"Receiver must be one of {sorted(RECEIVER_FILES)}")
+    if not config["grid_step_s"] > 0:
+        raise ValueError("Positive grid step required")
+    lever = np.asarray(config["lever_imu_to_antenna_body_m"], dtype=float)
+    if lever.shape != (3,) or not np.all(np.isfinite(lever)) or not str(config["lever_source"]):
+        raise ValueError("Finite lever arm with stated source required")
+    if not config["doppler_sigma_mps"] > 0:
+        raise ValueError("Positive Doppler sigma required")
+    window = config["velocity_median_window"]
+    if not isinstance(window, int) or window < 1 or window % 2 == 0:
+        raise ValueError("Velocity median window must be a positive odd integer")
+    approx = np.asarray(config["approximate_position_ecef_m"], dtype=float)
+    if approx.shape != (3,) or not np.all(np.isfinite(approx)) or np.linalg.norm(approx) < 6e6:
+        raise ValueError("Coarse approximate ECEF position (norm > 6000 km) required")
+    if not config["seed_policy"] or any(not str(v).strip() for v in config["seed_policy"].values()):
+        raise ValueError("Explicit seed policy text required")
+    if set(config["expected_input_sha256"]) != {"observations", "navigation", "imu", "truth"}:
+        raise ValueError("SHA-256 for observations, navigation, imu and truth required")
+    return config, Settings(**config["settings"])
+
+
+def epoch_grid(gnss_times, imu_start_s, imu_end_s, step_s, *, tolerance_s=1e-3):
+    """Regular grid on the GNSS time phase, inside IMU support.
+
+    Returns (gps_s, gnss_index or None). GNSS epochs off the grid are an error,
+    never silently dropped or snapped.
+    """
+    gnss_times = np.asarray(gnss_times, dtype=float)
+    inside = np.flatnonzero((gnss_times >= imu_start_s) & (gnss_times <= imu_end_s))
+    if len(inside) < 2:
+        raise ValueError("Fewer than two GNSS epochs inside IMU support")
+    t0 = gnss_times[inside[0]]
+    offsets = (gnss_times[inside] - t0) / step_s
+    slots = np.round(offsets).astype(int)
+    if np.any(np.abs(offsets - slots) * step_s > tolerance_s) or len(set(slots)) != len(slots):
+        raise ValueError("GNSS epochs are not on a regular grid")
+    lookup = dict(zip(slots.tolist(), inside.tolist(), strict=True))
+    return [(t0 + k * step_s, lookup.get(k)) for k in range(int(slots[-1]) + 1)]
+
+
+class CachedRecords:
+    """Exact memo of one epoch's records by antenna position.
+
+    All code factors of an epoch share one pose, so they evaluate the provider at
+    identical antenna positions during each linearization.
+    """
+
+    def __init__(self, fetch, *, drop_galileo=False, size=64):
+        self.fetch, self.drop_galileo, self.size = fetch, drop_galileo, size
+        self.cache: OrderedDict = OrderedDict()
+        self.misses = 0
+
+    def __call__(self, antenna_ecef_m):
+        key = tuple(float(x) for x in np.asarray(antenna_ecef_m, dtype=float))
+        if key in self.cache:
+            self.cache.move_to_end(key)
+            return self.cache[key]
+        self.misses += 1
+        records = tuple(
+            r
+            for r in self.fetch(np.array(key))
+            if not (self.drop_galileo and r.satellite.startswith("E"))
+        )
+        self.cache[key] = records
+        if len(self.cache) > self.size:
+            self.cache.popitem(last=False)
+        return records
+
+
+def no_records(_antenna_ecef_m):
+    return ()
+
+
+def attitude_at(imu, stamps):
+    times = imu.gps_week.to_numpy() * 604800.0 + imu.gps_sow.to_numpy()
+    quats = imu[["quat_x", "quat_y", "quat_z", "quat_w"]].to_numpy()
+    if not np.all(np.isfinite(quats)) or np.any(abs(np.linalg.norm(quats, axis=1) - 1.0) > 0.01):
+        raise ValueError("Invalid AHRS quaternion")
+    stamps = np.asarray(stamps, dtype=float)
+    if stamps.min() < times[0] or stamps.max() > times[-1]:
+        raise ValueError("AHRS seed outside interpolation support")
+    matrices = Slerp(times, Rotation.from_quat(quats))(stamps).as_matrix()
+    return [gtsam.Rot3(m) for m in matrices]
+
+
+def build_seeds(times, fixes, rotations, frame, velocity_window):
+    """Seeds only: GNSS WLS positions, interpolated across missing fixes; AHRS
+    attitude; median-filtered velocity from position differences; zero bias."""
+    times = np.asarray(times, dtype=float)
+    ok = np.array([f is not None and f.converged for f in fixes])
+    if ok.sum() < 2:
+        raise ValueError("At least two converged GNSS fixes required for seeds")
+    enu = np.full((len(times), 3), np.nan)
+    clock = np.full(len(times), np.nan)
+    for i, fix in enumerate(fixes):
+        if ok[i]:
+            enu[i] = frame.enu_to_ecef.T @ (np.asarray(fix.antenna_ecef_m) - frame.origin_ecef_m)
+            clock[i] = fix.clock_m
+    for axis in range(3):
+        enu[~ok, axis] = np.interp(times[~ok], times[ok], enu[ok, axis])
+    clock[~ok] = np.interp(times[~ok], times[ok], clock[ok])
+    velocity = np.gradient(enu, times, axis=0)
+    velocity = median_filter(velocity, size=(velocity_window, 1), mode="nearest")
+    lever = np.asarray(frame.lever_imu_to_antenna_body_m)
+    seeds = [
+        Seed(
+            gtsam.Pose3(rotation, enu[i] - rotation.rotate(lever)),
+            velocity[i],
+            gtsam.imuBias.ConstantBias(np.zeros(3), np.zeros(3)),
+            float(clock[i]),
+        )
+        for i, rotation in enumerate(rotations)
+    ]
+    return seeds, ok
+
+
+def write_products(directory, rows, summary):
+    os.environ.setdefault("MPLCONFIGDIR", str((directory / "plot_cache").resolve()))
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    with (directory / "trajectory.csv").open("w", newline="") as output:
+        writer = csv.DictWriter(output, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    t = np.array([r["gps_s"] for r in rows])
+    t = t - t[0]
+    fig, axes = plt.subplots(2, 1, figsize=(12, 7), constrained_layout=True, sharex=True)
+    for key, label in (
+        ("fused_horizontal_m", "Fused GNSS/IMU"),
+        ("rtklib_horizontal_m", "RTKLIB WLS"),
+    ):
+        values = np.array([np.nan if r[key] in ("", None) else r[key] for r in rows], float)
+        axes[0].plot(t, values, lw=1, label=label)
+    for key, label in (("fused_up_m", "Fused GNSS/IMU"), ("rtklib_up_m", "RTKLIB WLS")):
+        values = np.array([np.nan if r[key] in ("", None) else r[key] for r in rows], float)
+        axes[1].plot(t, values, lw=1, label=label)
+    gap = np.array([r["gnss_epoch"] == 0 for r in rows])
+    for ax in axes:
+        ax.fill_between(
+            t,
+            0,
+            1,
+            where=gap,
+            color="0.85",
+            transform=ax.get_xaxis_transform(),
+            label="No GNSS data",
+        )
+        ax.legend(loc="upper left")
+    axes[0].set(ylabel="Horizontal error (m)", title=summary["title"])
+    axes[1].set(xlabel="Seconds since first epoch", ylabel="Up error (m)")
+    fig.savefig(directory / "errors.png", dpi=150)
+    plt.close(fig)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, default=Path("config/medium_full_sequence.yaml"))
+    parser.add_argument("--raw", type=Path, required=True, help="HK-Medium-Urban-1/raw directory")
+    parser.add_argument("--component", type=Path, required=True, help="Pinned RTKLIB-py checkout")
+    parser.add_argument("--rtklib", type=Path, help="RTKLIB .pos for same-epoch comparison")
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    out = args.output.resolve()
+    if out.exists():
+        parser.error("Output directory exists; choose a fresh one to preserve evidence")
+    out.mkdir(parents=True)
+    started = time.perf_counter()
+    report: dict = {"classification": "diagnostic_only", "status": "started"}
+    phase = "configuration"
+    try:
+        config, settings = load_config(args.config)
+        files = {
+            "observations": args.raw / RECEIVER_FILES[config["receiver"]],
+            "navigation": args.raw / NAVIGATION_FILE,
+            "imu": args.raw / IMU_FILE,
+            "truth": args.raw / TRUTH_FILE,
+        }
+        phase = "input_integrity"
+        hashes = {name: sha(path) for name, path in files.items()}
+        if hashes != config["expected_input_sha256"]:
+            raise ValueError(f"Input SHA-256 mismatch: {hashes}")
+        report.update(
+            config=config,
+            config_sha256=sha(args.config),
+            input_sha256=hashes,
+            component_revision=PIN,
+            environment={
+                "python": platform.python_version(),
+                "gtsam": version("gtsam"),
+                "numpy": version("numpy"),
+            },
+        )
+        try:
+            report["code_revision"] = subprocess.check_output(
+                ["git", "rev-parse", "HEAD"], text=True
+            ).strip()
+            report["working_tree_clean"] = not subprocess.check_output(
+                ["git", "status", "--porcelain", "--untracked-files=no"], text=True
+            ).strip()
+        except (subprocess.CalledProcessError, FileNotFoundError):
+            report["code_revision"] = "unavailable"
+
+        phase = "input_loading"
+        provider, decoder = load_gps_galileo(
+            args.component, files["observations"], files["navigation"], max_epochs=100000
+        )
+        imu = load_xsens(files["imu"])
+        stream = xsens_stream(imu)
+        gnss_times = [provider.absolute(obs.t) for obs in decoder.obslist]
+        grid = epoch_grid(gnss_times, stream.times[0], stream.times[-1], config["grid_step_s"])
+        times = np.array([t for t, _ in grid])
+        n = len(grid)
+        phase = "seeds"
+        fetchers = [
+            (lambda p, obs=decoder.obslist[j]: provider.records(obs, p)) if j is not None else None
+            for _, j in grid
+        ]
+        fixes, clock_seed = [], 0.0
+        approx = np.asarray(config["approximate_position_ecef_m"], dtype=float)
+        for fetch in fetchers:
+            if fetch is None:
+                fixes.append(None)
+                continue
+            fix = initialize_position(
+                fetch,
+                approx,
+                seed_clock_m=clock_seed,
+                constant_variance_m2=settings.code_variance_m2,
+            )
+            fixes.append(fix)
+            if fix.converged:
+                approx, clock_seed = np.asarray(fix.antenna_ecef_m), fix.clock_m
+        origin = next(np.asarray(f.antenna_ecef_m) for f in fixes if f is not None and f.converged)
+        frame = Frame(
+            origin,
+            enu_frame(origin),
+            np.asarray(config["lever_imu_to_antenna_body_m"], dtype=float),
+        )
+        rotations = attitude_at(imu, times)
+        seeds, fix_ok = build_seeds(
+            times, fixes, rotations, frame, config["velocity_median_window"]
+        )
+
+        phase = "admission"
+        epochs, rates, galileo_dropped = [], [], 0
+        gps_admitted, galileo_admitted = [], []
+        for i, (stamp, j) in enumerate(grid):
+            if j is None:
+                epochs.append(Epoch(stamp, no_records))
+                rates.append(())
+                gps_admitted.append(0)
+                galileo_admitted.append(0)
+                continue
+            antenna = frame.antenna(seeds[i].pose)
+            records = provider.records(decoder.obslist[j], antenna)
+            usable = [
+                r.satellite
+                for r in records
+                if evaluate_mixed(
+                    r, antenna, seeds[i].clock_m, constant_variance_m2=settings.code_variance_m2
+                ).usable
+            ]
+            gps = [s for s in usable if s.startswith("G")]
+            gal = [s for s in usable if s.startswith("E")]
+            drop = bool(gal) and not gps  # Galileo offset needs a GPS clock anchor
+            galileo_dropped += int(drop)
+            epochs.append(Epoch(stamp, CachedRecords(fetchers[i], drop_galileo=drop)))
+            gps_admitted.append(len(gps))
+            galileo_admitted.append(0 if drop else len(gal))
+            epoch_rates, _ = collect_rates(provider, decoder.obslist[j], antenna, gps)
+            rates.append(epoch_rates)
+        doppler = DopplerControls(tuple(rates), float(config["doppler_sigma_mps"]))
+
+        phase = "imu_slicing"
+        intervals = [
+            stream.slice(a, b, max_gap_s=settings.max_imu_dt_s).samples for a, b in pairwise(times)
+        ]
+
+        phase = "optimization"
+        print(
+            f"Optimizing {n} epochs ({sum(j is not None for _, j in grid)} with GNSS)", flush=True
+        )
+        solve_started = time.perf_counter()
+        graph = solve_batch(
+            epochs,
+            intervals,
+            seeds,
+            frame,
+            settings,
+            seed_provenance="; ".join(f"{k}: {v}" for k, v in config["seed_policy"].items()),
+            doppler=doppler,
+            galileo_offsets_m=np.zeros(n),
+            require_marginals=False,  # accuracy is the Stage B criterion; covariance is recorded
+        )
+        solve_runtime = time.perf_counter() - solve_started
+        (out / "graph.json").write_text(json.dumps(graph, allow_nan=False) + "\n")
+
+        phase = "evaluation"  # truth is read only here, after optimization
+        truth = load_ground_truth(files["truth"])
+        stamps = times + GPS_EPOCH_UNIX_SECONDS  # scorer uses unix-like GPS seconds
+        fused_ecef = np.array([e["antenna_ecef_m"] for e in graph["epochs"]])
+        counts = np.array([len(e["admitted_satellites"]) for e in graph["epochs"]])
+        has_gnss = np.array([j is not None for _, j in grid])
+        metrics = {
+            "fused_all_epochs": score(stamps, fused_ecef, counts, truth),
+            "fused_gnss_epochs": score(
+                stamps[has_gnss], fused_ecef[has_gnss], counts[has_gnss], truth
+            ),
+            "fused_no_gnss_epochs": score(
+                stamps[~has_gnss], fused_ecef[~has_gnss], counts[~has_gnss], truth
+            )
+            if (~has_gnss).any()
+            else None,
+        }
+        seed_ecef = np.array([fix.antenna_ecef_m for fix, ok in zip(fixes, fix_ok) if ok])
+        metrics["gnss_wls_seed_fixes"] = score(
+            stamps[fix_ok],
+            seed_ecef,
+            np.array([f.usable for f in fixes if f and f.converged]),
+            truth,
+        )
+        rtk_by_time = {}
+        if args.rtklib:
+            rtk_times, rtk_pos, _ = load_rtklib_xyz(args.rtklib)
+            rtk_s = rtk_times.astype("datetime64[ns]").astype("int64") / 1e9
+            for t, p in zip(rtk_s, rtk_pos, strict=True):
+                k = round((t - stamps[0]) / config["grid_step_s"])
+                if 0 <= k < n and abs(stamps[k] - t) <= 0.5:
+                    rtk_by_time[k] = p
+            common = np.array(sorted(rtk_by_time))
+            metrics["common_epochs"] = len(common)
+            metrics["fused_on_rtklib_epochs"] = score(
+                stamps[common], fused_ecef[common], counts[common], truth
+            )
+            metrics["rtklib_on_common_epochs"] = score(
+                stamps[common], np.array([rtk_by_time[k] for k in common]), counts[common], truth
+            )
+            report["rtklib_file"] = str(args.rtklib)
+            report["rtklib_sha256"] = sha(args.rtklib)
+
+        phase = "products"
+        rows = []
+        for i, e in enumerate(graph["epochs"]):
+            row = {"gps_s": times[i], "gnss_epoch": int(has_gnss[i])}
+            row.update(
+                gps_admitted=gps_admitted[i],
+                galileo_admitted=galileo_admitted[i],
+                doppler=len(rates[i]),
+                seed_fix_converged=int(fix_ok[i]),
+            )
+            single = score(stamps[i : i + 1], fused_ecef[i : i + 1], counts[i : i + 1], truth)
+            row["fused_horizontal_m"] = single["horizontal_error_m"]["rmse"]
+            row["fused_up_m"] = single["signed_up_mean_m"]
+            if i in rtk_by_time:
+                r = score(stamps[i : i + 1], rtk_by_time[i][None, :], counts[i : i + 1], truth)
+                row["rtklib_horizontal_m"] = r["horizontal_error_m"]["rmse"]
+                row["rtklib_up_m"] = r["signed_up_mean_m"]
+            else:
+                row["rtklib_horizontal_m"] = row["rtklib_up_m"] = ""
+            row.update(
+                antenna_x_m=e["antenna_ecef_m"][0],
+                antenna_y_m=e["antenna_ecef_m"][1],
+                antenna_z_m=e["antenna_ecef_m"][2],
+            )
+            rows.append(row)
+        h = metrics["fused_all_epochs"]["horizontal_error_m"]
+        summary_title = (
+            f"{config['receiver']} GPS+Galileo+Doppler+IMU, full sequence: "
+            f"horizontal RMSE {h['rmse']:.1f} m"
+        )
+        write_products(out, rows, {"title": summary_title})
+        report.update(
+            status="iteration_limit" if graph["iteration_limit_reached"] else "optimized",
+            epochs=n,
+            gnss_epochs=int(has_gnss.sum()),
+            seed_fixes_converged=int(fix_ok.sum()),
+            galileo_dropped_no_gps_anchor=galileo_dropped,
+            code_factors=int(sum(gps_admitted) + sum(galileo_admitted)),
+            doppler_factors=int(sum(len(r) for r in rates)),
+            iterations=graph["iterations"],
+            initial_cost=graph["initial_cost"],
+            final_cost=graph["final_cost"],
+            solve_runtime_s=solve_runtime,
+            covariance_diagnostics=graph["covariance_diagnostics"],
+            metrics=metrics,
+            graph_sha256=sha(out / "graph.json"),
+        )
+        report["raw_files_unchanged"] = hashes == {name: sha(p) for name, p in files.items()}
+    except Exception as error:  # noqa: BLE001 - CLI boundary keeps failed-run evidence
+        report.update(
+            status="failed", phase=phase, error_type=type(error).__name__, error=str(error)
+        )
+    report["runtime_s"] = time.perf_counter() - started
+    (out / "summary.json").write_text(
+        json.dumps(report, indent=2, allow_nan=False, default=str) + "\n"
+    )
+    print(
+        json.dumps({k: report.get(k) for k in ("status", "phase", "error", "runtime_s")}, indent=2)
+    )
+    if report["status"] not in ("optimized", "iteration_limit"):
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()
