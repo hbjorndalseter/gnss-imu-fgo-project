@@ -46,3 +46,7 @@ After the saved replay identified the absolute-velocity limitation, the assistan
 ## D25 / Oct 20 — bounded correctness audit before interpretation
 
 The user requested verifying current implementation accuracy before proceeding, with a resumable plan split into bounded subtasks because usage was limited. Audit independent measurements/Jacobians, independent motion recovery and current saved-artifact reconstruction, then state bounded conclusions and remaining assumptions. Preserve all results and avoid historical reruns. A1–A4 passed without exposing a defect; this permits specific residual diagnosis under the declared model, not absolute correctness or physical acceptance.
+
+## D26 / Oct 21 — opt-in Galileo E1 code boundary
+
+After merging PR #41, the user requested continuing its documented implementation gate. Add Galileo E1 C1C/S1C through an explicit loader and per-epoch inter-system code-clock offset while preserving GPS defaults and GPS Doppler. Pair I/NAV E1/E5b clock/BGD explicitly; conservatively reject unavailable SISA/nonzero health and require a GPS anchor at each admitted Galileo epoch. GPS Klobuchar at E1 remains a declared engineering approximation. Independent scalar/synthetic/C observable checks and GPS parity precede any frozen comparison. No real fitting, physical calibration, default replacement, Galileo Doppler or broader validation is authorized merely by this implementation. [Verification](fusion-contribution.md#galileo-e1-boundary-verification).

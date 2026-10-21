@@ -75,6 +75,28 @@ def evaluate_code(
     min_elevation_rad: float = np.deg2rad(10.0),
     max_ephemeris_age_s: float = 7200.0,
 ) -> CodeResult:
+    return _evaluate_code(
+        record,
+        receiver_ecef_m,
+        receiver_clock_m,
+        constant_variance_m2=constant_variance_m2,
+        min_elevation_rad=min_elevation_rad,
+        max_ephemeris_age_s=max_ephemeris_age_s,
+    )
+
+
+def _evaluate_code(
+    record,
+    receiver_ecef_m,
+    receiver_clock_m,
+    *,
+    constant_variance_m2=None,
+    min_elevation_rad: float = np.deg2rad(10.0),
+    max_ephemeris_age_s=7200.0,
+    system="G",
+    max_prn=32,
+    accuracy_variance=gps_accuracy_variance,
+):
     """Return a residual and explicit rejection, not a position-solution status.
 
     Reference variance reproduces the pinned diagnostic contract; supplying a
@@ -95,9 +117,9 @@ def evaluate_code(
         not np.isfinite(constant_variance_m2) or constant_variance_m2 <= 0
     ):
         raise ValueError("variance must be finite and positive")
-    if not record.satellite.startswith("G") or len(record.satellite) != 3:
+    if not record.satellite.startswith(system) or len(record.satellite) != 3:
         return reject("unsupported_satellite")
-    if not record.satellite[1:].isdigit() or not 1 <= int(record.satellite[1:]) <= 32:
+    if not record.satellite[1:].isdigit() or not 1 <= int(record.satellite[1:]) <= max_prn:
         return reject("unsupported_satellite")
     if not np.isfinite(record.pseudorange_m):
         return reject("nonfinite_input")
@@ -154,7 +176,7 @@ def evaluate_code(
         + record.troposphere_m
     )
     try:
-        ephemeris = gps_accuracy_variance(record.rinex_accuracy_m)
+        ephemeris = accuracy_variance(record.rinex_accuracy_m)
     except ValueError:
         return reject("unsupported_accuracy")
     sine = np.sin(record.elevation_rad)
