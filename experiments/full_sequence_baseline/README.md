@@ -9,7 +9,7 @@
 - GPS C1C, Galileo E1 and BeiDou B1I code factors, uniform 10 m sigma, L2; independent receiver clock per epoch and independent Galileo–GPS and BeiDou–GPS offsets.
 - GPS, Galileo and BeiDou Doppler factors, 1 m/s sigma, one clock-rate state per epoch; antenna velocity through the lever arm.
 - IMU preintegration with bias random walk (dataset noise, D31); dataset front-antenna lever arm `[0, 0.86, -0.31]` m.
-- 656 epochs have F9P data; the 130 epochs of the receiver's documented gap have IMU-only states.
+- 656 epochs have F9P data; the 130 epochs of the receiver's gap have IMU-only states. The gap is a receiver malfunction and is excluded from evaluation (D38); its error is an outage-bridging diagnostic only.
 - Seeds (starting values only): GPS WLS position per epoch, interpolated where no fix converged; Xsens AHRS attitude; median-filtered velocity from seed positions; zero bias. The F9P header has no approximate position, so a 1 km-rounded Hong Kong position starts the first WLS; the local origin is the first converged fix.
 - Truth is read only after optimization; scoring uses the RTKLIB reference's `score()` (nearest truth epoch, antenna point).
 

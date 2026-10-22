@@ -43,8 +43,10 @@ Established; need not be repeated ([evidence log at 1f25d85](https://github.com/
 
 **Done (22 Oct):** residual scaling on the four runs: classical NLL gain is mostly a scale effect; nothing reaches T1 ([results](../notes/results.md)). D37 amended by the user: the iterated version is not run for the classical models; it runs only if the adaptive method's T2 result differs between raw and scaled scoring.
 
-**Ready for the user to run (22 Oct):** comparison step 3, four robust-loss cases (Huber and Cauchy on the uniform and goGPS models), declared with expectations: `experiments/stage_c_robust/run.sh` ([experiment](../experiments/stage_c_robust/README.md)).
+**Done (22 Oct):** comparison step 3, run by the user: robust losses reach 6.48 m (goGPS + Cauchy) at the GNSS epochs, better than all declared expectations (investigated, no fault), but the IMU-only gap worsens to 48–81 m, so the full drive is worse than goGPS alone (20.7–33.7 against 15.1 m). Nothing reaches T1. Comparators for step 4: goGPS + Cauchy (raw) and uniform + Cauchy (scaled) ([results](../notes/results.md)).
 
-**Next task:** review the step 3 table against its declared expectations and log it; then step 4, adaptive per-satellite reliability. Design consideration (proposed, not decided): the structural overconfidence points at errors that persist for about a minute, so reliability that uses each satellite's residual history is a natural target.
+**Done (22 Oct):** D38: the 130 s gap is a receiver malfunction (other receivers tracked 21–31 satellites through it; the maintainers agree); excluded from comparison metrics, still reported as a labelled outage diagnostic. The non-holonomic-constraint experiment is not scheduled.
+
+**Next task:** step 4, adaptive per-satellite reliability: propose a design to the user before implementing (features, update rule, bounds and fallbacks, tuning split and what is declared before running). Design consideration (proposed, not decided): errors persist for about a minute, so reliability from each satellite's residual history is a natural target.
 
 **Running full-sequence jobs in a cloud session.** Stage the four raw inputs and pass `--raw`/`--component`. One frozen-baseline run takes about 45 minutes on the 2-core cloud machine; run cases one at a time (background jobs stop after 2 hours). Write outputs back to `results/full_sequence/` in the user's checkout. The all-constellation RTKLIB reference is `results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos`.
