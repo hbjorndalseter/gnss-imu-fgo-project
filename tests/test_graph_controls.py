@@ -100,5 +100,3 @@ def test_controls_require_complete_epoch_and_integration_bias_coverage():
     frame, epochs, intervals, seeds, settings, controls = fixture()
     with pytest.raises(ValueError, match="coverage"):
         run(frame, epochs, intervals, seeds, settings, replace(controls, integration_biases=()))
-
-

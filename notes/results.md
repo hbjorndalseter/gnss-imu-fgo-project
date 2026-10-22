@@ -2,6 +2,17 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-10-22 · Check 3 on the frozen baseline: uncertainty about 10× too small (T1 fail)
+
+- **Code:** branch `claude/credibility-scorer`, D35 recorded and scorer committed at `98aed7e` before this run; `python -m gnss_imu_fgo.evaluation.credibility results/full_sequence/fused_baseline/d32_baseline data/.../UrbanNav_TST_GT_raw.txt .../UrbanNav_TST_GT_raw_with_std.txt`.
+- **Epochs:** 655 GNSS epochs (the last one, 96379.005 s, lies after the truth's last row).
+- **Primary (IMU point + truth SD):** 68% / 95% / 99% coverage 0.05 / 0.16 / 0.23 (nominal 0.68 / 0.95 / 0.99); 95% coverage interval [0.07, 0.24] (30 s blocks); mean NLL 57.9 [30.3, 94.6]; energy score 9.7 m; mean NEES 111 (nominal 2), median 31. Median predicted horizontal sigma 1.26 m against 13.8 m RMSE. Axis-wise: 23% / 11% within 1σ (East / North), 48% / 61% beyond 3σ. **T1 fails** at both points and with the 0.6 m allowance (95% coverage at most 0.21): the verdict is robust. Direction: overconfident.
+- **Where:** canyon stretches 95% coverage 0.01 (RMSE 21.8 m), open stretches 0.23 (6.8 m).
+- **Diagnostics, not gated:** vertical sigma 1.7 m against a +43.6 m mean Up error (0% within 2σ); IMU-only gap 95% coverage 0.98 with median sigma 80 m against 32 m RMSE (underconfident there).
+- **Simplest explanation:** the graph assumes independent 10 m code errors. With about 16 satellites per epoch, Doppler and IMU linking epochs, that shrinks the formal sigma to about 1.3 m. The real errors are larger (post-fit code residual RMS 17.8 m) and correlated over about a minute, so the averaging the formal sigma assumes does not happen. This is the noise-model failure Stage C targets, not an implementation fault. It matches the literature: CredibleDFGO's uncalibrated learned FGO left 45–54% of errors beyond 3σ per axis on its harsh scene.
+- **Limits:** one drive; IMU-position marginal, horizontal only; Gaussian metrics on heavy-tailed errors. Run by Claude in the cloud session on staged copies.
+- **Outputs:** `results/full_sequence/credibility/d32_baseline.json` in the user's checkout.
+
 ## 2026-10-22 · Code-check details: gap-aware bootstrap blocks; antenna-gradient velocity seeds
 
 - **Code:** branch `claude/code-check-details`: `evaluation/block_bootstrap.py` takes sample times and no longer lets a block span a jump in recording time; the CLI passes `gps_s`. One new test (5 bootstrap tests pass).

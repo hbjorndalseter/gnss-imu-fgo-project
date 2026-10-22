@@ -170,5 +170,3 @@ def saved_seed_fixture():
     detail = {**metadata, "epochs": [{"source_index": i, "gps_s": 100.0 + i} for i in range(2)]}
     windows = [{"source_indices": [0, 1], "start_gps_s": 100.0}]
     return review, detail, hashes, windows, sources
-
-

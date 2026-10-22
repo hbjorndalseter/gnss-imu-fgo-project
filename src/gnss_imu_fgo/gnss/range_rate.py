@@ -97,7 +97,10 @@ def collect_rates(provider, obs, antenna_ecef, code_support):
 
 def _central_difference(position_clock, time):
     """Satellite velocity (m/s) and clock drift (s/s) from one ephemeris."""
-    after, before = position_clock(time + DIFFERENCE_STEP_S), position_clock(time - DIFFERENCE_STEP_S)
+    after, before = (
+        position_clock(time + DIFFERENCE_STEP_S),
+        position_clock(time - DIFFERENCE_STEP_S),
+    )
     scale = 2 * DIFFERENCE_STEP_S
     return (after[0] - before[0]) / scale, (after[1] - before[1]) / scale
 

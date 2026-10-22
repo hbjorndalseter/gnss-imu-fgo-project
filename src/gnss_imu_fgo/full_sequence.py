@@ -73,7 +73,10 @@ def sha(path: Path) -> str:
 
 def load_config(path: Path) -> tuple[dict, Settings]:
     config = yaml.safe_load(Path(path).read_text())
-    if not isinstance(config, dict) or not CONFIG_KEYS <= set(config) <= CONFIG_KEYS | OPTIONAL_KEYS:
+    if (
+        not isinstance(config, dict)
+        or not CONFIG_KEYS <= set(config) <= CONFIG_KEYS | OPTIONAL_KEYS
+    ):
         raise ValueError(
             f"Configuration keys must be {sorted(CONFIG_KEYS)} plus optional {sorted(OPTIONAL_KEYS)}"
         )
@@ -81,7 +84,9 @@ def load_config(path: Path) -> tuple[dict, Settings]:
     if not set(config["doppler_constellations"]) <= set(config["constellations"]) or (
         "GPS" not in config["doppler_constellations"]
     ):
-        raise ValueError("Doppler constellations must include GPS and be a subset of constellations")
+        raise ValueError(
+            "Doppler constellations must include GPS and be a subset of constellations"
+        )
     if config["mode"] != "diagnostic":
         raise ValueError("Only diagnostic mode is supported; no calibrated baseline claimed")
     if config["receiver"] not in RECEIVER_FILES:
@@ -422,8 +427,10 @@ def main() -> None:
             else None,
         }
         imu_ecef = np.array(
-            [frame.origin_ecef_m + frame.enu_to_ecef @ np.asarray(e["imu_position_enu_m"])
-             for e in graph["epochs"]]
+            [
+                frame.origin_ecef_m + frame.enu_to_ecef @ np.asarray(e["imu_position_enu_m"])
+                for e in graph["epochs"]
+            ]
         )
         # Sensitivity only: the truth export point is unresolved (calibration contract);
         # the primary metric scores the antenna, as RTKLIB and the paper do.

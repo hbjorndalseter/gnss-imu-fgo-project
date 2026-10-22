@@ -28,9 +28,7 @@ class DopplerControls:
             if len(self.angular_rates_body_radps) != len(self.epochs):
                 raise ValueError("Angular-rate coverage must match Doppler epochs")
             for rate in self.angular_rates_body_radps:
-                if rate is not None and (
-                    np.shape(rate) != (3,) or not np.all(np.isfinite(rate))
-                ):
+                if rate is not None and (np.shape(rate) != (3,) or not np.all(np.isfinite(rate))):
                     raise ValueError("Finite body angular-rate 3-vectors required")
 
     def angular_rate(self, i):
