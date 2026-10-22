@@ -2,6 +2,22 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-10-22 · Same-sequence comparison with Cioacă et al. 2026: no duplication; their 4.7 m is a subset score
+
+- **Code:** branch `claude/stage-c-checks-5-3`, `experiments/cioaca_comparison/compare.py` (reads saved outputs only).
+- **Command and inputs:** see the [experiment README](../experiments/cioaca_comparison/README.md); frozen `d32_baseline/trajectory.csv`, strict and no-chi2 RTKLIB `f9p_{gps,all}.pos`, raw truth.
+- **Outcome:** [Cioacă et al. (arXiv 2603.03556)](https://arxiv.org/html/2603.03556v1) run real-time and batch tightly coupled GTSAM FGO on HK-Medium-Urban-1 with one fixed noise model, no per-satellite weighting and no uncertainty evaluation, so they do not duplicate our question. Their batch TC 2D RMSE (4.79 / 4.72 m per loop) is scored only where their SPP is valid (~40% of epochs) minus a dense-canyon segment; on comparable subsets our frozen baseline scores 4.6–9.2 m, against 12.5–14.3 m on all GNSS epochs of each loop. Their loop 2 3D RMSE (9.7 m) is well below ours on comparable epochs (21–29 m): a lead on the height bias, not a finding.
+- **Limits:** their receiver, constellations, masks and excluded segment are not stated; subsets are approximations. Run by Claude in the cloud session on staged copies.
+- **Outputs:** `results/full_sequence/cioaca_comparison/d32_baseline.json` in the user's checkout.
+
+## 2026-10-22 · Stage C check 5 (bounded literature check): gap open, but narrow and contested
+
+- **Question (D33 check 5):** is tightly coupled GNSS/INS with per-satellite adaptive weighting **and** an uncertainty-credibility evaluation already published?
+- **Method:** 9 queries plus follow-ups with Claude's web search tool (general index; not Scopus/Web of Science) on 22 Oct 2026; inclusion test = all three of TC GNSS/INS, satellite-level adaptive/learned weighting, credibility evaluated against truth. Query strings and the full comparison table: [Notion agent notes](https://app.notion.com/p/401f72fee973817c9bafc28ef9bbe2db).
+- **Outcome:** **open**: no paper found meets all three. **Narrow**: every pair exists (CredibleDFGO: weighting + credibility, GNSS-only; Liu, Wang & Abel 2023: TC + protection levels; Wang 2025 and Tanimura & Tsujii 2026: TC + adaptive weighting). **Contested**: CredibleDFGO names the TC extension as its next step. The user clarified on 22 Oct 2026 that novelty is not required, only that published work is not repeated; on that test Stage C duplicates nothing found, and CredibleDFGO's metrics are adopted and cited.
+- **Limits:** one engine, English only; two papers only partly visible. Absence of evidence is not proof of absence.
+- **Outputs:** this entry; detail in Notion. No runs.
+
 ## 2026-10-21 · Frozen Stage B baseline (D32): criterion 3 met as amended
 
 - **Code:** branch `claude/stage-b-freeze` at `0bc707c`: Galileo/BeiDou Doppler (`collect_multi_rates`), lever-arm antenna velocity in the Doppler factor, dataset front-antenna lever arm, `evaluation/block_bootstrap.py`. 121 tests pass.

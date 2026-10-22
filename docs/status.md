@@ -5,12 +5,12 @@
 *Plain-language summary; keep it under 150 words and update it with every status change.*
 
 - **Goal:** test whether adapting each satellite's measurement uncertainty improves tightly coupled GNSS/IMU positioning and gives trustworthy uncertainty, for low-cost hardware.
-- **Where we are:** Stage B (step 1 of 5 in the [comparison sequence](project-overview.md#comparison-sequence)) has passed and the baseline is frozen ([D32](decisions.md#d32--oct-21--stage-b-gono-go-after-three-prs)). Stage C (weighting) is planned with falsification checks ([D33](decisions.md#d33--oct-21--stage-c-falsification-checks), [sprint 02](sprints/02-weighting-comparison.md)) but not started.
+- **Where we are:** Stage B has passed and the baseline is frozen ([D32](decisions.md#d32--oct-21--stage-b-gono-go-after-three-prs)). Stage C has started ([sprint 02](sprints/02-weighting-comparison.md)): the literature check found the research gap open but narrow and contested; the uncertainty-credibility metric and thresholds are proposed ([D35](decisions.md#d35--oct-22--check-3-credibility-metric-and-thresholds)) and await the user's decision. No weighting run yet.
 - **Reference check (criterion 2): met.** Our RTKLIB reproduces the published GNSS-only result (17.4 vs 16.7 m horizontal RMSE).
 - **Frozen baseline (criterion 3, amended): met.** GPS+Galileo+BeiDou code and Doppler, dataset lever arm and IMU noise. 13.5 m horizontal RMSE at GNSS epochs vs 17.4 m for RTKLIB (paired interval excludes zero); 18.0 m over the full drive because the 2-minute IMU-only gap is 32 m.
 - **Known weak points:** height bias (+38 m, also in plain WLS); the IMU-only gap is fragile; no GLONASS.
 
-Updated 21 October 2026. The repository was cleaned of windowed-era experiments ([D29](decisions.md#d29--oct-21--legacy-cleanup-for-full-sequence-work), [plan](legacy-cleanup-plan.md)). The complete pre-cleanup state is commit `5be4a71` on main, also kept as branch `claude/legacy-windowed-v1`.
+Updated 22 October 2026. The repository was cleaned of windowed-era experiments ([D29](decisions.md#d29--oct-21--legacy-cleanup-for-full-sequence-work), [plan](legacy-cleanup-plan.md)). The complete pre-cleanup state is commit `5be4a71` on main, also kept as branch `claude/legacy-windowed-v1`.
 
 ## Resume here
 
@@ -39,6 +39,12 @@ These findings are established and need not be repeated. Exact provenance is in 
 
 **Done (21 Oct):** D32 accepted (option B); Galileo/BeiDou Doppler and the dataset lever arm added; baseline frozen; see [results log](../notes/results.md).
 
-**Next task (after the freeze PR is merged):** Stage C, in the order of [sprint 02](sprints/02-weighting-comparison.md#order-of-work): the bounded literature check (check 5) and fixing the credibility metric and thresholds (check 3), then classical goGPS-style weighting on the frozen baseline (check 1).
+**Done (22 Oct):** Stage C check 5, the bounded literature check: gap open but narrow and contested, see [results log](../notes/results.md#2026-10-22--stage-c-check-5-bounded-literature-check-gap-open-but-narrow-and-contested).
+
+**Done (22 Oct):** same-sequence comparison with Cioacă et al. 2026: no duplication of our question; their 4.7 m is scored on SPP-valid epochs only, where our baseline gives 4.6–9.2 m; their lower 3D error is a lead on our height bias ([experiment](../experiments/cioaca_comparison/README.md)).
+
+**Waiting for the user:** accept or amend the check 3 credibility metric and thresholds ([D35](decisions.md#d35--oct-22--check-3-credibility-metric-and-thresholds), [sprint 02](sprints/02-weighting-comparison.md#credibility-metric-and-thresholds-check-3-proposed-22-oct-2026-d35)). The frozen baseline's covariances stay unscored until then.
+
+**Next task (after D35 is decided):** implement the credibility scorer with synthetic tests and score the frozen baseline once; then check 1, classical goGPS-style weighting on the frozen baseline ([order of work](sprints/02-weighting-comparison.md#order-of-work)).
 
 **Running full-sequence jobs in a cloud session.** Connect `~/Programmering/gnss-imu-fgo-project` (raw data, results) and `~/Programmering/RTKLIB-py` (pinned component) to the conversation; stage the four raw inputs and pass `--raw`/`--component`. One frozen-baseline run takes about 45 minutes on the 2-core cloud machine; run cases one at a time (background jobs stop after 2 hours). Write outputs back to `results/full_sequence/` in the user's checkout. The all-constellation RTKLIB reference is `results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos`.
