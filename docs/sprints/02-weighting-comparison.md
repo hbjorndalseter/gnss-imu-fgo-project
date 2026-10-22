@@ -41,7 +41,7 @@ Written before any Stage C run, so the outcome can surprise in either direction.
 
 **Covariance and point.** The GTSAM marginal of IMU position, rotated to ENU, as already recorded. Primary pairing: antenna-point error (the Stage B scoring point) with the IMU-position covariance; the neglected lever-arm term is attitude uncertainty times the 0.91 m lever arm, centimetres against metre-scale errors. Sensitivity: IMU-point error with the same covariance. A verdict must agree under both, otherwise it is reported as undetermined.
 
-**Reference uncertainty.** Add the truth's reported per-epoch `SDEast`/`SDNorth` (maintainer export, [issue #53](https://github.com/IPNL-POLYU/UrbanNavDataset/issues/53#issuecomment-1873209155), about 0.1–0.2 m) as a diagonal reference covariance, interpolated like the truth. Because the truth export point is still open ([calibration contract](../calibration-contract.md)), repeat every verdict with an extra isotropic (0.6 m)² per axis, the scale of the largest documented antenna/reference offset; a verdict that flips is reported as undetermined.
+**Reference uncertainty.** Add the truth's reported per-epoch `SDEast`/`SDNorth` (maintainer export, [issue #53](https://github.com/IPNL-POLYU/UrbanNavDataset/issues/53#issuecomment-1873209155), median about 0.1 m, at most 0.36 m) as a diagonal reference covariance, interpolated like the truth. Because the truth export point is still open ([calibration contract](../calibration-contract.md)), repeat every verdict with an extra isotropic (0.6 m)² per axis, the scale of the largest documented antenna/reference offset; a verdict that flips is reported as undetermined.
 
 **Metrics** (d = 2, error e and covariance Σ per epoch, NEES = eᵀΣ⁻¹e):
 

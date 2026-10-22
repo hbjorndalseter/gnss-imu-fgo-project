@@ -2,33 +2,45 @@
 
 ## Resume with little context
 
-1. Check root, branch, worktree and remote state. Preserve unfinished work. Read [status](docs/status.md) and [README](README.md); then only task-relevant contracts/acceptance criteria. Do not load every historical note or the full evidence JSON.
-2. Current state belongs in status; scope in [overview](docs/project-overview.md), implementation in [architecture](docs/architecture.md), model/physical conventions in the contracts, acceptance in the [sprint](docs/sprints/01-baseline-readiness.md), authority in [decisions](docs/decisions.md).
-3. **Only [status](docs/status.md#planned-steps-for-the-next-conversation) assigns current work.** Old next-step text in experiment/run guides is historical unless status explicitly activates it. The baseline is judged by the [exit criterion](docs/sprints/01-baseline-readiness.md#exit-criterion-user-agreed-21-oct-2026-d28) on a continuous stretch of Medium. Test the simplest explanation first, then do targeted diagnosis only where needed. No new weighting experiments until Stage B passes.
-4. New experiments go under [experiments](experiments/README.md), one folder each with its goal, step, command and output location. Reserve `docs/` for general contracts, architecture, acceptance and current status.
-5. Log results in [notes/results.md](notes/results.md). The windowed-era record in `notes/evidence.*` is frozen; its paths refer to commit `5be4a71` (branch `claude/legacy-windowed-v1`). Consult it only for a specific finding.
+1. Check root, branch, worktree and remote state. Preserve unfinished work. Read [status](docs/status.md) and [README](README.md); then only the task-relevant contracts and acceptance criteria.
+2. Current state belongs in status; scope in the [overview](docs/project-overview.md), implementation in [architecture](docs/architecture.md), model and physical conventions in the contracts, acceptance in the sprints ([01](docs/sprints/01-baseline-readiness.md), [02](docs/sprints/02-weighting-comparison.md)), authority in [decisions](docs/decisions.md).
+3. **Only [status](docs/status.md#planned-steps-for-the-next-conversation) assigns current work.** Next-step text elsewhere is historical unless status activates it. Test the simplest explanation first, then do targeted diagnosis only where needed.
+4. New experiments go under [experiments](experiments/README.md), one folder each with its goal, step, command and output location.
+5. Log results in [notes/results.md](notes/results.md). Windowed-era material (13–21 Oct 2026) is at commit `5be4a71` (branch `claude/legacy-windowed-v1`); its frozen evidence log was last on main at `1f25d85`. Consult them only for a specific finding.
+
+## Where things live (keep the repo slim)
+
+The repo holds what a result depends on and what an auditor needs; everything descriptive lives elsewhere and is linked in one line.
+
+| Place | Holds |
+| --- | --- |
+| Repo | Code, configs, tests, run commands; acceptance criteria and pre-declared thresholds (their Git timestamp is the proof they came before the results); a short dated decision log; a compact results log tied to commits; model contracts as rules, not history |
+| Notion ("Prosjektoppgave") | Literature, reading notes, the user's research question, the sources list for the report, agent literature notes (labelled) |
+| Google Drive (Documents) | Decision notes and reviews (e.g. go/no-go, D35), report drafts; the user exports them there for persistence |
+| Miro | The user's static master plan and one agent-maintained progress frame |
+| Figma ("Dataflow & research") | Figures of the data flow and workflow for the report; user-created, not yet reviewed, may contain errors |
+
+When a repo document grows a narrative (provenance stories, literature tables, superseded results), move it out or replace it with a permalink to the commit that has it. Never delete information without leaving such a pointer.
 
 ## Stay anchored to the research goal
 
-- **The goal is owned by the user, not the agent.** The research question is the Notion "Working research question" and the [overview](docs/project-overview.md) comparison sequence. Agents do not edit the research question, the Notion reading notes, or user-authored Miro content unless the user asks for that specific edit. Agent-maintained Miro/Notion content must be labelled as agent-maintained so it is never mistaken for an independent check.
-- **Every PR states its link to the goal.** Fill in the [PR template](.github/pull_request_template.md): which comparison-sequence step it advances, a plain-language summary a non-specialist reviewer can check, what was verified versus assumed, and what would make the work wrong.
-- **Diagnostics are time-boxed.** When three consecutive PRs leave the same [sprint gate](docs/sprints/01-baseline-readiness.md) open, stop and give the user a short go/no-go note: what was learned, the simplest explanation consistent with the evidence, and the options (continue, accept with stated limits, change approach). Do not start a fourth without the user's answer.
-- **Prefer the simplest explanation first.** Before a detailed diagnosis, state the most mundane cause that fits the evidence (e.g. weak geometry, too few satellites, wrong input) and test that first.
-- **Merging a PR is not a scientific decision.** Record a decision as user-accepted only when the user stated it in conversation; otherwise record it as proposed.
+- **The goal is owned by the user.** The research question is the Notion "Working research question" and the [overview](docs/project-overview.md) comparison sequence. Agents do not edit the research question, the Notion reading notes or user-authored Miro content unless asked. Agent-maintained Miro/Notion content is labelled as such.
+- **Every PR states its link to the goal** through the [PR template](.github/pull_request_template.md): the comparison-sequence step, a plain-language summary, what was verified versus assumed, and what would make it wrong.
+- **Diagnostics are time-boxed.** After three consecutive PRs that leave the same sprint gate open, stop and give the user a short go/no-go note (what was learned, the simplest explanation, the options). Do not start a fourth without an answer.
+- **Simplest explanation first.** Before a detailed diagnosis, state the most mundane cause that fits (weak geometry, too few satellites, wrong input) and test it.
+- **Merging a PR is not a scientific decision.** Record a decision as user-accepted only when the user stated it in conversation; otherwise as proposed.
 
 ## Work and validate
 
-- User preference: **script-first**. Implement the full reproducible workflow, unit tests and small smoke checks; let the user run substantial real-data computations locally. The user may explicitly authorize complete agent-run testing; store all commands/results when doing so. Review compact reports first. Do not rerun completed user batches or load large epoch/graph outputs unless a specific unresolved question requires them.
-
-- User preference: keep documentation aligned in every implementation change. Update affected contracts/run guides, current status and evidence with the code; distinguish historical results from checks of the changed revision.
-
-- Use a dedicated branch and PR unless the user specifies otherwise: `codex/` for Codex, `claude/` for Claude. Existing `codex/` branch names in history stay as they are. Open focused PRs against main; the user merges. Preserve existing work. Code deletion, stack replacement and substantial restructuring follow a separately agreed assessment; documentation consolidation does not authorize removing runtime/reference code.
-- Keep `sources/` and raw sensor/reference files immutable. Exclude large outputs, credentials and machine environment files from Git. Keep ground truth out of fitting/held-out tuning; disclose diagnostic truth-based initialization.
-- Validate the real tightly coupled baseline before weighting experiments. Numerical convergence/synthetic checks are not physical accuracy or calibrated uncertainty. Do not invent missing noise/mounting/reference defaults.
-- Use [testing](docs/testing.md) for relevant checks. Documentation edits require relative-link/anchor, consistency and diff checks. Run documented user-facing commands when validating a testing handoff; report what actually ran, not new scientific acceptance.
-- Record meaningful results compactly in [notes/results.md](notes/results.md), with tested commit, inputs/commands, outcome/limits and output location. Avoid a dated narrative for every handoff. Do not edit the frozen `notes/evidence.*`. Accepted consequential choices belong in decisions, not inferred from code existence.
-- Repo owns execution state; Notion literature and Miro roadmap do not silently override it. External writes require authorization.
+- **Script-first** (user preference): implement the reproducible workflow, unit tests and small smoke checks; the user runs substantial real-data computations locally unless they authorize agent-run testing, in which case store commands and results. Review compact reports first; do not rerun completed batches or load large outputs without a specific question.
+- **Keep documentation aligned** with every implementation change (contracts, run guides, status, results), distinguishing historical results from checks of the changed revision.
+- **Branches and PRs:** `claude/` for Claude, `codex/` for Codex; focused PRs against main; the user merges. Code deletion, stack replacement and substantial restructuring need a separately agreed assessment; documentation consolidation does not authorize removing runtime or reference code.
+- **Data:** keep `sources/` and raw sensor/reference files immutable; keep large outputs, credentials and machine files out of Git; keep ground truth out of fitting and held-out tuning, and disclose any truth-based initialization.
+- **Physics:** numerical convergence and synthetic checks are not physical accuracy or calibrated uncertainty. Do not invent missing noise, mounting or reference defaults; use dataset- and maintainer-reported values.
+- **Results log:** one compact entry per meaningful result with tested commit, inputs/commands, outcome/limits and output location; no dated narrative per handoff. Consequential choices go to decisions, not inferred from code existence.
+- **Checks:** use [testing](docs/testing.md). Documentation edits need the link checker (`python tools/check_repository_links.py`), a consistency read and a diff check. Report what actually ran.
+- **External writes** (Notion, Miro, Drive) need the user's authorization; the repo owns execution state and is not silently overridden by them.
 
 ## Checkpoint and finish
 
-Update status at meaningful checkpoints: implementation versus documentation outcome, checks/limits, branch/PR and local/pushed/merged state, blockers and next concrete task. Commit documentation with its work. Report uncommitted/unpushed state if applicable. Follow explicit user branch/PR preferences, attach created PRs to the task and leave merging to the user.
+Update status at meaningful checkpoints: outcome, checks and limits, branch/PR and pushed/merged state, blockers and the next concrete task. Commit documentation with its work, report anything unpushed, and leave merging to the user.

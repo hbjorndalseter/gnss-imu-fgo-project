@@ -1,6 +1,6 @@
 # Sprint 01 — trustworthy baseline
 
-[Status](../status.md) records progress; this file defines acceptance. Engineering checks are implemented, but the real-data baseline gate remains open. No adaptive tuning in this sprint.
+[Status](../status.md) records progress; this file defines acceptance. **Stage B passed and the baseline is frozen (D32, 21 Oct 2026).**
 
 ## Exit criterion (user-agreed 21 Oct 2026, D28)
 
@@ -25,13 +25,6 @@ Source: L.-T. Hsu et al., "Hong Kong UrbanNav: An Open-Source Multisensory Datas
 
 Original caveats: the paper does not state whether errors are 2D or 3D, uses all constellations the receiver tracks, and may use a different F9P unit from our splitter/geodetic-antenna receiver ([issue 11](https://github.com/IPNL-POLYU/UrbanNavDataset/issues/11)). Criterion 2 is therefore our own like-for-like comparison, not reliance on the paper alone.
 
-| Gate | Required acceptance | Current evidence / remaining work |
-| --- | --- | --- |
-| Foundation | Traceable comparison of adapting a full system, assembling components and building the pipeline; explicit choice/authority and per-satellite variance/loss/marginal access | Assessment and user-authorized component implementation recorded in [decisions](../decisions.md) / [evidence](../../notes/evidence.md#implementation-choice). No wholesale dependency/stack adoption implied |
-| Reproducibility | Locked setup; solver/marginal smoke check; input hashes, counts, cadence, coverage and time scales; explicit missing/unrun checks | [Testing](../testing.md) reproduces engineering checks. Raw files/external sources are not bundled. Navigation-header coverage alone is insufficient |
-| Calibration and segment | Confirm receiver/antenna, signed transforms, truth point/datum/quality, axes/units, gravity/noise and timing/latency. Freeze exact GPS interval, exclusions, matching, initialization, uncertainty/sensitivity and held-out policy in versioned inputs | [Contract](../calibration-contract.md) retains unresolved physical/noise/reference gates. Slicing and supplied-seed policy do not resolve them. Material uncertainty must be resolved or impact bounded before trusting real fusion |
-| GNSS path | Compare satellite states/clocks, corrections, residuals and epoch solutions to a declared independent reference with predeclared tolerances and explicit rejection/convergence | Two-segment C agreement and full-recording provider diagnostics recorded. Shared RTKLIB ancestry limits physical-independence claims |
-| Short fused baseline | Explicit state/factor/prior/clock/bias/preintegration models; synthetic and stationary checks followed by frozen real segment | Synthetic graph/preparation pass. Frozen real diagnostic runner and raw-reference interpolation/metrics are implemented; calibration/physical point correction and scientific suitability acceptance remain open |
-| Real acceptance | Repeatable finite trajectory, residuals, position covariance/frame, convergence, aligned error plots, common-epoch errors, full-run coverage/failures and runtime; qualified uncertainty interpretation | Not scientifically accepted. Repeatable real diagnostic output exists under disclosed assumptions; extend to full Medium only after short segment acceptance; compare like reference points and account for reference uncertainty |
+The engineering gates of the windowed era (foundation, reproducibility, calibration, GNSS path, short fused baseline, real acceptance) were replaced by the exit criterion above on 21 Oct 2026 (D28); their table is kept at [commit 1f25d85](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/1f25d855ba8f94f9ff8b505088049c5532f74f73/docs/sprints/01-baseline-readiness.md). Physical items still open are carried in the [calibration contract](../calibration-contract.md#open-items).
 
 Keep raw/reference files immutable. Store full outputs outside Git under `results/full_sequence/`, and log commands, tested commit, inputs, limitations and output locations in [notes/results.md](../../notes/results.md). Windowed-era runs (D21–D27) are historical evidence, not acceptance. Changing the exit criterion requires an explicit user decision rather than silently weakening it.

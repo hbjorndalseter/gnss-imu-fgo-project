@@ -26,13 +26,13 @@ The synthetic command needs no UrbanNav data and exercises IMU slicing, initiali
 | `experiments/` | Full-sequence experiments, one folder each. |
 | `config/`, `data/` | Frozen assumptions, noise values, RTKLIB configuration and the dataset manifest. |
 | `docs/` | Status, scope, exit criterion, decisions, model contracts, calibration contract, testing. |
-| `notes/` | `results.md` (current log) and the frozen windowed-era evidence. |
+| `notes/` | `results.md`, the results log. |
 | `results/` | Local outputs, excluded from Git: `full_sequence/` (current) and `legacy_windowed/`. |
 
 ## Data and sources
 
 The [manifest](data/UrbanNav-HK-Medium-Urban-1.manifest.yaml) locates the UrbanNav inputs, which are not in Git. Keep raw observations, IMU, truth and `sources/` immutable; write derived data under `processed/` and reports under `results/`.
 
-The repository owns execution state. Notion holds literature notes, and the Miro master plan holds the user-owned plan, with one agent-maintained progress frame. [AGENTS.md](AGENTS.md) has the working rules.
+The repository owns execution state and is kept slim: literature lives in Notion, decision notes in Google Drive, the plan on Miro and workflow figures in Figma ([where things live](AGENTS.md#where-things-live-keep-the-repo-slim)).
 
 The windowed-era code, experiments and documentation (13–21 Oct 2026) are preserved at commit `5be4a71` (branch `claude/legacy-windowed-v1`).
