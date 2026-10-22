@@ -2,6 +2,25 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-10-22 · Check 1 and step 2: classical weighting cuts error by a third and halves NLL; still overconfident
+
+- **Code:** `main` at `84cc542` (clean), `experiments/stage_c_classical/run.sh`, three cases declared before the run ([experiment](../experiments/stage_c_classical/README.md)); run by the user on their MacBook Air, about 14 minutes per case in parallel. Credibility against the frozen baseline with `evaluation.credibility --compare`.
+- **Inputs:** identical SHA-256 to the frozen baseline; same 10,197 code and 10,197 Doppler factors; all cases converged (10–12 iterations), covariance recovered.
+
+  | Case | H RMSE (656 GNSS epochs) | mean / median | canyon / open RMSE | gap RMSE | mean Up | 95% coverage | mean NLL | T1 | T2 vs baseline | T3 |
+  | --- | ---: | --- | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
+  | Frozen baseline | 13.49 | 10.43 / 6.52 | 21.4 / 6.6 | 32.3 | +38.2 | 0.160 | 57.9 | fail | – | – |
+  | **gogps** (check 1) | **8.67** | 6.94 / 5.09 | 13.2 / 5.3 | 31.7 | +21.2 | 0.231 | **21.9** | fail | yes | yes |
+  | elevation | 10.41 | 8.01 / 5.54 | 16.2 / 6.0 | 27.3 | +30.8 | 0.202 | 28.2 | fail | yes | yes |
+  | cn0 | **8.16** | 6.59 / 4.87 | 11.6 / 5.9 | 30.9 | +19.1 | 0.276 | 28.9 | fail | yes | yes |
+
+  Paired differences against the baseline (antenna point, 30 s blocks): gogps −4.83 m [−7.16, −2.51], elevation −3.09 [−5.70, −0.29], cn0 −5.34 [−7.77, −2.93]. NLL difference gogps −36.0 [−62.9, −15.6].
+- **D34 deviation investigated.** gogps (8.67 m) lies below its declared 9.5–10.5 m range. Checks: no truth enters the weights (elevation at the seed, recorded C/N0); inputs, factor counts and convergence match; weighted code residual means are 0.00 m for every system, while the unweighted GPS mean is +5.6 m because goGPS gives the large positive (NLOS-like) residuals about 2.4× larger sigma (24 m against 10 m median); Doppler residuals stay centred. The gain sits where D34 put it, in the canyons (21.4 → 13.2 m), but is larger there than assumed (38% instead of 30%) and also reaches the open stretches (6.6 → 5.3 m), and the height bias drops from +38 to +21 m, as NLOS mitigation predicts. The result is consistent with the published comparisons: goGPS weighting on the same drive, GNSS-only, 7.73 m mean (Qian et al. 2026; ours 6.94 m mean), GraphGNSSLib 8.0 m RMSE (Hsu et al. 2023). **Conclusion: the D34 range was conservative; no implementation fault found.**
+- **Check 1 (D33): not failed.** The classical model brings the tightly coupled graph to 8.7 m, inside the expected 8–10 m, so the pipeline is credible and Stage B does not reopen.
+- **Credibility:** every case improves NLL significantly over the baseline (T2) without losing accuracy (T3), but all remain far from calibrated (T1 fail at both points and with the 0.6 m allowance: 95% coverage at most 0.35). The predicted sigma barely changes (median 1.1–1.3 m) because scale matching keeps the overall variance; the gain comes from smaller errors, not from more honest ellipses. **gogps has the best NLL and becomes the classical comparator for T2** (until robust losses are added).
+- **Limits:** one drive; IMU-only gap unchanged (no GNSS there); elevation's RMSE gain is not significant with 60 s blocks ([−6.02, +0.15] m).
+- **Outputs:** `results/full_sequence/stage_c_classical/{gogps,elevation,cn0}/` (summary, trajectory, graph, credibility) in the user's checkout.
+
 ## 2026-10-22 · Check 3 on the frozen baseline: uncertainty about 10× too small (T1 fail)
 
 - **Code:** branch `claude/credibility-scorer`, D35 recorded and scorer committed at `98aed7e` before this run; `python -m gnss_imu_fgo.evaluation.credibility results/full_sequence/fused_baseline/d32_baseline data/.../UrbanNav_TST_GT_raw.txt .../UrbanNav_TST_GT_raw_with_std.txt`.
