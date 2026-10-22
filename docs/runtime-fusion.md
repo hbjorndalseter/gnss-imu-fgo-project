@@ -40,7 +40,7 @@ After optimization, `estimation/marginals.py` requests every pose covariance blo
 
 ## Per-observation code variances
 
-`solve_batch(..., code_variances_m2=...)` takes one map {satellite: variance} per epoch, used for every admitted code instead of the constant variance; an admitted satellite without a declared variance fails. The map is computed before the solve and frozen. The full-sequence runner builds it from the optional `code_weighting` config block (`gnss/quality.py: shape_multiplier`: uniform, elevation, cn0, gogps; scale `base` or `match_baseline_geometric_mean`), and records the applied variances in `graph.json` and a summary in `summary.json`. Absent, the frozen baseline is unchanged.
+`solve_batch(..., code_variances_m2=...)` takes one map {satellite: variance} per epoch, used for every admitted code instead of the constant variance; an admitted satellite without a declared variance fails. The map is computed before the solve and frozen. The full-sequence runner builds it from the optional `code_weighting` config block (`gnss/quality.py: shape_multiplier`: uniform, elevation, cn0, gogps; scale `base` or `match_baseline_geometric_mean`), and records the applied variances in `graph.json` and a summary in `summary.json`. Absent, the frozen baseline is unchanged. `code_loss=('huber' | 'cauchy', k)` (config block `code_loss`) wraps every code factor in that GTSAM M-estimator on the whitened residual; Doppler stays L2.
 
 ## Optional controls (`GraphControls`)
 

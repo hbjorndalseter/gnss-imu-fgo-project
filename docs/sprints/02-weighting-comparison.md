@@ -69,17 +69,17 @@ Declared before any scaled result was computed. Every model (baseline, classical
 - **Estimator.** `k2_code` = mean over all admitted codes at GNSS epochs of (post-fit residual / sigma used by the graph)², with the per-observation variance when one was used. No degrees-of-freedom correction (undefined when the IMU couples epochs). Reported scaled variants: covariance × `k2_code`, plus truth SD, with and without the 0.6 m allowance, at both points (`evaluation/credibility.py`, `residual_scaled_*`). `k2_doppler` is computed the same way for the Doppler factors and reported, not applied.
 - **Expectation.** Residuals of a smoother understate errors that persist for about a minute, so `k2_code` is expected to be biased low; scaling should help but not reach T1. A truth-fitted factor stays forbidden (D35).
 - **Use.** T1 is reported raw and scaled. Scaled variants count as comparators for T2: an adaptive method must beat the best classical or robust model both raw and residual-scaled.
-- **Trigger for the iterated version** (variance-component estimation: separate code and Doppler factors, re-solve until both change by less than 5%, each iteration a full run). Run it for a model if **any** of:
-  1. post-hoc scaling lifts its 95% coverage (IMU point, truth SD) to between 0.75 and 0.85, close to T1 but not there;
-  2. scaling reverses the NLL order between two models, so the ranking depends on the overall scale, which a re-solve also changes;
-  3. `k2_code` and `k2_doppler` differ by more than a factor of 4, meaning the code/Doppler balance is wrong in a way post-hoc scaling cannot correct.
-  If scaled 95% coverage stays below 0.5 for every model, the iterated version is not run; the result is reported as evidence that the overconfidence is structural (time correlation, NLOS bias), not a wrong noise level.
+- **Trigger for the iterated version** (variance-component estimation: separate code and Doppler factors, re-solve until both change by less than 5%, each iteration a full run). **Amended by the user on 22 Oct 2026** after the first scaled results: run it only if the adaptive method's credibility advantage over the best classical or robust model depends on scaling, i.e. T2 holds raw but not residual-scaled, or the reverse. Then a re-solved classical comparator decides the headline claim. The original triggers (scaled 95% coverage 0.75–0.85; an NLL rank reversal between models; a code/Doppler factor ratio above 4) were retired: on 22 Oct the rank-reversal trigger fired for goGPS against elevation while every scaled coverage stayed below 0.5, the rule did not say which clause won, and the reversal was within the bootstrap noise (scaled NLL 22.1 against 19.8, intervals about ±15). The iterated version was therefore not run for the classical models.
 
 ## Check 1 and step 2 cases (declared 22 Oct 2026, before any run)
 
 goGPS elevation/C/N0 (check 1), elevation-only and C/N0-only (Chen et al. 2023) variance factors on the frozen graph, each scaled to the baseline's geometric-mean variance so only the relative weighting changes. Definitions, sources and the run command: [experiment](../../experiments/stage_c_classical/README.md). Scored for accuracy against D34 (gogps 9.5–10.5 m) and for credibility (D35, T2/T3 against the frozen baseline).
 
 **Outcome (22 Oct 2026):** gogps 8.67 m, elevation 10.41 m, cn0 8.16 m horizontal RMSE; mean NLL 21.9 / 28.2 / 28.9 against 57.9; all T1 fail, all T2 and T3 met against the baseline. gogps fell below its D34 range and was investigated (no fault; the range was conservative). **Check 1 not failed** (8–10 m expected), Stage B stays closed. gogps is the classical comparator for T2. Details: [results](../../notes/results.md).
+
+## Step 3 robust-loss cases (declared 22 Oct 2026, before any run)
+
+Huber (k = 1.345) and Cauchy (k = 2.3849) on the whitened code residual, on the uniform baseline and on the goGPS model; standard constants, not tuned. Expectations: uniform + Huber 12.5–14.5 m, uniform + Cauchy 10–11.5 m, goGPS + Cauchy 7.5–8.7 m, goGPS + Huber 8.0–9.0 m (from Ahmadi et al. 2025); T1 still expected to fail. Definitions and command: [experiment](../../experiments/stage_c_robust/README.md).
 
 ## Order of work
 

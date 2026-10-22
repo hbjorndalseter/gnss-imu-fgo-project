@@ -41,8 +41,10 @@ Established; need not be repeated ([evidence log at 1f25d85](https://github.com/
 
 **Done (22 Oct):** D37 accepted: truth-free residual scaling as a standard variant, with a documented trigger for the iterated version.
 
-**Done (22 Oct):** residual scaling on the four runs: classical NLL gain is mostly a scale effect; nothing reaches T1 ([results](../notes/results.md)). **Waiting for the user:** D37 trigger 2 fired while the below-0.5 exception also holds; which clause wins.
+**Done (22 Oct):** residual scaling on the four runs: classical NLL gain is mostly a scale effect; nothing reaches T1 ([results](../notes/results.md)). D37 amended by the user: the iterated version is not run for the classical models; it runs only if the adaptive method's T2 result differs between raw and scaled scoring.
 
-**Next task:** comparison step 3, robust losses (Huber and Cauchy; `GraphControls.huber_k` exists, Cauchy to add) on top of the goGPS model and on the uniform baseline, declared before running; then step 4, adaptive per-satellite reliability.
+**Ready for the user to run (22 Oct):** comparison step 3, four robust-loss cases (Huber and Cauchy on the uniform and goGPS models), declared with expectations: `experiments/stage_c_robust/run.sh` ([experiment](../experiments/stage_c_robust/README.md)).
+
+**Next task:** review the step 3 table against its declared expectations and log it; then step 4, adaptive per-satellite reliability. Design consideration (proposed, not decided): the structural overconfidence points at errors that persist for about a minute, so reliability that uses each satellite's residual history is a natural target.
 
 **Running full-sequence jobs in a cloud session.** Stage the four raw inputs and pass `--raw`/`--component`. One frozen-baseline run takes about 45 minutes on the 2-core cloud machine; run cases one at a time (background jobs stop after 2 hours). Write outputs back to `results/full_sequence/` in the user's checkout. The all-constellation RTKLIB reference is `results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos`.

@@ -68,6 +68,7 @@ CONFIG_KEYS = {
 OPTIONAL_KEYS = {
     "doppler_constellations",  # default [GPS], the pre-D32 behaviour
     "code_weighting",  # Stage C classical models; absent = uniform frozen baseline
+    "code_loss",  # Stage C robust losses; absent = L2 frozen baseline
 }
 WEIGHTING_MODELS = {"uniform", "elevation", "cn0", "gogps"}
 WEIGHTING_SCALES = {"base", "match_baseline_geometric_mean"}
@@ -129,6 +130,15 @@ def load_config(path: Path) -> tuple[dict, Settings]:
             )
         if weighting["model"] == "cn0" and "threshold_dbhz" not in weighting.get("params", {}):
             raise ValueError("cn0 weighting needs params.threshold_dbhz")
+    loss = config.get("code_loss")
+    if loss is not None and (
+        not isinstance(loss, dict)
+        or set(loss) != {"type", "k", "source"}
+        or loss["type"] not in ("huber", "cauchy")
+        or not float(loss["k"]) > 0
+        or not str(loss["source"]).strip()
+    ):
+        raise ValueError("code_loss needs type huber|cauchy, positive k and a stated source")
     if set(config["expected_input_sha256"]) != {"observations", "navigation", "imu", "truth"}:
         raise ValueError("SHA-256 for observations, navigation, imu and truth required")
     return config, Settings(**config["settings"])
@@ -464,6 +474,9 @@ def main() -> None:
             beidou_offsets_m=np.zeros(n) if beidou else None,
             require_marginals=False,  # accuracy is the Stage B criterion; covariance is recorded
             code_variances_m2=code_variances,
+            code_loss=(config["code_loss"]["type"], float(config["code_loss"]["k"]))
+            if config.get("code_loss")
+            else None,
         )
         solve_runtime = time.perf_counter() - solve_started
         (out / "graph.json").write_text(json.dumps(graph, allow_nan=False) + "\n")
@@ -574,6 +587,7 @@ def main() -> None:
             solve_runtime_s=solve_runtime,
             covariance_diagnostics=graph["covariance_diagnostics"],
             code_weighting=weighting_report,
+            code_loss=config.get("code_loss"),
             metrics=metrics,
             graph_sha256=sha(out / "graph.json"),
         )
