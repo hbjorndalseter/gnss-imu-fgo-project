@@ -37,6 +37,7 @@ from gnss_imu_fgo.evaluation.rtklib_reference import load_rtklib_xyz, score
 from gnss_imu_fgo.gnss.galileo import evaluate_mixed
 from gnss_imu_fgo.gnss.load import load_gps_galileo, load_gps_galileo_beidou
 from gnss_imu_fgo.gnss.provider import PIN
+from gnss_imu_fgo.gnss.quality import shape_multiplier
 from gnss_imu_fgo.gnss.range_rate import collect_multi_rates
 from gnss_imu_fgo.io.imu import xsens_stream
 from gnss_imu_fgo.io.medium import load_ground_truth, load_xsens
@@ -64,7 +65,12 @@ CONFIG_KEYS = {
     "assumptions",
     "expected_input_sha256",
 }
-OPTIONAL_KEYS = {"doppler_constellations"}  # default [GPS], the pre-D32 behaviour
+OPTIONAL_KEYS = {
+    "doppler_constellations",  # default [GPS], the pre-D32 behaviour
+    "code_weighting",  # Stage C classical models; absent = uniform frozen baseline
+}
+WEIGHTING_MODELS = {"uniform", "elevation", "cn0", "gogps"}
+WEIGHTING_SCALES = {"base", "match_baseline_geometric_mean"}
 
 
 def sha(path: Path) -> str:
@@ -108,6 +114,21 @@ def load_config(path: Path) -> tuple[dict, Settings]:
         raise ValueError("Coarse approximate ECEF position (norm > 6000 km) required")
     if not config["seed_policy"] or any(not str(v).strip() for v in config["seed_policy"].values()):
         raise ValueError("Explicit seed policy text required")
+    weighting = config.get("code_weighting")
+    if weighting is not None:
+        if (
+            not isinstance(weighting, dict)
+            or set(weighting) - {"model", "scale", "params", "source"}
+            or weighting.get("model") not in WEIGHTING_MODELS
+            or weighting.get("scale") not in WEIGHTING_SCALES
+            or not str(weighting.get("source", "")).strip()
+        ):
+            raise ValueError(
+                f"code_weighting needs model {sorted(WEIGHTING_MODELS)}, "
+                f"scale {sorted(WEIGHTING_SCALES)} and a stated source"
+            )
+        if weighting["model"] == "cn0" and "threshold_dbhz" not in weighting.get("params", {}):
+            raise ValueError("cn0 weighting needs params.threshold_dbhz")
     if set(config["expected_input_sha256"]) != {"observations", "navigation", "imu", "truth"}:
         raise ValueError("SHA-256 for observations, navigation, imu and truth required")
     return config, Settings(**config["settings"])
@@ -343,12 +364,15 @@ def main() -> None:
         )
 
         phase = "admission"
+        weighting = config.get("code_weighting")
+        multipliers, fallbacks = [], {}
         epochs, rates, anchorless_dropped = [], [], 0
         gps_admitted, galileo_admitted, beidou_admitted = [], [], []
         for i, (stamp, j) in enumerate(grid):
             if j is None:
                 epochs.append(Epoch(stamp, no_records))
                 rates.append(())
+                multipliers.append({})
                 gps_admitted.append(0)
                 galileo_admitted.append(0)
                 beidou_admitted.append(0)
@@ -370,6 +394,18 @@ def main() -> None:
             epochs.append(
                 Epoch(stamp, CachedRecords(fetchers[i], drop_systems=("E", "C") if drop else ()))
             )
+            if weighting is not None:
+                kept = set(gps if drop else usable)
+                row = {}
+                for r in records:
+                    if r.satellite in kept:
+                        m, fallback = shape_multiplier(
+                            r, weighting["model"], weighting.get("params")
+                        )
+                        row[r.satellite] = m
+                        if fallback:
+                            fallbacks[fallback] = fallbacks.get(fallback, 0) + 1
+                multipliers.append(row)
             gps_admitted.append(len(gps))
             galileo_admitted.append(0 if drop else len(gal))
             beidou_admitted.append(0 if drop else len(bds))
@@ -383,6 +419,28 @@ def main() -> None:
             float(config["doppler_sigma_mps"]),
             tuple(stream.gyro[k].copy() for k in sample),
         )
+
+        code_variances, weighting_report = None, None
+        if weighting is not None:
+            values = np.array([m for row in multipliers for m in row.values()])
+            scale = settings.code_variance_m2
+            if weighting["scale"] == "match_baseline_geometric_mean":
+                # Truth-free: same geometric-mean variance as the uniform baseline, so only
+                # the relative per-satellite weighting changes, not the overall trust in GNSS.
+                scale = settings.code_variance_m2 / float(np.exp(np.mean(np.log(values))))
+            code_variances = [{sat: scale * m for sat, m in row.items()} for row in multipliers]
+            sigmas = np.sqrt(scale * values)
+            weighting_report = {
+                "model": weighting["model"],
+                "params": weighting.get("params", {}),
+                "scale": weighting["scale"],
+                "base_variance_m2": scale,
+                "observations": len(values),
+                "fallbacks": fallbacks,
+                "sigma_m_percentiles_5_50_95": np.percentile(sigmas, [5, 50, 95]).tolist(),
+            }
+
+            print(f"Code weighting: {weighting_report}", flush=True)
 
         phase = "imu_slicing"
         intervals = [
@@ -405,6 +463,7 @@ def main() -> None:
             galileo_offsets_m=np.zeros(n),
             beidou_offsets_m=np.zeros(n) if beidou else None,
             require_marginals=False,  # accuracy is the Stage B criterion; covariance is recorded
+            code_variances_m2=code_variances,
         )
         solve_runtime = time.perf_counter() - solve_started
         (out / "graph.json").write_text(json.dumps(graph, allow_nan=False) + "\n")
@@ -514,6 +573,7 @@ def main() -> None:
             final_cost=graph["final_cost"],
             solve_runtime_s=solve_runtime,
             covariance_diagnostics=graph["covariance_diagnostics"],
+            code_weighting=weighting_report,
             metrics=metrics,
             graph_sha256=sha(out / "graph.json"),
         )

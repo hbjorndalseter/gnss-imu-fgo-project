@@ -38,6 +38,10 @@ Levenberg–Marquardt with absolute and relative error tolerances 1e-8 and the s
 
 After optimization, `estimation/marginals.py` requests every pose covariance block from GTSAM. Position covariance is the IMU-origin ENU block (the Pose3 translation block rotated to ENU); it is not antenna-point covariance and not calibrated uncertainty. If GTSAM reports an indeterminate system, a dense QR fallback runs for short graphs only (≤ 256 state dimensions, ≤ 1024 factors, ≤ 8192 whitened rows): `A = QR`, `Cov = R⁻¹R⁻ᵀ` by triangular solve, never `AᵀA`, never truncation or jitter. Full numerical rank, finite entries, inverse residual ≤ 1e-8 and positive covariance are required. `covariance_diagnostics` reports `method: gtsam` or the fallback's rank and conditioning. With `require_marginals=False` (the full-sequence runner) a failed recovery is recorded and positions are kept. Local Gaussian marginals do not establish observability or calibrated uncertainty; check 3 (D35) tests that against truth.
 
+## Per-observation code variances
+
+`solve_batch(..., code_variances_m2=...)` takes one map {satellite: variance} per epoch, used for every admitted code instead of the constant variance; an admitted satellite without a declared variance fails. The map is computed before the solve and frozen. The full-sequence runner builds it from the optional `code_weighting` config block (`gnss/quality.py: shape_multiplier`: uniform, elevation, cn0, gogps; scale `base` or `match_baseline_geometric_mean`), and records the applied variances in `graph.json` and a summary in `summary.json`. Absent, the frozen baseline is unchanged.
+
 ## Optional controls (`GraphControls`)
 
 Off by default; default calls are unchanged.

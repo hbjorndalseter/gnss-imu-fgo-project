@@ -37,6 +37,6 @@ Established; need not be repeated ([evidence log at 1f25d85](https://github.com/
 
 **Done (22 Oct):** frozen baseline scored: overconfident by about 10× (95% coverage 0.16, median predicted sigma 1.3 m against 13.8 m RMSE), T1 fail ([results](../notes/results.md)).
 
-**Next task:** check 1, classical goGPS-style elevation/C/N0 weighting on the frozen baseline, scored for accuracy (D34 range 9.5–10.5 m) and credibility (D35) ([order of work](sprints/02-weighting-comparison.md#order-of-work)).
+**Ready for the user to run (22 Oct):** check 1 and comparison step 2, three classical code-noise cases on the frozen graph: `experiments/stage_c_classical/run.sh` ([experiment](../experiments/stage_c_classical/README.md)). **Next task:** review the table it prints against D34 and D35 and log the results; then robust losses (step 3).
 
 **Running full-sequence jobs in a cloud session.** Stage the four raw inputs and pass `--raw`/`--component`. One frozen-baseline run takes about 45 minutes on the 2-core cloud machine; run cases one at a time (background jobs stop after 2 hours). Write outputs back to `results/full_sequence/` in the user's checkout. The all-constellation RTKLIB reference is `results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos`.

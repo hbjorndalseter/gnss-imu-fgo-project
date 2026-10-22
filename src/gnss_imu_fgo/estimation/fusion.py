@@ -235,6 +235,7 @@ def solve_batch(
     galileo_offsets_m=None,
     require_marginals=True,
     beidou_offsets_m=None,
+    code_variances_m2=None,
 ):
     """Optimize supplied states. No truth access, automatic attitude or tuning.
 
@@ -247,6 +248,13 @@ def solve_batch(
     if not seed_provenance or not isinstance(seed_provenance, str):
         raise ValueError("Explicit initialization provenance is required")
     n = len(epochs)
+    if code_variances_m2 is not None:
+        if controls is not None:
+            raise ValueError("Pass code variances either directly or through controls, not both")
+        if len(code_variances_m2) != n or any(
+            not np.isfinite(v) or v <= 0 for row in code_variances_m2 for v in row.values()
+        ):
+            raise ValueError("One map of positive finite code variances per epoch required")
     if n < 2 or len(seeds) != n or len(imu_intervals) != n - 1:
         raise ValueError("Need at least two epochs, seeds and one IMU interval per edge")
     if doppler is not None:
@@ -275,6 +283,13 @@ def solve_batch(
         if satellite.startswith("C") and beidou_offsets_m is not None:
             return source(gtsam.symbol("h", i), beidou_offsets_m[i])
         return 0.0
+
+    def direct_variance(i, satellite):
+        if code_variances_m2 is None:
+            return settings.code_variance_m2
+        if satellite not in code_variances_m2[i]:
+            raise ValueError(f"No declared code variance for admitted {satellite} at epoch {i}")
+        return float(code_variances_m2[i][satellite])
 
     prior_seed = seeds[0] if controls is None else controls.prior_seed
     if controls is not None:
@@ -347,7 +362,7 @@ def solve_batch(
                         frame,
                         controls.code_variances_m2[i][record.satellite]
                         if controls is not None and controls.code_variances_m2 is not None
-                        else settings.code_variance_m2,
+                        else direct_variance(i, record.satellite),
                         huber_k=controls.huber_k if controls is not None else None,
                         galileo_offset_key=gtsam.symbol("g", i)
                         if galileo_offsets_m is not None and record.satellite.startswith("E")
@@ -562,6 +577,12 @@ def solve_batch(
             else [{sat: settings.code_variance_m2 for sat in support} for support in admitted]
         )
         report["graph_controls"]["huber_k_standardized"] = controls.huber_k
+    if code_variances_m2 is not None:
+        report["code_noise_schema"] = 1
+        report["code_variances_m2"] = [
+            {sat: float(code_variances_m2[i][sat]) for sat in support}
+            for i, support in enumerate(admitted)
+        ]
     if any("galileo_offset_m" in row for row in output):
         report["galileo_code_schema"] = 1
         report["galileo_clock_policy"] = (

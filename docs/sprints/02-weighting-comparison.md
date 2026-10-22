@@ -62,6 +62,10 @@ Written before any Stage C run, so the outcome can surprise in either direction.
 
 **Implementation.** `python -m gnss_imu_fgo.evaluation.credibility RUN_DIR TRUTH TRUTH_WITH_STD [--compare OTHER_RUN_DIR] --output ...` (`evaluation/credibility.py`), with synthetic tests for calibrated, overconfident and underconfident Gaussians. It reads `graph.json` and `summary.json` of a run, recovers the run's ENU frame from the saved antenna and IMU positions, and reports T1 per point and covariance variant, T2/T3 against a comparator, plus vertical and IMU-only-gap diagnostics. The frozen baseline was scored on 22 Oct 2026: 95% coverage 0.16, mean NLL 57.9, T1 fail (overconfident about 10×; [results](../../notes/results.md)). This is the reference for T2.
 
+## Check 1 and step 2 cases (declared 22 Oct 2026, before any run)
+
+goGPS elevation/C/N0 (check 1), elevation-only and C/N0-only (Chen et al. 2023) variance factors on the frozen graph, each scaled to the baseline's geometric-mean variance so only the relative weighting changes. Definitions, sources and the run command: [experiment](../../experiments/stage_c_classical/README.md). Scored for accuracy against D34 (gogps 9.5–10.5 m) and for credibility (D35, T2/T3 against the frozen baseline).
+
 ## Order of work
 
 1. Check 5 (literature) and fixing check 3's metric and thresholds; neither needs new runs. Expected accuracy ranges are already declared (D34).
