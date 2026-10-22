@@ -101,3 +101,26 @@ def test_compare_runs_detects_a_more_credible_method():
     out = compare_runs(good, base)["imu_point"]["predicted"]
     assert out["t2_more_credible"] and out["t3_no_accuracy_loss"]
     assert not compare_runs(base, good)["imu_point"]["predicted"]["t2_more_credible"]
+
+
+def test_score_run_reports_points_variants_and_verdict():
+    from gnss_imu_fgo.evaluation.credibility import score_run
+
+    err, cov = gaussian_errors(n=200, seed=5)
+    times = np.arange(200.0)
+    run = {
+        "times": times,
+        "canyon": times < 50,
+        "cov": cov,
+        "ref_cov": np.zeros_like(cov),
+        "err": {"imu_point": err, "antenna_point": err},
+        "up": {"imu_point": err[:, 0], "antenna_point": err[:, 0], "var": cov[:, 0, 0]},
+        "imu_only_gap": None,
+        "frame_origin_ecef_m": [0.0, 0.0, 0.0],
+        "dropped_without_truth": 0,
+    }
+    report = score_run(run)
+    assert set(report["points"]) == {"imu_point", "antenna_point"}
+    assert "vertical_predicted" in report["points"]["imu_point"]
+    assert report["t1_verdict"] in {"pass", "fail", "undetermined"}
+    assert "imu_only_gap" in report

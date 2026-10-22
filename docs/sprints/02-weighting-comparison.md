@@ -2,7 +2,7 @@
 
 Comparison-sequence steps 2–4 in the [overview](../project-overview.md#comparison-sequence): classical variance models, robust losses, then adaptive per-satellite reliability. Every method runs on the frozen Stage B baseline ([D32](../decisions.md#d32--oct-21--stage-b-gono-go-after-three-prs)): same receiver, constellations, factors, lever arm, IMU noise, seeds, epochs and scorer. Only the code-noise model or loss changes.
 
-Started 22 Oct 2026. Check 5 is done; check 3's metric and thresholds are proposed (D35) and await the user. No weighting run yet.
+Started 22 Oct 2026. Check 5 done; check 3 accepted (D35) and the frozen baseline scored. No weighting run yet.
 
 ## Falsification checks (user-agreed 21 Oct 2026, D33)
 
@@ -60,7 +60,7 @@ Written before any Stage C run, so the outcome can surprise in either direction.
 
 **Not allowed.** No covariance scale factor fitted to truth on Medium: that would calibrate by construction. A global inflation is allowed only if it is computed without truth (e.g. from post-fit residual statistics) and declared before the run, or fitted on Medium and judged on HK-Deep under check 4.
 
-**Implementation.** `python -m gnss_imu_fgo.evaluation.credibility RUN_DIR TRUTH TRUTH_WITH_STD [--compare OTHER_RUN_DIR] --output ...` (`evaluation/credibility.py`), with synthetic tests for calibrated, overconfident and underconfident Gaussians. It reads `graph.json` and `summary.json` of a run, recovers the run's ENU frame from the saved antenna and IMU positions, and reports T1 per point and covariance variant, T2/T3 against a comparator, plus vertical and IMU-only-gap diagnostics. The frozen baseline is scored once before check 1.
+**Implementation.** `python -m gnss_imu_fgo.evaluation.credibility RUN_DIR TRUTH TRUTH_WITH_STD [--compare OTHER_RUN_DIR] --output ...` (`evaluation/credibility.py`), with synthetic tests for calibrated, overconfident and underconfident Gaussians. It reads `graph.json` and `summary.json` of a run, recovers the run's ENU frame from the saved antenna and IMU positions, and reports T1 per point and covariance variant, T2/T3 against a comparator, plus vertical and IMU-only-gap diagnostics. The frozen baseline was scored on 22 Oct 2026: 95% coverage 0.16, mean NLL 57.9, T1 fail (overconfident about 10×; [results](../../notes/results.md)). This is the reference for T2.
 
 ## Order of work
 

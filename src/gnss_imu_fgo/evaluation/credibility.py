@@ -258,6 +258,7 @@ def score_run(run):
         "epochs": len(run["times"]),
         "frame_origin_ecef_m": run["frame_origin_ecef_m"],
         "dropped_without_truth": run["dropped_without_truth"],
+        "imu_only_gap": run.get("imu_only_gap"),
         "points": {},
     }
     for point, err in run["err"].items():
