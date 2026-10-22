@@ -5,11 +5,10 @@
 *Plain-language summary; keep it under 150 words and update it with every status change.*
 
 - **Goal:** test whether adapting each satellite's measurement uncertainty improves tightly coupled GNSS/IMU positioning and gives trustworthy uncertainty, for low-cost hardware.
-- **Where we are:** step 1 of 5 in the [comparison sequence](project-overview.md#comparison-sequence), the baseline (Stage B). No adaptive-weighting work has started.
-- **Reference check (criterion 2): met.** Our all-constellation RTKLIB run reproduces the published GNSS-only result (17.4 m vs 16.7 m horizontal RMSE).
-- **Fused baseline (criterion 3): 16.4 m horizontal RMSE over the full drive, 14.6 m at GNSS epochs; target ≤ 10 m.** With GPS+Galileo+BeiDou it beats our all-constellation RTKLIB on the same epochs (14.6 vs 17.4 m). Remaining error is systematic GNSS error in deep street canyons and a large upward height bias, also present in plain WLS.
-- **IMU noise (D31, accepted):** UrbanNav dataset calibration values.
-- **Go/no-go (D32, awaiting the user):** three PRs have left the Stage B gate open. Recommendation: accept the baseline with stated limits and start Stage C (robust and adaptive weighting).
+- **Where we are:** Stage B (step 1 of 5 in the [comparison sequence](project-overview.md#comparison-sequence)) has passed and the baseline is frozen ([D32](decisions.md#d32--oct-21--stage-b-gono-go-after-three-prs)). Stage C (weighting) is planned with falsification checks ([D33](decisions.md#d33--oct-21--stage-c-falsification-checks), [sprint 02](sprints/02-weighting-comparison.md)) but not started.
+- **Reference check (criterion 2): met.** Our RTKLIB reproduces the published GNSS-only result (17.4 vs 16.7 m horizontal RMSE).
+- **Frozen baseline (criterion 3, amended): met.** GPS+Galileo+BeiDou code and Doppler, dataset lever arm and IMU noise. 13.5 m horizontal RMSE at GNSS epochs vs 17.4 m for RTKLIB (paired interval excludes zero); 18.0 m over the full drive because the 2-minute IMU-only gap is 32 m.
+- **Known weak points:** height bias (+38 m, also in plain WLS); the IMU-only gap is fragile; no GLONASS.
 
 Updated 21 October 2026. The repository was cleaned of windowed-era experiments ([D29](decisions.md#d29--oct-21--legacy-cleanup-for-full-sequence-work), [plan](legacy-cleanup-plan.md)). The complete pre-cleanup state is commit `5be4a71` on main, also kept as branch `claude/legacy-windowed-v1`.
 
@@ -38,6 +37,8 @@ These findings are established and need not be repeated. Exact provenance is in 
 
 **Done (21 Oct):** BeiDou B1I added and verified against C RTKLIB; default config now GPS+Galileo+BeiDou with dataset IMU noise (D31).
 
-**Next task:** none started. Waiting for the user's go/no-go decision (D32): continue Stage B (GLONASS, multi-system Doppler, lever arm), accept the baseline and start Stage C, or change approach.
+**Done (21 Oct):** D32 accepted (option B); Galileo/BeiDou Doppler and the dataset lever arm added; baseline frozen; see [results log](../notes/results.md).
+
+**Next task (after the freeze PR is merged):** Stage C, in the order of [sprint 02](sprints/02-weighting-comparison.md#order-of-work): the bounded literature check (check 5) and fixing the credibility metric and thresholds (check 3), then classical goGPS-style weighting on the frozen baseline (check 1).
 
 The user's local results move is pending: run the command in the cleanup PR to move existing result folders into `results/legacy_windowed/`.

@@ -8,7 +8,11 @@ import pytest
 from test_bootstrap import scenario as rate_scenario
 from test_runtime_fusion import SCENARIO
 
-from gnss_imu_fgo.estimation.doppler import DopplerControls, range_rate_factor
+from gnss_imu_fgo.estimation.doppler import (
+    DopplerControls,
+    antenna_velocity_ecef,
+    range_rate_factor,
+)
 from gnss_imu_fgo.estimation.fusion import solve_batch
 from gnss_imu_fgo.gnss.code_measurement import OMEGA_E, C
 from gnss_imu_fgo.gnss.range_rate import RangeRate, predict_rate
@@ -48,7 +52,7 @@ def test_rate_prediction_matches_independent_existing_observable_and_derivatives
             )
 
 
-def fixture(corrupt=False):
+def fixture(corrupt=False, lever=False):
     epochs, intervals, seeds, frame, settings, truth, v0, accel, _bias = SCENARIO["build_scenario"](
         outage=False
     )
@@ -107,6 +111,8 @@ def fixture(corrupt=False):
             pose_prior_sigmas=np.array([0.2, 0.2, 0.2, 30, 30, 30]),
             velocity_prior_sigmas=np.ones(3) * 20,
         )
+    if lever:  # the scenario's own lever arm and seeds; antenna velocity = IMU velocity (no rotation)
+        return epochs, intervals, seeds, frame, settings, tuple(rates), v0, accel
     return epochs, intervals, starts, zero, settings, tuple(rates), v0, accel
 
 
@@ -158,7 +164,7 @@ def test_rate_factors_reduce_code_driven_vertical_velocity_error():
 
 def test_nonzero_lever_duplicate_unbound_and_wrong_time_fail():
     e, imu, s, f, c, rates, _, _ = fixture()
-    with pytest.raises(ValueError, match="zero lever"):
+    with pytest.raises(ValueError, match="angular rate"):
         solve_batch(
             e,
             imu,
@@ -183,11 +189,15 @@ def test_nonzero_lever_duplicate_unbound_and_wrong_time_fail():
         )
 
 
-def test_factor_local_pose_velocity_clock_jacobians():
-    _e, _imu, seeds, frame, _c, rates, _, _ = fixture()
+@pytest.mark.parametrize("lever", [False, True])
+def test_factor_local_pose_velocity_clock_jacobians(lever):
+    _e, _imu, seeds, frame, _c, rates, _, _ = fixture(lever=lever)
+    assert bool(np.any(frame.lever_imu_to_antenna_body_m)) == lever
     seed = seeds[0]
     rate = rates[0][0]
-    factor = range_rate_factor(rate, 1, 2, 3, frame, 1)
+    factor = range_rate_factor(
+        rate, 1, 2, 3, frame, 1, np.array([0.05, -0.02, 0.3]) if lever else None
+    )
 
     def vals(pose=seed.pose, v=seed.velocity_enu_mps, d=3):
         x = gtsam.Values()
@@ -254,3 +264,79 @@ def test_rate_inputs_are_finite_immutable_and_scales_explicit():
     rate = RangeRate("G01", 1, np.ones(3), np.ones(3), 0, 0)
     with pytest.raises(ValueError):
         rate.satellite_ecef_m[0] = 2
+
+
+def test_lever_velocity_term_follows_rigid_body_rotation():
+    from gnss_imu_fgo.estimation.fusion import Frame
+
+    frame = Frame(np.array([6378137.0, 0, 0]), np.eye(3), np.array([0.0, 0.86, -0.31]))
+    # Yaw rate +1 rad/s about up with a forward lever: the antenna moves to the left (-x).
+    v = antenna_velocity_ecef(frame, np.eye(3), np.zeros(3), np.array([0.0, 0.0, 1.0]))
+    np.testing.assert_allclose(v, [-0.86, 0.0, 0.0])
+    zero = Frame(frame.origin_ecef_m, np.eye(3), np.zeros(3))
+    np.testing.assert_array_equal(antenna_velocity_ecef(zero, np.eye(3), np.ones(3), None), 1)
+    with pytest.raises(ValueError, match="angular rate"):
+        antenna_velocity_ecef(frame, np.eye(3), np.zeros(3), None)
+
+
+def test_rate_graph_with_lever_recovers_clock_and_velocity():
+    e, imu, s, f, c, rates, v0, a = fixture(lever=True)
+    spin = tuple(np.zeros(3) for _ in e)  # synthetic scenario has constant attitude
+    result = solve_batch(
+        e,
+        imu,
+        s,
+        f,
+        c,
+        seed_provenance="synthetic",
+        doppler=DopplerControls(rates, 0.1, spin),
+    )
+    for i, row in enumerate(result["epochs"]):
+        np.testing.assert_allclose(row["velocity_enu_mps"], v0 + a * i, atol=0.001)
+        assert row["clock_rate_mps"] == pytest.approx(3, abs=0.001)
+    with pytest.raises(ValueError, match="coverage"):
+        DopplerControls(rates, 0.1, spin[:-1])
+
+
+def test_multi_system_rates_use_system_wavelengths_and_shared_support():
+    from types import SimpleNamespace
+
+    from gnss_imu_fgo.gnss import range_rate as rr
+
+    state = np.array([2e7, 1e7, 2e7, 10, 20, 30])
+    gal = SimpleNamespace(GPS=0, GAL=1)
+    gps_galileo = SimpleNamespace(
+        gn=SimpleNamespace(
+            uGNSS=gal,
+            sat2prn=lambda sat: (gal.GPS, sat) if sat < 33 else (gal.GAL, sat - 32),
+            timeadd=lambda t, dt: t + dt,
+        ),
+        records=lambda obs, p: [SimpleNamespace(satellite=n) for n in ("G01", "E02")],
+        absolute=lambda t: float(t),
+        satellite_state=lambda obs, i: (100.0, object(), state, None),
+        galileo_state=lambda obs, sat, code: (100.0, object(), state, None),
+        eph=SimpleNamespace(satpos=lambda t, eph: (state, None, t * 1e-10)),
+    )
+    eph = SimpleNamespace()
+    beidou = SimpleNamespace(
+        epochs={10.0: {7: (2.1e7, -1000.0, 40.0), 8: (2.2e7, 0.0, 40.0)}},
+        satellite_state=lambda t, prn, code: (9.93, eph, state[:3], 0.0),
+    )
+    provider = SimpleNamespace(gps_galileo=gps_galileo, beidou=beidou)
+    obs = SimpleNamespace(t=10.0, sat=np.array([1, 34]), P=np.array([[2e7], [2e7]]),
+                          D=np.array([[-1000.0], [-1000.0]]))
+    original = rr.satellite_position_clock
+    rr.satellite_position_clock = lambda e, t: (state[:3] + state[3:] * t, 2e-9 * t)
+    try:
+        rates, rejected = rr.collect_multi_rates(provider, obs, np.zeros(3), ["G01", "E02", "C07", "C08"])
+    finally:
+        rr.satellite_position_clock = original
+    by = {r.satellite: r for r in rates}
+    assert set(by) == {"G01", "E02", "C07"} and rejected == {"C08": "missing_or_nonfinite_doppler"}
+    assert by["E02"].observed_mps == pytest.approx(C / rr.L1_HZ * 1000)
+    assert by["C07"].observed_mps == pytest.approx(C / rr.B1I_HZ * 1000)
+    np.testing.assert_allclose(by["C07"].satellite_velocity_ecef_mps, state[3:])
+    assert by["C07"].satellite_clock_drift_sps == pytest.approx(2e-9)
+    assert by["E02"].satellite_clock_drift_sps == pytest.approx(1e-10)
+    with pytest.raises(ValueError, match="missing from rate"):
+        rr.collect_multi_rates(provider, obs, np.zeros(3), ["C09"])
