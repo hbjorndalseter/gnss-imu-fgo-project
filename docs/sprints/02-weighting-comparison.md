@@ -62,6 +62,19 @@ Written before any Stage C run, so the outcome can surprise in either direction.
 
 **Implementation.** `python -m gnss_imu_fgo.evaluation.credibility RUN_DIR TRUTH TRUTH_WITH_STD [--compare OTHER_RUN_DIR] --output ...` (`evaluation/credibility.py`), with synthetic tests for calibrated, overconfident and underconfident Gaussians. It reads `graph.json` and `summary.json` of a run, recovers the run's ENU frame from the saved antenna and IMU positions, and reports T1 per point and covariance variant, T2/T3 against a comparator, plus vertical and IMU-only-gap diagnostics. The frozen baseline was scored on 22 Oct 2026: 95% coverage 0.16, mean NLL 57.9, T1 fail (overconfident about 10×; [results](../../notes/results.md)). This is the reference for T2.
 
+## Truth-free residual scaling (user-accepted 22 Oct 2026, D37)
+
+Declared before any scaled result was computed. Every model (baseline, classical, robust, adaptive) is also scored with its covariance multiplied by one truth-free factor from its own post-fit residuals:
+
+- **Estimator.** `k2_code` = mean over all admitted codes at GNSS epochs of (post-fit residual / sigma used by the graph)², with the per-observation variance when one was used. No degrees-of-freedom correction (undefined when the IMU couples epochs). Reported scaled variants: covariance × `k2_code`, plus truth SD, with and without the 0.6 m allowance, at both points (`evaluation/credibility.py`, `residual_scaled_*`). `k2_doppler` is computed the same way for the Doppler factors and reported, not applied.
+- **Expectation.** Residuals of a smoother understate errors that persist for about a minute, so `k2_code` is expected to be biased low; scaling should help but not reach T1. A truth-fitted factor stays forbidden (D35).
+- **Use.** T1 is reported raw and scaled. Scaled variants count as comparators for T2: an adaptive method must beat the best classical or robust model both raw and residual-scaled.
+- **Trigger for the iterated version** (variance-component estimation: separate code and Doppler factors, re-solve until both change by less than 5%, each iteration a full run). Run it for a model if **any** of:
+  1. post-hoc scaling lifts its 95% coverage (IMU point, truth SD) to between 0.75 and 0.85, close to T1 but not there;
+  2. scaling reverses the NLL order between two models, so the ranking depends on the overall scale, which a re-solve also changes;
+  3. `k2_code` and `k2_doppler` differ by more than a factor of 4, meaning the code/Doppler balance is wrong in a way post-hoc scaling cannot correct.
+  If scaled 95% coverage stays below 0.5 for every model, the iterated version is not run; the result is reported as evidence that the overconfidence is structural (time correlation, NLOS bias), not a wrong noise level.
+
 ## Check 1 and step 2 cases (declared 22 Oct 2026, before any run)
 
 goGPS elevation/C/N0 (check 1), elevation-only and C/N0-only (Chen et al. 2023) variance factors on the frozen graph, each scaled to the baseline's geometric-mean variance so only the relative weighting changes. Definitions, sources and the run command: [experiment](../../experiments/stage_c_classical/README.md). Scored for accuracy against D34 (gogps 9.5–10.5 m) and for credibility (D35, T2/T3 against the frozen baseline).

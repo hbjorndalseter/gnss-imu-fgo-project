@@ -124,3 +124,42 @@ def test_score_run_reports_points_variants_and_verdict():
     assert "vertical_predicted" in report["points"]["imu_point"]
     assert report["t1_verdict"] in {"pass", "fail", "undetermined"}
     assert "imu_only_gap" in report
+
+
+def test_residual_variance_factors_and_scaled_variants():
+    from gnss_imu_fgo.evaluation.credibility import residual_variance_factors, score_run, variants
+
+    graph = {
+        "epochs": [
+            {
+                "code_residuals_m": {"G01": 20.0, "G02": -20.0},
+                "doppler_residuals_mps": {"G01": 2.0},
+            },
+            {"code_residuals_m": {}, "doppler_residuals_mps": None},
+        ],
+        "code_variances_m2": [{"G01": 100.0, "G02": 400.0}, {}],
+    }
+    summary = {"config": {"settings": {"code_variance_m2": 100.0}, "doppler_sigma_mps": 1.0}}
+    f = residual_variance_factors(graph, summary)
+    assert f["k2_code"] == pytest.approx((4.0 + 1.0) / 2) and f["k2_doppler"] == pytest.approx(4.0)
+    graph.pop("code_variances_m2")
+    assert residual_variance_factors(graph, summary)["k2_code"] == pytest.approx(4.0)
+
+    err, cov = gaussian_errors(n=300, seed=6)
+    times = np.arange(300.0)
+    run = {
+        "times": times,
+        "canyon": times < 50,
+        "cov": cov / 4,
+        "ref_cov": np.zeros_like(cov),
+        "err": {"imu_point": err, "antenna_point": err},
+        "imu_only_gap": None,
+        "frame_origin_ecef_m": [0.0, 0.0, 0.0],
+        "dropped_without_truth": 0,
+        "variance_factors": {"k2_code": 4.0, "k2_doppler": 4.0},
+    }
+    v = variants(run)
+    assert np.allclose(v["residual_scaled_plus_truth_sd"], cov)
+    report = score_run(run)
+    assert report["t1_verdict"] == "fail" and report["t1_verdict_residual_scaled"] == "pass"
+    assert report["iterated_trigger"]["code_doppler_imbalance"] is False

@@ -33,6 +33,7 @@ POINT_ALLOWANCE_M = 0.6
 CANYONS_S = ((0.0, 100.0), (400.0, 520.0))  # D34 street-canyon stretches
 BLOCKS_S = (30, 60)
 T1 = {"c95_min": 0.85, "c68_min": 0.45, "c68_max": 0.88}  # D35 option B
+ITERATED_TRIGGER = {"c95_near_t1": 0.75, "code_doppler_ratio": 4.0}  # D37
 
 
 # ---------------------------------------------------------------- metrics
@@ -196,6 +197,7 @@ def load_run(run_dir, truth, truth_sd, *, max_gap_s=1.5):
     for a, b in CANYONS_S:
         canyon |= (rel >= a) & (rel < b)
     return {
+        "variance_factors": residual_variance_factors(graph, summary),
         "times": times,
         "canyon": canyon,
         "cov": cov,
@@ -243,14 +245,52 @@ def vertical_diagnostics(up_err, var_up):
     }
 
 
-def variants(run):
-    """Covariance variants: as predicted, + truth SD, + truth SD + point allowance."""
-    allowance = np.eye(2) * POINT_ALLOWANCE_M**2
+def residual_variance_factors(graph, summary):
+    """Truth-free post-fit variance factors (D37).
+
+    k2_code = mean over all admitted codes at GNSS epochs of (residual / sigma)^2, with
+    sigma the variance the graph used (per observation when recorded, else the constant);
+    k2_doppler likewise for Doppler. No degrees-of-freedom correction: with IMU coupling
+    the effective number of parameters is not defined, and residuals of a smoother
+    understate correlated errors, so k2 is expected to be biased low.
+    """
+    settings = summary["config"]["settings"]
+    maps = graph.get("code_variances_m2")
+    code, doppler = [], []
+    sigma_d = float(graph.get("doppler_sigma_mps", summary["config"]["doppler_sigma_mps"]))
+    for i, epoch in enumerate(graph["epochs"]):
+        for sat, r in epoch["code_residuals_m"].items():
+            var = maps[i][sat] if maps is not None else settings["code_variance_m2"]
+            code.append(r * r / var)
+        for d in (epoch.get("doppler_residuals_mps") or {}).values():
+            doppler.append((d / sigma_d) ** 2)
+    if not code:
+        raise ValueError("No code residuals for the post-fit variance factor")
     return {
+        "k2_code": float(np.mean(code)),
+        "k2_doppler": float(np.mean(doppler)) if doppler else None,
+        "code_residuals": len(code),
+        "doppler_residuals": len(doppler),
+    }
+
+
+def variants(run):
+    """Covariance variants: as predicted, + truth SD, + truth SD + point allowance, and
+    the same two with the covariance scaled by the truth-free factor k2_code (D37)."""
+    allowance = np.eye(2) * POINT_ALLOWANCE_M**2
+    out = {
         "predicted": run["cov"],
         "plus_truth_sd": run["cov"] + run["ref_cov"],
         "plus_truth_sd_and_point_allowance": run["cov"] + run["ref_cov"] + allowance,
     }
+    factors = run.get("variance_factors")
+    if factors is not None:
+        scaled = run["cov"] * factors["k2_code"]
+        out["residual_scaled_plus_truth_sd"] = scaled + run["ref_cov"]
+        out["residual_scaled_plus_truth_sd_and_point_allowance"] = (
+            scaled + run["ref_cov"] + allowance
+        )
+    return out
 
 
 def score_run(run):
@@ -283,6 +323,38 @@ def score_run(run):
             report["points"][point]["vertical_predicted"] = vertical_diagnostics(
                 run["up"][point], run["up"]["var"]
             )
+    report["variance_factors"] = run.get("variance_factors")
+    scaled_names = (
+        "residual_scaled_plus_truth_sd",
+        "residual_scaled_plus_truth_sd_and_point_allowance",
+    )
+    scaled = [
+        v["t1_calibrated"]
+        for p in report["points"].values()
+        for n, v in p.items()
+        if n in scaled_names
+    ]
+    if scaled:
+        report["t1_verdict_residual_scaled"] = (
+            "pass" if all(scaled) else ("fail" if not any(scaled) else "undetermined")
+        )
+        factors = run["variance_factors"]
+        c95 = report["points"]["imu_point"]["residual_scaled_plus_truth_sd"]["coverage95"]
+        ratio = (
+            max(factors["k2_code"], factors["k2_doppler"])
+            / min(factors["k2_code"], factors["k2_doppler"])
+            if factors["k2_doppler"]
+            else None
+        )
+        report["iterated_trigger"] = {
+            "scaled_coverage95_near_t1": bool(
+                ITERATED_TRIGGER["c95_near_t1"] <= c95 < T1["c95_min"]
+            ),
+            "code_doppler_factor_ratio": ratio,
+            "code_doppler_imbalance": bool(
+                ratio is not None and ratio > ITERATED_TRIGGER["code_doppler_ratio"]
+            ),
+        }
     t1 = [
         v["t1_calibrated"]
         for p in report["points"].values()
