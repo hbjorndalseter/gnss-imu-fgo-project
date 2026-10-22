@@ -1,6 +1,6 @@
 # Sprint 02: weighting comparison (Stage C)
 
-Comparison-sequence steps 2–4 in the [overview](../project-overview.md#comparison-sequence): classical variance models, robust losses, then adaptive per-satellite reliability. Every method runs on the frozen Stage B baseline ([D32](../decisions.md#d32--oct-21--stage-b-gono-go-after-three-prs)): same receiver, constellations, factors, lever arm, IMU noise, seeds, epochs and scorer. Only the code-noise model or loss changes.
+Comparison-sequence steps 2–4 in the [overview](../project-overview.md#comparison-sequence): classical variance models, robust losses, then adaptive per-satellite reliability. Every method runs on the frozen Stage B baseline ([D32](../decisions.md#d32--oct-21--stage-b-gono-go-after-three-prs)): same receiver, constellations, factors, lever arm, IMU noise, seeds, epochs and scorer. Only the code-noise model or loss changes. Comparisons use the 656 GNSS epochs; the 130 s receiver gap is a receiver malfunction and is excluded from evaluation ([D38](../decisions.md#d38--oct-22--the-130-s-receiver-gap-is-excluded-from-evaluation)), reported only as a labelled outage diagnostic.
 
 Started 22 Oct 2026. Check 5 done; check 3 accepted (D35); check 1 not failed; steps 2–3 done (best 6.48 m at GNSS epochs, nothing calibrated). Step 4, adaptive reliability, next.
 
