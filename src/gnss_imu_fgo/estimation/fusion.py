@@ -158,6 +158,7 @@ def code_factor(
     variance,
     *,
     huber_k=None,
+    cauchy_k=None,
     galileo_offset_key=None,
     beidou_offset_key=None,
 ):
@@ -210,6 +211,14 @@ def code_factor(
     if not np.isfinite(variance) or variance <= 0:
         raise ValueError("Positive finite code variance required")
     noise = gtsam.noiseModel.Isotropic.Variance(1, variance)
+    if huber_k is not None and cauchy_k is not None:
+        raise ValueError("Choose one robust loss")
+    if cauchy_k is not None:
+        if not np.isfinite(cauchy_k) or cauchy_k <= 0:
+            raise ValueError("Positive finite standardized Cauchy k required")
+        noise = gtsam.noiseModel.Robust.Create(
+            gtsam.noiseModel.mEstimator.Cauchy.Create(cauchy_k), noise
+        )
     if huber_k is not None:
         if not np.isfinite(huber_k) or huber_k <= 0:
             raise ValueError("Positive finite standardized Huber k required")
@@ -236,6 +245,7 @@ def solve_batch(
     require_marginals=True,
     beidou_offsets_m=None,
     code_variances_m2=None,
+    code_loss=None,
 ):
     """Optimize supplied states. No truth access, automatic attitude or tuning.
 
@@ -248,6 +258,13 @@ def solve_batch(
     if not seed_provenance or not isinstance(seed_provenance, str):
         raise ValueError("Explicit initialization provenance is required")
     n = len(epochs)
+    if code_loss is not None:
+        if controls is not None and controls.huber_k is not None:
+            raise ValueError("Pass a robust loss either directly or through controls, not both")
+        if code_loss[0] not in ("huber", "cauchy") or not (
+            np.isfinite(code_loss[1]) and code_loss[1] > 0
+        ):
+            raise ValueError("code_loss must be ('huber' | 'cauchy', positive k)")
     if code_variances_m2 is not None:
         if controls is not None:
             raise ValueError("Pass code variances either directly or through controls, not both")
@@ -363,7 +380,10 @@ def solve_batch(
                         controls.code_variances_m2[i][record.satellite]
                         if controls is not None and controls.code_variances_m2 is not None
                         else direct_variance(i, record.satellite),
-                        huber_k=controls.huber_k if controls is not None else None,
+                        huber_k=controls.huber_k
+                        if controls is not None
+                        else (code_loss[1] if code_loss and code_loss[0] == "huber" else None),
+                        cauchy_k=code_loss[1] if code_loss and code_loss[0] == "cauchy" else None,
                         galileo_offset_key=gtsam.symbol("g", i)
                         if galileo_offsets_m is not None and record.satellite.startswith("E")
                         else None,
@@ -577,6 +597,8 @@ def solve_batch(
             else [{sat: settings.code_variance_m2 for sat in support} for support in admitted]
         )
         report["graph_controls"]["huber_k_standardized"] = controls.huber_k
+    if code_loss is not None:
+        report["code_loss"] = {"type": code_loss[0], "k_standardized": float(code_loss[1])}
     if code_variances_m2 is not None:
         report["code_noise_schema"] = 1
         report["code_variances_m2"] = [

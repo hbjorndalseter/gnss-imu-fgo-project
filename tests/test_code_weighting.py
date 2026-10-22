@@ -91,3 +91,32 @@ def test_direct_variances_change_the_objective_and_must_cover_admission():
             seed_provenance="synthetic",
             code_variances_m2=incomplete,
         )
+
+
+def test_robust_code_loss_options():
+    epochs, intervals, seeds, frame, settings, _support = _scenario()
+    default = solve_batch(epochs, intervals, seeds, frame, settings, seed_provenance="synthetic")
+    for loss in (("huber", 1.345), ("cauchy", 2.3849)):
+        out = solve_batch(
+            epochs,
+            intervals,
+            seeds,
+            frame,
+            settings,
+            seed_provenance="synthetic",
+            code_loss=loss,
+        )
+        assert out["code_loss"]["type"] == loss[0]
+        # Noise-free synthetic data: robust losses must reach the same solution.
+        for a, b in zip(out["epochs"], default["epochs"], strict=True):
+            assert np.allclose(a["imu_position_enu_m"], b["imu_position_enu_m"], atol=1e-3)
+    with pytest.raises(ValueError):
+        solve_batch(
+            epochs,
+            intervals,
+            seeds,
+            frame,
+            settings,
+            seed_provenance="synthetic",
+            code_loss=("tukey", 4.685),
+        )

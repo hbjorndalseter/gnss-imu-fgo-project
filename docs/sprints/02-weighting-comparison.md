@@ -77,6 +77,10 @@ goGPS elevation/C/N0 (check 1), elevation-only and C/N0-only (Chen et al. 2023) 
 
 **Outcome (22 Oct 2026):** gogps 8.67 m, elevation 10.41 m, cn0 8.16 m horizontal RMSE; mean NLL 21.9 / 28.2 / 28.9 against 57.9; all T1 fail, all T2 and T3 met against the baseline. gogps fell below its D34 range and was investigated (no fault; the range was conservative). **Check 1 not failed** (8–10 m expected), Stage B stays closed. gogps is the classical comparator for T2. Details: [results](../../notes/results.md).
 
+## Step 3 robust-loss cases (declared 22 Oct 2026, before any run)
+
+Huber (k = 1.345) and Cauchy (k = 2.3849) on the whitened code residual, on the uniform baseline and on the goGPS model; standard constants, not tuned. Expectations: uniform + Huber 12.5–14.5 m, uniform + Cauchy 10–11.5 m, goGPS + Cauchy 7.5–8.7 m, goGPS + Huber 8.0–9.0 m (from Ahmadi et al. 2025); T1 still expected to fail. Definitions and command: [experiment](../../experiments/stage_c_robust/README.md).
+
 ## Order of work
 
 1. Check 5 (literature) and fixing check 3's metric and thresholds; neither needs new runs. Expected accuracy ranges are already declared (D34).

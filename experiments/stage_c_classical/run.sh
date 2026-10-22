@@ -16,6 +16,7 @@ RTKLIB_POS=${RTKLIB_POS:-results/full_sequence/rtklib_reference/no_chi2/f9p_all.
 TRUTH_SD=${TRUTH_SD:-results/legacy_windowed/medium_provenance/sources/UrbanNav_TST_GT_raw_with_std.txt}
 BASELINE=${BASELINE:-results/full_sequence/fused_baseline/d32_baseline}
 OUT=${OUT:-results/full_sequence/stage_c_classical}
+CONFIG_DIR=${CONFIG_DIR:-experiments/stage_c_classical/configs}
 CASES=${CASES:-gogps elevation cn0}
 PARALLEL=${PARALLEL:-1}
 
@@ -32,7 +33,7 @@ echo "Revision $(git rev-parse --short HEAD); cases: $CASES; outputs in $OUT"
 run_case() {
   local name=$1
   uv run python -m gnss_imu_fgo.full_sequence \
-    --config "experiments/stage_c_classical/configs/$name.yaml" \
+    --config "$CONFIG_DIR/$name.yaml" \
     --raw "$RAW" --component "$COMPONENT" --rtklib "$RTKLIB_POS" \
     --output "$OUT/$name" > "$OUT/$name.log" 2>&1 \
   && uv run python -m gnss_imu_fgo.evaluation.credibility "$OUT/$name" \
