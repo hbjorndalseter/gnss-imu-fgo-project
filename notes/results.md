@@ -2,6 +2,26 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-10-22 · Step 3 robust losses: best GNSS-epoch accuracy so far (6.5 m), but the IMU-only gap gets much worse
+
+- **Code:** `main` at `61c97e9` (clean), `experiments/stage_c_robust/run.sh`, four cases declared with expectations before the run ([experiment](../experiments/stage_c_robust/README.md)); run by the user on their MacBook Air (four in parallel). Extra comparisons against goGPS by Claude in the cloud on staged copies.
+
+  | Case | H RMSE, 656 GNSS epochs | canyon / open | full drive (786) | IMU-only gap | mean Up | 95% cov. raw / scaled | NLL raw / scaled |
+  | --- | ---: | --- | ---: | ---: | ---: | --- | --- |
+  | Frozen baseline | 13.49 | 21.4 / 6.6 | 18.02 | 32.3 | +38.2 | 0.16 / 0.39 | 57.9 / 21.2 |
+  | gogps (L2) | 8.67 | 13.2 / 5.3 | **15.12** | 31.7 | +21.2 | 0.23 / 0.23 | 21.9 / 22.1 |
+  | uniform_huber | 8.55 | 13.0 / 5.5 | 27.20 | 64.1 | +19.4 | 0.26 / 0.58 | 24.4 / 9.2 |
+  | uniform_cauchy | 7.55 | 11.0 / 5.4 | 33.72 | 81.2 | +14.8 | 0.22 / **0.65** | 20.3 / **7.9** |
+  | gogps_huber | 6.63 | 9.7 / 4.5 | 20.65 | 48.5 | +12.2 | 0.24 / 0.26 | 14.8 / 13.8 |
+  | **gogps_cauchy** | **6.48** | 9.4 / 4.4 | 21.94 | 51.9 | +10.8 | 0.27 / 0.31 | **14.3** / 13.0 |
+
+- **Declared expectations missed, all on the good side** (uniform + Huber 8.55 against 12.5–14.5 m; uniform + Cauchy 7.55 against 10–11.5; goGPS + Huber 6.63 against 8.0–9.0; goGPS + Cauchy 6.48 against 7.5–8.7), so investigated before being believed: same inputs, clean revision, all 10,197 codes, converged (11–23 iterations), covariance recovered; the losses strongly down-weight 4–7% of codes (weight < 0.5), at least 8 effective satellites at every epoch, no degenerate epochs; the gain sits in the canyons (21.4 → 9.4 m) and the height bias drops (+38 → +11 m), as NLOS mitigation predicts. Why stronger than Ahmadi et al.: our 10 m sigma is about 1.8× too small (D37), so the standard constants act at about 13 m and 24 m, catching the large NLOS residuals; with IMU and three-system Doppler, the graph does not need them. **No implementation fault found; the expectations were conservative.**
+- **Side effect: the IMU-only gap.** Gap RMSE rises from 32 m to 48–81 m and the full-drive RMSE from 15.1 (gogps) to 20.7–33.7 m. Entry and exit errors stay at 1–6 m; the mid-gap bulge follows the accelerometer bias estimated at gap entry, which changes from (−0.25, −0.09) m/s² (baseline) to between (−0.01, −0.15) and (+0.05, −0.09) depending on the model, with the vehicle almost stopped (0.2–0.7 m/s). Simplest explanation: in a 130 s IMU-only bridge the bias is weakly observable, and any change to the GNSS constraints moves it (the D32 note on gap fragility). It is one fragile sample, but it reverses the full-drive ranking and must be reported beside every GNSS-epoch result. Not diagnosed further.
+- **Robust loss vs classical (paired, 30 s blocks):** goGPS + Cauchy against goGPS: RMSE −2.24 m [−3.39, −1.35], NLL better raw [−13.1, −4.1] and scaled [−15.0, −5.0] → T2 and T3 met both ways. uniform + Cauchy against goGPS: NLL not significantly better raw ([−5.2, +1.6]), clearly better scaled ([−22.8, −8.2]).
+- **Credibility:** nothing reaches T1. The best scaled coverage is 0.65 (uniform + Cauchy), still below 0.85. **Comparators for the adaptive method (D35/D37):** goGPS + Cauchy (best raw NLL, 14.3) and uniform + Cauchy (best residual-scaled NLL, 7.9).
+- **Accuracy context:** goGPS + Cauchy 6.48 m at the GNSS epochs is below the published 8.0 m (GraphGNSSLib, GNSS-only) and 8.13 m (adaptive Barron, tightly coupled, deep urban); the metrics differ (our GNSS epochs exclude the 130 s gap; the full drive is 21.9 m). Accuracy is not a headline claim (D33 check 2).
+- **Outputs:** `results/full_sequence/stage_c_robust/<case>/` in the user's checkout.
+
 ## 2026-10-22 · Residual scaling (D37): the classical NLL gain is mostly a scale effect; overconfidence is structural
 
 - **Code:** branch `claude/residual-scaling` at `59c3f34` (D37 declared and pushed before this run); `evaluation.credibility` on the four existing runs (scaled baseline as T2 comparator); run by Claude in the cloud on staged copies.

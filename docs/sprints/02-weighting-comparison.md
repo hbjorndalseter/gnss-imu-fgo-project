@@ -2,7 +2,7 @@
 
 Comparison-sequence steps 2–4 in the [overview](../project-overview.md#comparison-sequence): classical variance models, robust losses, then adaptive per-satellite reliability. Every method runs on the frozen Stage B baseline ([D32](../decisions.md#d32--oct-21--stage-b-gono-go-after-three-prs)): same receiver, constellations, factors, lever arm, IMU noise, seeds, epochs and scorer. Only the code-noise model or loss changes.
 
-Started 22 Oct 2026. Check 5 done; check 3 accepted (D35); check 1 not failed (classical models 8.2–10.4 m). Robust losses next.
+Started 22 Oct 2026. Check 5 done; check 3 accepted (D35); check 1 not failed; steps 2–3 done (best 6.48 m at GNSS epochs, nothing calibrated). Step 4, adaptive reliability, next.
 
 ## Falsification checks (user-agreed 21 Oct 2026, D33)
 
@@ -80,6 +80,8 @@ goGPS elevation/C/N0 (check 1), elevation-only and C/N0-only (Chen et al. 2023) 
 ## Step 3 robust-loss cases (declared 22 Oct 2026, before any run)
 
 Huber (k = 1.345) and Cauchy (k = 2.3849) on the whitened code residual, on the uniform baseline and on the goGPS model; standard constants, not tuned. Expectations: uniform + Huber 12.5–14.5 m, uniform + Cauchy 10–11.5 m, goGPS + Cauchy 7.5–8.7 m, goGPS + Huber 8.0–9.0 m (from Ahmadi et al. 2025); T1 still expected to fail. Definitions and command: [experiment](../../experiments/stage_c_robust/README.md).
+
+**Outcome (22 Oct 2026):** all four better than expected and investigated (no fault): goGPS + Cauchy 6.48 m, goGPS + Huber 6.63, uniform + Cauchy 7.55, uniform + Huber 8.55 m at the GNSS epochs. The IMU-only gap worsens to 48–81 m (full drive 20.7–33.7 m against 15.1 for goGPS), through the weakly observable accelerometer bias. Nothing reaches T1 (best scaled coverage 0.65). **Comparators for step 4 (D35/D37): goGPS + Cauchy (best raw NLL) and uniform + Cauchy (best residual-scaled NLL).** Details: [results](../../notes/results.md).
 
 ## Order of work
 
