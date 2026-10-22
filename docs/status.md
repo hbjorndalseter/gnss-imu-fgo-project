@@ -41,4 +41,4 @@ These findings are established and need not be repeated. Exact provenance is in 
 
 **Next task (after the freeze PR is merged):** Stage C, in the order of [sprint 02](sprints/02-weighting-comparison.md#order-of-work): the bounded literature check (check 5) and fixing the credibility metric and thresholds (check 3), then classical goGPS-style weighting on the frozen baseline (check 1).
 
-The user's local results move is pending: run the command in the cleanup PR to move existing result folders into `results/legacy_windowed/`.
+**Running full-sequence jobs in a cloud session.** Connect `~/Programmering/gnss-imu-fgo-project` (raw data, results) and `~/Programmering/RTKLIB-py` (pinned component) to the conversation; stage the four raw inputs and pass `--raw`/`--component`. One frozen-baseline run takes about 45 minutes on the 2-core cloud machine; run cases one at a time (background jobs stop after 2 hours). Write outputs back to `results/full_sequence/` in the user's checkout. The all-constellation RTKLIB reference is `results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos`.
