@@ -2,7 +2,7 @@
 
 Comparison-sequence steps 2–4 in the [overview](../project-overview.md#comparison-sequence): classical variance models, robust losses, then adaptive per-satellite reliability. Every method runs on the frozen Stage B baseline ([D32](../decisions.md#d32--oct-21--stage-b-gono-go-after-three-prs)): same receiver, constellations, factors, lever arm, IMU noise, seeds, epochs and scorer. Only the code-noise model or loss changes.
 
-Started 22 Oct 2026. Check 5 done; check 3 accepted (D35) and the frozen baseline scored. No weighting run yet.
+Started 22 Oct 2026. Check 5 done; check 3 accepted (D35); check 1 not failed (classical models 8.2–10.4 m). Robust losses next.
 
 ## Falsification checks (user-agreed 21 Oct 2026, D33)
 
@@ -65,6 +65,8 @@ Written before any Stage C run, so the outcome can surprise in either direction.
 ## Check 1 and step 2 cases (declared 22 Oct 2026, before any run)
 
 goGPS elevation/C/N0 (check 1), elevation-only and C/N0-only (Chen et al. 2023) variance factors on the frozen graph, each scaled to the baseline's geometric-mean variance so only the relative weighting changes. Definitions, sources and the run command: [experiment](../../experiments/stage_c_classical/README.md). Scored for accuracy against D34 (gogps 9.5–10.5 m) and for credibility (D35, T2/T3 against the frozen baseline).
+
+**Outcome (22 Oct 2026):** gogps 8.67 m, elevation 10.41 m, cn0 8.16 m horizontal RMSE; mean NLL 21.9 / 28.2 / 28.9 against 57.9; all T1 fail, all T2 and T3 met against the baseline. gogps fell below its D34 range and was investigated (no fault; the range was conservative). **Check 1 not failed** (8–10 m expected), Stage B stays closed. gogps is the classical comparator for T2. Details: [results](../../notes/results.md).
 
 ## Order of work
 
