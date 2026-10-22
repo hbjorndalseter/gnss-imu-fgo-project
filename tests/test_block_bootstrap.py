@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from gnss_imu_fgo.evaluation.block_bootstrap import paired_block_bootstrap, rmse
+from gnss_imu_fgo.evaluation.block_bootstrap import block_starts, paired_block_bootstrap, rmse
 
 
 def test_point_values_and_interval_contain_them():
@@ -30,3 +30,18 @@ def test_rejects_bad_inputs():
         paired_block_bootstrap([1, 2], [1], 1)
     with pytest.raises(ValueError):
         paired_block_bootstrap([1, np.nan], [1, 2], 1)
+
+
+def test_blocks_do_not_cross_a_time_jump():
+    times = np.concatenate([np.arange(10.0), 200.0 + np.arange(10.0)])
+    starts = block_starts(20, 4, times)
+    assert list(starts) == [0, 1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16]
+    assert list(block_starts(20, 4)) == list(range(17))
+    # Two segments with different constant errors: a crossing block would mix them.
+    a = np.concatenate([np.full(10, 1.0), np.full(10, 5.0)])
+    out = paired_block_bootstrap(a, a, 10, draws=300, times=times)
+    assert out["gap_aware"] and out["allowed_starts"] == 2
+    with pytest.raises(ValueError):
+        block_starts(20, 11, times)
+    with pytest.raises(ValueError):
+        block_starts(3, 2, [0.0, 0.0, 1.0])

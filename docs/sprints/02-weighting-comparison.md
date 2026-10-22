@@ -48,7 +48,7 @@ Written before any Stage C run, so the outcome can surprise in either direction.
 1. **Coverage (primary calibration):** fraction of epochs with NEES at or below the χ²₂ quantiles for 68.3%, 95% and 99% (2.30, 5.99, 9.21). Below nominal means overconfident, above means underconfident; the direction is always stated.
 2. **Mean NLL (primary comparison):** ½(ln|Σ| + NEES + 2 ln 2π), natural log, as CredibleDFGO Eq. 21. A proper scoring rule, so it rewards both calibration and sharpness.
 3. **Secondary, reported but not gated:** energy score (1000 samples per epoch, seed 0); axis-wise P(|e| ≤ 1σ) and P(|e| > 3σ) for comparison with CredibleDFGO; mean and median NEES (nominal 2); all metrics split into the canyon (0–100 s, 400–520 s) and open stretches used in D34.
-4. **Intervals:** every metric and paired difference with the moving-block bootstrap (30 s and 60 s blocks, 4000 draws, seed 0), as in D32.
+4. **Intervals:** every metric and paired difference with the moving-block bootstrap (30 s and 60 s blocks, 4000 draws, seed 0), as in D32; blocks never cross a jump in recording time such as the receiver gap (`times=` in `evaluation/block_bootstrap.py`, 22 Oct 2026).
 
 **Thresholds.**
 

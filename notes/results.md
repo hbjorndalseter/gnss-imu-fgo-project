@@ -2,6 +2,13 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-10-22 · Code-check details: gap-aware bootstrap blocks; antenna-gradient velocity seeds
+
+- **Code:** branch `claude/code-check-details`: `evaluation/block_bootstrap.py` takes sample times and no longer lets a block span a jump in recording time; the CLI passes `gps_s`. One new test (5 bootstrap tests pass).
+- **Why:** an external agent's code check (via the user) noted that the paired samples skip the 130 s receiver gap, so index-contiguous blocks could join the two sides of it (29 of 627 start positions with 30 s blocks, 59 of 597 with 60 s). It also noted that velocity seeds are gradients of antenna positions, now stated in the [factor graph model](../docs/runtime-fusion.md#preparation).
+- **Recheck of the D32 paired test** on `d32_baseline/trajectory.csv` (4,000 draws, seed 0): difference fused − RTKLIB [−6.77, −1.04] m with 30 s blocks (was [−6.79, −1.06]) and [−7.35, −0.32] m with 60 s (was [−7.31, −0.40]); fused better in 99.6% / 98.6% of resamples. Criterion 3(a) still met; the logged D32 numbers stand within 0.1 m.
+- **Limits:** velocity-seed effect not measured by a rerun; it enters only through starting values and the first-epoch velocity prior. Run by Claude in the cloud session on a staged copy.
+
 ## 2026-10-22 · Same-sequence comparison with Cioacă et al. 2026: no duplication; their 4.7 m is a subset score
 
 - **Code:** branch `claude/stage-c-checks-5-3`, `experiments/cioaca_comparison/compare.py` (reads saved outputs only).

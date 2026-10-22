@@ -35,7 +35,7 @@ Established; need not be repeated ([evidence log at 1f25d85](https://github.com/
 
 **Waiting for the user:** accept or amend the check 3 credibility metric and thresholds ([D35](decisions.md#d35--oct-22--check-3-credibility-metric-and-thresholds), [sprint 02](sprints/02-weighting-comparison.md#credibility-metric-and-thresholds-check-3-proposed-22-oct-2026-d35); decision note in the user's Google Drive). The frozen baseline's covariances stay unscored until then.
 
-**Queued by the user:** a code check from another agent's note, after the slimming pass.
+**Done (22 Oct):** two details from another agent's code check: bootstrap blocks no longer cross the receiver gap (D32 test unchanged within 0.1 m) and velocity seeding is documented ([results](../notes/results.md)). The rest of that code check is still to be shared.
 
 **Next task (after D35):** implement the credibility scorer with synthetic tests and score the frozen baseline once; then check 1, classical goGPS-style weighting ([order of work](sprints/02-weighting-comparison.md#order-of-work)).
 
