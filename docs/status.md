@@ -41,6 +41,8 @@ Established; need not be repeated ([evidence log at 1f25d85](https://github.com/
 
 **Done (22 Oct):** D37 accepted: truth-free residual scaling as a standard variant, with a documented trigger for the iterated version.
 
-**Next task:** score the four existing runs with residual scaling; then comparison step 3, robust losses (Huber and Cauchy; `GraphControls.huber_k` exists, Cauchy to add) on top of the goGPS model and on the uniform baseline, declared before running; then step 4, adaptive per-satellite reliability.
+**Done (22 Oct):** residual scaling on the four runs: classical NLL gain is mostly a scale effect; nothing reaches T1 ([results](../notes/results.md)). **Waiting for the user:** D37 trigger 2 fired while the below-0.5 exception also holds; which clause wins.
+
+**Next task:** comparison step 3, robust losses (Huber and Cauchy; `GraphControls.huber_k` exists, Cauchy to add) on top of the goGPS model and on the uniform baseline, declared before running; then step 4, adaptive per-satellite reliability.
 
 **Running full-sequence jobs in a cloud session.** Stage the four raw inputs and pass `--raw`/`--component`. One frozen-baseline run takes about 45 minutes on the 2-core cloud machine; run cases one at a time (background jobs stop after 2 hours). Write outputs back to `results/full_sequence/` in the user's checkout. The all-constellation RTKLIB reference is `results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos`.
