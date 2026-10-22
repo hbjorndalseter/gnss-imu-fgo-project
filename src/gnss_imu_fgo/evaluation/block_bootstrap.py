@@ -1,7 +1,9 @@
 """Moving-block bootstrap for horizontal RMSE and paired RMSE differences.
 
 Errors are correlated over about a minute (Stage B review), so epochs are resampled
-in contiguous blocks. Used for the D32 criterion 3a paired test and every Stage C
+in contiguous blocks. With sample times given, a block never spans a jump in recording
+time (e.g. the 130 s receiver gap): only start positions whose block lies inside one
+continuous segment are drawn. Used for the D32 criterion 3a paired test and every Stage C
 comparison. Usage:
 
     python -m gnss_imu_fgo.evaluation.block_bootstrap results/.../trajectory.csv
@@ -20,7 +22,22 @@ def rmse(values):
     return float(np.sqrt(np.mean(np.square(values))))
 
 
-def paired_block_bootstrap(a, b, block, *, draws=4000, seed=0):
+def block_starts(n, block, times=None, max_step_s=1.5):
+    """Allowed block start indices; with times, blocks may not cross a time jump."""
+    if times is None:
+        return np.arange(n - block + 1)
+    times = np.asarray(times, dtype=float)
+    if times.shape != (n,) or not np.all(np.diff(times) > 0):
+        raise ValueError("Strictly increasing times, one per sample, required")
+    segment = np.concatenate([[0], np.cumsum(np.diff(times) > max_step_s)])
+    starts = np.arange(n - block + 1)
+    starts = starts[segment[starts] == segment[starts + block - 1]]
+    if len(starts) == 0:
+        raise ValueError("No continuous segment is one block long")
+    return starts
+
+
+def paired_block_bootstrap(a, b, block, *, draws=4000, seed=0, times=None):
     """RMSE of a, of b and of RMSE(a)-RMSE(b), with 95% intervals, on paired epochs."""
     a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
     n = len(a)
@@ -28,11 +45,12 @@ def paired_block_bootstrap(a, b, block, *, draws=4000, seed=0):
         raise ValueError("Paired 1-D series at least one block long required")
     if not np.all(np.isfinite(a)) or not np.all(np.isfinite(b)):
         raise ValueError("Finite errors required")
+    allowed = block_starts(n, block, times)
     rng = np.random.default_rng(seed)
     blocks = int(np.ceil(n / block))
     samples = np.empty((draws, 3))
     for k in range(draws):
-        starts = rng.integers(0, n - block + 1, blocks)
+        starts = allowed[rng.integers(0, len(allowed), blocks)]
         idx = (starts[:, None] + np.arange(block)).ravel()[:n]
         samples[k] = rmse(a[idx]), rmse(b[idx]), rmse(a[idx]) - rmse(b[idx])
 
@@ -45,6 +63,8 @@ def paired_block_bootstrap(a, b, block, *, draws=4000, seed=0):
         "draws": draws,
         "seed": seed,
         "epochs": n,
+        "gap_aware": times is not None,
+        "allowed_starts": len(allowed),
         "a_rmse": summary(rmse(a), 0),
         "b_rmse": summary(rmse(b), 1),
         "difference": summary(rmse(a) - rmse(b), 2),
@@ -59,10 +79,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     with open(args.trajectory) as handle:
         rows = [r for r in csv.DictReader(handle) if r["rtklib_horizontal_m"]]
+    times = [float(r["gps_s"]) for r in rows]
     fused = [float(r["fused_horizontal_m"]) for r in rows]
     rtklib = [float(r["rtklib_horizontal_m"]) for r in rows]
     report = {"a": "fused", "b": "rtklib"}
-    report["results"] = [paired_block_bootstrap(fused, rtklib, block) for block in args.blocks]
+    report["results"] = [
+        paired_block_bootstrap(fused, rtklib, block, times=times) for block in args.blocks
+    ]
     print(json.dumps(report, indent=2))
 
 
