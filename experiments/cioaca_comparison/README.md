@@ -1,27 +1,10 @@
 # Same-sequence comparison: Cioacă et al. 2026
 
-**Goal:** understand the closest published work on our exact data, check whether it duplicates our research question, and place our frozen baseline next to its numbers on comparable epochs. **Step:** literature context for Stage C (D33 checks 2 and 5); no new estimator run.
+**Goal:** place our frozen baseline next to the closest published work on our exact data, on comparable epochs. **Step:** literature context for Stage C (D33 checks 2 and 5); no new estimator run.
 
 ## The paper
 
-R.-A. Cioacă, P. Irofti, C. Rusu, G. Caparra, A.-A. Marinache, F. Stoican, *Real-time tightly coupled GNSS and IMU integration via factor graph optimization*, [arXiv:2603.03556](https://arxiv.org/html/2603.03556v1) (2026, submitted to IEEE; ESA NAVISP funding). Code: [codeberg.org/3T-NAFGO/TightlyCoupledLocalizationFGO](https://codeberg.org/3T-NAFGO/TightlyCoupledLocalizationFGO) (no licence stated). Companion loosely coupled paper by the same group: [arXiv:2603.03546](https://arxiv.org/html/2603.03546v1).
-
-| Aspect | Cioacă et al. (TC) | This project (frozen baseline, D32) |
-| --- | --- | --- |
-| Data | UrbanNav HK-Medium-Urban-1, two loops: 02:33:31 GPST + 336 s, 02:39:13 + 422 s | Same drive, 02:33:14–02:46:19 GPST (786 s); their loops are our seconds 17–352 and 359–780 |
-| Receiver, constellations, IMU | Not stated ("raw GNSS measurements", "high-rate IMU") | Ordinary F9P, GPS+Galileo+BeiDou, Xsens at the dataset rate |
-| Estimator | GTSAM; batch (SFGO-TC) and real-time iSAM2 fixed-lag (RTFGO-TC, 60 s window) | GTSAM batch over the full drive |
-| Factors | Pseudorange, Doppler, IMU preintegration, bias and clock random walks | Same factor types; Doppler for all three systems |
-| Measurement noise | Symbolic Σ_PR, Σ_Dopp; values not given; no robust loss; no per-satellite weighting | Uniform 10 m code sigma, 1 m/s Doppler, L2 |
-| Lever arm | Not modelled (future work) | Dataset front-antenna lever arm |
-| Uncertainty evaluation | None: 2D/3D RMSE, availability A(θ), runtime | None yet; check 3 proposed (D35) |
-| Scored epochs | Epochs where both their RTKLIB SPP and their loosely coupled solution are valid, after excluding an unspecified "extremely dense urban canyon" segment; GNSS availability 42.0% / 38.9% | All 656 GNSS epochs (13.49 m); full drive 18.0 m |
-
-Their Table II (RMSE 2D / 3D, m): GNSS-only RTKLIB 8.87 / 30.54 (loop 1) and 8.25 / 12.23 (loop 2); SFGO-TC 4.79 / 21.79 and 4.72 / 9.73; RTFGO-TC 6.44 / 29.60 and 7.16 / 22.88. The reported accuracy uses an infinite marginalization window, so it is not the fixed-lag configuration the paper advertises.
-
-## Does it duplicate our question?
-
-No. It is a real-time engineering paper: one fixed noise model, no weighting comparison, no robust or adaptive per-satellite reliability, no covariance-credibility evaluation. It overlaps with our **baseline** (tightly coupled pseudorange + Doppler + IMU FGO in GTSAM on the same drive), not with Stage C. It should be cited as an independent same-sequence tightly coupled result, and its public code is a possible cross-check of our baseline.
+[Cioacă et al. 2026, arXiv 2603.03556](https://arxiv.org/html/2603.03556v1): real-time and batch tightly coupled GTSAM FGO (pseudorange, Doppler, IMU) on HK-Medium-Urban-1, one fixed noise model, no per-satellite weighting, no uncertainty evaluation, no lever arm. It overlaps with our baseline, not with Stage C, so it does not duplicate our question. Their batch TC reaches 4.79 / 4.72 m 2D RMSE on two loops (our seconds 17–352 and 359–780), scored only where their RTKLIB SPP and loosely coupled solutions are valid (GNSS availability 42.0% / 38.9%), minus an unspecified dense-canyon segment. Paper comparison table and citation details: [Notion agent notes](https://app.notion.com/p/401f72fee973817c9bafc28ef9bbe2db).
 
 ## Our baseline on their loops
 
