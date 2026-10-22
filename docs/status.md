@@ -39,6 +39,10 @@ Established; need not be repeated ([evidence log at 1f25d85](https://github.com/
 
 **Done (22 Oct):** check 1 and comparison step 2, run by the user: goGPS 8.67 m, C/N0 8.16 m, elevation 10.41 m against 13.49 m; NLL halved (57.9 → 21.9 for goGPS) but all still overconfident (T1 fail). gogps was below its D34 range and was investigated: no fault ([results](../notes/results.md)). Check 1 not failed.
 
-**Next task:** comparison step 3, robust losses (Huber and Cauchy; `GraphControls.huber_k` exists, Cauchy to add) on top of the goGPS model and on the uniform baseline, declared before running; then step 4, adaptive per-satellite reliability. Open question for the user: whether a calibration step (truth-free variance inflation, D35 "not allowed" list) should be a declared case, since every model so far is overconfident by about 4–10×.
+**Done (22 Oct):** D37 accepted: truth-free residual scaling as a standard variant, with a documented trigger for the iterated version.
+
+**Done (22 Oct):** residual scaling on the four runs: classical NLL gain is mostly a scale effect; nothing reaches T1 ([results](../notes/results.md)). **Waiting for the user:** D37 trigger 2 fired while the below-0.5 exception also holds; which clause wins.
+
+**Next task:** comparison step 3, robust losses (Huber and Cauchy; `GraphControls.huber_k` exists, Cauchy to add) on top of the goGPS model and on the uniform baseline, declared before running; then step 4, adaptive per-satellite reliability.
 
 **Running full-sequence jobs in a cloud session.** Stage the four raw inputs and pass `--raw`/`--component`. One frozen-baseline run takes about 45 minutes on the 2-core cloud machine; run cases one at a time (background jobs stop after 2 hours). Write outputs back to `results/full_sequence/` in the user's checkout. The all-constellation RTKLIB reference is `results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos`.

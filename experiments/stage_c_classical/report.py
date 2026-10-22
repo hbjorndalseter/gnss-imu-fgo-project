@@ -35,6 +35,25 @@ def main():
             f"{c['t3_no_accuracy_loss']!s:>4}  {ant['value']:+.2f} "
             f"[{ant['ci95'][0]:+.2f}, {ant['ci95'][1]:+.2f}]"
         )
+    print("\nTruth-free residual scaling (D37), IMU point + truth SD:")
+    print(f"{'case':14} {'k2_code':>8} {'k2_dop':>7} {'cov95':>6} {'NLL':>7} {'T1':>5}  trigger")
+    ranks_raw, ranks_scaled = [], []
+    for name in cases:
+        cred = out / name / "credibility.json"
+        if not cred.exists():
+            continue
+        score = json.loads(cred.read_text())["score"]
+        f, trig = score["variance_factors"], score["iterated_trigger"]
+        p = score["points"]["imu_point"]
+        sc = p["residual_scaled_plus_truth_sd"]
+        ranks_raw.append((p["plus_truth_sd"]["mean_nll"], name))
+        ranks_scaled.append((sc["mean_nll"], name))
+        print(f"{name:14} {f['k2_code']:8.2f} {f['k2_doppler']:7.2f} {sc['coverage95']:6.3f} "
+              f"{sc['mean_nll']:7.2f} {score['t1_verdict_residual_scaled']:>5}  {trig}")
+    if ranks_raw:
+        raw = [n for _, n in sorted(ranks_raw)]
+        scaled = [n for _, n in sorted(ranks_scaled)]
+        print(f"NLL order raw {raw}, scaled {scaled}; rank reversal (D37 trigger 2): {raw != scaled}")
     print("Frozen baseline (D35 reference): cov95 0.160, mean NLL 57.86, T1 fail.")
     print("D34 expected horizontal RMSE for gogps: 9.5-10.5 m (investigate if outside).")
 

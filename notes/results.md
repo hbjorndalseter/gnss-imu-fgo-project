@@ -2,6 +2,22 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-10-22 · Residual scaling (D37): the classical NLL gain is mostly a scale effect; overconfidence is structural
+
+- **Code:** branch `claude/residual-scaling` at `59c3f34` (D37 declared and pushed before this run); `evaluation.credibility` on the four existing runs (scaled baseline as T2 comparator); run by Claude in the cloud on staged copies.
+- **Factors:** `k2_code` = 3.15 (baseline, uniform 10 m: residuals say about 17.8 m), 0.99 (gogps), 1.53 (elevation), 1.25 (cn0); `k2_doppler` 1.85–1.89 everywhere (ratio code/Doppler at most 1.9).
+
+  | Model | raw 95% cov. / NLL | residual-scaled 95% cov. / NLL | T1 scaled | T2 scaled vs scaled baseline |
+  | --- | --- | --- | --- | --- |
+  | Baseline | 0.160 / 57.9 | 0.391 / 21.2 | fail | – |
+  | gogps | 0.231 / 21.9 | 0.229 / 22.1 | fail | no, NLL difference [−3.1, +4.8] |
+  | elevation | 0.202 / 28.2 | 0.296 / 19.8 | fail | no, [−6.1, +3.2] |
+  | cn0 | 0.276 / 28.9 | 0.347 / 23.8 | fail | no, [−4.3, +11.5] |
+
+- **Reading.** (1) The baseline's 10 m code sigma is too small by about 1.8×, and the goGPS scale happened to be about right (`k2` ≈ 1). Once each model's overall scale is set from its own residuals, classical weighting no longer improves NLL significantly over the baseline: the earlier halving of NLL was mostly a scale effect. The accuracy gain (8.2–8.7 m against 13.5 m) is unaffected. (2) No model reaches T1 even after scaling (95% coverage at most 0.39, predicted sigma still about 1.3–1.6 m against 8–13 m errors): the overconfidence is structural (errors persist for about a minute), as D37 expected.
+- **D37 triggers:** 1 (scaled coverage 0.75–0.85) no; 3 (code/Doppler ratio > 4) no; **2 (NLL rank reversal) yes**: raw order gogps < elevation < cn0, scaled elevation < gogps < cn0. At the same time every model's scaled 95% coverage is below 0.5, the condition under which D37 says the iterated version is not run. **The declaration does not say which clause wins; the decision is left to the user** (not resolved by the agent after seeing results).
+- **Outputs:** `credibility_d37.json` in each `stage_c_classical/<case>/` and `results/full_sequence/credibility/d32_baseline_d37.json` in the user's checkout.
+
 ## 2026-10-22 · Check 1 and step 2: classical weighting cuts error by a third and halves NLL; still overconfident
 
 - **Code:** `main` at `84cc542` (clean), `experiments/stage_c_classical/run.sh`, three cases declared before the run ([experiment](../experiments/stage_c_classical/README.md)); run by the user on their MacBook Air, about 14 minutes per case in parallel. Credibility against the frozen baseline with `evaluation.credibility --compare`.
