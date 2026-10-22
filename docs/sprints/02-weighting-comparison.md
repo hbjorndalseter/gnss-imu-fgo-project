@@ -52,7 +52,7 @@ Written before any Stage C run, so the outcome can surprise in either direction.
 
 **Thresholds.**
 
-- **T1, calibrated (per method):** 95%-region coverage in [0.90, 0.99] **and** 68%-region coverage in [0.58, 0.78], point estimates. The band, not the exact nominal value, is the target because errors are heavy-tailed and correlated over about a minute (roughly 10–20 independent blocks in 656 epochs); even CredibleDFGO's best model reaches 54–57% at 1σ and 10% beyond 3σ per axis on its hardest scene.
+- **T1, calibrated (per method):** 95%-region coverage at least 0.85 **and** 68%-region coverage in [0.45, 0.88], point estimates. Revised the same day from a first draft (95% in [0.90, 0.99], 68% in [0.58, 0.78]) after a [simulation](../../experiments/credibility_thresholds/README.md) showed that, with errors correlated over about a minute, the first draft would reject a perfectly calibrated method in about half of all drives. The revised band passes a calibrated method in 90–98% of simulated drives and always rejects a factor-2 error in either direction. Finer calibration claims are left to HK-Deep (check 4).
 - **T2, more credible than (adaptive vs a comparator):** the paired 95% interval of the mean-NLL difference lies entirely below zero at both block lengths, **and** the adaptive method's |coverage₉₅ − 0.95| is no larger than the comparator's. Comparators: the frozen baseline and the best classical or robust model from steps 2–3 (best by mean NLL).
 - **T3, no accuracy trade:** the paired interval of the horizontal RMSE difference (adaptive minus comparator) does not lie entirely above zero.
 

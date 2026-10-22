@@ -41,6 +41,8 @@ These findings are established and need not be repeated. Exact provenance is in 
 
 **Done (22 Oct):** Stage C check 5, the bounded literature check: gap open but narrow and contested, see [results log](../notes/results.md#2026-10-22--stage-c-check-5-bounded-literature-check-gap-open-but-narrow-and-contested).
 
+**Done (22 Oct):** same-sequence comparison with Cioacă et al. 2026: no duplication of our question; their 4.7 m is scored on SPP-valid epochs only, where our baseline gives 4.6–9.2 m; their lower 3D error is a lead on our height bias ([experiment](../experiments/cioaca_comparison/README.md)).
+
 **Waiting for the user:** accept or amend the check 3 credibility metric and thresholds ([D35](decisions.md#d35--oct-22--check-3-credibility-metric-and-thresholds), [sprint 02](sprints/02-weighting-comparison.md#credibility-metric-and-thresholds-check-3-proposed-22-oct-2026-d35)). The frozen baseline's covariances stay unscored until then.
 
 **Next task (after D35 is decided):** implement the credibility scorer with synthetic tests and score the frozen baseline once; then check 1, classical goGPS-style weighting on the frozen baseline ([order of work](sprints/02-weighting-comparison.md#order-of-work)).
