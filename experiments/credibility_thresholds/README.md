@@ -1,6 +1,6 @@
 # Check 3 coverage bands: simulated pass rates
 
-**Goal:** choose the check 3 calibration band (T1, [sprint 02](../../docs/sprints/02-weighting-comparison.md#credibility-metric-and-thresholds-check-3-proposed-22-oct-2026-d35)) so that a correctly calibrated covariance usually passes and a clearly mis-scaled one usually fails, given only 656 correlated epochs. **Step:** Stage C preparation (D33 check 3, D35). Uses no project data and no truth.
+**Goal:** choose the check 3 calibration band (T1, [sprint 02](../../docs/sprints/02-weighting-comparison.md#credibility-metric-and-thresholds-check-3-accepted-22-oct-2026-d35)) so that a correctly calibrated covariance usually passes and a clearly mis-scaled one usually fails, given only 656 correlated epochs. **Step:** Stage C preparation (D33 check 3, D35). Uses no project data and no truth.
 
 **Command:** `uv run python experiments/credibility_thresholds/simulate.py` (seed 0, 4000 drives of 656 epochs, AR(1) 2D Gaussian errors with 30 s and 60 s time constants). Output: JSON on stdout; the run of 22 Oct 2026 is summarised below.
 

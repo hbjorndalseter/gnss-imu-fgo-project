@@ -37,6 +37,48 @@ def block_starts(n, block, times=None, max_step_s=1.5):
     return starts
 
 
+def bootstrap_statistics(columns, statistics, block, *, times=None, draws=4000, seed=0):
+    """Point value and 95% interval of each statistic under the moving-block bootstrap.
+
+    `columns` maps names to equal-length per-epoch arrays (first axis = epoch);
+    `statistics` maps names to functions of a dict of resampled columns. All
+    statistics share the same resampled drives, so paired differences are exact.
+    """
+    columns = {k: np.asarray(v, dtype=float) for k, v in columns.items()}
+    lengths = {len(v) for v in columns.values()}
+    if len(lengths) != 1:
+        raise ValueError("Columns must have equal length")
+    n = lengths.pop()
+    if n < block or block < 1:
+        raise ValueError("Series at least one block long required")
+    allowed = block_starts(n, block, times)
+    rng = np.random.default_rng(seed)
+    blocks = int(np.ceil(n / block))
+    samples = {name: np.empty(draws) for name in statistics}
+    for k in range(draws):
+        starts = allowed[rng.integers(0, len(allowed), blocks)]
+        idx = (starts[:, None] + np.arange(block)).ravel()[:n]
+        drawn = {name: v[idx] for name, v in columns.items()}
+        for name, fn in statistics.items():
+            samples[name][k] = fn(drawn)
+    out = {
+        "block_s": block,
+        "draws": draws,
+        "seed": seed,
+        "epochs": n,
+        "gap_aware": times is not None,
+        "allowed_starts": len(allowed),
+    }
+    for name, fn in statistics.items():
+        low, high = np.percentile(samples[name], [2.5, 97.5])
+        out[name] = {
+            "value": float(fn(columns)),
+            "ci95": [float(low), float(high)],
+            "share_below_zero": float(np.mean(samples[name] < 0)),
+        }
+    return out
+
+
 def paired_block_bootstrap(a, b, block, *, draws=4000, seed=0, times=None):
     """RMSE of a, of b and of RMSE(a)-RMSE(b), with 95% intervals, on paired epochs."""
     a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)

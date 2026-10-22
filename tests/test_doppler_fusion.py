@@ -111,7 +111,9 @@ def fixture(corrupt=False, lever=False):
             pose_prior_sigmas=np.array([0.2, 0.2, 0.2, 30, 30, 30]),
             velocity_prior_sigmas=np.ones(3) * 20,
         )
-    if lever:  # the scenario's own lever arm and seeds; antenna velocity = IMU velocity (no rotation)
+    if (
+        lever
+    ):  # the scenario's own lever arm and seeds; antenna velocity = IMU velocity (no rotation)
         return epochs, intervals, seeds, frame, settings, tuple(rates), v0, accel
     return epochs, intervals, starts, zero, settings, tuple(rates), v0, accel
 
@@ -323,12 +325,18 @@ def test_multi_system_rates_use_system_wavelengths_and_shared_support():
         satellite_state=lambda t, prn, code: (9.93, eph, state[:3], 0.0),
     )
     provider = SimpleNamespace(gps_galileo=gps_galileo, beidou=beidou)
-    obs = SimpleNamespace(t=10.0, sat=np.array([1, 34]), P=np.array([[2e7], [2e7]]),
-                          D=np.array([[-1000.0], [-1000.0]]))
+    obs = SimpleNamespace(
+        t=10.0,
+        sat=np.array([1, 34]),
+        P=np.array([[2e7], [2e7]]),
+        D=np.array([[-1000.0], [-1000.0]]),
+    )
     original = rr.satellite_position_clock
     rr.satellite_position_clock = lambda e, t: (state[:3] + state[3:] * t, 2e-9 * t)
     try:
-        rates, rejected = rr.collect_multi_rates(provider, obs, np.zeros(3), ["G01", "E02", "C07", "C08"])
+        rates, rejected = rr.collect_multi_rates(
+            provider, obs, np.zeros(3), ["G01", "E02", "C07", "C08"]
+        )
     finally:
         rr.satellite_position_clock = original
     by = {r.satellite: r for r in rates}

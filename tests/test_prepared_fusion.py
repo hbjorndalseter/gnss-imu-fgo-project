@@ -5,9 +5,7 @@ from pathlib import Path
 
 
 def test_timestamped_preparation_to_fusion_is_repeatable():
-    run = runpy.run_path(str(Path(__file__).parents[1] / "tools/prepared_fusion.py"))[
-        "run"
-    ]
+    run = runpy.run_path(str(Path(__file__).parents[1] / "tools/prepared_fusion.py"))["run"]
     a, b = run(), run()
     assert a == b
     assert a["max_position_error_m"] < 0.001
