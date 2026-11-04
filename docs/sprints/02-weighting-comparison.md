@@ -83,6 +83,10 @@ Huber (k = 1.345) and Cauchy (k = 2.3849) on the whitened code residual, on the 
 
 **Outcome (22 Oct 2026):** all four better than expected and investigated (no fault): goGPS + Cauchy 6.48 m, goGPS + Huber 6.63, uniform + Cauchy 7.55, uniform + Huber 8.55 m at the GNSS epochs. The IMU-only gap worsens to 48–81 m (full drive 20.7–33.7 m against 15.1 for goGPS), through the weakly observable accelerometer bias. Nothing reaches T1 (best scaled coverage 0.65). **Comparators for step 4 (D35/D37): goGPS + Cauchy (best raw NLL) and uniform + Cauchy (best residual-scaled NLL).** Details: [results](../../notes/results.md).
 
+## Step 4 adaptive cases (declared 4 Nov 2026, before any run, D39)
+
+Residual-history reliability `m` and AR(1) correlation inflation `f` on top of goGPS + Cauchy; cases `adaptive_m`, `adaptive_f`, `adaptive_mf` (proposed) and `adaptive_mf_w61` (window sensitivity). Expectations: 6.0–7.5 m at the GNSS epochs; raw 95% coverage 0.45–0.80 and mean NLL 6–12 for `adaptive_mf`; T1 not expected to pass. Judged by T1, T2 against goGPS + Cauchy (raw) and uniform + Cauchy (scaled), T3, and the D37 trigger. Specification: [experiment](../../experiments/stage_c_adaptive/README.md).
+
 ## Order of work
 
 1. Check 5 (literature) and fixing check 3's metric and thresholds; neither needs new runs. Expected accuracy ranges are already declared (D34).

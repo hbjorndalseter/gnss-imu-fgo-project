@@ -10,7 +10,7 @@
 - **Frozen baseline (criterion 3, amended): met.** GPS+Galileo+BeiDou code and Doppler, dataset lever arm and IMU noise. 13.5 m horizontal RMSE at GNSS epochs vs 17.4 m for RTKLIB (paired interval excludes zero); 18.0 m over the full drive because the 2-minute IMU-only gap is 32 m.
 - **Known weak points:** height bias (+38 m, also in plain WLS); the IMU-only gap is fragile; no GLONASS.
 
-Updated 22 October 2026. Windowed-era code and experiments are at commit `5be4a71` (branch `claude/legacy-windowed-v1`, D29); the repo is kept slim (D36).
+Updated 4 November 2026. Windowed-era code and experiments are at commit `5be4a71` (branch `claude/legacy-windowed-v1`, D29); the repo is kept slim (D36).
 
 ## Resume here
 
@@ -47,6 +47,8 @@ Established; need not be repeated ([evidence log at 1f25d85](https://github.com/
 
 **Done (22 Oct):** D38: the 130 s gap is a receiver malfunction (other receivers tracked 21–31 satellites through it; the maintainers agree); excluded from comparison metrics, still reported as a labelled outage diagnostic. The non-holonomic-constraint experiment is not scheduled.
 
-**Next task:** step 4, adaptive per-satellite reliability: propose a design to the user before implementing (features, update rule, bounds and fallbacks, tuning split and what is declared before running). Design consideration (proposed, not decided): errors persist for about a minute, so reliability from each satellite's residual history is a natural target.
+**Done (4 Nov):** D39 accepted: the step 4 method (residual-history reliability `m` and bias-corrected AR(1) correlation inflation `f` on top of goGPS + Cauchy), its parameters, four cases and expectations, all declared before any run.
+
+**Next task (new conversation):** implement step 4 exactly as specified in [experiments/stage_c_adaptive/README.md](../experiments/stage_c_adaptive/README.md): module, runner option, pass driver, run script, report and the listed tests; cloud smoke run to the optimization; then hand the user the run command (the user runs it locally). Do not change any declared parameter, case or expectation without the user's decision. Inputs the new session needs: `~/Programmering/gnss-imu-fgo-project` connected (pass-0 run `results/full_sequence/stage_c_robust/gogps_cauchy/` and comparator `uniform_cauchy/`), `~/Programmering/RTKLIB-py` for the smoke run.
 
 **Running full-sequence jobs in a cloud session.** Stage the four raw inputs and pass `--raw`/`--component`. One frozen-baseline run takes about 45 minutes on the 2-core cloud machine; run cases one at a time (background jobs stop after 2 hours). Write outputs back to `results/full_sequence/` in the user's checkout. The all-constellation RTKLIB reference is `results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos`.
