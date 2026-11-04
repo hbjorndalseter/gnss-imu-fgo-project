@@ -78,6 +78,42 @@ def sha(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def load_code_variances(path: Path) -> tuple[list[dict[str, float]], str]:
+    """Per-epoch code-variance maps from JSON (Stage C step 4, D39) and the file SHA-256.
+
+    The file is a list with one object satellite -> variance (m^2) per graph epoch.
+    """
+
+    def reject_constant(name):
+        raise ValueError(f"Non-finite value {name} in code-variance file")
+
+    data = json.loads(Path(path).read_text(), parse_constant=reject_constant)
+    if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
+        raise ValueError("Code-variance file must be a list of satellite -> variance maps")
+    for t, row in enumerate(data):
+        for sat, v in row.items():
+            if (
+                isinstance(v, bool)
+                or not isinstance(v, (int, float))
+                or not (np.isfinite(v) and v > 0)
+            ):
+                raise ValueError(f"Code variance must be positive and finite: {sat} at epoch {t}")
+    return [{sat: float(v) for sat, v in row.items()} for row in data], sha(path)
+
+
+def check_map_support(maps, admitted) -> None:
+    """Maps must name exactly the admitted satellites at every graph epoch."""
+    if len(maps) != len(admitted):
+        raise ValueError(f"Code-variance file has {len(maps)} epochs, graph has {len(admitted)}")
+    for t, (row, support) in enumerate(zip(maps, admitted, strict=True)):
+        missing, extra = set(support) - set(row), set(row) - set(support)
+        if missing or extra:
+            raise ValueError(
+                f"Code-variance map differs from admission at epoch {t}: "
+                f"missing {sorted(missing)}, extra {sorted(extra)}"
+            )
+
+
 def load_config(path: Path) -> tuple[dict, Settings]:
     config = yaml.safe_load(Path(path).read_text())
     if (
@@ -278,14 +314,20 @@ def write_products(directory, rows, summary):
     plt.close(fig)
 
 
-def main() -> None:
+def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("config/medium_full_sequence.yaml"))
     parser.add_argument("--raw", type=Path, required=True, help="HK-Medium-Urban-1/raw directory")
     parser.add_argument("--component", type=Path, required=True, help="Pinned RTKLIB-py checkout")
     parser.add_argument("--rtklib", type=Path, help="RTKLIB .pos for same-epoch comparison")
     parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
+    parser.add_argument(
+        "--code-variances",
+        type=Path,
+        help="JSON list of per-epoch satellite -> variance maps (Stage C step 4, D39)",
+    )
+    parser.add_argument("--case", help="case name recorded with --code-variances")
+    args = parser.parse_args(argv)
     out = args.output.resolve()
     if out.exists():
         parser.error("Output directory exists; choose a fresh one to preserve evidence")
@@ -295,6 +337,18 @@ def main() -> None:
     phase = "configuration"
     try:
         config, settings = load_config(args.config)
+        external_variances = None
+        if (args.code_variances is None) != (args.case is None):
+            raise ValueError("--code-variances and --case must be given together")
+        if args.code_variances is not None:
+            if config.get("code_weighting") is not None:
+                raise ValueError("--code-variances cannot be combined with a code_weighting block")
+            external_variances, digest = load_code_variances(args.code_variances)
+            report["code_variances_file"] = {
+                "path": str(args.code_variances),
+                "sha256": digest,
+                "case": args.case,
+            }
         files = {
             "observations": args.raw / RECEIVER_FILES[config["receiver"]],
             "navigation": args.raw / NAVIGATION_FILE,
@@ -376,13 +430,14 @@ def main() -> None:
         phase = "admission"
         weighting = config.get("code_weighting")
         multipliers, fallbacks = [], {}
-        epochs, rates, anchorless_dropped = [], [], 0
+        epochs, rates, anchorless_dropped, admitted_support = [], [], 0, []
         gps_admitted, galileo_admitted, beidou_admitted = [], [], []
         for i, (stamp, j) in enumerate(grid):
             if j is None:
                 epochs.append(Epoch(stamp, no_records))
                 rates.append(())
                 multipliers.append({})
+                admitted_support.append([])
                 gps_admitted.append(0)
                 galileo_admitted.append(0)
                 beidou_admitted.append(0)
@@ -401,6 +456,7 @@ def main() -> None:
             bds = [s for s in usable if s.startswith("C")]
             drop = bool(gal or bds) and not gps  # system offsets need a GPS clock anchor
             anchorless_dropped += int(drop)
+            admitted_support.append(gps if drop else usable)
             epochs.append(
                 Epoch(stamp, CachedRecords(fetchers[i], drop_systems=("E", "C") if drop else ()))
             )
@@ -451,6 +507,9 @@ def main() -> None:
             }
 
             print(f"Code weighting: {weighting_report}", flush=True)
+        if external_variances is not None:
+            check_map_support(external_variances, admitted_support)
+            code_variances = external_variances
 
         phase = "imu_slicing"
         intervals = [

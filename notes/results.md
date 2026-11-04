@@ -2,6 +2,13 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-11-04 · Step 4 pass-0 residual diagnostic (truth-free): declared `m` sits on its floor; short tracks carry the large residuals
+
+- **Tested:** branch `claude/step4-adaptive-tests` (module `estimation/adaptive_reliability.py`), on the existing pass-0 run `results/full_sequence/stage_c_robust/gogps_cauchy/graph.json` (main `61c97e9`); only residuals and prior variances read, no truth, no solve. Cross-checked against an independent script for the declared rules (identical shares and percentiles).
+- **Outcome:** window rule reproduced (51 tracks of ≥ 60 epochs, `L_e = 6`, `W = 31`). Declared `m`: 73% of the 10,197 codes on the 0.5 floor (raw median 0.12), because post-fit residuals understate the overall error level. Tracks: half are ≤ 5 epochs; the 10.5% of codes on tracks shorter than 10 carry 26% of the squared residuals (median `|z|` 0.51 vs 0.24). AR(1) simulation (N = 31, rho = 0.8): Marriott–Pope corrected mean 0.768 vs uncorrected 0.652.
+- **Consequence:** user-accepted amendments to D39 before any run (normalized `m`, pooled short-track factors, re-declared `adaptive_m` expectation); final pass-1 factor percentiles and the D37 interaction (`k2_code` 0.18 / 0.09 / 0.02) are in the [experiment README, section 8](../experiments/stage_c_adaptive/README.md#8-amendments-before-any-run-4-nov-2026).
+- **Limits:** pass-1 factors from pass-0 residuals only; pass 2 differs. Code-information ratios ignore the IMU and Doppler, so they are proxies for the predicted uncertainty, not predictions.
+
 ## 2026-10-22 · The 130 s gap is a receiver malfunction, not blockage (D38)
 
 - **Data checked (raw files, no estimation):** epoch counts and satellites per epoch for every receiver in `raw/gnss/`, and the F9P NMEA. The ordinary F9P has no epochs from GPST 02:42:30 to 02:44:41 (131 s), with a median of 26 satellites in the minute before and 30 after. In the same 131 s the splitter F9P has 131 epochs (21–31 satellites, median 27), the M8T 131 (9–13), the Xiaomi Mi 8 131 (5–10). The F9P NMEA has 1 GGA message in the gap against about 1 Hz otherwise.
