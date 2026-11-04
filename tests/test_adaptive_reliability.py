@@ -16,6 +16,7 @@ from gnss_imu_fgo.estimation.adaptive_reliability import (
     M_BOUNDS,
     MIN_TRACK,
     correlation_factor,
+    geometric_mean,
     reliability_factor,
     satellite_tracks,
     variance_maps,
@@ -57,28 +58,69 @@ def series_graph(series, prior=1.0, start=0, total=None):
     return graph_from(rows), priors
 
 
-# --- reliability m (section 2.4) -------------------------------------------------------
+# --- reliability m (section 2.4, normalized per pass: amendment 8) --------------------
 
 
-def test_robust_scale_of_unit_normal_gives_m_near_one_and_doubling_gives_four():
+def test_raw_robust_scale_of_unit_normal_is_one_and_doubling_gives_four():
     z = np.random.default_rng(1).standard_normal(200_001)
-    m, flag = reliability_factor(z)
-    assert flag is None and abs(m - 1.0) < 0.02
-    m2, _ = reliability_factor(2 * z)
-    assert m2 == pytest.approx(4 * m, rel=1e-12)  # median scales exactly
+    m = reliability_factor(z)
+    assert abs(m - 1.0) < 0.02
+    assert reliability_factor(2 * z) == pytest.approx(4 * m, rel=1e-12)  # median scales exactly
 
 
-def test_m_is_exactly_one_at_the_consistency_constant_and_is_uncentred():
-    assert reliability_factor(np.full(31, 0.6745))[0] == pytest.approx(1.0)
+def test_raw_m_is_one_at_the_consistency_constant_and_is_uncentred():
+    assert reliability_factor(np.full(31, 0.6745)) == pytest.approx(1.0)
     # Not centred: a persistent bias counts as unreliability (median of |z|, not MAD).
     z = 3.0 + np.random.default_rng(2).normal(0, 0.01, 31)
-    assert reliability_factor(z)[0] == pytest.approx((3.0 / 0.6745) ** 2, rel=0.01)
+    assert reliability_factor(z) == pytest.approx((3.0 / 0.6745) ** 2, rel=0.01)
 
 
-def test_m_bounds_clip():
+def satellites_case(scales, n=60):
+    """Long tracks, one satellite per scale; residuals +-scale (alternating), prior 1.
+
+    Deterministic: every window has median |z| equal to the scale exactly, so raw
+    m = (scale / 0.6745)^2 at every code.
+    """
+    rows = [
+        {f"G{j + 1:02d}": float(sc * (-1) ** t) for j, sc in enumerate(scales)} for t in range(n)
+    ]
+    return graph_from(rows), [{s: 1.0 for s in row} for row in rows]
+
+
+def test_m_is_normalized_to_geometric_mean_one_per_pass():
+    graph, priors = satellites_case([0.8, 1.0, 1.25])
+    maps, report = variance_maps(graph, priors, mode="m", window=31)
+    assert report["share_at_bounds"]["m_lower"] == report["share_at_bounds"]["m_upper"] == 0.0
+    applied = [v for row in maps for v in row.values()]  # prior 1: variance = m
+    assert geometric_mean(applied) == pytest.approx(1.0, rel=1e-12)
+    assert report["m_normalizer"] == pytest.approx((1.0 / 0.6745) ** 2, rel=1e-12)
+    assert maps[0]["G01"] == pytest.approx(0.64, rel=1e-12)  # (0.8 / 1.0)^2
+
+
+def test_normalized_m_ignores_the_overall_residual_level():
+    # Residuals understate errors overall (D37); m only ranks satellites against each other.
+    graph, priors = satellites_case([0.8, 1.0, 1.25])
+    reference, _ = variance_maps(graph, priors, mode="m", window=31)
+    for epoch in graph["epochs"]:
+        epoch["code_residuals_m"] = {s: 0.1 * r for s, r in epoch["code_residuals_m"].items()}
+    shrunk, report = variance_maps(graph, priors, mode="m", window=31)
+    for a, b in zip(shrunk, reference, strict=True):
+        for s in a:
+            assert a[s] == pytest.approx(b[s], rel=1e-12)
+    # The declared (unnormalized) rule would have put every code on the 0.5 floor here.
+    assert max((0.125 / 0.6745) ** 2, 0.5) == 0.5
+    assert report["share_at_bounds"]["m_lower"] == 0.0
+
+
+def test_m_bounds_clip_after_normalization():
     assert M_BOUNDS == (0.5, 100.0)
-    assert reliability_factor(np.full(31, 1e-3))[0] == 0.5
-    assert reliability_factor(np.full(31, 1e3))[0] == 100.0
+    graph, priors = satellites_case([1e-3, 1.0, 1.0, 1.0, 1e3])  # geometric mean of raw m: 1 unit
+    maps, report = variance_maps(graph, priors, mode="m", window=31)
+    assert {row["G01"] for row in maps} == {0.5}
+    assert {row["G05"] for row in maps} == {100.0}
+    assert all(row["G02"] == pytest.approx(1.0) for row in maps)
+    assert report["share_at_bounds"]["m_lower"] == pytest.approx(0.2)
+    assert report["share_at_bounds"]["m_upper"] == pytest.approx(0.2)
 
 
 # --- correlation f (section 2.5) -------------------------------------------------------
@@ -154,30 +196,70 @@ def test_window_is_centred_and_shifts_inside_the_track_at_both_ends():
 def test_window_contents_come_from_the_satellites_own_track():
     # Residual = epoch index; a second track after a gap must not leak into the first.
     series = 0.1 * (np.arange(40.0) + 1.0)
-    rows = [{"G01": float(v)} for v in series] + [{}] + [{"G01": 6.0}] * 40
+    rows = [{"G01": float(v)} for v in series] + [{}] + [{"G01": 2.0}] * 40
     graph = graph_from(rows)
     priors = [{s: 1.0 for s in row} for row in rows]
-    maps, _ = variance_maps(graph, priors, mode="m", window=31)
-    # last epoch of track 1: window = samples 9..39 -> values 1.0..4.0, median 2.5
-    assert maps[39]["G01"] == pytest.approx((2.5 / 0.6745) ** 2)
-    # first epoch of track 2 sees only track-2 samples
-    assert maps[41]["G01"] == pytest.approx((6.0 / 0.6745) ** 2)
-    # first epoch of track 1: samples 0..30 -> values 0.1..3.1, median 1.6
-    assert maps[0]["G01"] == pytest.approx((1.6 / 0.6745) ** 2)
-
-
-def test_short_tracks_fall_back_to_one_and_are_counted():
-    assert MIN_TRACK == 10
-    rng = np.random.default_rng(4)
-    big = 50 * rng.standard_normal(9)  # would give m at the upper bound if not a fallback
-    graph, priors = series_graph(big)
-    maps, report = variance_maps(graph, priors, mode="mf", window=31)
-    assert all(row["G01"] == 1.0 for row in maps)
-    assert report["fallbacks"]["short_track"] == 9
-    graph, priors = series_graph(50 * rng.standard_normal(10))
     maps, report = variance_maps(graph, priors, mode="m", window=31)
+    # One normalizer per pass, so ratios of m are ratios of raw scales.
+    # last epoch of track 1: samples 9..39 -> values 1.0..4.0, median 2.5
+    # first epoch of track 1: samples 0..30 -> values 0.1..3.1, median 1.6
+    # first epoch of track 2: only track-2 samples (constant 2.0)
+    assert report["share_at_bounds"]["m_lower"] == report["share_at_bounds"]["m_upper"] == 0.0
+    assert maps[39]["G01"] / maps[0]["G01"] == pytest.approx((2.5 / 1.6) ** 2)
+    assert maps[41]["G01"] / maps[0]["G01"] == pytest.approx((2.0 / 1.6) ** 2)
+
+
+def short_track_case(seed=8):
+    """Two long tracks (G01, G02) and E05 on 3-epoch tracks with large residuals."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    for t in range(80):
+        row = {"G01": float(ar1(rng, 0.7, 1)[0]), "G02": float(2 * rng.standard_normal())}
+        if t % 8 < 3:  # E05 present 3 of every 8 epochs: tracks of length 3
+            row["E05"] = float(5 * rng.standard_normal())
+        rows.append(row)
+    return graph_from(rows), [{s: 1.0 for s in row} for row in rows]
+
+
+def test_short_tracks_get_the_pooled_m_and_the_median_long_track_f():
+    assert MIN_TRACK == 10
+    graph, priors = short_track_case()
+    maps, report = variance_maps(graph, priors, mode="mf", window=31)
+    short_z = [
+        e["code_residuals_m"]["E05"] for e in graph["epochs"] if "E05" in e["code_residuals_m"]
+    ]
+    pooled_raw = (np.median(np.abs(short_z)) / 0.6745) ** 2
+    m_short = np.clip(pooled_raw / report["m_normalizer"], *M_BOUNDS)
+    assert report["short_track"]["m"] == pytest.approx(m_short)
+    long_f = []
+    f_maps, _ = variance_maps(graph, priors, mode="f", window=31)
+    for row in f_maps:
+        long_f += [row[s] for s in ("G01", "G02")]
+    assert report["short_track"]["f"] == pytest.approx(np.median(long_f))
+    e05 = [row["E05"] for row in maps if "E05" in row]
+    assert e05 and all(v == pytest.approx(m_short * np.median(long_f)) for v in e05)
+    assert report["fallbacks"]["short_track"] == len(e05) == len(short_z)
+    assert m_short > 1.0  # the noisy intermittent satellite is not treated as average
+
+
+def test_short_track_pooling_respects_mode():
+    graph, priors = short_track_case()
+    m_maps, m_rep = variance_maps(graph, priors, mode="m", window=31)
+    f_maps, f_rep = variance_maps(graph, priors, mode="f", window=31)
+    assert {row["E05"] for row in m_maps if "E05" in row} == {m_rep["short_track"]["m"]}
+    assert {row["E05"] for row in f_maps if "E05" in row} == {f_rep["short_track"]["f"]}
+
+
+def test_a_track_of_exactly_ten_uses_its_own_history():
+    graph, priors = series_graph(np.random.default_rng(9).standard_normal(10))
+    _, report = variance_maps(graph, priors, mode="m", window=31)
     assert report["fallbacks"]["short_track"] == 0
-    assert all(row["G01"] > 1.0 for row in maps)
+
+
+def test_only_short_tracks_cannot_be_normalized():
+    graph, priors = series_graph(np.ones(9))
+    with pytest.raises(ValueError, match="long track"):
+        variance_maps(graph, priors, mode="mf", window=31)
 
 
 def test_nonfinite_input_is_rejected_not_silently_replaced():
@@ -204,7 +286,8 @@ def three_satellite_case(seed=5, n=120):
         if 70 <= t < 75:  # gap epochs with nothing admitted
             row = {}
         rows.append(row)
-    priors = [{s: 4.0 + (hash(s) % 5) for s in row} for row in rows]
+    base = {"G01": 4.0, "C20": 7.0, "E05": 5.5}  # fixed per satellite (no hash(): randomized)
+    priors = [{s: base[s] + 0.01 * (t % 7) for s in row} for t, row in enumerate(rows)]
     return graph_from(rows), priors
 
 
@@ -245,13 +328,27 @@ def test_factors_are_relative_to_the_prior_not_the_previous_pass_variance():
     assert a == b
     # z = r / sqrt(v0): quadrupling the prior quarters m (away from the bounds).
     rng = np.random.default_rng(6)
-    g, p = series_graph(5 * rng.standard_normal(40), prior=1.0)  # m about 25, inside bounds
+    del rng
+    g, p = satellites_case([2.0, 1.0, 1.0])
     var1, _ = variance_maps(g, p, mode="m", window=31)
+    # A uniform change of the prior passes straight through: the overall level is the prior's.
     var4, _ = variance_maps(g, [{s: 4.0 for s in row} for row in p], mode="m", window=31)
     for r1, r4 in zip(var1, var4, strict=True):
-        m1, m4 = r1["G01"] / 1.0, r4["G01"] / 4.0
-        assert m1 == pytest.approx(4 * m4)  # z = r / sqrt(v0)
-        assert r4["G01"] == pytest.approx(r1["G01"])  # so v0 * m is invariant to the prior
+        for s in r1:
+            assert r4[s] == pytest.approx(4 * r1[s])
+    # Away from the bounds v0 * m = (residual scale)^2 / (shared normalizer): the prior's
+    # per-satellite shape cancels and only its geometric mean sets the level. Quadrupling one
+    # of three equally sampled satellites' priors raises that mean, so every variance rises
+    # by 4^(1/3), and m itself falls by 4 for that satellite relative to the others.
+    # (G01: m 4^(2/3) before, 1 after; G02, G03: 4^(-1/3) before, 1 after: inside bounds.)
+    p_one = [{s: (4.0 if s == "G01" else 1.0) for s in row} for row in p]
+    var_one, _ = variance_maps(g, p_one, mode="m", window=31)
+    for r1, r_one in zip(var1, var_one, strict=True):
+        for s in r1:
+            assert r_one[s] == pytest.approx(r1[s] * 4 ** (1 / 3))
+        m_ratio_before = r1["G01"] / r1["G02"]
+        m_ratio_after = (r_one["G01"] / 4.0) / r_one["G02"]
+        assert m_ratio_after == pytest.approx(m_ratio_before / 4)
 
 
 def test_admission_must_match_the_prior_run_exactly():
@@ -294,6 +391,8 @@ def test_report_has_the_declared_fields():
         assert len(report[key]) == 5  # 5/25/50/75/95
     assert set(report["share_at_bounds"]) == {"m_lower", "m_upper", "f_lower", "f_upper"}
     assert report["window"] == 31 and report["l_e"] == 6
+    assert report["m_normalizer"] > 0
+    assert set(report["short_track"]) == {"codes", "m", "f", "pooled_raw_m"}
     json.dumps(report, allow_nan=False)
 
 

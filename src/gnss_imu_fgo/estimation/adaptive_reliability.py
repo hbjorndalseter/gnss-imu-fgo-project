@@ -5,13 +5,18 @@ admitted satellite s and epoch t, from the latest pass's post-fit code residuals
 fixed prior variance v0 (the pass-0 goGPS map):
 
     z = r / sqrt(v0)                         always relative to the prior, never compounded
-    m = (median|z_window| / 0.6745)^2        reliability, clipped to M_BOUNDS
+    m_raw = (median|z_window| / 0.6745)^2    robust scale of the window
+    m = m_raw / G, clipped to M_BOUNDS       G = geometric mean of m_raw over the pass's
+                                             long-track codes (amendment 8: relative only)
     rho = rho_hat + (1 + 4 rho_hat) / N      Marriott & Pope (1954), unknown mean
     f = (1 + rho) / (1 - rho)                AR(1) inflation, rho in RHO_BOUNDS, f in F_BOUNDS
 
 over a W-sample window inside the satellite's track (maximal run of consecutive graph
-epochs at which it is admitted). Truth-free: only residuals and prior variances are read.
-No file I/O. Synthetic tests check the arithmetic, not physical calibration.
+epochs at which it is admitted). Codes on tracks shorter than MIN_TRACK get the pooled
+short-track m (robust scale of all short-track z in the pass, normalized by G) and the
+median f of the long-track codes (amendment 9). Truth-free: only residuals and prior
+variances are read. No file I/O. Synthetic tests check the arithmetic, not physical
+calibration.
 """
 
 from __future__ import annotations
@@ -33,12 +38,14 @@ PERCENTILES = (5, 25, 50, 75, 95)
 
 
 def reliability_factor(z):
-    """m = (median|z| / 0.6745)^2 clipped to M_BOUNDS; (m, None) or (1.0, 'nonfinite')."""
+    """Raw m = (median|z| / 0.6745)^2 (not normalized, not clipped; may be non-finite)."""
     z = np.asarray(z, dtype=float)
-    m = (float(np.median(np.abs(z))) / MAD_CONSISTENCY) ** 2
-    if not math.isfinite(m):
-        return 1.0, "nonfinite"
-    return float(np.clip(m, *M_BOUNDS)), None
+    return (float(np.median(np.abs(z))) / MAD_CONSISTENCY) ** 2
+
+
+def geometric_mean(values):
+    values = np.asarray(values, dtype=float)
+    return float(np.exp(np.mean(np.log(values))))
 
 
 def correlation_factor(z):
@@ -162,40 +169,72 @@ def variance_maps(graph, prior_maps, *, mode, window, l_e=None):
     if not isinstance(window, int) or isinstance(window, bool) or window < 3 or window % 2 == 0:
         raise ValueError("window must be an odd integer >= 3")
     z = _validated(graph, prior_maps)
-    maps = [{} for _ in z]
-    applied_m, applied_f, sigmas = [], [], []
     fallbacks = {"short_track": 0, "zero_variance": 0, "nonfinite": 0}
+
+    # First sweep: raw factors per code on long tracks; short-track codes collected.
+    raw = {}  # (s, t) -> (m_raw, f) for long-track codes; None marks a non-finite fallback
+    short = []
     for s, runs in satellite_tracks(graph).items():
         for run in runs:
+            if len(run) < MIN_TRACK:
+                short += [(s, t) for t in run]
+                continue
             series = np.array([z[t][s] for t in run])
             for i, t in enumerate(run):
-                m = f = 1.0
-                if len(run) < MIN_TRACK:
-                    fallbacks["short_track"] += 1
-                else:
-                    w = series[window_slice(len(run), i, window)]
-                    m, m_flag = reliability_factor(w)
-                    f, detail = correlation_factor(w)
-                    if m_flag or detail["flag"] == "nonfinite":
-                        m = f = 1.0
-                        fallbacks["nonfinite"] += 1
-                    elif detail["flag"] == "zero_variance":
-                        fallbacks["zero_variance"] += 1
-                if mode == "m":
-                    f = 1.0
-                elif mode == "f":
-                    m = 1.0
-                variance = prior_maps[t][s] * m * f
-                if not (math.isfinite(variance) and variance > 0):
-                    raise ValueError(f"Non-finite or non-positive variance: {s} at epoch {t}")
-                maps[t][s] = variance
-                applied_m.append(m)
-                applied_f.append(f)
-                sigmas.append(math.sqrt(variance))
-    ordered = [
-        {s: row[s] for s in epoch["admitted_satellites"]}
-        for row, epoch in zip(maps, graph["epochs"], strict=True)
-    ]
+                w = series[window_slice(len(run), i, window)]
+                m_raw = reliability_factor(w)
+                f, detail = correlation_factor(w)
+                if not (math.isfinite(m_raw) and m_raw > 0) or detail["flag"] == "nonfinite":
+                    raw[(s, t)] = None
+                    fallbacks["nonfinite"] += 1
+                    continue
+                if detail["flag"] == "zero_variance":
+                    fallbacks["zero_variance"] += 1
+                raw[(s, t)] = (m_raw, f)
+    usable = [v for v in raw.values() if v is not None]
+    if not usable:
+        raise ValueError("No long track with usable residual history; m cannot be normalized")
+    normalizer = geometric_mean([m for m, _ in usable])
+    median_f = float(np.median([f for _, f in usable]))
+    pooled_raw = None
+    m_short = f_short = None
+    if short:
+        pooled_raw = reliability_factor([z[t][s] for s, t in short])
+        m_short = float(np.clip(pooled_raw / normalizer, *M_BOUNDS))
+        f_short = median_f
+        fallbacks["short_track"] = len(short)
+
+    # Second sweep: apply mode, prior and bounds.
+    factors = {}
+    for key, value in raw.items():
+        factors[key] = (
+            (1.0, 1.0)
+            if value is None
+            else (
+                float(np.clip(value[0] / normalizer, *M_BOUNDS)),
+                value[1],
+            )
+        )
+    for key in short:
+        factors[key] = (m_short, f_short)
+    maps = []
+    applied_m, applied_f, sigmas = [], [], []
+    for t, epoch in enumerate(graph["epochs"]):
+        row = {}
+        for s in epoch["admitted_satellites"]:
+            m, f = factors[(s, t)]
+            if mode == "m":
+                f = 1.0
+            elif mode == "f":
+                m = 1.0
+            variance = prior_maps[t][s] * m * f
+            if not (math.isfinite(variance) and variance > 0):
+                raise ValueError(f"Non-finite or non-positive variance: {s} at epoch {t}")
+            row[s] = variance
+            applied_m.append(m)
+            applied_f.append(f)
+            sigmas.append(math.sqrt(variance))
+        maps.append(row)
     m_arr, f_arr = np.array(applied_m), np.array(applied_f)
     observations = len(applied_m)
 
@@ -211,6 +250,13 @@ def variance_maps(graph, prior_maps, *, mode, window, l_e=None):
         "window": window,
         "l_e": l_e,
         "observations": observations,
+        "m_normalizer": normalizer,
+        "short_track": {
+            "codes": len(short),
+            "pooled_raw_m": pooled_raw,
+            "m": m_short,
+            "f": f_short,
+        },
         "fallbacks": fallbacks,
         "m_percentiles": pct(m_arr),
         "f_percentiles": pct(f_arr),
@@ -223,4 +269,4 @@ def variance_maps(graph, prior_maps, *, mode, window, l_e=None):
         },
         "percentiles": list(PERCENTILES),
     }
-    return ordered, report
+    return maps, report
