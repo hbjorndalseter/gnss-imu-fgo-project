@@ -2,7 +2,7 @@
 
 **Goal:** set each satellite's pseudorange variance from its own recent residual history, truth-free, in two parts: a reliability factor `m` (how large its errors currently are) and a correlation factor `f` (how long they persist), and test whether this makes the uncertainty credible (D35) without losing accuracy. **Step:** 4, adaptive reliability; D33 checks 2 and 3.
 
-**Status:** specified and user-accepted on 4 Nov 2026 (D39); amended before any run with the user's acceptance, including two method changes (normalized `m`, pooled short-track factors), see [section 8](#8-amendments-before-any-run-4-nov-2026). Module, runner option and tests implemented (branch `claude/step4-adaptive-tests`); pass driver, run script and report not yet. This file is the complete specification for the implementing agent: follow it exactly; any deviation needs the user's decision first. Design rationale and the user's review: decision note "Stage C step 4: adaptive per-satellite reliability design" (user's Google Drive).
+**Status:** specified and user-accepted on 4 Nov 2026 (D39); amended before any run with the user's acceptance, including two method changes (normalized `m`, pooled short-track factors), see [section 8](#8-amendments-before-any-run-4-nov-2026). Implemented (module, runner option, pass driver, run script, report, tests) and smoke-checked to the optimization on real data; **not yet run**: the user runs it ([Run](#run-users-machine)). This file is the complete specification for the implementing agent: follow it exactly; any deviation needs the user's decision first. Design rationale and the user's review: decision note "Stage C step 4: adaptive per-satellite reliability design" (user's Google Drive).
 
 ## 1. Starting point and inputs
 
@@ -43,6 +43,16 @@ All cases: Cauchy loss k = 2.3849 on the whitened code residual, everything else
 - **Run script** `experiments/stage_c_adaptive/run.sh` (same defaults, safety checks and `CASES` / `PARALLEL` options as `experiments/stage_c_classical/run.sh`; requires `results/full_sequence/stage_c_robust/{gogps_cauchy,uniform_cauchy}/` to exist). Per case: `pass1_maps.json` (and `pass1_maps_report.json`) from pass 0 → full-sequence run into `pass1/` → `pass2_maps.json` from `pass1/` → run into `pass2/`. The maps sit beside the run folders because the runner refuses an existing output folder (amendment, section 8). Then score `pass2/` with `evaluation.credibility` twice: `--compare results/full_sequence/stage_c_robust/gogps_cauchy` → `pass2/credibility_vs_gogps_cauchy.json`, and `--compare results/full_sequence/stage_c_robust/uniform_cauchy` → `pass2/credibility_vs_uniform_cauchy.json`. Outputs under `results/full_sequence/stage_c_adaptive/<case>/`.
 - **Report:** extend or copy `experiments/stage_c_classical/report.py` to print, per case: horizontal RMSE at the GNSS epochs (and canyon/open), the gap and full drive labelled as outage diagnostics (D38), raw and residual-scaled 95% coverage and mean NLL, T1 raw and scaled, T2 and T3 against both comparators raw and scaled, and the change between passes (median `|log(var_pass2 / var_pass1)|`).
 - **Pass stability:** if the median `|log(var_pass2 / var_pass1)|` exceeds `log(1.5)`, flag it in the report; investigate before believing the result. Do not add passes.
+
+## Run (user's machine)
+
+```sh
+experiments/stage_c_adaptive/run.sh
+```
+
+Same options and safety checks as the [classical cases](../stage_c_classical/README.md) (`CASES`, `PARALLEL=0`, paths via `MEDIUM_RAW`, `COMPONENT`, `RTKLIB_POS`, `TRUTH_SD`; here also `PASS0` and `UNIFORM`). It refuses a dirty working tree and an unknown case, and skips a case whose folder exists (move it aside to rerun). Per case, under `results/full_sequence/stage_c_adaptive/<case>/`: `pass1_maps.json` and `pass1_maps_report.json`, `pass1/`, `pass2_maps.json` and `pass2_maps_report.json`, `pass2/` with `credibility_vs_gogps_cauchy.json` and `credibility_vs_uniform_cauchy.json`, and `run.log`. The report is printed and saved as `report_<timestamp>.txt`. Each pass is one full solve (about 45 minutes on the 2-core cloud machine), so a case takes two solves; four cases in parallel, or `PARALLEL=0` if the Mac struggles.
+
+**Smoke check (4 Nov 2026, commit `37e915d`, cloud):** `adaptive_mf` pass-1 maps from the pass-0 run (W 31, L_e 6, 10,197 codes, 1,069 short-track), then `full_sequence` with `--code-variances` on the staged raw inputs: input hashes matched, the map matched the admitted satellites at every epoch, and the run reached "Optimizing 786 epochs (656 with GNSS)" within a minute; stopped there as specified. The report script was exercised on real scorer output files (pass-0 files standing in for a pass 2), not on an adaptive result.
 
 ## 5. Tests (before any real run)
 
