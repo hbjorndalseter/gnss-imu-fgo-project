@@ -516,3 +516,145 @@ def test_adaptive_config_is_the_robust_goGPS_config_without_weighting():
     assert {k: v for k, v in adaptive["assumptions"].items() if k != "code"} == {
         k: v for k, v in robust["assumptions"].items() if k != "code"
     }
+
+
+# --- pass driver (section 4) -----------------------------------------------------------
+
+
+def load_driver():
+    import importlib.util
+
+    path = ROOT / "experiments/stage_c_adaptive/compute_maps.py"
+    spec = importlib.util.spec_from_file_location("compute_maps", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def write_run(path, graph, priors=None, status="optimized"):
+    path.mkdir(parents=True)
+    graph = dict(graph)
+    if priors is not None:
+        graph["code_variances_m2"] = priors
+    (path / "graph.json").write_text(json.dumps(graph))
+    (path / "summary.json").write_text(json.dumps({"status": status}))
+    return path
+
+
+def test_driver_writes_maps_and_report_and_never_overwrites(tmp_path):
+    driver = load_driver()
+    graph, priors = cosine_tracks(29, 290, 3)
+    pass0 = write_run(tmp_path / "pass0", graph, priors)
+    out = tmp_path / "case" / "pass1_maps.json"
+    driver.main([str(pass0), str(pass0), "--mode", "mf", "--window", "rule", "--output", str(out)])
+    maps = json.loads(out.read_text())
+    report = json.loads((tmp_path / "case" / "pass1_maps_report.json").read_text())
+    expected, _ = variance_maps(graph, priors, mode="mf", window=31, l_e=6)
+    assert maps == expected
+    assert report["window"] == 31 and report["rule_window"] == 31 and report["l_e"] == 6
+    assert report["truth_read"] is False
+    assert report["prior_graph_sha256"] == driver.sha(pass0 / "graph.json")
+    assert report["maps_sha256"] == driver.sha(out)
+    with pytest.raises(SystemExit):  # maps exist
+        driver.main([str(pass0), str(pass0), "--mode", "mf", "--window", "rule",
+                     "--output", str(out)])  # fmt: skip
+    out.unlink()
+    with pytest.raises(SystemExit):  # report still exists
+        driver.main([str(pass0), str(pass0), "--mode", "mf", "--window", "rule",
+                     "--output", str(out)])  # fmt: skip
+
+
+def test_driver_window_61_and_pass2_uses_previous_residuals_with_prior_variances(tmp_path):
+    driver = load_driver()
+    graph, priors = cosine_tracks(29, 290, 3)
+    pass0 = write_run(tmp_path / "pass0", graph, priors)
+    shifted = json.loads(json.dumps(graph))
+    for epoch in shifted["epochs"]:
+        epoch["code_residuals_m"] = {s: 3 * r for s, r in epoch["code_residuals_m"].items()}
+    pass1 = write_run(tmp_path / "pass1", shifted, [{s: 99.0 for s in row} for row in priors])
+    out = tmp_path / "pass2_maps.json"
+    driver.main([str(pass1), str(pass0), "--mode", "f", "--window", "61", "--output", str(out)])
+    expected, _ = variance_maps(shifted, priors, mode="f", window=61)
+    assert json.loads(out.read_text()) == expected
+    report = json.loads((tmp_path / "pass2_maps_report.json").read_text())
+    assert report["window"] == 61 and report["rule_window"] == 31
+
+
+def test_driver_refuses_failed_runs_and_priors_without_variances(tmp_path):
+    driver = load_driver()
+    graph, priors = cosine_tracks(29, 290, 3)
+    failed = write_run(tmp_path / "failed", graph, priors, status="failed")
+    pass0 = write_run(tmp_path / "pass0", graph, priors)
+    uniform = write_run(tmp_path / "uniform", graph)
+    with pytest.raises(ValueError, match="did not finish"):
+        driver.main([str(failed), str(pass0), "--mode", "m", "--window", "rule",
+                     "--output", str(tmp_path / "a.json")])  # fmt: skip
+    with pytest.raises(ValueError, match="code_variances_m2"):
+        driver.main([str(pass0), str(uniform), "--mode", "m", "--window", "rule",
+                     "--output", str(tmp_path / "b.json")])  # fmt: skip
+    assert not (tmp_path / "a.json").exists() and not (tmp_path / "b.json").exists()
+
+
+# --- report logic (sections 4, 6, 7) ---------------------------------------------------
+
+
+def load_report():
+    import importlib.util
+
+    path = ROOT / "experiments/stage_c_adaptive/report.py"
+    spec = importlib.util.spec_from_file_location("adaptive_report", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def fake_case(t2=(True, True, True, True), t3=(True,) * 4, t1=("fail", "fail")):
+    """t2/t3 order: raw vs gogps, scaled vs gogps, raw vs uniform, scaled vs uniform."""
+    comp = {}
+    k = 0
+    for c in ("gogps_cauchy", "uniform_cauchy"):
+        comp[c] = {}
+        for v in ("plus_truth_sd", "residual_scaled_plus_truth_sd"):
+            comp[c][v] = {"t2_more_credible": t2[k], "t3_no_accuracy_loss": t3[k]}
+            k += 1
+    return {"comparison": comp, "t1_raw": t1[0], "t1_scaled": t1[1]}
+
+
+def test_report_pass_change_is_median_absolute_log_ratio():
+    report = load_report()
+    g1 = {"code_variances_m2": [{"G01": 1.0, "E05": 2.0}, {}, {"G01": 4.0}]}
+    g2 = {"code_variances_m2": [{"G01": 2.0, "E05": 2.0}, {}, {"G01": 1.0}]}
+    assert report.pass_change(g1, g2) == pytest.approx(np.log(2))
+    assert report.PASS_CHANGE_LIMIT == pytest.approx(np.log(1.5))
+    with pytest.raises(ValueError, match="admitted"):
+        report.pass_change(g1, {"code_variances_m2": [{"G01": 1.0}, {}, {"G01": 1.0}]})
+
+
+def test_report_expectations_match_the_readme_and_flag_misses():
+    report = load_report()
+    readme = (ROOT / "experiments/stage_c_adaptive/README.md").read_text()
+    assert "| 6.0–7.0 m | 0.20–0.40 | 11–17 |" in readme  # re-declared adaptive_m
+    assert report.EXPECTATIONS["adaptive_m"] == ((6.0, 7.0), (0.20, 0.40), (11.0, 17.0))
+    for case, ((r0, r1), (c0, c1), (n0, n1)) in report.EXPECTATIONS.items():
+        row = f"| {r0:.1f}–{r1:.1f} m | {c0:.2f}–{c1:.2f} | {n0:g}–{n1:g} |"
+        assert row in readme, (case, row)
+    assert report.expectation_misses("adaptive_mf", 6.5, 0.5, 10.0) == []
+    misses = report.expectation_misses("adaptive_mf", 8.0, 0.3, 10.0)
+    assert len(misses) == 2 and "H RMSE" in misses[0] and "cov95" in misses[1]
+
+
+def test_report_d37_trigger_uses_the_declared_pairing():
+    report = load_report()
+    assert not report.d37_trigger(fake_case())
+    # raw vs goGPS holds, scaled vs uniform fails -> trigger
+    assert report.d37_trigger(fake_case(t2=(True, True, True, False)))
+    # scaled vs goGPS differs but the declared pair agrees -> no trigger
+    assert not report.d37_trigger(fake_case(t2=(True, False, False, True)))
+
+
+def test_report_window_sensitivity_lists_every_differing_verdict():
+    report = load_report()
+    a = fake_case()
+    assert report.window_disagreements(a, fake_case()) == []
+    b = fake_case(t2=(True, True, False, True), t1=("fail", "pass"))
+    assert report.window_disagreements(a, b) == ["T1 scaled", "T2 raw vs uniform_cauchy"]
