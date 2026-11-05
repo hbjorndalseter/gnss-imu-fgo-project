@@ -143,3 +143,7 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
 - **F:** one owner-run uniform-start validation on full Medium. It counts as start-independent if the median |Δ log θ| < 0.1 and the 95th percentile < 0.32; otherwise the dependence is disclosed and the owner decides, with no change to the primary method after seeing it.
 
 **Still open:** D (native primary with normalized diagnostic, or an alternative). The specs stay PROPOSED until D is decided.
+
+## D50 / Nov 5 — native scale primary, normalized diagnostic
+
+**User-accepted in conversation (5 Nov), after the [explanation of item D](decision-briefs/2026-11-05-vce-frozen-spec.md#d-explained-further-owner-asked-5-nov):** the adaptive cells A-L2 and A-C use VCE's native estimated variances as the primary case. The same map rescaled by one constant to a geometric mean of 100 m² over all code rows (the U/G level) is run as a pre-declared diagnostic for the primary threshold only. It is labelled a relative-weight diagnostic, not calibrated variance. With D44 and D46–D49 this completes the VCE specification: `experiments/uncertainty_model_comparison/configs/vce_primary.json` (SHA-256 `56e18e22…`) and `vce_sensitivity_r10.json` (`198158f0…`) are FROZEN, closing sprint 03 Gate 0 for the variance model. Evaluation details (metric hierarchy, reference point, masks) are frozen separately before scoring (Gate 2).

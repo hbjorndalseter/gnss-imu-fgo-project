@@ -20,6 +20,8 @@ Six cells per dataset, twelve final configurations. Iterative adaptation can req
 
 ## Gate 0: specify before implementing
 
+**Closed for the variance model on 5 Nov 2026:** VCE specification frozen by D44 and D46–D50 ([design brief](../decision-briefs/2026-11-05-vce-design.md), [frozen-spec brief](../decision-briefs/2026-11-05-vce-frozen-spec.md), configs in `experiments/uncertainty_model_comparison/configs/`). The items below are kept as the checklist the specification answers. Evaluation details are frozen at Gate 2.
+
 Execute the bounded VCE feasibility task in [the handoff](../vce-handoff.md). The owner has selected the family and two-stage architecture; do not ask them to repeat those decisions. Derive and record remaining numerical choices before comparative runs. Resolve:
 
 - Inputs and residual definition: residuals in metres versus normalized residuals; quadratic-loss WLS preliminary estimator (not Cauchy, not OLS), start weights uniform versus goGPS assessed per [D43](../decisions.md#d43--nov-5--preliminary-start-weights-assessed-not-fixed); post-fit leverage and dependence; whether windows are causal or centered. An offline smoother must not be described as online adaptation.

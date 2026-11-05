@@ -18,4 +18,4 @@ The bounded VCE checkpoint is done: [derivation and verdict](../vce_feasibility/
 
 ## Draft VCE specs
 
-`configs/vce_primary.json` (`min_redundancy` 20) and `configs/vce_sensitivity_r10.json` (10) carry status PROPOSED. Their values and rationale are in the [frozen-spec brief](../../docs/decision-briefs/2026-11-05-vce-frozen-spec.md). They are not used by any runner until the owner approves them and the status reads FROZEN.
+`configs/vce_primary.json` (`min_redundancy` 20; also run with the normalized map, D50) and `configs/vce_sensitivity_r10.json` (10, native only) are FROZEN since 5 Nov (D47–D50). Their values and rationale are in the [frozen-spec brief](../../docs/decision-briefs/2026-11-05-vce-frozen-spec.md). Change them only by a new owner decision, never after seeing accuracy.

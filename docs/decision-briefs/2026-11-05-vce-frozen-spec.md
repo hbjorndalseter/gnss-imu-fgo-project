@@ -1,6 +1,6 @@
 # Decision brief: the remaining numbers of the frozen VCE spec (5 Nov 2026)
 
-Follows the [VCE design brief](2026-11-05-vce-design.md), whose four decisions are made (D44, D46–D48). This brief proposes the numbers still open, so the spec can be committed **before any Medium accuracy is seen**. Draft spec files (status PROPOSED): [`vce_primary.json`](../../experiments/uncertainty_model_comparison/configs/vce_primary.json) and [`vce_sensitivity_r10.json`](../../experiments/uncertainty_model_comparison/configs/vce_sensitivity_r10.json). Format: [decision briefs](README.md).
+Follows the [VCE design brief](2026-11-05-vce-design.md), whose four decisions are made (D44, D46–D48). This brief proposes the numbers still open, so the spec can be committed **before any Medium accuracy is seen**. Spec files (FROZEN 5 Nov, D47–D50): [`vce_primary.json`](../../experiments/uncertainty_model_comparison/configs/vce_primary.json) and [`vce_sensitivity_r10.json`](../../experiments/uncertainty_model_comparison/configs/vce_sensitivity_r10.json). Format: [decision briefs](README.md).
 
 Already fixed, not re-asked:
 - goGPS start, single pass, no relinearization (D47, D48);
@@ -167,7 +167,7 @@ A native and A normalized have identical relative weights; A normalized is A nat
 - Native-primary recommendation: handoff and sprint 03.
 - The reading of shape versus level effects in the fused graph is agent reasoning, consistent with how weighted least squares combines fixed and estimated covariances.
 
-**Status.** Open.
+**Status.** Decided 5 Nov: (ii), native primary with the normalized map as a pre-declared diagnostic for the primary threshold ([D50](../decisions.md#d50--nov-5--native-scale-primary-normalized-diagnostic)). All items of this brief are decided; the specs are FROZEN.
 
 ## E. Cauchy constant
 
