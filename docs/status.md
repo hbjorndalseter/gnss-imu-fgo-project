@@ -10,7 +10,7 @@
 - **Deep:** inputs checked; runner not Deep-ready (CSV adapter, input paths, 1 ms timestamp phase, reference treatment). [Audit](deep-input-readiness.md).
 - **Writing:** begin stable methods/history now; substantial drafting around 11 Nov, no later than 15 Nov. Due 16 Dec.
 
-Updated 5 Nov 2026. PR #78 (frozen spec, D49–D50) is merged (main `7f08a3c`, 5 Nov 20:51 UTC). The runner is on `claude/vce-runner` (PR open, not merged). [Drive planning history](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
+Updated 5 Nov 2026. PR #78 (frozen spec, D49–D50) is merged (main `7f08a3c`, 5 Nov 20:51 UTC). The runner is PR #79 on `claude/vce-runner` (open, not merged). [Drive planning history](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
 
 ## Resume here
 
@@ -19,7 +19,7 @@ Read `AGENTS.md`, this file, [VCE handoff](vce-handoff.md), [VCE feasibility der
 ## Planned steps for the next conversation
 
 1. Done: VCE spec FROZEN (D49, D50; [brief](decision-briefs/2026-11-05-vce-frozen-spec.md)). Gate 0 closed for the variance model.
-2. Implemented on `claude/vce-runner`, awaiting merge: the six cells from [`protocol_medium.json`](../experiments/uncertainty_model_comparison/protocol_medium.json); stage 1 (= G-L2) estimating the primary and r = 10 specs on one linearization; the normalized diagnostic (D50); a manifest, non-overwriting roots and an append-only run log; the reuse check for U-L2/U-C/G-C (metadata, reviewed solve-path commits, full-drive G-L2 identity); and the D49 F validation, prepared but not run.
+2. Implemented in PR #79 (`claude/vce-runner`), awaiting merge: the six cells from [`protocol_medium.json`](../experiments/uncertainty_model_comparison/protocol_medium.json); stage 1 (= G-L2) estimating the primary and r = 10 specs on one linearization; the normalized diagnostic (D50); a manifest, non-overwriting roots and an append-only run log; the reuse check for U-L2/U-C/G-C (metadata, reviewed solve-path commits, full-drive G-L2 identity); and the D49 F validation, prepared but not run.
    **Next (owner, after merging):** run the chain in the [experiment README](../experiments/uncertainty_model_comparison/README.md#run-owner-on-the-mac-from-the-repository-root-after-merging): plan → stage1 → normalize → check-reuse → final (six A cells, plus any cell the check rejects) → validate-start. Then report back. Smoke note: on 60 epochs the uniform-start map differs from the goGPS map because the pooling partition follows the start weights; the full run is the D49 F reading ([results log](../notes/results.md)).
 3. Prepare the dataset-parameterized runner and deterministic Deep CSV conversion/time handling using [readiness findings](deep-input-readiness.md). Keep raw data immutable; preserve timestamps rather than snapping them. Validate without ranking candidates on Deep.
 4. After the step-2 Medium runs (full sequence: expect roughly 10–30 min per VCE spec beside the nonlinear solve), freeze code/configs/scoring and audit prior exposure before all six Deep cases.
