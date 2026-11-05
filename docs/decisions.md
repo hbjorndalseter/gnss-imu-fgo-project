@@ -119,3 +119,7 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
 ## D45 / Nov 5 — decision briefs for owner decisions
 
 **User-requested (5 Nov):** for every decision the owner is asked to make, the agent explains the choices, why it recommends one and where each argument comes from, and keeps this in the repository. Implemented as [decision briefs](decision-briefs/README.md) and a rule in `AGENTS.md`. The same discussion recorded two owner constraints for open decisions: computational feasibility for a real-time system in principle, and no settings fitted to Medium-specific properties such as its error correlation ([brief](decision-briefs/2026-11-05-vce-design.md)). VCE decisions 1–3 remain open.
+
+## D46 / Nov 5 — offline estimator accepted; real-time desired
+
+**User-stated in conversation (5 Nov):** the study does not have to pretend this pipeline will run in real time. Offline calculations are accepted where they help reach the research goal, and real-time feasibility is desired, not required. For the adaptive model's grouping, an offline (non-causal) estimator plus a cited real-time relative (e.g. recursive LS-VCE) is enough; establishing that the approach works in theory is a valid result without proposing the real-time solution. The precision threshold and the track definition remain open ([brief, decision 3](decision-briefs/2026-11-05-vce-design.md#decision-3-how-the-adaptive-model-groups-measurements-into-variance-components)).

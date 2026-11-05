@@ -2,7 +2,7 @@
 
 Context: [VCE feasibility derivation](../../experiments/vce_feasibility/derivation.md), PR #77. The four questions were first listed in derivation section 9; this brief explains them and records the owner's follow-up questions. Format: [decision briefs](README.md).
 
-Owner constraints stated in this discussion (5 Nov): the method should remain computationally feasible for a real-time system in principle, so added computation needs careful justification; nothing should be fitted to Medium-specific properties (such as its ~60 s error correlation) that may not transfer to other environments.
+Owner constraints stated in this discussion (5 Nov): real-time feasibility is *desired, not required*. Offline processing is accepted where it serves the research goal, and the study does not claim this pipeline runs in real time ([D46](../decisions.md#d46--nov-5--offline-estimator-accepted-real-time-desired)). Added computation still needs a reason; nothing should be fitted to Medium-specific properties (such as its ~60 s error correlation) that may not transfer to other environments.
 
 The current implementation is an offline batch method: one graph over the whole drive, and components that use a satellite's whole track, including epochs after the one being weighted. It is not causal as implemented. D42 already excludes any live/online claim for the batch smoother. Published real-time relatives exist (recursive LS-VCE, [Zangeneh-Nejad et al. 2017](https://doi.org/10.5194/isprs-archives-XLII-4-W4-531-2017); recursive VCE with a Kalman filter, [Zhang & Lu 2021](https://doi.org/10.1007/s10291-020-01060-4)). So "real-time feasible in principle" can be argued by reference to them, not demonstrated by this code.
 
@@ -37,7 +37,7 @@ So **goGPS acts as a starting point, not as part of the model.** The converged m
 
 **Where it comes from.** Measured: smoke and relinearization runs, synthetic start case. Theory: the LS-VCE/REML fixed point (derivation section 2). Agent reasoning: the explanation of *why* goGPS is close (point 2) is plausible but not separately tested.
 
-**Status.** Open; owner still asking about it.
+**Status.** Open. Since offline processing is accepted (D46), the cost argument against (a) is weaker than first stated. The recommendation stands because (b) and (a) give the same map and the one-off validation still shows independence, but (a) or (c) is now a legitimate choice if a goGPS-free method matters more than the cost.
 
 ---
 
@@ -85,14 +85,76 @@ What transfers is a statistical precision target: under independent errors a com
 
 **Threshold.** A precision target, not a Medium property. For example r ≥ 10 means about ±45% nominal precision; r ≥ 20 about ±32%.
 
-**Recommendation.** Not yet. (a) is ready and is the stronger offline estimator; (b) fits the real-time aspect better but is new work. Questions to settle first:
+**Owner decision on causality (5 Nov, D46):** an offline estimator plus a cited real-time relative is enough, so the non-causal whole-track option (a) is admissible. Remaining open: the precision threshold, explained below.
 
-1. Must the study's adaptive cell itself be causal, or is an offline estimator plus a cited real-time relative enough?
-2. Which precision target do you consider meaningful?
+### The precision threshold in detail
+
+**What it does.** Each code measurement contributes a *redundancy number* rᵢ between 0 and 1: the share of it not used up fitting the states (on the smoke the average is 0.80). A component's redundancy r is the sum over its measurements, roughly "how many independent residuals it has". If r is below the threshold `min_redundancy`, the component gets no variance of its own. Its measurements join a constellation pool (one shared variance for, say, all short GPS tracks), then an all-GNSS pool, then their most confounded partner. The check is repeated during iteration, because a component can lose redundancy as weights change.
+
+**What a threshold value means.** Under independent errors the relative SD of an estimated variance is about √(2/r) (Teunissen & Amiri-Simkooei 2008, Eq. 73). The sigma (square root), which sets the weight, is about half as uncertain:
+
+| `min_redundancy` | relative SD of variance | relative SD of sigma | ≈ track length needed at 1 Hz (r ≈ 0.8 per epoch) |
+| ---: | ---: | ---: | ---: |
+| 5 | 63% | 32% | 6 epochs |
+| 10 | 45% | 22% | 13 epochs |
+| 20 | 32% | 16% | 25 epochs |
+| 30 | 26% | 13% | 38 epochs |
+| 50 | 20% | 10% | 63 epochs |
+| 100 | 14% | 7% | 125 epochs |
+
+These are nominal: with correlated errors the real scatter was 2–17× larger in the synthetic checks. The table is a statistical property, the same in any environment, so choosing from it is not fitting to Medium.
+
+**What it costs in adaptivity on Medium** (truth-free count from the saved full-drive goGPS run, `results/full_sequence/stage_c_classical/gogps/graph.json`: admitted satellites per epoch only; approximation r ≈ 0.8 per row):
+
+- The drive has 10,197 code rows in 467 tracks. Tracks are mostly short: median 5 epochs, 90th percentile 62, maximum 557. Satellites drop out briefly in canyons, and each dropout starts a new track.
+- Rows that would be pooled: 6.6% at 5, 12.4% at 10, 19.0% at 20, 25.3% at 30, 37.8% at 50, 64.3% at 100.
+- Most tracks (72–90%) are pooled at any reasonable threshold, but they are short and hold few rows.
+- Precise satellites can lose redundancy during iteration, so the real pooled share is somewhat higher than these counts.
+
+**What goes wrong at each end.**
+
+- **Too low:**
+  - Weights come from few residuals and are noisy.
+  - A badly underestimated variance gives one satellite a large weight, the "collapse" seen on the smoke (C07) and in the correlated synthetic cases. This is the real danger: weighted least squares stays unbiased with imperfect weights (standard least-squares property), so moderate weight noise costs mainly some efficiency, but an extreme weight lets one bad satellite dominate.
+- **Too high:**
+  - More measurements share a constellation-level variance, so the adaptive model moves toward "one variance per constellation", which sits between uniform and fully adaptive.
+  - This weakens the A-versus-G contrast but does not invalidate it.
+
+**Options.**
+
+| Option | Sigma precision | Rows pooled | Character |
+| --- | --- | --- | --- |
+| (i) `min_redundancy` 10 | ±22% | ~12% | most adaptive; relies on the floor against collapse |
+| (ii) `min_redundancy` 20 | ±16% | ~19% | middle |
+| (iii) `min_redundancy` 50 | ±10% | ~38% | conservative; mostly long tracks adaptive |
+| (iv) declare 20 primary and 10 as a pre-declared sensitivity | | | answers "does the threshold matter?"; doubles the A cells |
+
+**Recommendation: (ii) 20.**
+
+- The nominal sigma precision of about ±16% is a round, defensible target.
+- Correlated errors make real precision worse, so a stricter nominal target than 10 is prudent.
+- Rows on tracks of about 25 s or longer stay adaptive. That echoes your earlier 30 s idea, but is derived from precision, not chosen from Medium.
+
+Choose (iv) if you want the sensitivity in the report.
+
+**Related sub-choice to settle at the same time: what counts as a track.**
+
+- **Currently:** a one-epoch dropout ends a track. That is why tracks are so short.
+- **Alternative 1:** bridge short gaps. This needs a gap-tolerance constant, i.e. another tuned number.
+- **Alternative 2:** one component per satellite for the whole drive. No constant and more precise, but no adaptation over time at all.
+- **Recommendation:** keep the current definition. It has no tuned constant, and a dropout often marks a real change in signal conditions (agent reasoning, not tested).
+
+**Where it comes from.**
+
+- Precision formula: Teunissen & Amiri-Simkooei 2008.
+- Pooled fractions: truth-free count above.
+- Collapse behaviour: smoke and synthetic results.
+- Weight-error behaviour: standard least-squares theory.
+- No published threshold value for this setting was found; the choice of a sigma-precision target is agent reasoning.
 
 **Where it comes from.** Measured: synthetic block and correlation cases, smoke pooling rates (derivation sections 4 and 8). Sources: Teunissen & Amiri-Simkooei 2008 (precision formula); the recursive VCE papers above (real-time relatives).
 
-**Status.** Open; owner not ready to decide.
+**Status.** Causality decided (D46). Threshold and track definition open.
 
 ---
 
