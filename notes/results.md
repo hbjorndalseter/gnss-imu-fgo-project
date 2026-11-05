@@ -2,6 +2,19 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-11-05 · VCE feasibility smoke (truth-free, Medium first 120 epochs): start weights act through the linearization point
+
+- **Tested:** branch `claude/vce-feasibility` (working tree on `7673bb4`; runtime sources unchanged in the commit), `experiments/vce_feasibility/smoke.sh` with `N=120`, spec `configs/vce_smoke.json` (SMOKE ONLY, SHA-256 `444baa97…`), plus one relinearization per start; run by the agent with the owner's authorization. `--max-epochs`: truth never loaded (`truth_read: false` in all 10 summaries). Outputs: `results/full_sequence/vce_feasibility/smoke_N120/` (`compare.json`), `smoke_N120_relinearized/`.
+- **Outcome:** both starts converge (uniform 114 VCE iterations, 18 components; goGPS 97, 19; 40% of the 1,824 code rows in constellation pools on 120 s). Single-pass maps differ: median |log ratio| 0.15, 18% of rows beyond 1.5×; preliminary L2 solutions 12.0 m apart (mean horizontal), A-L2 trajectories 6.0 m, A-C 4.6 m. After one relinearization the uniform-start map equals the goGPS single-pass map (median |log ratio| < 0.001) and the goGPS map moves 1.8%. Variance factors: code 1.00, Doppler 2.45, IMU/prior ≈ 2.0 (≈ 45 redundancy). Row sigma median 15–21 m; Cauchy down-weights 3–4% of codes with the VCE map against 10–15% with goGPS/uniform; L2 vs Cauchy difference 1.8–2.6 m with the map against 4.2/12.0 m.
+- **Reading (proposed):** the start matters through the nonlinear linearization point only; uniform single pass is not at the fixed point. Trajectory numbers are differences, not errors.
+- **Limits:** one 120 s segment; unfrozen spec; full-sequence cost and pooling not measured; nothing scored against truth.
+
+## 2026-11-05 · VCE feasibility, synthetic checks: unbiased and calibrated under white errors; temporal correlation breaks precision
+
+- **Tested:** same branch, `experiments/vce_feasibility/synthetic_checks.py` (one case per call, merged in `results/full_sequence/vce_feasibility/synthetic/synthetic.json`); linear position/clock model, 300 epochs, 10 satellites 1–2500 m²; synthetic truth only.
+- **Outcome:** white errors: mean θ̂/θ 0.975–1.023, empirical/predicted SD 0.86–1.16, 2-SD coverage 0.90–1.00; identity case equivalent; converged maps independent of the start (5e-12). A 10 m bias on 25 m² becomes 109 m². AR(1) ρ = 0.9: SD 1.8–5× predicted, coverage 0–0.48; ρ = 0.98: 2–17×, one component collapsed to 0.05×. Time-varying variance: blocks follow it under white errors (RMS log error 0.13–0.90 vs 1.99 whole track), all poor under ρ = 0.95 (1.6–2.3). Cost 0.7 → 15 s from 100 to 800 epochs (~E^1.5).
+- **Limits:** linear model; reduced repetitions for the correlated cases (25/12/3) because of a 3-minute shell limit; 30-epoch blocks under correlation not run.
+
 ## 2026-11-05 · Diagnostic F (D40, truth-labelled): residuals are not blind to per-satellite error; the shortfall is a near-uniform 1.8× in sigma
 
 - **Tested:** `main` at `e329d03`, `experiments/stage_c_sandwich/run_blindness.sh`, run by the user; implementation choices and expectation declared before the run (experiment README section 3). Inputs: saved goGPS + Cauchy run, probe A base, raw F9P observations, truth. Report: `results/full_sequence/stage_c_sandwich/blindness/report_*.txt`, `blindness.json`.

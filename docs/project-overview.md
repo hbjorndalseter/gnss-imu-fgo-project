@@ -9,7 +9,7 @@ Use UrbanNav HK-Medium-Urban-1 for development. Use HK-Deep for frozen held-out 
 1. Validate a reproducible constant-variance GNSS/IMU baseline.
 2. Compare uniform, elevation and C/N0 variance models.
 3. Add robust losses as a separate controlled dimension.
-4. Compare a VCE-based adaptive satellite variance model (with declared goGPS preliminary/fallback dependencies) against uniform and goGPS under matched L2/Cauchy losses, with declared scale handling, features/history, bounds/fallbacks and tuning splits. Keep the existing goGPS-based adaptive hybrid as historical evidence.
+4. Compare a VCE-based adaptive satellite variance model (with declared preliminary-weighting dependencies, D43) against uniform and goGPS under matched L2/Cauchy losses, with declared scale handling, features/history, bounds/fallbacks and tuning splits. Keep the existing goGPS-based adaptive hybrid as historical evidence.
 5. Evaluate held-out performance and failure modes; justify broader or learned extensions from the results.
 
 A bounded classical weighting comparison was run on the windowed development set ([legacy report](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/5be4a719b0ff6df780e6845a65266b8cd74c23e0/experiments/completed/observation_quality/report.md)); it does not count as Stage C, which runs on the full sequence after the baseline passes.
