@@ -5,7 +5,7 @@
 *Plain-language summary; keep it under 150 words and update it with every status change.*
 
 - **Goal:** test whether adapting each satellite's measurement uncertainty improves tightly coupled GNSS/IMU positioning and gives trustworthy uncertainty, for low-cost hardware.
-- **Where we are:** Stage B passed; baseline frozen ([D32](decisions.md#d32--oct-21--stage-b-gono-go-after-three-prs)). Stage C ([sprint 02](sprints/02-weighting-comparison.md)): research gap open but narrow; credibility test accepted ([D35](decisions.md#d35--oct-22--check-3-credibility-metric-and-thresholds)). Baseline uncertainty is about 10× too small; classical and robust weighting reach 6.5–8.7 m but stay overconfident. The adaptive method (step 4) failed: worse accuracy, no credibility gain. Probe A (sandwich covariance): as credible as the best scaled model at the best accuracy, not calibrated; diagnostic F next.
+- **Where we are:** Stage B passed; baseline frozen ([D32](decisions.md#d32--oct-21--stage-b-gono-go-after-three-prs)). Stage C ([sprint 02](sprints/02-weighting-comparison.md)): research gap open but narrow; credibility test accepted ([D35](decisions.md#d35--oct-22--check-3-credibility-metric-and-thresholds)). Baseline uncertainty is about 10× too small; classical and robust weighting reach 6.5–8.7 m but stay overconfident. The adaptive method (step 4) failed: worse accuracy, no credibility gain. Probe A (sandwich covariance): as credible as the best scaled model at the best accuracy, not calibrated; diagnostic F: residuals are not blind per satellite, a near-uniform 1.8× shortfall remains. Next step: user decision.
 - **Reference check (criterion 2): met.** Our RTKLIB reproduces the published GNSS-only result (17.4 vs 16.7 m horizontal RMSE).
 - **Frozen baseline (criterion 3, amended): met.** GPS+Galileo+BeiDou code and Doppler: 13.5 m at GNSS epochs vs 17.4 m for RTKLIB (paired interval excludes zero); 18.0 m over the full drive, since the 2-minute IMU-only gap is 32 m.
 - **Weak points:** height bias (+38 m, also in plain WLS); fragile IMU-only gap; no GLONASS.
@@ -61,6 +61,8 @@ Established; need not be repeated ([evidence log at 1f25d85](https://github.com/
 
 **Done (5 Nov):** diagnostic F implemented (`evaluation/blindness.py`, 8 tests; implementation choices and an expectation declared in the [experiment README, section 3](../experiments/stage_c_sandwich/README.md#3-diagnostic-f-residual-blindness-accepted-with-d40-truth-labelled-diagnostic-only)); truth-free reconstruction check on the real data: post-fit residuals reproduced to 1.5e-8 m. Not run with truth.
 
-**Next task:** the user runs `experiments/stage_c_sandwich/run_blindness.sh` (about a minute); then log the result and, with both probes in, the user decides how Stage C continues (D40 decision tree). Report writing starts 11 Nov.
+**Done (5 Nov):** diagnostic F run by the user: per-satellite residual blindness **not supported** (RMS ratio 0.83, post-fit memory 49 s vs true 34 s); the sandwich still needs a near-uniform 1.8× in sigma (canyon 1.9, open 1.8), against 5.0/2.5 for the model covariance ([results](../notes/results.md)). Reading proposed, not user-accepted.
+
+**Next task:** the user decides how Stage C continues, now that both D40 probes are in (options in conversation, 5 Nov). Report writing starts 11 Nov.
 
 **Running full-sequence jobs in a cloud session.** Stage the four raw inputs and pass `--raw`/`--component`. One frozen-baseline run takes about 45 minutes on the 2-core cloud machine; run cases one at a time (background jobs stop after 2 hours). Write outputs back to `results/full_sequence/` in the user's checkout. The all-constellation RTKLIB reference is `results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos`.
