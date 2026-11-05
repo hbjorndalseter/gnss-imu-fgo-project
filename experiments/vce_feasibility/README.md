@@ -33,4 +33,4 @@ Configs in `configs/` are verbatim copies of the frozen D32 / Stage C configs (`
 
 ## Not done here
 
-No full-sequence VCE run, no accuracy or credibility scoring, no Deep inputs. The design questions of derivation.md section 9 were decided on 5 Nov (D44, D46–D48; [brief](../../docs/decision-briefs/2026-11-05-vce-design.md)); the remaining numbers (floor, ceiling, stopping tolerance, native/normalized contrast, Cauchy constant handling) are not frozen yet.
+No full-sequence VCE run, no accuracy or credibility scoring, no Deep inputs. The design questions of derivation.md section 9 were decided on 5 Nov (D44, D46–D48; [brief](../../docs/decision-briefs/2026-11-05-vce-design.md)); the remaining numbers were decided the same day (D49, D50) and the specs are frozen in [uncertainty_model_comparison](../uncertainty_model_comparison/README.md), which also holds the Medium runner.

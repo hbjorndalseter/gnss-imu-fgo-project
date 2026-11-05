@@ -2,6 +2,19 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-11-05 · Comparison runner smoke (truth-free, Medium first 60 epochs): whole chain runs; checks of the mechanics only
+
+- **Tested:** branch `claude/vce-runner` at `f6bc7e2` (clean clone on the Linux VM of the owner's machine, gtsam 4.3.0, numpy 2.5.3), `python -m gnss_imu_fgo.uncertainty_comparison plan --max-epochs 60`, then `stage1`, `normalize`, `final` (six A cells), `check-reuse`, `validate-start stage1|relin|compare`; run by the agent (short truth-free smoke, as agreed for this step). Frozen specs `vce_primary.json` / `vce_sensitivity_r10.json`. All summaries `truth_read: false`. Root: `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-f6bc7e2-smoke60/`.
+- **Mechanics verified:**
+  - Stage 1 (= G-L2) estimated both specs on one linearization: both reports share `linearization_sha256` `4c9ac2ed…`; both converged (primary 54 iterations, 12 components; r10 125, 11); no floor or ceiling occupancy.
+  - Normalized map: constant 0.182 (native geometric mean 548 m²), after 100.0 m², no row below the floor.
+  - All six A-cell final solves optimized with the verified maps; 14–48 s each on 60 epochs.
+  - `check-reuse` against the real Stage C summaries of U-L2, U-C, G-C: no metadata failure (hashes, pin, versions, options); all 12 / 5 / 5 solve-path commits since those runs are on the reviewed list. The decision is `smoke_only` because the full-drive identity needs the full stage 1.
+- **Observations (60 epochs; not the D49 F reading, not a method result):**
+  - Uniform start + one relinearization vs goGPS map: median |Δ log θ| 0.22, p95 1.90, 21% of rows beyond 1.5× (`dependence_disclosed` by the declared rule, but on a smoke segment). Simplest explanation, checked: with tracks of ≤ 60 epochs many components sit near `min_redundancy` 20, so the pooling partition is set by the start weights (goGPS 12 components, uniform 8). The relinearization keeps the uniform partition (8 → 8), so the differing rows are exactly those pooled differently, e.g. G21 alone at 137 m² vs pooled at 919 m². The 120-epoch smoke at r = 10 had found agreement after relinearization; whether the full drive agrees is what D49 F measures.
+  - r = 10 pooled more rows than r = 20 (591 vs 496 of 873): fewer components are pooled at the start (28 vs 33), but more lose redundancy during the iteration and are pooled after convergence (12 vs 6, mainly BeiDou sharing the per-epoch offset). This is the weight-dependent redundancy of derivation §3.
+- **Limits:** 60 epochs; trajectories not scored; runtimes not representative of the full drive.
+
 ## 2026-11-05 · VCE feasibility smoke (truth-free, Medium first 120 epochs): start weights act through the linearization point
 
 - **Tested:** branch `claude/vce-feasibility` (working tree on `7673bb4`; runtime sources unchanged in the commit), `experiments/vce_feasibility/smoke.sh` with `N=120`, spec `configs/vce_smoke.json` (SMOKE ONLY, SHA-256 `444baa97…`), plus one relinearization per start; run by the agent with the owner's authorization. `--max-epochs`: truth never loaded (`truth_read: false` in all 10 summaries). Outputs: `results/full_sequence/vce_feasibility/smoke_N120/` (`compare.json`), `smoke_N120_relinearized/`.

@@ -108,13 +108,13 @@ Measured on this Linux VM: 120 Medium epochs (≈2.3k states, 1,824 code rows) t
 | Accuracy primary; six-cell matrix; two-stage offline; fixed map shared by final L2 and Cauchy; no truth fitting | accepted (D42) |
 | Quadratic-loss preliminary (not Cauchy, not OLS) | accepted (D42); enforced in code |
 | Preliminary start weights | **decided: goGPS start (D47)**; assessed under D43, evidence in section 5 |
-| Estimator: iterated minimum-variance LS-VCE / REML via Förstner + scoring on one linearization | implemented; proposed |
-| Relinearization passes | **decided: none in the method (D48)** |
+| Estimator: iterated minimum-variance LS-VCE / REML via Förstner + scoring on one linearization | implemented; frozen with the spec (D49 C stopping rule, D50) |
+| Relinearization passes | **decided: none in the method (D48)**; one owner-run uniform-start validation with a pre-declared reading (D49 F) |
 | Component definition | **decided: whole track, ending at any epoch dropout (D46, D47)** |
 | `min_redundancy` | **decided: 20 primary, 10 pre-declared sensitivity (D48)**; the smoke used 10 |
-| `floor_m2`, `ceiling_m2` | unresolved; smoke used 0.09 and 10,000 m² as placeholders |
-| Native scale primary, normalized diagnostic | recommended in the handoff; not frozen |
-| Cauchy constant with native VCE variances (k = 2.3849 on whitened residuals; threshold in metres scales with √θ) | as in the configs; to be frozen |
+| `floor_m2`, `ceiling_m2` | **decided: 0.04 m² floor, 10⁶ m² non-binding ceiling (D49 A, B)**; the smoke used 0.09 and 10,000 m² as placeholders |
+| Native scale primary, normalized diagnostic | **decided: native primary, map rescaled to geometric mean 100 m² as a diagnostic for the primary threshold (D50)** |
+| Cauchy constant with native VCE variances (k = 2.3849 on whitened residuals; threshold in metres scales with √θ) | **decided: same k in every Cauchy cell (D49 E)** |
 | Doppler/IMU covariances fixed despite variance factors ≈ 2 | **decided: Doppler 1 m/s in all cells (D44)**; disclose |
 | Temporal correlation | unmodelled (as accepted); report as limitation |
 | Pooling hierarchy and confounded-partner rule | implemented; proposed |
