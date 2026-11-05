@@ -1,0 +1,12 @@
+{
+  "block_epochs": null,
+  "min_redundancy": 10.0,
+  "floor_m2": 0.09,
+  "ceiling_m2": 10000.0,
+  "max_iterations": 100,
+  "tolerance": 1e-6,
+  "scoring_switch": 0.1,
+  "precision": true,
+  "status": "SMOKE ONLY, not frozen: block length, redundancy threshold, floor (0.3 m) and ceiling (100 m) are unresolved numerical choices (derivation.md section 7); used to exercise the pipeline, not to compare methods.",
+  "source": "Estimator: Teunissen & Amiri-Simkooei 2008 (LS-VCE, Eqs. 42-43, sect. 7); Förstner iteration as in Kusche 2003 Eqs. 22-24. Threshold rationale: relative SD of a component ~ sqrt(2/r) (Eq. 73), r >= 10 gives about 0.45."
+}

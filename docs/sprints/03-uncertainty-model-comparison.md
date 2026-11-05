@@ -14,7 +14,7 @@ Medium is development data already examined extensively. Deep is held-out evalua
 | --- | --- | --- |
 | Uniform | U-L2 | U-C |
 | goGPS elevation/C/N0 | G-L2 | G-C |
-| VCE-based adaptive (goGPS preliminary/fallback disclosed) | A-L2 | A-C |
+| VCE-based adaptive (preliminary start weights per D43; any goGPS dependency disclosed) | A-L2 | A-C |
 
 Six cells per dataset, twelve final configurations. Iterative adaptation can require multiple solves per cell. Retain G-C as the strong comparator. Existing elevation-only, C/N0-only and Huber results are context; the D39 goGPS × m × f cases remain historical hybrid evidence, not a standalone adaptive model. Reuse old outputs only after verifying input hashes, code/config semantics, support, solver checks and scorer compatibility; do not rerun unchanged baselines by default.
 
@@ -22,7 +22,7 @@ Six cells per dataset, twelve final configurations. Iterative adaptation can req
 
 Execute the bounded VCE feasibility task in [the handoff](../vce-handoff.md). The owner has selected the family and two-stage architecture; do not ask them to repeat those decisions. Derive and record remaining numerical choices before comparative runs. Resolve:
 
-- Inputs and residual definition: residuals in metres versus normalized residuals; goGPS + quadratic WLS preliminary estimator (not Cauchy, not OLS); post-fit leverage and dependence; whether windows are causal or centered. An offline smoother must not be described as online adaptation.
+- Inputs and residual definition: residuals in metres versus normalized residuals; quadratic-loss WLS preliminary estimator (not Cauchy, not OLS), start weights uniform versus goGPS assessed per [D43](../decisions.md#d43--nov-5--preliminary-start-weights-assessed-not-fixed); post-fit leverage and dependence; whether windows are causal or centered. An offline smoother must not be described as online adaptation.
 - Absolute variance in m², relative weighting, positive floor/ceiling, short-track shrinkage or fallback, initialization, update schedule, termination and failure behaviour. Removing the goGPS multiplier from D39 is not a valid standalone definition.
 - Separate scale from shape. Recommended for VCE: retain native estimated variances as the main candidate, with a normalized relative-weight diagnostic if justified. The earlier normalized-primary proposal is superseded as a recommendation; exact variants remain to be frozen. No scale fitting to Medium truth. Normalization does not establish calibrated variance.
 - Cauchy acts on whitened residuals. Declare its constant and how variance-scale changes alter its effective threshold. Fix other factors, physical conventions, initialization and convergence criteria across matched comparisons.

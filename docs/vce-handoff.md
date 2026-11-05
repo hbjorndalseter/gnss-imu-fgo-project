@@ -8,7 +8,7 @@ Consolidated 5 Nov 2026 after PR #75 was merged. Authority: [D42](decisions.md#d
 2. **Medium development → frozen Deep evaluation.** Harsh and cross-receiver validation are not required. Keep Notion's broader owner-owned research question unchanged; limit report claims to actual evidence.
 3. **Six-cell matrix:** uniform / goGPS / VCE-based adaptive pseudorange variances, each with quadratic L2 / Cauchy loss. Retain historical goGPS × m × f hybrids separately. Keep goGPS + Cauchy as the strong comparator.
 4. **VCE is the selected method family**, subject to one bounded mathematical/implementation feasibility checkpoint. No unrestricted new estimator search. Fallback family: a published robust residual-scale weighting method, selected and justified only if VCE is unsuitable; no exact fallback formula has been approved.
-5. **Two-stage offline architecture:** preliminary goGPS + quadratic-loss weighted least squares (WLS), estimate a variance map, then use the same fixed map in final L2 and Cauchy solves. No repeated state/variance re-solving loop in the initial design. Calling goGPS-weighted estimation OLS is incorrect. Any internal numerical solution of the VCE equations must be distinguished from repeated graph solves.
+5. **Two-stage offline architecture:** preliminary goGPS + quadratic-loss weighted least squares (WLS) (start weights amended by [D43](decisions.md#d43--nov-5--preliminary-start-weights-assessed-not-fixed): uniform versus goGPS assessed, not fixed), estimate a variance map, then use the same fixed map in final L2 and Cauchy solves. No repeated state/variance re-solving loop in the initial design. Calling goGPS-weighted estimation OLS is incorrect. Any internal numerical solution of the VCE equations must be distinguished from repeated graph solves.
 6. **No ground-truth fitting.** Do not select windows, bounds, scale, fallback or model variants to optimize Medium truth errors. Truth is for evaluation and explicitly labelled diagnostics. Observation-based VCE estimation is intended and is not prohibited fitting. If evaluation suggests redesign, declare it exploratory; do not represent it as untouched validation.
 7. **Preserve history and write in parallel.** No deletion of old code/configs/results, no retrospective rewriting of original thresholds. Start report preparation now, substantial drafting around 11 Nov and no later than 15 Nov; submission 16 Dec 2026. Later writing dates remain planning targets.
 
@@ -28,6 +28,8 @@ Consolidated 5 Nov 2026 after PR #75 was merged. Authority: [D42](decisions.md#d
 The core project has not changed to supervised learning, output covariance calibration, online filtering, mixture-model estimation or a different sensor stack. No new physical graph factors are authorized by this handoff.
 
 ## Next implementation task: one focused feasibility checkpoint
+
+**Done 5 Nov 2026 on `claude/vce-feasibility`; proposed verdict and open questions: [derivation](../experiments/vce_feasibility/derivation.md).** The task text below is kept as the specification it was checked against.
 
 Use [Teunissen & Amiri-Simkooei, LS-VCE, §§2–3](https://gnss.curtin.edu.au/wp-content/uploads/sites/21/2016/04/Teunissen2008Least-squares.pdf) as the first primary source. Verify the exact equations and assumptions; this reference does not by itself validate a nonlinear urban GNSS/IMU implementation.
 

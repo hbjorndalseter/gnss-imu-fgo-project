@@ -33,6 +33,7 @@ from gnss_imu_fgo.estimation.doppler import DopplerControls
 from gnss_imu_fgo.estimation.fusion import Epoch, Frame, Seed, Settings, solve_batch
 from gnss_imu_fgo.estimation.initialize import initialize_position
 from gnss_imu_fgo.estimation.sandwich import Spec
+from gnss_imu_fgo.estimation.vce import VceSpec
 from gnss_imu_fgo.evaluation.fused import enu_frame
 from gnss_imu_fgo.evaluation.rtklib_reference import load_rtklib_xyz, score
 from gnss_imu_fgo.gnss.galileo import evaluate_mixed
@@ -116,6 +117,36 @@ def load_code_variances(path: Path) -> tuple[list[dict[str, float]], str]:
             ):
                 raise ValueError(f"Code variance must be positive and finite: {sat} at epoch {t}")
     return [{sat: float(v) for sat, v in row.items()} for row in data], sha(path)
+
+
+VCE_KEYS = {
+    "block_epochs",
+    "min_redundancy",
+    "floor_m2",
+    "ceiling_m2",
+    "max_iterations",
+    "tolerance",
+    "scoring_switch",
+    "precision",
+    "status",
+    "source",
+}
+
+
+def load_vce_spec(path: Path) -> tuple[VceSpec, str]:
+    """VCE design (feasibility checkpoint) from JSON and the file SHA-256.
+
+    Every numerical choice must be stated, with a status (e.g. "unresolved, smoke only") and
+    a source/rationale; no defaults are filled in here.
+    """
+    data = json.loads(Path(path).read_text())
+    if not isinstance(data, dict) or set(data) != VCE_KEYS:
+        raise ValueError(f"VCE spec needs exactly {sorted(VCE_KEYS)}")
+    if not str(data["status"]).strip() or not str(data["source"]).strip():
+        raise ValueError("VCE spec needs a stated status and source")
+    notes = {"status": data["status"], "source": data["source"]}
+    values = {k: data[k] for k in VCE_KEYS - {"status", "source"}}
+    return VceSpec(**values, notes=notes), sha(path)
 
 
 def check_map_support(maps, admitted) -> None:
@@ -331,6 +362,10 @@ def write_products(directory, rows, summary):
     plt.close(fig)
 
 
+class _SmokeDone(Exception):
+    """Truth-free smoke runs end after optimization; truth is never loaded."""
+
+
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("config/medium_full_sequence.yaml"))
@@ -349,7 +384,19 @@ def main(argv=None) -> None:
         type=Path,
         help="JSON list of sandwich-covariance cases, output only (Stage C probe A, D40)",
     )
+    parser.add_argument(
+        "--vce",
+        type=Path,
+        help="JSON VCE design: output-only stage-1 code variances from this (L2) solve (D42)",
+    )
+    parser.add_argument(
+        "--max-epochs",
+        type=int,
+        help="Truth-free smoke: first N grid epochs only; truth is never read or scored",
+    )
     args = parser.parse_args(argv)
+    if args.max_epochs is not None and args.max_epochs < 2:
+        parser.error("--max-epochs must be at least 2")
     out = args.output.resolve()
     if out.exists():
         parser.error("Output directory exists; choose a fresh one to preserve evidence")
@@ -371,6 +418,13 @@ def main(argv=None) -> None:
                 "sha256": digest,
                 "case": args.case,
             }
+        vce_spec = None
+        if args.vce is not None:
+            vce_spec, digest = load_vce_spec(args.vce)
+            report["vce_file"] = {"path": str(args.vce), "sha256": digest}
+        if args.max_epochs is not None:
+            report["classification"] = "smoke_truth_free"
+            report["max_epochs"] = args.max_epochs
         sandwich_specs = None
         if args.sandwich is not None:
             sandwich_specs, digest = load_sandwich_specs(args.sandwich)
@@ -420,6 +474,8 @@ def main(argv=None) -> None:
         stream = xsens_stream(imu)
         gnss_times = [provider.absolute(obs.t) for obs in decoder.obslist]
         grid = epoch_grid(gnss_times, stream.times[0], stream.times[-1], config["grid_step_s"])
+        if args.max_epochs is not None:
+            grid = grid[: args.max_epochs]
         times = np.array([t for t, _ in grid])
         n = len(grid)
         phase = "seeds"
@@ -563,9 +619,34 @@ def main(argv=None) -> None:
             if config.get("code_loss")
             else None,
             sandwich_specs=sandwich_specs,
+            vce_spec=vce_spec,
         )
         solve_runtime = time.perf_counter() - solve_started
+        if vce_spec is not None:
+            # Stage-1 map for the final solves (--code-variances), kept beside its report.
+            vce = graph.pop("vce")
+            (out / "vce_code_variances.json").write_text(
+                json.dumps(vce["code_variances_m2"], allow_nan=False) + "\n"
+            )
+            report["vce"] = vce["report"]
+            report["vce_map_sha256"] = sha(out / "vce_code_variances.json")
         (out / "graph.json").write_text(json.dumps(graph, allow_nan=False) + "\n")
+        if args.max_epochs is not None:
+            report.update(
+                status="iteration_limit" if graph["iteration_limit_reached"] else "optimized",
+                epochs=n,
+                gnss_epochs=sum(j is not None for _, j in grid),
+                iterations=graph["iterations"],
+                initial_cost=graph["initial_cost"],
+                final_cost=graph["final_cost"],
+                solve_runtime_s=solve_runtime,
+                code_weighting=weighting_report,
+                code_loss=config.get("code_loss"),
+                graph_sha256=sha(out / "graph.json"),
+                truth_read=False,
+            )
+            report["raw_files_unchanged"] = hashes == {n: sha(p) for n, p in files.items()}
+            raise _SmokeDone
 
         phase = "evaluation"  # truth is read only here, after optimization
         truth = load_ground_truth(files["truth"])
@@ -678,6 +759,8 @@ def main(argv=None) -> None:
             graph_sha256=sha(out / "graph.json"),
         )
         report["raw_files_unchanged"] = hashes == {name: sha(p) for name, p in files.items()}
+    except _SmokeDone:
+        pass
     except Exception as error:  # noqa: BLE001 - CLI boundary keeps failed-run evidence
         report.update(
             status="failed", phase=phase, error_type=type(error).__name__, error=str(error)

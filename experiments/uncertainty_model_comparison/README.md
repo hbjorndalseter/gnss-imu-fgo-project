@@ -1,6 +1,6 @@
 # Revised uncertainty-model comparison
 
-**Status: VCE family selected; bounded feasibility implementation next. No VCE model or final experiment runner implemented.** See [accepted handoff](../../docs/vce-handoff.md). The read-only Deep input audit utility is available; it does not run positioning.
+**Status: VCE feasibility checkpoint implemented in [vce_feasibility](../vce_feasibility/README.md) (verdict proposed, numerical choices not frozen). No final experiment runner implemented.** See [accepted handoff](../../docs/vce-handoff.md). The read-only Deep input audit utility is available; it does not run positioning.
 
 Goal: separate satellite variance modelling from robust loss on Medium, then evaluate frozen methods on Deep. Governing protocol: [sprint 03](../../docs/sprints/03-uncertainty-model-comparison.md). Current work: [status](../../docs/status.md).
 
@@ -14,4 +14,4 @@ Goal: separate satellite variance modelling from robust loss on Medium, then eva
 
 ## First implementation deliverable
 
-The bounded VCE checkpoint: source-backed derivation, satellite-component estimability, synthetic checks, sparse cost assessment and short smoke workflow. Preliminary goGPS + quadratic WLS; shared fixed VCE map for final L2/Cauchy. Numerical choices remain to be frozen without truth fitting. The owner runs substantial dataset jobs unless separately authorized. No new real-data computations were performed as part of repository preparation.
+The bounded VCE checkpoint is done: [derivation and verdict](../vce_feasibility/derivation.md). Its section 9 lists the owner decisions needed before configs here are frozen. Preliminary start weights follow [D43](../../docs/decisions.md#d43--nov-5--preliminary-start-weights-assessed-not-fixed); the shared fixed VCE map for final L2/Cauchy is unchanged. The owner runs substantial dataset jobs unless separately authorized.

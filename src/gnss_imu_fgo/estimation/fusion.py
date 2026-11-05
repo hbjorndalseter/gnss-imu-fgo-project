@@ -4,6 +4,7 @@ Local navigation axes are ENU; Pose3 maps IMU body vectors to ENU. All
 continuous densities and priors must be supplied, never inferred from YAML.
 """
 
+import time
 from dataclasses import dataclass
 
 import gtsam
@@ -12,6 +13,7 @@ import numpy as np
 from gnss_imu_fgo.estimation.doppler import antenna_velocity_ecef, range_rate_factor
 from gnss_imu_fgo.estimation.marginals import pose_covariances
 from gnss_imu_fgo.estimation.sandwich import RowTag, sandwich_position_covariances
+from gnss_imu_fgo.estimation.vce import from_graph as vce_from_graph
 from gnss_imu_fgo.gnss.code_measurement import evaluate_code
 from gnss_imu_fgo.gnss.galileo import evaluate_mixed
 from gnss_imu_fgo.gnss.range_rate import predict_rate
@@ -250,6 +252,7 @@ def solve_batch(
     code_variances_m2=None,
     code_loss=None,
     sandwich_specs=None,
+    vce_spec=None,
 ):
     """Optimize supplied states. No truth access, automatic attitude or tuning.
 
@@ -260,6 +263,8 @@ def solve_batch(
     report and per-epoch covariances are None, instead of discarding the solution.
     sandwich_specs (D40 probe A) adds output-only sandwich position covariances under
     report["sandwich"]; the estimate and the GTSAM marginals are unchanged.
+    vce_spec (VCE feasibility checkpoint, D42 stage 1) adds output-only VCE code variances
+    under report["vce"] from the converged quadratic-loss graph; the estimate is unchanged.
     """
     if not seed_provenance or not isinstance(seed_provenance, str):
         raise ValueError("Explicit initialization provenance is required")
@@ -502,6 +507,14 @@ def solve_batch(
                 f"Marginal covariance calculation failed after optimization: "
                 f"iterations={optimizer.iterations()}, final_cost={graph.error(values)}; {error}"
             ) from error
+    vce = None
+    if vce_spec is not None:
+        if code_loss is not None or (controls is not None and controls.huber_k is not None):
+            raise ValueError("VCE stage 1 requires the quadratic-loss preliminary solve (D42)")
+        vce_started = time.perf_counter()
+        maps, vce_report = vce_from_graph(graph, values, tags, vce_spec, n_epochs=n)
+        vce_report["runtime_s"] = time.perf_counter() - vce_started
+        vce = {"report": vce_report, "code_variances_m2": maps}
     sandwich = None
     if sandwich_specs:
         blocks, sandwich = sandwich_position_covariances(
@@ -653,4 +666,6 @@ def solve_batch(
         )
     if sandwich is not None:
         report["sandwich"] = sandwich
+    if vce is not None:
+        report["vce"] = vce
     return report
