@@ -5,7 +5,7 @@
 - **Accepted:** accuracy-first satellite weighting study; uncertainty secondary; Medium development → frozen Deep evaluation; no required Harsh.
 - **Method:** VCE first, published residual-scale fallback if infeasible; two-stage offline graph, fixed variance map for final L2/Cauchy. No ground-truth fitting. Preliminary start weights (uniform vs goGPS) are assessed, not fixed ([D43](decisions.md#d43--nov-5--preliminary-start-weights-assessed-not-fixed)).
 - **VCE checkpoint done (proposed verdict): feasible within scope**, fallback not triggered. Start weights act through the linearization point: uniform single pass is not converged; one relinearization brings it onto the goGPS-start result. Temporal correlation makes per-satellite precision unreliable; Doppler variance factor ≈ 2.5. [Derivation and verdict](../experiments/vce_feasibility/derivation.md).
-- **Next:** owner answers the four questions in [derivation section 9](../experiments/vce_feasibility/derivation.md#9-questions-for-the-owner-before-a-comparative-batch); then freeze numerical choices.
+- **Decisions:** [brief](decision-briefs/2026-11-05-vce-design.md). Doppler fixed at 1 m/s for all cells (D44, decided). Open: start weights (revised recommendation: goGPS start, single pass, plus a one-off uniform-start validation), relinearization (recommended: none in the method), component grouping (needs the owner's view on causality and a precision target).
 - **Deep:** inputs checked; runner not Deep-ready (CSV adapter, input paths, 1 ms timestamp phase, reference treatment). [Audit](deep-input-readiness.md).
 - **Writing:** begin stable methods/history now; substantial drafting around 11 Nov, no later than 15 Nov. Due 16 Dec.
 
@@ -17,7 +17,7 @@ Read `AGENTS.md`, this file, [VCE handoff](vce-handoff.md), [VCE feasibility der
 
 ## Planned steps for the next conversation
 
-1. Get the owner's answers to derivation section 9: main adaptive candidate (uniform start + one relinearization, goGPS-start single pass, or both), relinearization as an amendment to D42, component definition/threshold, Doppler scale. Do not start a comparative batch before that.
+1. Get the owner's decisions 1–3 in the [VCE design brief](decision-briefs/2026-11-05-vce-design.md) (decision 4 is D44). Update the brief as the discussion goes (D45). Do not start a comparative batch before that.
 2. Freeze the remaining numerical choices (floor, ceiling, `min_redundancy`, block policy, relinearization stopping bound, native/normalized contrast, Cauchy constant) from sources and synthetic evidence, in a committed spec, before any Medium accuracy is seen. If relinearization is accepted, add it to the runner as a bounded, logged pass.
 3. Prepare the dataset-parameterized runner and deterministic Deep CSV conversion/time handling using [readiness findings](deep-input-readiness.md). Keep raw data immutable; preserve timestamps rather than snapping them. Validate without ranking candidates on Deep.
 4. Owner-run Medium experiments (full sequence: expect roughly 10–30 min of VCE per stage-1 pass beside the nonlinear solve), then freeze code/configs/scoring and audit prior exposure before all six Deep cases.

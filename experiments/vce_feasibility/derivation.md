@@ -93,7 +93,7 @@ Reading: correct and well-calibrated under its assumptions; bias is absorbed as 
 | uniform start + one relinearization | approximately (lands on the goGPS result) | yes | 2 LM + 2 VCE |
 | goGPS start + one relinearization | yes, best converged | no | 2 LM + 2 VCE |
 
-The uniform single pass is not a converged estimate and should not be the main candidate. Uniform + one relinearization and goGPS single pass give essentially the same map, so choosing between them by Medium accuracy would compare near-identical maps; the choice is about independence and cost, not performance. Recommendation (proposed, not decided): **uniform start with one relinearization as the main candidate, with goGPS-start single pass as the disclosed equivalent; declare a truth-free relinearization check (e.g. stop when the median |Δ log θ| between passes is below a frozen bound, at most two extra passes).** Evidence is one 120 s segment.
+The uniform single pass is not a converged estimate and should not be the main candidate. Uniform + one relinearization and goGPS single pass give essentially the same map, so choosing between them by Medium accuracy would compare near-identical maps; the choice is about independence and cost, not performance. *Revised 5 Nov after the owner stated the real-time constraint: the current recommendation is goGPS start, single pass, with a one-off uniform-start validation; see the [decision brief](../../docs/decision-briefs/2026-11-05-vce-design.md). Original text kept below.* Recommendation (proposed, not decided, superseded): **uniform start with one relinearization as the main candidate, with goGPS-start single pass as the disclosed equivalent; declare a truth-free relinearization check (e.g. stop when the median |Δ log θ| between passes is below a frozen bound, at most two extra passes).** Evidence is one 120 s segment.
 
 ## 6. Sparse cost and memory
 
@@ -137,6 +137,8 @@ Measured on this Linux VM: 120 Medium epochs (≈2.3k states, 1,824 code rows) t
 Reference solves on the same segment: U-C 14.9% of codes with weight < 0.5, G-C 10.4%; horizontal trajectory difference A-C (uniform start) vs G-C 3.0 m mean, U-C vs G-C 4.4 m. These are differences, not errors. The VCE variances absorb most large residuals that the Cauchy kernel otherwise handles: L2 and Cauchy solutions differ by 2.6 m (uniform start) and 1.8 m (goGPS start) with the VCE map, against 12.0 m for uniform and 4.2 m for goGPS weighting. Pools hold 40% of rows on 120 s; full-sequence tracks are longer, so fewer rows should pool (not measured).
 
 ## 9. Questions for the owner before a comparative batch
+
+Explained, with options and sources, in the [decision brief](../../docs/decision-briefs/2026-11-05-vce-design.md); decision 4 was taken as D44.
 
 1. Main adaptive candidate: uniform start + one relinearization (recommended), goGPS-start single pass, or both declared with one primary?
 2. Is one (or a bounded few) relinearization pass acceptable as an amendment to D42's "no repeated re-solve loop"?
