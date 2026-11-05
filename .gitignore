@@ -1,6 +1,7 @@
 # Local datasets and generated outputs
 /data/**
 !/data/UrbanNav-HK-Medium-Urban-1.manifest.yaml
+!/data/UrbanNav-HK-Deep-Urban-1.manifest.json
 !/data/UrbanNav/
 !/data/UrbanNav/HK-Medium-Urban-1/
 !/data/UrbanNav/HK-Medium-Urban-1/raw/

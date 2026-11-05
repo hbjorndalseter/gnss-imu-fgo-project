@@ -1,0 +1,234 @@
+{
+  "dataset": "UrbanNav-HK-Deep-Urban-1",
+  "inventory": [
+    {
+      "path": "raw/calibration/extrinsic.yaml",
+      "bytes": 3073,
+      "sha256": "76b2e12056bb35b2d829fdbbc56e05f36cf30e1ce98eea3a5e73c7a27d8ec181"
+    },
+    {
+      "path": "raw/calibration/xsens_imu_param.yaml",
+      "bytes": 750,
+      "sha256": "55da278a30572015d2ab4024ae1dfc11abb1fb54f252498ce318152c6d39ecd5"
+    },
+    {
+      "path": "raw/gnss/BRDM00DLR_S_20211410000_01D_MN.rnx",
+      "bytes": 7354926,
+      "sha256": "4608f017b6a8dac5f161562f3446c299a4ccf7502b338363e9b2f5bfa9263cc1"
+    },
+    {
+      "path": "raw/gnss/UrbanNav-HK-Deep-Urban-1.google.pixel4.nmea",
+      "bytes": 3034867,
+      "sha256": "279d0656abb21f4c33a413821d8db0f767b19427230b6604bf776186f78e209d"
+    },
+    {
+      "path": "raw/gnss/UrbanNav-HK-Deep-Urban-1.google.pixel4.obs",
+      "bytes": 3123599,
+      "sha256": "0eec7a0275cb9ed042059098688a33c3a65af9910bee0e6c9dbd6907ba3405c3"
+    },
+    {
+      "path": "raw/gnss/UrbanNav-HK-Deep-Urban-1.huawei.p40pro.nmea",
+      "bytes": 4324019,
+      "sha256": "c82f0d712ba7c2a0a6fd5baecc64d5df8c8c1c8394718d36c6633f0d493e037c"
+    },
+    {
+      "path": "raw/gnss/UrbanNav-HK-Deep-Urban-1.huawei.p40pro.obs",
+      "bytes": 1930506,
+      "sha256": "719a7443613bd6e9e091ab89be6e449013b14d74c7b71fde64b9643d5fdf45c6"
+    },
+    {
+      "path": "raw/gnss/UrbanNav-HK-Deep-Urban-1.novatel.flexpak6.obs",
+      "bytes": 2277793,
+      "sha256": "2c772cc9f84a67c49c454ab35b091faaeadf1cb6805864648237b7db01a143ed"
+    },
+    {
+      "path": "raw/gnss/UrbanNav-HK-Deep-Urban-1.samsung.note8.nmea",
+      "bytes": 2360120,
+      "sha256": "3c36c6c8f79f1ae50c8bdc0e78baa9d5c02a425fabc8623d0394b989e1791286"
+    },
+    {
+      "path": "raw/gnss/UrbanNav-HK-Deep-Urban-1.samsung.note8.obs",
+      "bytes": 1507548,
+      "sha256": "905c8c6587ae33137f3908ce667c67432711bcd4c29b8cea270c2a521a89b159"
+    },
+    {
+      "path": "raw/gnss/UrbanNav-HK-Deep-Urban-1.ublox.f9p.nmea",
+      "bytes": 5147756,
+      "sha256": "661493761b1d80b91e381623c7aac9943aeb8e7f84488bc4ad1c19df2a147251"
+    },
+    {
+      "path": "raw/gnss/UrbanNav-HK-Deep-Urban-1.ublox.f9p.obs",
+      "bytes": 5760685,
+      "sha256": "b357a8b9847d50d8cd10cd9afdc5d80a046c050c7ded1748710ce784d90ce40a"
+    },
+    {
+      "path": "raw/gnss/UrbanNav-HK-Deep-Urban-1.ublox.f9p.splitter.nmea",
+      "bytes": 2720256,
+      "sha256": "bde29ec50f43f1d59a2f9c5c9bb09f27bd2544ffc433df99526345694494330a"
+    },
+    {
+      "path": "raw/gnss/UrbanNav-HK-Deep-Urban-1.ublox.f9p.splitter.obs",
+      "bytes": 6024474,
+      "sha256": "5194e5ac5a80fa77bc0105f38635f279a35808ae2a1b5099baea1c0767c5f328"
+    },
+    {
+      "path": "raw/gnss/UrbanNav-HK-Deep-Urban-1.ublox.m8t.GC.nmea",
+      "bytes": 1366048,
+      "sha256": "4b6c225e92aa95a8f5a86c2da0c87b7f1ee6c7705bc3a8ad815845ea956e5cc2"
+    },
+    {
+      "path": "raw/gnss/UrbanNav-HK-Deep-Urban-1.ublox.m8t.GC.obs",
+      "bytes": 1499637,
+      "sha256": "fb23b071e6ef22b47c8400b22fb1ad5020d70ccdcbc17699f69081fee969c877"
+    },
+    {
+      "path": "raw/gnss/UrbanNav-HK-Deep-Urban-1.ublox.m8t.GEJ.nmea",
+      "bytes": 665131,
+      "sha256": "f0aa0877ae01c3474ed5eea8f89cf6fb3cb936a46854825673df4367816830d9"
+    },
+    {
+      "path": "raw/gnss/UrbanNav-HK-Deep-Urban-1.ublox.m8t.GEJ.obs",
+      "bytes": 1288353,
+      "sha256": "cfeb6219361f6d13939d4c4d96932b9763729fb80e089524e7a979f258c4a698"
+    },
+    {
+      "path": "raw/gnss/UrbanNav-HK-Deep-Urban-1.ublox.m8t.GRJ.nmea",
+      "bytes": 1082987,
+      "sha256": "82845223cd51f754054192c616f93044f1151fc2f2ecfe9d4db35a726788f695"
+    },
+    {
+      "path": "raw/gnss/UrbanNav-HK-Deep-Urban-1.ublox.m8t.GRJ.obs",
+      "bytes": 1194088,
+      "sha256": "53e1a433e197bcef7acab514d454feed6417a9ae9fe33baf031082840be9c8e0"
+    },
+    {
+      "path": "raw/gnss/UrbanNav-HK-Deep-Urban-1.xiaomi.mi8.nmea",
+      "bytes": 1793222,
+      "sha256": "187cfd9beb750e25e68e9ea994e78bb013c3f8172217f7a67f213cd7feb2d5b7"
+    },
+    {
+      "path": "raw/gnss/UrbanNav-HK-Deep-Urban-1.xiaomi.mi8.obs",
+      "bytes": 1849543,
+      "sha256": "40891b5283df4370942fca3d9891ffe19fcdad1b85c6e8f29e322563db3a9f16"
+    },
+    {
+      "path": "raw/ground_truth/UrbanNav_whampoa_raw.txt",
+      "bytes": 274298,
+      "sha256": "cb35bc9ebfb171147d290672a46b9d7426475501c922d84ae81edde92c3ba272"
+    },
+    {
+      "path": "raw/imu/xsense_imu_deep_urban1.csv",
+      "bytes": 214803817,
+      "sha256": "40ade891c52bdc0a262a92eae6d4b1376a5cee7d0b485fb729a51248737228f0"
+    },
+    {
+      "path": "raw/skymask/UrbanNav-HK-Deep-Urban-WP.csv",
+      "bytes": 343531967,
+      "sha256": "872ae7528e3fe9a68c2b12de5a56eb9e28e1f82634199c6c55d1cff0a0f14403"
+    }
+  ],
+  "gnss": {
+    "epochs": 1534,
+    "flags": {
+      "0": 1534
+    },
+    "records_by_system": {
+      "G": 8911,
+      "C": 11533,
+      "R": 6933,
+      "S": 1680,
+      "E": 5985,
+      "J": 5177
+    },
+    "first_gpst": "2021-05-21T06:29:06.004000+00:00",
+    "last_gpst": "2021-05-21T06:54:39.005000+00:00",
+    "min_dt_s": 1.0,
+    "max_dt_s": 1.001000165939331,
+    "off_1s_grid_max_s": 0.0010001659393310547,
+    "header_observables": [
+      "G   11 C1C L1C D1C S1C C2L L2L D2L S2L C2S D2S S2S          SYS / # / OBS TYPES",
+      "R    8 C1C L1C D1C S1C C2C L2C D2C S2C                      SYS / # / OBS TYPES",
+      "E    8 C1C L1C D1C S1C C7Q L7Q D7Q S7Q                      SYS / # / OBS TYPES",
+      "J    8 C1C L1C D1C S1C C2L L2L D2L S2L                      SYS / # / OBS TYPES",
+      "S    4 C1C L1C D1C S1C                                      SYS / # / OBS TYPES",
+      "C    8 C2I L2I D2I S2I C7I L7I D7I S7I                      SYS / # / OBS TYPES"
+    ]
+  },
+  "imu": {
+    "rows": 614782,
+    "first_utc": "2021-05-21T06:28:44.125611+00:00",
+    "last_utc": "2021-05-21T06:54:21.058732+00:00",
+    "min_dt_s": 0.000355006,
+    "median_dt_s": 0.002496958,
+    "max_dt_s": 0.009376049,
+    "nonpositive_dt": 0,
+    "gaps_over_20ms": 0,
+    "nonfinite_values": 0,
+    "quaternion_norm_min": 0.9999999999993048,
+    "quaternion_norm_max": 1.0000000000006979,
+    "header_vs_record_time_max_s": 0.01124007
+  },
+  "truth": {
+    "rows": 1539,
+    "gps_week": [
+      2158.0
+    ],
+    "first_sow": 455342.0,
+    "last_sow": 456880.0,
+    "max_dt_s": 1.0,
+    "nonfinite_values": 0,
+    "quality_counts": {
+      "2.0": 796,
+      "1.0": 525,
+      "3.0": 103,
+      "4.0": 87,
+      "5.0": 28
+    },
+    "time_conversion_max_error_s": 0.0
+  },
+  "gnss_epochs_inside_imu": 1534,
+  "epoch_grid_check": {
+    "ok": false,
+    "error": "GNSS epochs are not on a regular grid"
+  },
+  "navigation_files": [
+    "raw/gnss/BRDM00DLR_S_20211410000_01D_MN.rnx"
+  ],
+  "limitations": [
+    "No reference trajectory accuracy scoring performed",
+    "Hashes identify local bytes, not independently verified against provider checksums",
+    "Sensor-frame, reference-point and ephemeris validation remain separate requirements"
+  ],
+  "audit_date": "2026-11-05",
+  "root": "data/UrbanNav/HK-Deep-Urban-1",
+  "provider_acquisitions": [
+    {
+      "name": "extrinsic.yaml",
+      "source": "https://raw.githubusercontent.com/IPNL-POLYU/UrbanNavDataset/e53717a40c94803cd479a140433f6d803b1a0876/UrbanNav-HK-Deep-Urban-1/extrinsic.yaml",
+      "bytes": 3073,
+      "sha256": "76b2e12056bb35b2d829fdbbc56e05f36cf30e1ce98eea3a5e73c7a27d8ec181"
+    },
+    {
+      "name": "xsens_imu_param.yaml",
+      "source": "https://raw.githubusercontent.com/IPNL-POLYU/UrbanNavDataset/e53717a40c94803cd479a140433f6d803b1a0876/UrbanNav-HK-Deep-Urban-1/xsens_imu_param.yaml",
+      "bytes": 750,
+      "sha256": "55da278a30572015d2ab4024ae1dfc11abb1fb54f252498ce318152c6d39ecd5"
+    },
+    {
+      "name": "BRDM00DLR_S_20211410000_01D_MN.rnx.gz",
+      "source": "https://igs.bkg.bund.de/root_ftp/IGS/BRDC/2021/141/BRDM00DLR_S_20211410000_01D_MN.rnx.gz",
+      "bytes": 1252923,
+      "sha256": "96dbab1102168e614e72c0a486ac8b130bf370061311dfe91e54edcd775d6c0e",
+      "decompressed_sha256": "4608f017b6a8dac5f161562f3446c299a4ccf7502b338363e9b2f5bfa9263cc1",
+      "decompressed_bytes": 7354926
+    }
+  ],
+  "pinned_loader_check": {
+    "component": "5d8968d85902b94e29e5b221e5f7ba35b22ca8a4",
+    "decoded_epochs": 1534,
+    "gps_galileo_beidou_loader": "passed",
+    "epoch_grid": "GNSS epochs are not on a regular grid",
+    "positioning_solve_performed": false
+  },
+  "readiness": "inputs acquired; adapter/time-grid/reference checks still required"
+}
