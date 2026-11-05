@@ -107,15 +107,15 @@ Measured on this Linux VM: 120 Medium epochs (≈2.3k states, 1,824 code rows) t
 | --- | --- |
 | Accuracy primary; six-cell matrix; two-stage offline; fixed map shared by final L2 and Cauchy; no truth fitting | accepted (D42) |
 | Quadratic-loss preliminary (not Cauchy, not OLS) | accepted (D42); enforced in code |
-| Preliminary start weights | assessed, not fixed (D43); evidence in section 5; owner decision |
+| Preliminary start weights | **decided: goGPS start (D47)**; assessed under D43, evidence in section 5 |
 | Estimator: iterated minimum-variance LS-VCE / REML via Förstner + scoring on one linearization | implemented; proposed |
-| Relinearization passes (0 vs 1–2, stopping bound) | **unresolved; scope question** |
-| Component definition: whole track vs blocks of B epochs | unresolved (synthetic trade-off, section 4) |
-| `min_redundancy` | unresolved; smoke used 10 (relative SD ≈ 0.45) |
+| Relinearization passes | **decided: none in the method (D48)** |
+| Component definition | **decided: whole track, ending at any epoch dropout (D46, D47)** |
+| `min_redundancy` | **decided: 20 primary, 10 pre-declared sensitivity (D48)**; the smoke used 10 |
 | `floor_m2`, `ceiling_m2` | unresolved; smoke used 0.09 and 10,000 m² as placeholders |
 | Native scale primary, normalized diagnostic | recommended in the handoff; not frozen |
 | Cauchy constant with native VCE variances (k = 2.3849 on whitened residuals; threshold in metres scales with √θ) | as in the configs; to be frozen |
-| Doppler/IMU covariances fixed despite variance factors ≈ 2 | accepted scope; disclose; changing them is a scope change |
+| Doppler/IMU covariances fixed despite variance factors ≈ 2 | **decided: Doppler 1 m/s in all cells (D44)**; disclose |
 | Temporal correlation | unmodelled (as accepted); report as limitation |
 | Pooling hierarchy and confounded-partner rule | implemented; proposed |
 
@@ -138,7 +138,7 @@ Reference solves on the same segment: U-C 14.9% of codes with weight < 0.5, G-C 
 
 ## 9. Questions for the owner before a comparative batch
 
-Explained, with options and sources, in the [decision brief](../../docs/decision-briefs/2026-11-05-vce-design.md); decision 4 was taken as D44.
+Explained, with options and sources, in the [decision brief](../../docs/decision-briefs/2026-11-05-vce-design.md). All four were decided on 5 Nov (D44, D46–D48); the questions below are kept as asked.
 
 1. Main adaptive candidate: uniform start + one relinearization (recommended), goGPS-start single pass, or both declared with one primary?
 2. Is one (or a bounded few) relinearization pass acceptable as an amendment to D42's "no repeated re-solve loop"?

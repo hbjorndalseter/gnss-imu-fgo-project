@@ -57,7 +57,7 @@ So **goGPS acts as a starting point, not as part of the model.** The converged m
 
 **Where it comes from.** Measured: goGPS single pass vs relinearized, median |Δ log θ| 0.018 and p95 0.117 (derivation section 5). No published source found yet for alternating VCE and nonlinear factor-graph solves; that's one more reason not to rely on it.
 
-**Status.** Open, pending the owner's confirmation. With the goGPS start (D47) the recommendation is (i): single pass in the method, with relinearization only in the one-off uniform-start validation.
+**Status.** Decided 5 Nov: (i), no relinearization in the method ([D48](../decisions.md#d48--nov-5--no-relinearization-precision-threshold-20-with-sensitivity-10)). The one-off uniform-start validation remains a proposed offline check, not a method step.
 
 ---
 
@@ -168,7 +168,7 @@ The decision is therefore lower-stakes than a free guess suggests. Correlated er
 
 **Where it comes from.** Measured: synthetic block and correlation cases, smoke pooling rates (derivation sections 4 and 8). Sources: Teunissen & Amiri-Simkooei 2008 (precision formula); the recursive VCE papers above (real-time relatives).
 
-**Status.** Causality decided (D46); track definition decided (D47); precision threshold open.
+**Status.** Decided: causality (D46), track definition (D47), precision threshold `min_redundancy` 20 as primary with 10 as a pre-declared sensitivity ([D48](../decisions.md#d48--nov-5--no-relinearization-precision-threshold-20-with-sensitivity-10); option iv).
 
 ---
 
