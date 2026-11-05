@@ -15,3 +15,7 @@ Goal: separate satellite variance modelling from robust loss on Medium, then eva
 ## First implementation deliverable
 
 The bounded VCE checkpoint is done: [derivation and verdict](../vce_feasibility/derivation.md). Its section 9 lists the owner decisions needed before configs here are frozen. Preliminary start weights follow [D43](../../docs/decisions.md#d43--nov-5--preliminary-start-weights-assessed-not-fixed); the shared fixed VCE map for final L2/Cauchy is unchanged. The owner runs substantial dataset jobs unless separately authorized.
+
+## Draft VCE specs
+
+`configs/vce_primary.json` (`min_redundancy` 20) and `configs/vce_sensitivity_r10.json` (10) carry status PROPOSED. Their values and rationale are in the [frozen-spec brief](../../docs/decision-briefs/2026-11-05-vce-frozen-spec.md). They are not used by any runner until the owner approves them and the status reads FROZEN.
