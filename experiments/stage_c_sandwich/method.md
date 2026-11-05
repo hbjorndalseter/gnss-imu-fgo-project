@@ -26,7 +26,7 @@ where `z_i = (h_i(x) − y_i)/σ_i` is the whitened residual (goGPS sigma for co
 
 **C7 (assumption). IMU, bias-walk and prior factors keep their model information.** Their meat is `A_fᵀA_f` (as if their noise model were correct): IMU noise uses the dataset values (D31), and priors act only at the first epoch. A residual-based meat for them would inherit the post-fit blindness of C9 without evidence of misspecification. Doppler, in contrast, is treated like code: its post-fit factor `k2_doppler = 1.83` (D37) says its 1 m/s sigma is too small. What would make it wrong: a misspecified IMU noise model; then the sandwich inherits that error, and `sandwich_code_only` against `sandwich_track` shows how much rests on Doppler.
 
-**C8 (derived; verified). With model meat everywhere, the sandwich equals the current covariance.** If `M = AᵀA = H`, then `H⁻¹ M H⁻¹ = H⁻¹`. Verified against `gtsam.Marginals` on small graphs with and without Cauchy (relative difference below 1e-8, `test_identity_meat_reproduces_gtsam_marginals`), on the real factor types (code, Doppler, IMU, priors; `tests/test_doppler_fusion.py::test_sandwich_output_leaves_estimate_unchanged_and_identity_matches_marginals`, below 1e-6), and at full size (786 poses, 20,436 GNSS rows: 2e-14). The run stops if it exceeds 1e-6 on the real data (check 2).
+**C8 (derived; verified). With model meat everywhere, the sandwich equals the current covariance.** If `M = AᵀA = H`, then `H⁻¹ M H⁻¹ = H⁻¹`. Verified against `gtsam.Marginals` on small graphs with and without Cauchy (relative difference below 1e-8, `test_identity_meat_reproduces_gtsam_marginals`), on the real factor types (code, Doppler, IMU, priors; `tests/test_doppler_fusion.py::test_sandwich_output_leaves_estimate_unchanged_and_identity_matches_marginals`, below 1e-6), and at full size (786 poses, 20,436 GNSS rows: 2e-14). On the real data (first run, 5 Nov 2026) the 656 GNSS epochs agree to 8.1e-8 and the 130 IMU-only gap epochs only to 4.6e-6: the gap is badly conditioned, and the identity holds there only to the solvers' rounding. The check therefore uses 1e-6 at the scored GNSS epochs and a 1e-4 sanity bound in the gap (amendment 5, user-accepted).
 
 **C9 (source and derived). Residual-based meats tend to be too small.** Post-fit residuals are smaller than the errors because the fit absorbs part of them; the resulting sandwich is biased low in finite samples (MacKinnon & White 1985; Cameron & Miller 2015 for clustered data and few clusters). Derived: at the optimum the normal equations force the scores to sum to zero, `Σ_i g_i = 0`, and in a smoother each epoch's state absorbs the slowly varying part of its own measurements' errors, so long-lived errors leave little trace in the residuals. In the synthetic tests the sandwich reaches 0.72 (per-satellite AR(1), ρ = 0.8) and 0.78 (common mode) of the Monte Carlo variance, against 0.11 for the model covariance. On the real data the effect may be stronger, which is what diagnostic F measures. This is the main reason probe A can fall short, and it is reported as such, not corrected.
 
@@ -64,8 +64,8 @@ where `z_i = (h_i(x) − y_i)/σ_i` is the whitened residual (goGPS sigma for co
 | Per-satellite AR(1): sandwich vs Monte Carlo | `test_sandwich.py` | 0.72 (model 0.11) |
 | Common mode: epoch aggregation vs Monte Carlo | `test_sandwich.py` | 0.78 (per-track 1.59) |
 | Track splitting, pair-normalized autocorrelation, lag rule on AR(1) | `test_sandwich.py` | passes |
-| Null re-solve on the real data | `make_cases.py`, check 1 | at run time |
-| Identity on the real data | `make_cases.py`, check 2 | at run time |
+| Null re-solve on the real data | `make_cases.py`, check 1 | identical (final cost 12398.76, 786 positions and covariances) |
+| Identity on the real data | `make_cases.py`, check 2 | GNSS epochs 8.1e-8; gap 4.6e-6 (amendment 5) |
 
 ## 6. References
 

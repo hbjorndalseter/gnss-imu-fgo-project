@@ -8,7 +8,10 @@ graph.json and summary.json only.
 
 Checks (README section 2; method.md section 5), each stops the run when it fails:
 1. null re-solve: same final cost, positions and GTSAM covariances as PASS0_RUN (exact);
-2. identity: sandwich with model meat equals the GTSAM marginals (relative 1e-6).
+2. identity: sandwich with model meat equals the GTSAM marginals, relative 1e-6 at the scored
+   GNSS epochs (D38 evaluation set); the IMU-only gap epochs are reported and must stay below a
+   1e-4 sanity bound (amendment 5, user-accepted 5 Nov 2026: the gap is badly conditioned and two
+   correct solvers agree there only to about 5e-6).
 
 Writes OUT_DIR/<case>/{graph.json, summary.json} with imu_position_covariance_enu_m2 replaced
 by the case's sandwich covariance, and OUT_DIR/uniform_cauchy_scaled/ (uniform + Cauchy with its
@@ -26,7 +29,19 @@ import numpy as np
 
 from gnss_imu_fgo.evaluation.credibility import residual_variance_factors
 
-IDENTITY_TOLERANCE = 1e-6
+IDENTITY_TOLERANCE = 1e-6  # scored GNSS epochs
+GAP_SANITY_BOUND = 1e-4  # IMU-only gap epochs, not scored (D38); catches gross faults only
+
+
+def identity_differences(graph):
+    """Max relative difference |model - GTSAM| / max|GTSAM| per epoch, ENU blocks."""
+    model = graph["sandwich"]["covariances_enu_m2"]["model"]
+    gnss, gap = [], []
+    for epoch, m in zip(graph["epochs"], model, strict=True):
+        c = np.asarray(epoch["imu_position_covariance_enu_m2"])
+        rel = float(np.max(np.abs(c - np.asarray(m))) / np.max(np.abs(c)))
+        (gnss if epoch["clock_m"] is not None else gap).append(rel)
+    return gnss, gap
 
 
 def read(path):
@@ -70,10 +85,22 @@ def main(argv=None):
         raise SystemExit("Base run has no sandwich output (run full_sequence with --sandwich)")
     sandwich = base["sandwich"]
     checks = {"null_resolve": null_check(base, pass0)}
-    identity = sandwich.get("identity_max_relative_difference")
-    if identity is None or not identity <= IDENTITY_TOLERANCE:
-        raise SystemExit(f"Identity check failed: {identity}")
-    checks["identity_max_relative_difference"] = identity
+    gnss, gap = identity_differences(base)
+    identity = {
+        "gnss_epochs": len(gnss),
+        "gnss_max_relative_difference": max(gnss),
+        "gnss_tolerance": IDENTITY_TOLERANCE,
+        "gap_epochs": len(gap),
+        "gap_max_relative_difference": max(gap) if gap else None,
+        "gap_median_relative_difference": float(np.median(gap)) if gap else None,
+        "gap_sanity_bound": GAP_SANITY_BOUND,
+        "solve_batch_all_epochs_tangent": sandwich.get("identity_max_relative_difference"),
+    }
+    checks["identity"] = identity
+    if not max(gnss) <= IDENTITY_TOLERANCE:
+        raise SystemExit(f"Identity check failed at the GNSS epochs: {max(gnss)}")
+    if gap and not max(gap) <= GAP_SANITY_BOUND:
+        raise SystemExit(f"Identity sanity bound exceeded in the gap: {max(gap)}")
     checks["lag_rule"] = {k: sandwich["lag_rule"][k] for k in ("lag", "threshold", "statistic")}
     checks["specs"] = sandwich["specs"]
     checks["rows"] = sandwich["rows"]

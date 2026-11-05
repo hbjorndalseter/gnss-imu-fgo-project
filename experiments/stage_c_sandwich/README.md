@@ -2,7 +2,7 @@
 
 **Goal:** after the negative step 4 result (D39), test two things before deciding how Stage C continues. **Probe A:** does a per-satellite, correlation-aware sandwich covariance on the *unchanged* goGPS + Cauchy estimate make the uncertainty more credible (D35)? **Diagnostic F:** can post-fit residuals see the slow errors that make every model overconfident? **Step:** 4 (adaptive reliability), follow-up; D33 check 3. **Label: exploratory.** Both were designed after seeing step 4 and cannot carry a headline claim before HK-Deep (Stage D).
 
-**Status:** direction chosen by the user in conversation on 4 Nov 2026 (A first, then F, as probes); specification accepted by the user on 5 Nov 2026 ("everything else looks good"), with a request for complete documentation of the theory. **Amended on 5 Nov 2026 before any run** ([section 6](#6-amendments-before-any-run-5-nov-2026)): the lag rule's estimator, one sensitivity case and the expectations; the amendments await the user's acceptance. Probe A is implemented; nothing has been run on the real data. **Theory, assumptions and sources for every claim: [method](method.md).** Design rationale, options considered and the decision tree: decision note "Stage C probes after step 4: sandwich covariance and residual-blindness diagnostic" (user's Google Drive, Documentation).
+**Status:** direction chosen by the user in conversation on 4 Nov 2026 (A first, then F, as probes); specification accepted by the user on 5 Nov 2026 ("everything else looks good"), with a request for complete documentation of the theory. **Amended on 5 Nov 2026 before any scoring** ([section 6](#6-amendments-before-any-run-5-nov-2026)): amendments 1–4 (lag rule, sensitivity case, expectations) user-accepted before the run; amendment 5 (identity check) user-accepted after the first run stopped at that check, before anything was scored. **Theory, assumptions and sources for every claim: [method](method.md).** Design rationale, options considered and the decision tree: decision note "Stage C probes after step 4: sandwich covariance and residual-blindness diagnostic" (user's Google Drive, Documentation).
 
 ## 1. Why
 
@@ -26,7 +26,7 @@ goGPS + Cauchy predicts a median horizontal sigma of 1.28 m against 6.5 m RMSE (
 **Base run and checks** (each must pass before anything is scored):
 
 1. **Null re-solve:** goGPS + Cauchy (k = 2.3849) re-solved with the frozen configuration and the sandwich output enabled reproduces `results/full_sequence/stage_c_robust/gogps_cauchy/` exactly (all 786 positions, final cost, GTSAM covariances).
-2. **Identity meat:** with model meat for every factor, the sandwich equals the GTSAM marginals (relative difference at most 1e-6 per block).
+2. **Identity meat:** with model meat for every factor, the sandwich equals the GTSAM marginals: relative difference at most 1e-6 per block at the 656 scored GNSS epochs; at the 130 IMU-only gap epochs (not scored, D38) reported, with a 1e-4 sanity bound (amendment 5).
 3. **Synthetic:** linear model with AR(1) noise of known correlation; the per-track sandwich matches the Monte Carlo covariance of the estimate within sampling error where the model covariance does not.
 
 **Scoring.** One scorer-compatible output folder per case (copied `summary.json`, `graph.json` with `imu_position_covariance_enu_m2` replaced), scored with `evaluation.credibility` unchanged. D35 as declared: T1; T2 against goGPS + Cauchy (raw) and uniform + Cauchy (residual-scaled); 656 GNSS epochs, gap excluded (D38); IMU point primary, antenna point and 0.6 m allowance as sensitivities; 30 s and 60 s blocks. **T3 holds by construction** (identical positions) and is reported as such, not as evidence. **No D37 scaling of sandwich cases** (it would count the residuals twice). A pass is reported as "promising, to be confirmed on HK-Deep".
@@ -66,7 +66,7 @@ Nothing from F enters any weighting or covariance on Medium.
 
 ## 6. Amendments before any run (5 Nov 2026)
 
-Found while documenting the theory, before any code ran on the real data. Truth-free except where stated. Await the user's acceptance.
+Items 1–4 were found while documenting the theory, before any code ran on the real data, and were accepted by the user before the run ("I trust you for now", 5 Nov 2026). Item 5 followed the first run, which stopped at check 2 before anything was scored; the user chose option "scored epochs only" (5 Nov 2026). Truth-free except where stated.
 
 | # | Item | 4 Nov declaration | Amended | Why |
 | --- | --- | --- | --- | --- |
@@ -74,3 +74,4 @@ Found while documenting the theory, before any code ran on the real data. Truth-
 | 2 | Sensitivity case | `sandwich_track_L60` | `sandwich_track_L30` | With the rule at 63, L = 60 would duplicate the primary case; L = 30 tests a window half as long. |
 | 3 | Meat/model proxy | 5.2× (L 30), 7.1× (L 60) | 2.9× (L 30), 3.9× (L 63) | Same two errors as item 1 (wrong score; model information of a robust code is `w`, not 1). |
 | 4 | Expectations | sigma 2.0–3.2 m; cov95 0.45–0.75; cov68 0.30–0.55; NLL 5–10; T2 vs uniform scaled not predicted | sigma 1.8–2.6 m; cov95 0.45–0.65; cov68 0.20–0.42; NLL 6.5–11; T2 vs uniform scaled not expected | Follow from item 3 (method section 4). "What would make it wrong" (cov95 < 0.45) unchanged. |
+| 5 | Identity check (check 2) | relative 1e-6 at every epoch | 1e-6 at the 656 scored GNSS epochs; gap epochs reported, 1e-4 sanity bound | First run (base at `ecb9bea`): GNSS epochs agree to 8.1e-8 (median 2e-9); the 130 gap epochs to 4.6e-6 (median 1.8e-6; at most 0.15 mm on sigmas of 80–115 m). The gap is badly conditioned (IMU-only drift, weak accelerometer bias), so two correct solvers (GTSAM elimination, sparse LU) agree there only to about 1e-6; an implementation fault would show at all epochs. The positions and cost reproduced exactly. The re-solve is reused; only checks and scoring are redone. |

@@ -45,7 +45,9 @@ def main(argv=None):
     print("Stage C probe A (D40), exploratory. GNSS epochs, gap excluded (D38).")
     print(
         f"Null re-solve identical: {checks['null_resolve']['identical']}; identity max rel diff "
-        f"{checks['identity_max_relative_difference']:.2e}; lag rule L = "
+        f"{checks['identity']['gnss_max_relative_difference']:.1e} at "
+        f"{checks['identity']['gnss_epochs']} GNSS epochs (gap, not scored: "
+        f"{checks['identity']['gap_max_relative_difference']:.1e}); lag rule L = "
         f"{checks['lag_rule']['lag']}; uniform + Cauchy k2_code {checks['uniform_cauchy_k2_code']:.3f}"
     )
     print(f"Comparator {COMPARATOR_REFERENCE}.\n")
