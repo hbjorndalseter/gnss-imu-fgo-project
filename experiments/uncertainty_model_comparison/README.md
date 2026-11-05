@@ -1,6 +1,6 @@
 # Revised uncertainty-model comparison
 
-**Status: planning scaffold; no new model, configs or runnable experiment implemented.**
+**Status: VCE family selected; bounded feasibility implementation next. No VCE model or final experiment runner implemented.** See [accepted handoff](../../docs/vce-handoff.md). The read-only Deep input audit utility is available; it does not run positioning.
 
 Goal: separate satellite variance modelling from robust loss on Medium, then evaluate frozen methods on Deep. Governing protocol: [sprint 03](../../docs/sprints/03-uncertainty-model-comparison.md). Current work: [status](../../docs/status.md).
 
@@ -14,4 +14,4 @@ Goal: separate satellite variance modelling from robust loss on Medium, then eva
 
 ## First implementation deliverable
 
-A reviewable specification resolving the gate-0 questions, followed by tests and a short smoke check. The owner runs substantial dataset jobs unless separately authorized. No new real-data computations were performed as part of repository preparation.
+The bounded VCE checkpoint: source-backed derivation, satellite-component estimability, synthetic checks, sparse cost assessment and short smoke workflow. Preliminary goGPS + quadratic WLS; shared fixed VCE map for final L2/Cauchy. Numerical choices remain to be frozen without truth fitting. The owner runs substantial dataset jobs unless separately authorized. No new real-data computations were performed as part of repository preparation.
