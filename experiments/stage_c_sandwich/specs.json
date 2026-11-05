@@ -1,0 +1,6 @@
+[
+  {"name": "sandwich_track", "code": "track", "doppler": "track", "lag": null},
+  {"name": "sandwich_track_L30", "code": "track", "doppler": "track", "lag": 30},
+  {"name": "sandwich_epoch", "code": "epoch", "doppler": "epoch", "lag": null},
+  {"name": "sandwich_code_only", "code": "track", "doppler": "model", "lag": null}
+]

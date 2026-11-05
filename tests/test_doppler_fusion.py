@@ -348,3 +348,41 @@ def test_multi_system_rates_use_system_wavelengths_and_shared_support():
     assert by["E02"].satellite_clock_drift_sps == pytest.approx(1e-10)
     with pytest.raises(ValueError, match="missing from rate"):
         rr.collect_multi_rates(provider, obs, np.zeros(3), ["C09"])
+
+
+def test_sandwich_output_leaves_estimate_unchanged_and_identity_matches_marginals():
+    """D40 probe A, check 2 on the real factor types (code, Doppler, IMU, priors)."""
+    from gnss_imu_fgo.estimation.sandwich import Spec
+
+    e, imu, s, f, c, rates, _v0, _a = fixture(corrupt=True)
+    kwargs = {
+        "seed_provenance": "synthetic",
+        "doppler": DopplerControls(rates, 0.1),
+        "code_loss": ("cauchy", 2.3849),
+    }
+    plain = solve_batch(e, imu, s, f, c, **kwargs)
+    specs = [
+        Spec("track", "track", "track", 2),
+        Spec("epoch", "epoch", "epoch", 2),
+        Spec("code_only", "track", "model", 2),
+    ]
+    with_sandwich = solve_batch(e, imu, s, f, c, sandwich_specs=specs, **kwargs)
+    assert plain["final_cost"] == with_sandwich["final_cost"]
+    for a, b in zip(plain["epochs"], with_sandwich["epochs"], strict=True):
+        assert a["imu_position_enu_m"] == b["imu_position_enu_m"]
+        assert a["imu_position_covariance_enu_m2"] == b["imu_position_covariance_enu_m2"]
+    sandwich = with_sandwich["sandwich"]
+    assert sandwich["identity_max_relative_difference"] < 1e-6
+    assert sandwich["rows"]["code"] == sum(len(r["admitted_satellites"]) for r in plain["epochs"])
+    assert sandwich["rows"]["doppler"] == sum(len(r) for r in rates)
+    for name in ("model", "track", "epoch", "code_only"):
+        blocks = sandwich["covariances_enu_m2"][name]
+        assert len(blocks) == len(e)
+        assert all(np.linalg.eigvalsh(np.asarray(b)).min() > -1e-9 for b in blocks)
+    np.testing.assert_allclose(
+        sandwich["covariances_enu_m2"]["model"][0],
+        plain["epochs"][0]["imu_position_covariance_enu_m2"],
+        rtol=1e-6,
+        atol=1e-12,
+    )
+    assert "sandwich" not in plain

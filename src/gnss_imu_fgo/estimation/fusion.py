@@ -11,9 +11,12 @@ import numpy as np
 
 from gnss_imu_fgo.estimation.doppler import antenna_velocity_ecef, range_rate_factor
 from gnss_imu_fgo.estimation.marginals import pose_covariances
+from gnss_imu_fgo.estimation.sandwich import RowTag, sandwich_position_covariances
 from gnss_imu_fgo.gnss.code_measurement import evaluate_code
 from gnss_imu_fgo.gnss.galileo import evaluate_mixed
 from gnss_imu_fgo.gnss.range_rate import predict_rate
+
+MODEL_TAG = RowTag("model")
 
 
 def vector(value, size, name, *, positive=False):
@@ -246,6 +249,7 @@ def solve_batch(
     beidou_offsets_m=None,
     code_variances_m2=None,
     code_loss=None,
+    sandwich_specs=None,
 ):
     """Optimize supplied states. No truth access, automatic attitude or tuning.
 
@@ -254,6 +258,8 @@ def solve_batch(
     Numerical optimization/marginals do not certify physical accuracy.
     With require_marginals=False a failed covariance recovery is recorded in the
     report and per-epoch covariances are None, instead of discarding the solution.
+    sandwich_specs (D40 probe A) adds output-only sandwich position covariances under
+    report["sandwich"]; the estimate and the GTSAM marginals are unchanged.
     """
     if not seed_provenance or not isinstance(seed_provenance, str):
         raise ValueError("Explicit initialization provenance is required")
@@ -340,6 +346,12 @@ def solve_batch(
     if not np.all(np.isfinite(times)) or np.any(np.diff(times) <= 0):
         raise ValueError("Epoch GPS times must be finite and strictly increasing")
     graph, initial = gtsam.NonlinearFactorGraph(), gtsam.Values()
+    tags = []  # one RowTag per factor, in graph order (sandwich covariance, D40)
+
+    def add(factor, tag=MODEL_TAG):
+        graph.add(factor)
+        tags.append(tag)
+
     keys = {name: [gtsam.symbol(name, i) for i in range(n)] for name in ("x", "v", "b", "c")}
     admitted, rejected = [], []
     for i, (epoch, seed) in enumerate(zip(epochs, seeds, strict=True)):
@@ -370,7 +382,7 @@ def solve_batch(
                 raise ValueError("Frozen graph admission became invalid: " + result.reason)
             if result.usable:
                 usable.append(record.satellite)
-                graph.add(
+                add(
                     code_factor(
                         epoch,
                         record.satellite,
@@ -390,7 +402,8 @@ def solve_batch(
                         beidou_offset_key=gtsam.symbol("h", i)
                         if beidou_offsets_m is not None and record.satellite.startswith("C")
                         else None,
-                    )
+                    ),
+                    RowTag("code", record.satellite, i),
                 )
             else:
                 failures[result.reason] = failures.get(result.reason, 0) + 1
@@ -418,7 +431,7 @@ def solve_batch(
                 key = gtsam.symbol("d", i)
                 initial.insert(key, 0.0)
                 for rate in rates:
-                    graph.add(
+                    add(
                         range_rate_factor(
                             rate,
                             keys["x"][i],
@@ -427,23 +440,24 @@ def solve_batch(
                             frame,
                             doppler.sigma_mps,
                             doppler.angular_rate(i),
-                        )
+                        ),
+                        RowTag("doppler", rate.satellite, i),
                     )
-    graph.add(
+    add(
         gtsam.PriorFactorPose3(
             keys["x"][0],
             prior_seed.pose,
             gtsam.noiseModel.Diagonal.Sigmas(np.asarray(settings.pose_prior_sigmas)),
         )
     )
-    graph.add(
+    add(
         gtsam.PriorFactorVector(
             keys["v"][0],
             np.asarray(prior_seed.velocity_enu_mps),
             gtsam.noiseModel.Diagonal.Sigmas(np.asarray(settings.velocity_prior_sigmas)),
         )
     )
-    graph.add(
+    add(
         gtsam.PriorFactorConstantBias(
             keys["b"][0],
             prior_seed.bias,
@@ -454,12 +468,12 @@ def solve_batch(
         duration = times[i + 1] - times[i]
         integration_bias = seeds[i].bias if controls is None else controls.integration_biases[i]
         pim = preintegrate(samples, duration, integration_bias, settings)
-        graph.add(
+        add(
             gtsam.ImuFactor(
                 keys["x"][i], keys["v"][i], keys["x"][i + 1], keys["v"][i + 1], keys["b"][i], pim
             )
         )
-        graph.add(
+        add(
             gtsam.BetweenFactorConstantBias(
                 keys["b"][i],
                 keys["b"][i + 1],
@@ -488,6 +502,21 @@ def solve_batch(
                 f"Marginal covariance calculation failed after optimization: "
                 f"iterations={optimizer.iterations()}, final_cost={graph.error(values)}; {error}"
             ) from error
+    sandwich = None
+    if sandwich_specs:
+        blocks, sandwich = sandwich_position_covariances(
+            graph, values, keys["x"], tags, sandwich_specs
+        )
+        rotations = [values.atPose3(k).rotation().matrix() for k in keys["x"]]
+        sandwich["covariances_enu_m2"] = {
+            name: [(r @ c @ r.T).tolist() for r, c in zip(rotations, cs, strict=True)]
+            for name, cs in blocks.items()
+        }
+        if covariances[0] is not None:  # identity check against the GTSAM marginals (D40 check 2)
+            sandwich["identity_max_relative_difference"] = max(
+                float(np.max(np.abs(c[3:, 3:] - m)) / np.max(np.abs(c[3:, 3:])))
+                for c, m in zip(covariances, blocks["model"], strict=True)
+            )
     output = []
     for i, epoch in enumerate(epochs):
         pose = values.atPose3(keys["x"][i])
@@ -622,4 +651,6 @@ def solve_batch(
         report["clock_rate_policy"] = (
             "independent per-epoch m/s; no clock bias or continuity coupling"
         )
+    if sandwich is not None:
+        report["sandwich"] = sandwich
     return report
