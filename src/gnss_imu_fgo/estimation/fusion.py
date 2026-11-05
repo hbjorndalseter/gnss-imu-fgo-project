@@ -14,6 +14,7 @@ from gnss_imu_fgo.estimation.doppler import antenna_velocity_ecef, range_rate_fa
 from gnss_imu_fgo.estimation.marginals import pose_covariances
 from gnss_imu_fgo.estimation.sandwich import RowTag, sandwich_position_covariances
 from gnss_imu_fgo.estimation.vce import from_graph as vce_from_graph
+from gnss_imu_fgo.estimation.vce import from_graph_specs as vce_specs_from_graph
 from gnss_imu_fgo.gnss.code_measurement import evaluate_code
 from gnss_imu_fgo.gnss.galileo import evaluate_mixed
 from gnss_imu_fgo.gnss.range_rate import predict_rate
@@ -265,6 +266,8 @@ def solve_batch(
     report["sandwich"]; the estimate and the GTSAM marginals are unchanged.
     vce_spec (VCE feasibility checkpoint, D42 stage 1) adds output-only VCE code variances
     under report["vce"] from the converged quadratic-loss graph; the estimate is unchanged.
+    A {name: VceSpec} mapping estimates every spec on the same single linearization and
+    reports them under report["vce"]["specs"][name].
     """
     if not seed_provenance or not isinstance(seed_provenance, str):
         raise ValueError("Explicit initialization provenance is required")
@@ -511,10 +514,20 @@ def solve_batch(
     if vce_spec is not None:
         if code_loss is not None or (controls is not None and controls.huber_k is not None):
             raise ValueError("VCE stage 1 requires the quadratic-loss preliminary solve (D42)")
-        vce_started = time.perf_counter()
-        maps, vce_report = vce_from_graph(graph, values, tags, vce_spec, n_epochs=n)
-        vce_report["runtime_s"] = time.perf_counter() - vce_started
-        vce = {"report": vce_report, "code_variances_m2": maps}
+        if isinstance(vce_spec, dict):  # named specs on one linearization (D48 sensitivity)
+            vce = {
+                "specs": {
+                    name: {"report": rep, "code_variances_m2": maps}
+                    for name, (maps, rep) in vce_specs_from_graph(
+                        graph, values, tags, vce_spec, n_epochs=n
+                    ).items()
+                }
+            }
+        else:
+            vce_started = time.perf_counter()
+            maps, vce_report = vce_from_graph(graph, values, tags, vce_spec, n_epochs=n)
+            vce_report["runtime_s"] = time.perf_counter() - vce_started
+            vce = {"report": vce_report, "code_variances_m2": maps}
     sandwich = None
     if sandwich_specs:
         blocks, sandwich = sandwich_position_covariances(

@@ -400,12 +400,33 @@ def estimate(a, b, row_tags, code_rows, sigma0_m2, spec, *, start_m2=None):
     return theta[labels], report
 
 
-def from_graph(graph, values, tags, spec, *, start_m2=None, n_epochs=None):
-    """VCE on a converged quadratic-loss GTSAM graph. Returns (per-epoch maps, report).
+def linearization_fingerprint(a, b, code_rows, sigma0_m2):
+    """SHA-256 of the linearized system VCE works on (A, b, code rows, start variances).
 
-    Maps are one {satellite: variance m²} per graph epoch (n_epochs, default the last code
-    epoch + 1); epochs without code rows get an empty map.
+    Two VCE estimates with the same fingerprint used the identical stage-1 linearization,
+    so a second spec (e.g. the r = 10 sensitivity, D48) did not re-solve the graph.
     """
+    import hashlib
+
+    a = sparse.csr_matrix(a, dtype=float)
+    a.sum_duplicates()
+    a.sort_indices()
+    digest = hashlib.sha256()
+    digest.update(np.asarray(a.shape, dtype=np.int64).tobytes())
+    for array, dtype in (
+        (a.indptr, np.int64),
+        (a.indices, np.int64),
+        (a.data, np.float64),
+        (b, np.float64),
+        (code_rows, np.int64),
+        (sigma0_m2, np.float64),
+    ):
+        digest.update(np.ascontiguousarray(array, dtype=dtype).tobytes())
+    return digest.hexdigest()
+
+
+def _linearize(graph, values, tags):
+    """Linearized rows plus the scalar code rows and their (unwhitened) start variances."""
     import gtsam
 
     a, b, row_tags, _columns, starts = linearized_rows(graph, values, tags)
@@ -418,11 +439,51 @@ def from_graph(graph, values, tags, spec, *, start_m2=None, n_epochs=None):
             raise TypeError("VCE requires the quadratic-loss preliminary solve (D42)")
         code_rows.append(starts[index])
         sigma0.append(float(model.sigmas()[0]) ** 2)
-    variances, report = estimate(a, b, row_tags, code_rows, sigma0, spec, start_m2=start_m2)
-    if n_epochs is None:
-        n_epochs = 1 + max(t.epoch for t in tags if t.epoch is not None)
+    return a, b, row_tags, code_rows, sigma0
+
+
+def _maps(row_tags, code_rows, variances, n_epochs):
     maps = [{} for _ in range(n_epochs)]
     for row, v in zip(code_rows, variances, strict=True):
         tag = row_tags[row]
         maps[tag.epoch][tag.satellite] = float(v)
-    return maps, report
+    return maps
+
+
+def from_graph(graph, values, tags, spec, *, start_m2=None, n_epochs=None):
+    """VCE on a converged quadratic-loss GTSAM graph. Returns (per-epoch maps, report).
+
+    Maps are one {satellite: variance m²} per graph epoch (n_epochs, default the last code
+    epoch + 1); epochs without code rows get an empty map.
+    """
+    a, b, row_tags, code_rows, sigma0 = _linearize(graph, values, tags)
+    variances, report = estimate(a, b, row_tags, code_rows, sigma0, spec, start_m2=start_m2)
+    report["linearization_sha256"] = linearization_fingerprint(a, b, code_rows, sigma0)
+    if n_epochs is None:
+        n_epochs = 1 + max(t.epoch for t in tags if t.epoch is not None)
+    return _maps(row_tags, code_rows, variances, n_epochs), report
+
+
+def from_graph_specs(graph, values, tags, specs, *, n_epochs=None):
+    """Several declared VCE specs on ONE linearization of the converged graph.
+
+    specs: {name: VceSpec}. The graph is linearized once; each spec is estimated on that same
+    system (no graph re-solve, no relinearization), so their reports carry the same
+    linearization_sha256. Returns {name: (maps, report)} in the order given.
+    """
+    import time
+
+    if not specs:
+        raise ValueError("At least one VCE spec required")
+    a, b, row_tags, code_rows, sigma0 = _linearize(graph, values, tags)
+    fingerprint = linearization_fingerprint(a, b, code_rows, sigma0)
+    if n_epochs is None:
+        n_epochs = 1 + max(t.epoch for t in tags if t.epoch is not None)
+    out = {}
+    for name, spec in specs.items():
+        started = time.perf_counter()
+        variances, report = estimate(a, b, row_tags, code_rows, sigma0, spec)
+        report["runtime_s"] = time.perf_counter() - started
+        report["linearization_sha256"] = fingerprint
+        out[name] = (_maps(row_tags, code_rows, variances, n_epochs), report)
+    return out

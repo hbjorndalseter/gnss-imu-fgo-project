@@ -16,6 +16,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import subprocess
 import time
 from collections import OrderedDict
@@ -147,6 +148,35 @@ def load_vce_spec(path: Path) -> tuple[VceSpec, str]:
     notes = {"status": data["status"], "source": data["source"]}
     values = {k: data[k] for k in VCE_KEYS - {"status", "source"}}
     return VceSpec(**values, notes=notes), sha(path)
+
+
+VCE_NAME = re.compile(r"^[a-z0-9_]+$")
+
+
+def parse_vce_args(values) -> tuple[list[tuple[str | None, Path]], bool]:
+    """--vce values: one bare PATH (legacy single map) or one or more NAME=PATH.
+
+    Named specs are all estimated on the same stage-1 linearization (D48 sensitivity without
+    re-solving the graph). Returns ([(name | None, path)], named).
+    """
+    if not values:
+        return [], False
+    named = ["=" in v for v in values]
+    if any(named) and not all(named):
+        raise ValueError("--vce: give either one bare PATH or only NAME=PATH values")
+    if not any(named):
+        if len(values) != 1:
+            raise ValueError("--vce: several specs need names (NAME=PATH)")
+        return [(None, Path(values[0]))], False
+    items = []
+    for v in values:
+        name, path = v.split("=", 1)
+        if not VCE_NAME.match(name):
+            raise ValueError(f"--vce name must match [a-z0-9_]+: {name!r}")
+        items.append((name, Path(path)))
+    if len({n for n, _ in items}) != len(items):
+        raise ValueError("--vce names must be unique")
+    return items, True
 
 
 def check_map_support(maps, admitted) -> None:
@@ -386,8 +416,11 @@ def main(argv=None) -> None:
     )
     parser.add_argument(
         "--vce",
-        type=Path,
-        help="JSON VCE design: output-only stage-1 code variances from this (L2) solve (D42)",
+        action="append",
+        metavar="[NAME=]PATH",
+        help="JSON VCE design: output-only stage-1 code variances from this (L2) solve (D42). "
+        "Repeat as NAME=PATH to estimate several specs on the same linearization; each map is "
+        "written to vce_code_variances_NAME.json",
     )
     parser.add_argument(
         "--max-epochs",
@@ -419,9 +452,15 @@ def main(argv=None) -> None:
                 "case": args.case,
             }
         vce_spec = None
-        if args.vce is not None:
-            vce_spec, digest = load_vce_spec(args.vce)
-            report["vce_file"] = {"path": str(args.vce), "sha256": digest}
+        vce_items, vce_named = parse_vce_args(args.vce)
+        if vce_named:
+            vce_spec, report["vce_files"] = {}, {}
+            for name, path in vce_items:
+                vce_spec[name], digest = load_vce_spec(path)
+                report["vce_files"][name] = {"path": str(path), "sha256": digest}
+        elif vce_items:
+            vce_spec, digest = load_vce_spec(vce_items[0][1])
+            report["vce_file"] = {"path": str(vce_items[0][1]), "sha256": digest}
         if args.max_epochs is not None:
             report["classification"] = "smoke_truth_free"
             report["max_epochs"] = args.max_epochs
@@ -625,11 +664,23 @@ def main(argv=None) -> None:
         if vce_spec is not None:
             # Stage-1 map for the final solves (--code-variances), kept beside its report.
             vce = graph.pop("vce")
-            (out / "vce_code_variances.json").write_text(
-                json.dumps(vce["code_variances_m2"], allow_nan=False) + "\n"
-            )
-            report["vce"] = vce["report"]
-            report["vce_map_sha256"] = sha(out / "vce_code_variances.json")
+            if vce_named:
+                report["vce"], report["vce_map_sha256"] = {}, {}
+                for name, item in vce["specs"].items():
+                    path = out / f"vce_code_variances_{name}.json"
+                    path.write_text(json.dumps(item["code_variances_m2"], allow_nan=False) + "\n")
+                    report["vce"][name] = item["report"]
+                    report["vce_map_sha256"][name] = sha(path)
+                fingerprints = {r["linearization_sha256"] for r in report["vce"].values()}
+                if len(fingerprints) != 1:
+                    raise RuntimeError("Named VCE specs did not share one linearization")
+                report["vce_linearization_sha256"] = fingerprints.pop()
+            else:
+                (out / "vce_code_variances.json").write_text(
+                    json.dumps(vce["code_variances_m2"], allow_nan=False) + "\n"
+                )
+                report["vce"] = vce["report"]
+                report["vce_map_sha256"] = sha(out / "vce_code_variances.json")
         (out / "graph.json").write_text(json.dumps(graph, allow_nan=False) + "\n")
         if args.max_epochs is not None:
             report.update(

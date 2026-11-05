@@ -230,3 +230,25 @@ def test_synthetic_ar1_errors_keep_the_declared_marginal_variance():
     noise = code_errors(sat, np.random.default_rng(2)) - 2.0
     assert noise.var() == pytest.approx(9.0, rel=0.03)
     assert np.corrcoef(noise[:-1], noise[1:])[0, 1] == pytest.approx(0.9, abs=0.01)
+
+
+def test_named_specs_share_one_linearization_and_match_separate_estimates():
+    """D48 sensitivity: a second threshold on the same stage-1 graph, without a re-solve."""
+    from gnss_imu_fgo.estimation.vce import from_graph_specs
+
+    problem_ = gtsam_problem(lambda s: 10.0)
+    pooled = VceSpec(None, 1e4, 1e-3, 1e6, 200, 1e-9)  # forces pooling: a different map
+    results = from_graph_specs(*problem_, {"primary": SPEC, "pooled": pooled})
+    assert list(results) == ["primary", "pooled"]
+    alone_primary, report_primary = from_graph(*problem_, SPEC)
+    alone_pooled, _ = from_graph(*problem_, pooled)
+    assert results["primary"][0] == alone_primary
+    assert results["pooled"][0] == alone_pooled
+    assert results["primary"][0] != results["pooled"][0]
+    fingerprints = {r["linearization_sha256"] for _, r in results.values()}
+    assert fingerprints == {report_primary["linearization_sha256"]}
+    # A different linearization point gives a different fingerprint.
+    other = gtsam_problem(lambda s: 2.0 + 3.0 * s)
+    assert from_graph(*other, SPEC)[1]["linearization_sha256"] not in fingerprints
+    with pytest.raises(ValueError, match="At least one"):
+        from_graph_specs(*problem_, {})
