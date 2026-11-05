@@ -1,0 +1,12 @@
+{
+  "block_epochs": null,
+  "floor_m2": 0.04,
+  "ceiling_m2": 1000000.0,
+  "max_iterations": 100,
+  "tolerance": 1e-06,
+  "scoring_switch": 0.1,
+  "precision": true,
+  "min_redundancy": 10.0,
+  "status": "FROZEN 5 Nov 2026 by owner decisions D47-D50 (docs/decision-briefs/2026-11-05-vce-frozen-spec.md). Role: pre-declared sensitivity (D48); native scale only (D50). Change only with a new owner decision; never after seeing Medium or Deep accuracy.",
+  "source": "Estimator: iterated minimum-variance LS-VCE / REML (Teunissen & Amiri-Simkooei 2008, Eqs. 42-43, sect. 7; Förstner iteration as in Kusche 2003, Eqs. 22-24). goGPS start, single pass, whole tracks ending at any dropout (D47, D48). Floor 0.04 m2 below the F9P patch-antenna code noise of 0.23-0.26 m (Sieradzki et al. 2022, Table 3); ceiling 1e6 m2 non-binding guard; tolerance far below the estimate precision. Rationale: docs/decision-briefs/2026-11-05-vce-frozen-spec.md."
+}
