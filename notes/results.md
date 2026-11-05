@@ -2,6 +2,27 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-11-05 · Probe A (D40, exploratory): sandwich covariance more credible than goGPS + Cauchy, not than scaled uniform + Cauchy
+
+- **Tested:** re-solve of goGPS + Cauchy with `--sandwich` at `ecb9bea` (run by the user, 635 s); checks, case folders and scoring at `b13a5fd` (`experiments/stage_c_sandwich/run.sh`, re-solve reused after amendment 5). Specification as amended before scoring (README section 6; amendments 1–5 user-accepted). Report: `results/full_sequence/stage_c_sandwich/report_20261105T100313.txt`.
+- **Checks:** null re-solve identical (final cost 12398.76; all 786 positions, covariances and admissions); identity 8.1e-8 at the 656 GNSS epochs, 4.6e-6 in the gap (bound 1e-4); lag rule L = 63; uniform + Cauchy `k2_code` 4.51.
+- **Outcome (IMU point + truth SD, raw, 656 GNSS epochs; accuracy unchanged at 6.48 m by construction):**
+
+  | Case | median sigma (m) | cov68 | cov95 | cov99 | mean NLL (canyon / open) | T1 | T2 vs goGPS + Cauchy raw | T2 vs uniform + Cauchy scaled |
+  | --- | ---: | ---: | ---: | ---: | --- | --- | --- | --- |
+  | goGPS + Cauchy (comparator) | 1.28 | 0.14 | 0.27 | 0.41 | 14.2 (25.4 / 8.6) | fail | – | – |
+  | uniform + Cauchy scaled (comparator) | – | – | 0.65 | – | 7.9 | fail | – | – |
+  | `sandwich_track` (primary) | 2.61 | 0.24 | 0.61 | 0.78 | 6.40 (7.90 / 5.65) | fail | **yes**: dNLL −7.8 [−13.3, −4.0] / [−14.3, −3.4] | no: dNLL −1.5 [−3.4, −0.2] / [−3.6, +0.05]; coverage gap 0.34 > 0.30 |
+  | `sandwich_track_L30` | 2.54 | 0.21 | 0.56 | 0.75 | 6.60 | fail | yes | no |
+  | `sandwich_code_only` | 1.69 | 0.14 | 0.44 | 0.56 | 8.18 | fail | yes | no (dNLL +0.3) |
+  | `sandwich_epoch` | 1.29 | 0.05 | 0.16 | 0.26 | 38.5 | fail | no | no |
+
+  Verdicts agree at both points and with the 0.6 m allowance. Intervals: 30 s / 60 s blocks. T3 holds by construction and is not evidence.
+- **Against the declarations:** cov95 0.61 and cov68 0.24 inside their ranges; T2 as declared against both comparators; "wrong if cov95 < 0.45" not met. Median sigma 2.61 (declared 1.8–2.6) and NLL 6.40 (declared 6.5–11) just outside, on the good side; investigated: checks passed; median sigma ratio to the model covariance 1.93 (variance about 3.7, inside the assumed 2–4); the inflation is uneven (canyon 2.51, open 1.43; 5th–95th percentile 0.91–3.24), which the uniform-inflation forecast did not capture. No fault found.
+- **Findings beyond the gates:** (1) L = 63 and L = 30 give the same verdicts (NLL 6.40 against 6.60): the lag choice is not critical. (2) Doppler carries much of the effect (code-only: sigma 1.69, NLL 8.18). (3) **`sandwich_epoch` is uninformative in this graph** (design error, not a finding about common-mode errors): every epoch has its own clock and position, so at the optimum the per-epoch score sums vanish (clock stationarity checked: weighted code-score sum per epoch at most 1.6e-4 of its absolute sum); Driscoll–Kraay assumes parameters shared across periods. (4) The declared side expectation "inflation larger in the open stretches if residual blindness holds" is reversed (canyon 2.5×, open 1.4×), yet canyon coverage stays lower (0.52 against 0.65): the residuals see part of the canyon error, not all of it. Diagnostic F tests this.
+- **Reading (proposed, not yet user-accepted):** decision-tree branch "A helps but falls short": correlation-aware uncertainty makes the most accurate estimate (6.48 m) as credible as the best residual-scaled model, which is less accurate (7.55 m), but not more credible and not calibrated (T1). Exploratory; HK-Deep would be the test.
+- **Limits:** one drive; designed after step 4; meat from post-fit residuals (method C9); IRLS bread (C3).
+
 ## 2026-11-04 · Step 4 adaptive reliability: negative result (accuracy worse, credibility not improved)
 
 - **Tested:** `main` at `a7ef4f5` (PR #67), clean tree, run by the user: `experiments/stage_c_adaptive/run.sh` (four cases, two re-solves each from the goGPS + Cauchy run, D39 as amended before the run). Raw inputs unchanged; all eight solves converged (11 iterations, as pass 0).

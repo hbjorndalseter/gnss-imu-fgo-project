@@ -5,7 +5,7 @@
 *Plain-language summary; keep it under 150 words and update it with every status change.*
 
 - **Goal:** test whether adapting each satellite's measurement uncertainty improves tightly coupled GNSS/IMU positioning and gives trustworthy uncertainty, for low-cost hardware.
-- **Where we are:** Stage B passed; baseline frozen ([D32](decisions.md#d32--oct-21--stage-b-gono-go-after-three-prs)). Stage C ([sprint 02](sprints/02-weighting-comparison.md)): research gap open but narrow; credibility test accepted ([D35](decisions.md#d35--oct-22--check-3-credibility-metric-and-thresholds)). Baseline uncertainty is about 10× too small; classical and robust weighting reach 6.5–8.7 m but stay overconfident. The adaptive method (step 4) failed: worse accuracy, no credibility gain. Next: two exploratory probes (D40).
+- **Where we are:** Stage B passed; baseline frozen ([D32](decisions.md#d32--oct-21--stage-b-gono-go-after-three-prs)). Stage C ([sprint 02](sprints/02-weighting-comparison.md)): research gap open but narrow; credibility test accepted ([D35](decisions.md#d35--oct-22--check-3-credibility-metric-and-thresholds)). Baseline uncertainty is about 10× too small; classical and robust weighting reach 6.5–8.7 m but stay overconfident. The adaptive method (step 4) failed: worse accuracy, no credibility gain. Probe A (sandwich covariance): as credible as the best scaled model at the best accuracy, not calibrated; diagnostic F next.
 - **Reference check (criterion 2): met.** Our RTKLIB reproduces the published GNSS-only result (17.4 vs 16.7 m horizontal RMSE).
 - **Frozen baseline (criterion 3, amended): met.** GPS+Galileo+BeiDou code and Doppler: 13.5 m at GNSS epochs vs 17.4 m for RTKLIB (paired interval excludes zero); 18.0 m over the full drive, since the 2-minute IMU-only gap is 32 m.
 - **Weak points:** height bias (+38 m, also in plain WLS); fragile IMU-only gap; no GLONASS.
@@ -57,6 +57,8 @@ Established; need not be repeated ([evidence log at 1f25d85](https://github.com/
 
 **Done (5 Nov):** amendments 1–4 accepted; first run by the user stopped at the identity check (gap epochs 4.6e-6 against 1e-6; GNSS epochs 8.1e-8; estimate reproduced exactly); nothing scored. Amendment 5 user-accepted (tolerance at the scored GNSS epochs, gap reported); runner reuses the re-solve.
 
-**Next task:** the user re-runs `experiments/stage_c_sandwich/run.sh` (reuses the re-solve; about 2 minutes) and reports back; then log the result and implement diagnostic F. Report writing starts 11 Nov.
+**Done (5 Nov):** probe A run by the user: `sandwich_track` (L = 63) cov95 0.61, NLL 6.40 against 14.2 for goGPS + Cauchy (T2 met) and 7.9 for scaled uniform + Cauchy (T2 not met); T1 fails; accuracy unchanged (6.48 m). `sandwich_epoch` is uninformative by design (per-epoch states cancel the aggregated scores). Reading proposed: "A helps but falls short" ([results](../notes/results.md)).
+
+**Next task:** diagnostic F (residual blindness, D40 section 3 of the [experiment](../experiments/stage_c_sandwich/README.md)): implement, then the user runs it. Report writing starts 11 Nov.
 
 **Running full-sequence jobs in a cloud session.** Stage the four raw inputs and pass `--raw`/`--component`. One frozen-baseline run takes about 45 minutes on the 2-core cloud machine; run cases one at a time (background jobs stop after 2 hours). Write outputs back to `results/full_sequence/` in the user's checkout. The all-constellation RTKLIB reference is `results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos`.
