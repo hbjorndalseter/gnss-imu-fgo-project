@@ -9,7 +9,7 @@
 - **Deep:** inputs checked; runner not Deep-ready (CSV adapter, input paths, 1 ms timestamp phase, reference treatment). [Audit](deep-input-readiness.md).
 - **Writing:** begin stable methods/history now; substantial drafting around 11 Nov, no later than 15 Nov. Due 16 Dec.
 
-Updated 5 Nov 2026. PR #76 is merged (main `7673bb4`); this checkpoint is on `claude/vce-feasibility`. [Drive planning history](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
+Updated 5 Nov 2026. PR #76 is merged (main `7673bb4`); this checkpoint is PR #77 (`claude/vce-feasibility`, pushed, not merged). [Drive planning history](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
 
 ## Resume here
 
