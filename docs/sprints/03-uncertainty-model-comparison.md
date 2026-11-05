@@ -1,0 +1,68 @@
+# Revised Stage C/D: uncertainty models on Medium, evaluation on Deep
+
+Prepared 5 November 2026. **Direction authorized; detailed method specification pending.** The user requested the revised plan and repository preparation, confirmed Medium development followed by Deep evaluation, and excluded Harsh as a requirement. This document proposes the execution protocol; it does not imply acceptance of an as-yet unspecified adaptive model. [D41](../decisions.md#d41--nov-5--prepare-revised-medium-to-deep-comparison) records that boundary. [Status](../status.md) assigns current work.
+
+## Question and scope
+
+Operational question, proposed beneath the unchanged owner-owned Notion question: how does residual-history-based satellite uncertainty modelling compare with conventional elevation/C/N0 weighting in tightly coupled low-cost GNSS/IMU FGO, and how does robust loss affect accuracy and position-uncertainty credibility?
+
+Medium is development data already examined extensively. Deep is held-out evaluation only after an exposure audit; if earlier Deep truth-based tuning is found, disclose it and narrow the independence claim. Harsh, cross-receiver transfer, learned models, new sensors and new graph architectures are outside this iteration. No claim of generality across receivers follows from these two drives.
+
+## Proposed primary matrix
+
+| Pseudorange variance model | L2 | Cauchy |
+| --- | --- | --- |
+| Uniform | U-L2 | U-C |
+| goGPS elevation/C/N0 | G-L2 | G-C |
+| Independently specified residual-history adaptive | A-L2 | A-C |
+
+Six cells per dataset, twelve final configurations. Iterative adaptation can require multiple solves per cell. Retain G-C as the strong comparator. Existing elevation-only, C/N0-only and Huber results are context; the D39 goGPS × m × f cases remain historical hybrid evidence, not a standalone adaptive model. Reuse old outputs only after verifying input hashes, code/config semantics, support, solver checks and scorer compatibility; do not rerun unchanged baselines by default.
+
+## Gate 0: specify before implementing
+
+Produce a compact mathematical specification and record the owner's scientific decision before treating it as frozen. Resolve:
+
+- Inputs and residual definition: residuals in metres versus normalized residuals; preliminary estimator; post-fit leverage and dependence; whether windows are causal or centered. An offline smoother must not be described as online adaptation.
+- Absolute variance in m², relative weighting, positive floor/ceiling, short-track shrinkage or fallback, initialization, update schedule, termination and failure behaviour. Removing the goGPS multiplier from D39 is not a valid standalone definition.
+- Separate scale from shape. Propose a primary equal-geometric-mean-variance comparison to isolate relative weights, then one declared truth-free absolute-scale sensitivity shared fairly across families. The primary experiment alone cannot establish that measurement variances are calibrated. Define the global-scale rule and any comparator variants before runs; do not normalize away the property being claimed.
+- Cauchy acts on whitened residuals. Declare its constant and how variance-scale changes alter its effective threshold. Fix other factors, physical conventions, initialization and convergence criteria across matched comparisons.
+- Do not include D39's AR(1) variance inflation automatically. Temporal dependence requires a justified approximation; diagonal inflation is not an explicit temporal covariance model. Keep it as historical evidence unless a new hypothesis and budget are declared.
+- Development budget: one adaptive family, at most two explicitly justified design revisions on Medium, with every tested candidate retained. After that, select a frozen version or report the failure; no open-ended search for a winner.
+
+## Gate 1: implementation and Deep readiness
+
+Implement the simplest specified model and one dataset-parameterized runner in [the new experiment folder](../../experiments/uncertainty_model_comparison/README.md). Keep existing runners/configs reproducible. Test variance units, response to known scale changes, fallback/track gaps, exact satellite-map support, absence of truth inputs, deterministic runs and identity cases. Add a controlled synthetic heteroscedastic/outlier case to distinguish model weighting from robust loss; do not equate it with field accuracy.
+
+Inventory Deep files and published calibration; record hashes, receiver, observation channels, time systems, IMU coverage, lever arm, truth point and quality. Do not copy Medium hashes, gap boundaries, epoch counts, ENU origin or an unverified calibration into Deep. Check memory/solver operation on a short truth-blind segment, then measure one full baseline runtime. Deep files were not found under the local data/UrbanNav tree during preparation; availability and manifest remain open.
+
+Audit previous Deep exposure before calling it held out. Input validation may inspect timestamps/reference metadata, but no Deep accuracy, coverage or candidate ranking is used for model selection. If a physical or implementation defect is found, fix it explicitly and rerun all affected matched cases. Log any Deep result seen before that repair.
+
+## Gate 2: Medium development and freeze
+
+Run the declared matrix with new, non-overwriting output paths. Diagnose nonfinite solutions, covariance failures, iteration limits and nonstationarity before ranking methods. Any alternative starts use the same declared policy across affected cases. Compare A-L2 against G-L2 and A-C against G-C; compare Cauchy versus L2 within each variance family. These are distinct contrasts, not a single winner table.
+
+Inspect variance distributions, floor/ceiling occupancy, fallback rates, satellite/epoch contributions and GNSS-versus-IMU balance. Report error versus uncertainty separately, including cases where a method fails one objective. Score all variants, retain failed runs and label revised designs exploratory on Medium.
+
+Before Deep scoring, commit the selected algorithm, all matrix configs, scale sensitivity, source hashes, exposure record, reference treatment, metric definitions, output schema, selection rule and failure/rerun policy. Selection must not depend on Deep truth. The owner decides whether the specification matches the intended scientific question; code completion or PR merging does not substitute for this decision.
+
+## Gate 3: frozen Deep evaluation
+
+Run all six frozen cells, not only the Medium winner. Evaluate the frozen scale sensitivity as declared. No parameter selection on Deep. A genuine defect permits a documented repair and rerun of every affected case; a performance-driven redesign makes Deep development data and ends the independent-test claim for that revision.
+
+Report coverage/availability over the declared valid input and reference support, common-epoch paired metrics, failures and convergence-qualified support. Use a method-independent validity mask; never let failed or excluded epochs silently improve a method. Medium D38's receiver gap stays a labelled outage diagnostic; Deep exclusions must be independently justified.
+
+## Scoring and claims
+
+- Accuracy: horizontal RMSE/mean/median/p95; vertical/3D diagnostics; outage/full-drive performance and availability separately.
+- Position uncertainty: 68/95/99% coverage, Gaussian NLL, energy score and ellipse size/axis diagnostics with explicit covariance estimator, coordinate/reference point and reference-error treatment. Robust local curvature is not automatically calibrated covariance. Frozen-weight covariance also conditions on estimated adaptive weights; disclose that limitation.
+- Preserve D35/D37 outcomes for historical runs. Propose retaining their coverage bands as legacy diagnostics, not proof of statistical calibration or a project pass/fail. No significant detected accuracy loss is not a proof of equivalence; report paired effect sizes and intervals. A formal non-inferiority claim needs a practical margin declared before Deep.
+- Use paired moving-block uncertainty estimates (30 s and 60 s, gap-aware, fixed seed/draw count as existing scorer) and state that one drive per environment is not a population-level generalization study. Predeclare primary contrasts; remaining comparisons are exploratory.
+- Ground truth is for evaluation and labelled diagnostics, not online features, adaptive parameter fitting or scale fitting in this truth-free study. If supervised calibration is later chosen, treat it as a different explicitly authorized experiment.
+
+## Deliverables and stop rule
+
+Deliver a reproducible twelve-cell manifest/report, compact matched accuracy/credibility tables, model and loss contrasts, diagnostics, runtime/memory evidence and a limitations statement. A negative adaptive result remains a completed investigation if these comparisons are valid.
+
+Proposed schedule: 5–6 Nov specification and writing skeleton; 6–8 Nov implementation, Medium checks and Deep input readiness; 8–10 Nov freeze and Deep evaluation if gates pass; 11 Nov substantial drafting; 15 Nov experiment cutoff except correctness repairs. Dates are planning targets, not authority to waive a gate. If Deep cannot be made valid within the budget, disclose the missing evaluation and narrow the report rather than invent a successful transfer result.
+
+The detailed writing plan, resource estimate and source register are in the [dated planning record](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit). The previous [sprint 02](02-weighting-comparison.md) remains the record governing its original experiments.

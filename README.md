@@ -2,7 +2,7 @@
 
 Research code for the project assignment *Adaptive Per-Satellite Reliability for GNSS/IMU Factor Graph Optimization*: how conventional, robust and adaptive per-satellite weighting affect accuracy and uncertainty consistency in tightly coupled low-cost GNSS/IMU FGO. Development data: UrbanNav HK-Medium-Urban-1.
 
-**Current stage: the weighting comparison (Stage C).** The tightly coupled full-sequence baseline passed Stage B and is frozen (D32). [Status](docs/status.md) has the plain-language summary and the next task; [sprint 02](docs/sprints/02-weighting-comparison.md) has the falsification checks and declared expectations.
+**Current stage: preparing the revised Medium → Deep comparison.** The Stage B physical baseline and historical results are retained. [Status](docs/status.md) assigns the next task; [sprint 03](docs/sprints/03-uncertainty-model-comparison.md) specifies the proposed controlled comparison and readiness gates. The independent adaptive model is not implemented yet. Harsh is not required; report drafting proceeds alongside experiments.
 
 ## Start and test
 
