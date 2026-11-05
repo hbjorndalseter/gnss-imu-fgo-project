@@ -53,6 +53,8 @@ Established; need not be repeated ([evidence log at 1f25d85](https://github.com/
 
 **Done (4 Nov):** options after step 4 reviewed with the user; direction chosen: probe A (sandwich covariance on the unchanged goGPS + Cauchy estimate), then diagnostic F (residual blindness), both exploratory (D40, specification proposed; [experiment](../experiments/stage_c_sandwich/README.md); decision note in the user's Drive).
 
-**Next task:** the user accepts or amends the D40 specification (cases, lag rule, checks, expectations). Then implement probe A as specified (module, output-only hook in `solve_batch`, tests for the identity and AR(1) checks, runner); the user runs it locally; then diagnostic F. Report writing starts 11 Nov.
+**Done (5 Nov):** D40 specification accepted by the user; theory documented with sources ([method](../experiments/stage_c_sandwich/method.md)); four amendments before any run (lag rule L = 63, sensitivity L = 30, corrected proxy, lower expectations; [README section 6](../experiments/stage_c_sandwich/README.md#6-amendments-before-any-run-5-nov-2026)), awaiting acceptance. Probe A implemented and tested (8 new tests plus an integration test; identity with the GTSAM marginals at full size 2e-14); not run on the real data.
+
+**Next task:** the user accepts the amendments, then runs `experiments/stage_c_sandwich/run.sh` locally (about 15 minutes) and shares the report; then diagnostic F is implemented. Report writing starts 11 Nov.
 
 **Running full-sequence jobs in a cloud session.** Stage the four raw inputs and pass `--raw`/`--component`. One frozen-baseline run takes about 45 minutes on the 2-core cloud machine; run cases one at a time (background jobs stop after 2 hours). Write outputs back to `results/full_sequence/` in the user's checkout. The all-constellation RTKLIB reference is `results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos`.

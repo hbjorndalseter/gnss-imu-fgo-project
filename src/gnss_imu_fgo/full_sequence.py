@@ -32,6 +32,7 @@ from scipy.spatial.transform import Rotation, Slerp
 from gnss_imu_fgo.estimation.doppler import DopplerControls
 from gnss_imu_fgo.estimation.fusion import Epoch, Frame, Seed, Settings, solve_batch
 from gnss_imu_fgo.estimation.initialize import initialize_position
+from gnss_imu_fgo.estimation.sandwich import Spec
 from gnss_imu_fgo.evaluation.fused import enu_frame
 from gnss_imu_fgo.evaluation.rtklib_reference import load_rtklib_xyz, score
 from gnss_imu_fgo.gnss.galileo import evaluate_mixed
@@ -76,6 +77,22 @@ WEIGHTING_SCALES = {"base", "match_baseline_geometric_mean"}
 
 def sha(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def load_sandwich_specs(path: Path) -> tuple[list[Spec], str]:
+    """Sandwich-covariance cases (D40 probe A) from JSON and the file SHA-256.
+
+    The file is a list of {"name", "code", "doppler", "lag"}; lag null means the lag rule.
+    """
+    data = json.loads(Path(path).read_text())
+    if not isinstance(data, list) or not data:
+        raise ValueError("Sandwich spec file must be a non-empty list")
+    specs = []
+    for item in data:
+        if set(item) != {"name", "code", "doppler", "lag"}:
+            raise ValueError(f"Sandwich spec needs exactly name, code, doppler, lag: {item}")
+        specs.append(Spec(item["name"], item["code"], item["doppler"], item["lag"]))
+    return specs, sha(path)
 
 
 def load_code_variances(path: Path) -> tuple[list[dict[str, float]], str]:
@@ -327,6 +344,11 @@ def main(argv=None) -> None:
         help="JSON list of per-epoch satellite -> variance maps (Stage C step 4, D39)",
     )
     parser.add_argument("--case", help="case name recorded with --code-variances")
+    parser.add_argument(
+        "--sandwich",
+        type=Path,
+        help="JSON list of sandwich-covariance cases, output only (Stage C probe A, D40)",
+    )
     args = parser.parse_args(argv)
     out = args.output.resolve()
     if out.exists():
@@ -349,6 +371,10 @@ def main(argv=None) -> None:
                 "sha256": digest,
                 "case": args.case,
             }
+        sandwich_specs = None
+        if args.sandwich is not None:
+            sandwich_specs, digest = load_sandwich_specs(args.sandwich)
+            report["sandwich_file"] = {"path": str(args.sandwich), "sha256": digest}
         files = {
             "observations": args.raw / RECEIVER_FILES[config["receiver"]],
             "navigation": args.raw / NAVIGATION_FILE,
@@ -536,6 +562,7 @@ def main(argv=None) -> None:
             code_loss=(config["code_loss"]["type"], float(config["code_loss"]["k"]))
             if config.get("code_loss")
             else None,
+            sandwich_specs=sandwich_specs,
         )
         solve_runtime = time.perf_counter() - solve_started
         (out / "graph.json").write_text(json.dumps(graph, allow_nan=False) + "\n")
