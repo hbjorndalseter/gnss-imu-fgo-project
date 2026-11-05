@@ -1,0 +1,421 @@
+"""Medium runner for the uncertainty-model comparison (status step 2): protocol mechanics."""
+
+import io
+import json
+import subprocess
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+import yaml
+
+from gnss_imu_fgo import uncertainty_comparison as uc
+from gnss_imu_fgo.full_sequence import parse_vce_args
+
+REPO = Path(__file__).resolve().parents[1]
+PROTOCOL = uc.DEFAULT_PROTOCOL
+
+
+def maps_from(values, sats=("G01", "E02", "C03")):
+    return [{s: float(v) for s, v in zip(sats, row, strict=True)} for row in values]
+
+
+# --- runner options ---------------------------------------------------------------------
+
+
+def test_vce_arguments_bare_or_named():
+    assert parse_vce_args(None) == ([], False)
+    assert parse_vce_args(["a.json"]) == ([(None, Path("a.json"))], False)
+    items, named = parse_vce_args(["primary=a.json", "r10=b.json"])
+    assert named and items == [("primary", Path("a.json")), ("r10", Path("b.json"))]
+    for bad, match in (
+        (["a.json", "b.json"], "need names"),
+        (["primary=a.json", "b.json"], "either one bare"),
+        (["primary=a.json", "primary=b.json"], "unique"),
+        (["Primary=a.json"], "must match"),
+    ):
+        with pytest.raises(ValueError, match=match):
+            parse_vce_args(bad)
+
+
+# --- protocol and matched settings -------------------------------------------------------
+
+
+def test_declared_protocol_pins_the_frozen_specs_and_matches_settings():
+    protocol = uc.load_protocol(REPO, PROTOCOL)
+    assert protocol["vce_specs"]["primary"]["sha256"].startswith("56e18e22")
+    assert protocol["vce_specs"]["r10"]["sha256"].startswith("198158f0")
+    cells = protocol["cells"]
+    assert {c for c, i in cells.items() if i["role"] == "primary"} == {
+        "U-L2",
+        "U-C",
+        "G-L2",
+        "G-C",
+        "A-L2",
+        "A-C",
+    }
+    assert cells["A-L2-norm"]["map"] == "primary_normalized"  # normalized: primary only (D50)
+    assert {cells[c]["map"] for c in ("A-L2-r10", "A-C-r10")} == {"r10"}
+    configs = {c: yaml.safe_load((REPO / i["config"]).read_text()) for c, i in cells.items()}
+    report = uc.check_matched_settings(configs, protocol["matched_settings"]["may_differ"])
+    assert set(report["code_loss"]) == {"U-C", "G-C", "A-C", "A-C-norm", "A-C-r10"}
+    assert {tuple(v) for v in report["code_loss"].values()} == {("cauchy", 2.3849)}  # D49 E
+    assert protocol["start_validation"]["median_abs_log_ratio_below"] == 0.1  # D49 F
+    assert protocol["start_validation"]["p95_abs_log_ratio_below"] == 0.32
+
+
+def test_matched_settings_reject_any_other_difference():
+    protocol = uc.load_protocol(REPO, PROTOCOL)
+    may = protocol["matched_settings"]["may_differ"]
+    base = yaml.safe_load((REPO / protocol["cells"]["U-L2"]["config"]).read_text())
+    changed = json.loads(json.dumps(base))
+    changed["doppler_sigma_mps"] = 2.0
+    with pytest.raises(ValueError, match="doppler_sigma_mps"):
+        uc.check_matched_settings({"U-L2": base, "X": changed}, may)
+    loss_a = {**base, "code_loss": {"type": "cauchy", "k": 2.3849, "source": "s"}}
+    loss_b = {**base, "code_loss": {"type": "cauchy", "k": 3.0, "source": "s"}}
+    with pytest.raises(ValueError, match="losses differ"):
+        uc.check_matched_settings({"a": loss_a, "b": loss_b}, may)
+    text = json.loads(json.dumps(base))
+    text["assumptions"]["code"] = "another description"
+    assert uc.check_matched_settings({"U-L2": base, "X": text}, may)["matched"]
+
+
+def test_changed_frozen_spec_is_refused(tmp_path):
+    protocol = json.loads((REPO / PROTOCOL).read_text())
+    spec = tmp_path / "spec.json"
+    spec.write_text("{}")
+    protocol["vce_specs"]["primary"]["path"] = str(spec)
+    (tmp_path / "p.json").write_text(json.dumps(protocol))
+    with pytest.raises(ValueError, match="changed"):
+        uc.load_protocol(tmp_path, Path("p.json"))
+
+
+# --- maps ---------------------------------------------------------------------------------
+
+
+def test_normalization_keeps_shape_and_sets_the_geometric_mean():
+    rng = np.random.default_rng(3)
+    native = maps_from(np.exp(rng.normal(5.5, 1.2, (50, 3))))
+    scaled, report = uc.normalize_map(native, 100.0, 0.04)
+    assert report["geometric_mean_after_m2"] == pytest.approx(100.0, rel=1e-12)
+    assert uc.geometric_mean(scaled) == pytest.approx(100.0, rel=1e-12)
+    ratio = uc.flat(scaled) / uc.flat(native)
+    np.testing.assert_allclose(ratio, report["constant"], rtol=1e-13)  # one constant
+    assert report["constant"] == pytest.approx(100.0 / report["geometric_mean_before_m2"])
+    assert [set(r) for r in scaled] == [set(r) for r in native]
+    small, rep = uc.normalize_map(maps_from([[1e-4, 1.0, 1e4]]), 1.0, 0.04)
+    assert rep["rows_below_floor"] == 1 and min(uc.flat(small)) < 0.04  # counted, not clipped
+    for bad in ([], [{"G01": -1.0}], [{"G01": float("nan")}]):
+        with pytest.raises(ValueError):
+            uc.normalize_map(bad, 100.0, 0.04)
+
+
+def test_map_comparison_statistics_and_support():
+    a = maps_from([[1.0, 2.0, 4.0], [8.0, 16.0, 32.0]])
+    b = [{s: v * np.exp(0.05) for s, v in row.items()} for row in a]
+    stats = uc.compare_maps(a, b)
+    assert stats["code_rows"] == 6
+    assert stats["median_abs_log_ratio"] == pytest.approx(0.05)
+    assert stats["p95_abs_log_ratio"] == pytest.approx(0.05)
+    assert stats["fraction_beyond_1_5x"] == 0.0
+    with pytest.raises(ValueError, match="support differs"):
+        uc.compare_maps(a, [a[0], {"G01": 1.0}])
+    with pytest.raises(ValueError, match="epochs"):
+        uc.compare_maps(a, a[:1])
+
+
+def test_start_validation_reading_uses_strict_declared_bounds():
+    declared = {"median_abs_log_ratio_below": 0.1, "p95_abs_log_ratio_below": 0.32}
+
+    def verdict(m, p):
+        return uc.start_verdict({"median_abs_log_ratio": m, "p95_abs_log_ratio": p}, declared)
+
+    assert verdict(0.0999, 0.3199) == "start_independent"
+    assert verdict(0.1, 0.1) == "dependence_disclosed"
+    assert verdict(0.01, 0.32) == "dependence_disclosed"
+
+
+# --- reuse compatibility ------------------------------------------------------------------
+
+
+IDENTITY = {
+    "max_position_difference_m": 1e-6,
+    "max_relative_final_cost_difference": 1e-9,
+    "iterations_equal": True,
+}
+
+
+def graph(shift=0.0, iterations=12, cost=1234.5):
+    epochs = [{"antenna_ecef_m": [-2.4e6 + i + shift, 5.38e6, 2.4e6]} for i in range(5)]
+    return {"epochs": epochs, "iterations": iterations, "final_cost": cost}
+
+
+def test_graph_identity_tolerances():
+    assert uc.graph_identity(graph(), graph(), IDENTITY)["passed"]
+    assert uc.graph_identity(graph(5e-7), graph(), IDENTITY)["passed"]
+    for new, why in (
+        (graph(2e-6), "positions"),
+        (graph(iterations=13), "iteration"),
+        (graph(cost=1234.5 * (1 + 1e-8)), "final cost"),
+    ):
+        report = uc.graph_identity(new, graph(), IDENTITY)
+        assert not report["passed"] and why in " ".join(report["failures"])
+    short = {**graph(), "epochs": graph()["epochs"][:4]}
+    assert not uc.graph_identity(short, graph(), IDENTITY)["passed"]
+
+
+def good_summary():
+    return {
+        "status": "optimized",
+        "classification": "diagnostic_only",
+        "working_tree_clean": True,
+        "code_revision": "abc",
+        "config_sha256": "c",
+        "input_sha256": {"imu": "i"},
+        "component_revision": "pin",
+        "environment": {"gtsam": "4.3.0", "numpy": "2.5.3"},
+        "epochs": 786,
+        "rtklib_file": "x.pos",
+    }
+
+
+EXPECTED = {
+    "config_sha256": "c",
+    "input_sha256": {"imu": "i"},
+    "component_revision": "pin",
+    "versions": {"gtsam": "4.3.0", "numpy": "2.5.3"},
+    "epochs": 786,
+}
+
+
+@pytest.mark.parametrize(
+    ("change", "why"),
+    [
+        ({"status": "failed"}, "status"),
+        ({"classification": "smoke_truth_free"}, "classification"),
+        ({"working_tree_clean": False}, "clean"),
+        ({"code_revision": "unavailable"}, "revision"),
+        ({"config_sha256": "other"}, "config_sha256"),
+        ({"input_sha256": {"imu": "other"}}, "input_sha256"),
+        ({"component_revision": "other"}, "component_revision"),
+        ({"environment": {"gtsam": "4.2.0", "numpy": "2.5.3"}}, "gtsam"),
+        ({"epochs": 120}, "epochs"),
+        ({"code_variances_file": {}}, "options"),
+        ({"vce_files": {}}, "options"),
+    ],
+)
+def test_reuse_metadata_detects_each_incompatibility(change, why):
+    assert uc.metadata_failures(good_summary(), EXPECTED) == []
+    failures = uc.metadata_failures({**good_summary(), **change}, EXPECTED)
+    assert failures and why in " ".join(failures)
+
+
+def commit(repo, name, text):
+    (repo / name).parent.mkdir(parents=True, exist_ok=True)
+    (repo / name).write_text(text)
+    subprocess.run(["git", "-C", repo, "add", "."], check=True)
+    subprocess.run(
+        ["git", "-C", repo, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", name],
+        check=True,
+    )
+    return uc.git(repo, "rev-parse", "HEAD")
+
+
+def test_code_review_lists_unreviewed_solve_path_commits(tmp_path):
+    subprocess.run(["git", "init", "-q", tmp_path], check=True)
+    old = commit(tmp_path, "src/a.py", "1")
+    docs = commit(tmp_path, "docs/x.md", "doc")  # not on the solve path
+    reviewed = commit(tmp_path, "src/a.py", "2")
+    unreviewed = commit(tmp_path, "src/b.py", "3")
+    base = unreviewed
+    later = commit(tmp_path, "src/c.py", "4")
+    reuse = {
+        "review_base_commit": base,
+        "solve_path": ["src"],
+        "reviewed_commits": {reviewed[:7]: "formatting only"},
+    }
+    report = uc.code_review(tmp_path, old, reuse, later)
+    assert report["commits_to_base"] == [unreviewed, reviewed]
+    assert report["unreviewed"] == [unreviewed] and not report["passed"]
+    assert report["after_base_identity_only"] == [later]
+    assert docs not in report["commits_to_base"]
+    reuse["reviewed_commits"][unreviewed[:7]] = "option-gated"
+    assert uc.code_review(tmp_path, old, reuse, later)["passed"]
+    with pytest.raises(ValueError, match="ancestor"):
+        uc.code_review(tmp_path, later, reuse, later)
+
+
+# --- roots: non-overwriting, commands, truth-free steps ------------------------------------
+
+
+def plan_args(tmp_path, **kw):
+    values = {
+        "repo": str(REPO),
+        "protocol": PROTOCOL,
+        "raw": str(tmp_path / "raw"),
+        "component": str(tmp_path / "rtklib"),
+        "rtklib": None,
+        "max_epochs": 60,
+        "output_root": tmp_path / "out",
+        "tag": None,
+        "allow_dirty": True,
+    }
+    values.update(kw)
+    return SimpleNamespace(**values)
+
+
+def test_plan_writes_a_manifest_once_and_builds_declared_commands(tmp_path):
+    root = uc.plan(plan_args(tmp_path))
+    manifest = json.loads((root / "manifest.json").read_text())
+    assert manifest["commit"] == uc.git(REPO, "rev-parse", "HEAD")
+    assert manifest["classification"] == "smoke_truth_free"
+    assert manifest["matched_settings"]["matched"]
+    assert root.name.endswith("-smoke60")
+    with pytest.raises(FileExistsError):
+        uc.plan(plan_args(tmp_path))
+    assert uc.plan(plan_args(tmp_path, tag="second")).name.endswith("-smoke60-second")
+    with pytest.raises(FileExistsError):
+        uc.write_new(root / "manifest.json", {})
+
+    r = uc.Root(root)
+    s = r.protocol["stage1"]
+    cmd = r.command(REPO / s["config"], root / "G-L2", vce=s["vce"])
+    assert cmd[cmd.index("--max-epochs") + 1] == "60"
+    vce = [cmd[i + 1] for i, a in enumerate(cmd) if a == "--vce"]
+    assert [v.split("=")[0] for v in vce] == ["primary", "r10"]
+    assert vce[0].endswith("configs/vce_primary.json")
+    (root / "G-L2").mkdir()
+    with pytest.raises(SystemExit, match="not overwritten"):
+        r.run("stage1", cmd, root / "G-L2")
+
+
+def fake_stage1(root, maps):
+    stage1 = root / "G-L2"
+    stage1.mkdir()
+    hashes = {}
+    for name, m in maps.items():
+        path = stage1 / f"vce_code_variances_{name}.json"
+        path.write_text(json.dumps(m))
+        hashes[name] = uc.sha(path)
+    (stage1 / "summary.json").write_text(
+        json.dumps({"status": "optimized", "vce_map_sha256": hashes})
+    )
+
+
+def guard_truth(monkeypatch):
+    """Fail if anything opens a ground-truth file (the steps below must be truth-free)."""
+    real = io.open
+
+    def guarded(file, *a, **k):
+        if "ground_truth" in str(file) or "GT_raw" in str(file):
+            raise AssertionError(f"truth opened: {file}")
+        return real(file, *a, **k)
+
+    monkeypatch.setattr(io, "open", guarded)
+    monkeypatch.setattr("builtins.open", guarded)
+
+
+def test_normalize_and_start_validation_steps_are_truth_free_and_non_overwriting(
+    tmp_path, monkeypatch
+):
+    root = uc.plan(plan_args(tmp_path))
+    rng = np.random.default_rng(0)
+    native = maps_from(np.exp(rng.normal(5.5, 1.0, (30, 3))))
+    fake_stage1(root, {"primary": native, "r10": native})
+    guard_truth(monkeypatch)
+    assert uc.normalize(SimpleNamespace(root=root)) == 0
+    report = json.loads((root / "maps" / "primary_normalized.report.json").read_text())
+    assert report["geometric_mean_after_m2"] == pytest.approx(100.0)
+    r = uc.Root(root)
+    assert r.verified_map("primary_normalized").name == "primary_normalized.json"
+    with pytest.raises(FileExistsError):
+        uc.normalize(SimpleNamespace(root=root))
+
+    relin = root / "start_validation" / "uniform_relin"
+    relin.mkdir(parents=True)
+    near = [{s: v * np.exp(0.01) for s, v in row.items()} for row in native]
+    (relin / "vce_code_variances_primary.json").write_text(json.dumps(near))
+    (relin / "summary.json").write_text(
+        json.dumps(
+            {"vce_map_sha256": {"primary": uc.sha(relin / "vce_code_variances_primary.json")}}
+        )
+    )
+    assert uc.validate_start(SimpleNamespace(root=root, part="compare")) == 0
+    result = json.loads((root / "start_validation" / "result.json").read_text())
+    assert result["verdict"] == "start_independent" and "Smoke" in result["note"]
+    assert result["statistics"]["median_abs_log_ratio"] == pytest.approx(0.01)
+    with pytest.raises(FileExistsError):
+        uc.validate_start(SimpleNamespace(root=root, part="compare"))
+    # A tampered map is refused rather than silently used.
+    (root / "G-L2" / "vce_code_variances_r10.json").write_text("[]")
+    with pytest.raises(SystemExit, match="changed"):
+        r.verified_map("r10")
+    log = [json.loads(line)["step"] for line in (root / "runs.jsonl").read_text().splitlines()]
+    assert log[:2] == ["plan", "normalize"] and log[-1] == "validate-start compare"
+
+
+def test_final_refuses_undeclared_cells_and_the_stage1_cell(tmp_path):
+    root = uc.plan(plan_args(tmp_path))
+    with pytest.raises(SystemExit, match="Unknown cell"):
+        uc.final(SimpleNamespace(root=root, cells=["A-X"]))
+    with pytest.raises(SystemExit, match="stage1"):
+        uc.final(SimpleNamespace(root=root, cells=["G-L2"]))
+    with pytest.raises(SystemExit, match="missing or changed"):
+        uc.final(SimpleNamespace(root=root, cells=["A-L2"]))  # no stage-1 map yet
+
+
+def test_check_reuse_requires_identity_metadata_and_review(tmp_path, monkeypatch):
+    from importlib.metadata import version
+
+    from gnss_imu_fgo.gnss.provider import PIN
+
+    real_load = uc.load_protocol
+    head = uc.git(REPO, "rev-parse", "HEAD")
+
+    def protocol_with(reference, shift):
+        def load(repo, path):
+            protocol = real_load(repo, path)
+            protocol["reuse"]["review_base_commit"] = head  # nothing to review in this test
+            protocol["cells"]["G-L2"]["identity_reference"] = str(reference)
+            for cell in ("U-L2", "U-C", "G-C"):
+                old = tmp_path / f"old_{cell}"
+                old.mkdir(exist_ok=True)
+                config = yaml.safe_load((REPO / protocol["cells"][cell]["config"]).read_text())
+                summary = {
+                    **good_summary(),
+                    "code_revision": head,
+                    "config_sha256": uc.sha(REPO / protocol["cells"][cell]["config"]),
+                    "input_sha256": config["expected_input_sha256"],
+                    "component_revision": PIN,
+                    "environment": {"gtsam": version("gtsam"), "numpy": version("numpy")},
+                    "epochs": 5,
+                }
+                if cell == "G-C" and shift == "dirty":
+                    summary["working_tree_clean"] = False
+                (old / "summary.json").write_text(json.dumps(summary))
+                protocol["cells"][cell]["reuse"] = str(old)
+            return protocol
+
+        return load
+
+    reference = tmp_path / "old_gogps"
+    reference.mkdir()
+    (reference / "graph.json").write_text(json.dumps(graph()))
+    for tag, new_graph, shift, expected in (
+        ("same", graph(), None, {"U-L2": "reuse", "U-C": "reuse", "G-C": "reuse"}),
+        ("dirty", graph(), "dirty", {"U-L2": "reuse", "U-C": "reuse", "G-C": "rerun"}),
+        ("moved", graph(1e-3), None, {"U-L2": "rerun", "U-C": "rerun", "G-C": "rerun"}),
+    ):
+        monkeypatch.setattr(uc, "load_protocol", protocol_with(reference, shift))
+        root = uc.plan(plan_args(tmp_path, max_epochs=None, tag=tag))
+        (root / "G-L2").mkdir()
+        (root / "G-L2" / "graph.json").write_text(json.dumps(new_graph))
+        (root / "G-L2" / "summary.json").write_text(json.dumps({"epochs": 5}))
+        assert uc.check_reuse(SimpleNamespace(root=root)) == 0
+        report = json.loads(next(root.glob("reuse_check_*.json")).read_text())
+        assert {c: v["decision"] for c, v in report["cells"].items()} == expected
+        assert report["identities"]["G-L2"]["passed"] == (tag != "moved")
+        for item in report["cells"].values():
+            assert ("rerun" in item) == (item["decision"] == "rerun")
