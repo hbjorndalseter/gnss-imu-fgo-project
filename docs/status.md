@@ -55,6 +55,8 @@ Established; need not be repeated ([evidence log at 1f25d85](https://github.com/
 
 **Done (5 Nov):** D40 specification accepted by the user; theory documented with sources ([method](../experiments/stage_c_sandwich/method.md)); four amendments before any run (lag rule L = 63, sensitivity L = 30, corrected proxy, lower expectations; [README section 6](../experiments/stage_c_sandwich/README.md#6-amendments-before-any-run-5-nov-2026)), awaiting acceptance. Probe A implemented and tested (8 new tests plus an integration test; identity with the GTSAM marginals at full size 2e-14); not run on the real data.
 
-**Next task:** the user accepts the amendments, then runs `experiments/stage_c_sandwich/run.sh` locally (about 15 minutes) and shares the report; then diagnostic F is implemented. Report writing starts 11 Nov.
+**Done (5 Nov):** amendments 1–4 accepted; first run by the user stopped at the identity check (gap epochs 4.6e-6 against 1e-6; GNSS epochs 8.1e-8; estimate reproduced exactly); nothing scored. Amendment 5 user-accepted (tolerance at the scored GNSS epochs, gap reported); runner reuses the re-solve.
+
+**Next task:** the user re-runs `experiments/stage_c_sandwich/run.sh` (reuses the re-solve; about 2 minutes) and reports back; then log the result and implement diagnostic F. Report writing starts 11 Nov.
 
 **Running full-sequence jobs in a cloud session.** Stage the four raw inputs and pass `--raw`/`--component`. One frozen-baseline run takes about 45 minutes on the 2-core cloud machine; run cases one at a time (background jobs stop after 2 hours). Write outputs back to `results/full_sequence/` in the user's checkout. The all-constellation RTKLIB reference is `results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos`.
