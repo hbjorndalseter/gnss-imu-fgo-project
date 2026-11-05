@@ -2,6 +2,24 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-11-05 · Diagnostic F (D40, truth-labelled): residuals are not blind to per-satellite error; the shortfall is a near-uniform 1.8× in sigma
+
+- **Tested:** `main` at `e329d03`, `experiments/stage_c_sandwich/run_blindness.sh`, run by the user; implementation choices and expectation declared before the run (experiment README section 3). Inputs: saved goGPS + Cauchy run, probe A base, raw F9P observations, truth. Report: `results/full_sequence/stage_c_sandwich/blindness/report_*.txt`, `blindness.json`.
+- **Checks:** post-fit residuals reproduced by the code model to 0.0 m (cloud, truth-free: 1.5e-8 m); 10,185 codes (12 without truth skipped, none unusable at the truth position); 112 codes (1.1%) in system groups of fewer than 3 satellites.
+- **Outcome, primary (true error with per-epoch, per-system median clock; normalized by the goGPS sigma):**
+
+  | Stretch | codes | RMS post-fit | RMS true | ratio | 1/e post-fit (s) | 1/e true (s) | blind (≤ 0.7 or ≤ 0.5) |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+  | all | 10,185 | 1.06 | 1.28 | 0.83 | 49 | 34 | no |
+  | canyon | 3,147 | 1.46 | 1.90 | 0.77 | 38 | 26 | no |
+  | open | 7,038 | 0.82 | 0.87 | 0.95 | 56 | 54 | no |
+
+  **Declared reading: blindness not supported** (not blind overall; the effect is larger in the canyons). Expectation (supported, RMS ratio 0.4–0.8) missed, on the "not blind" side.
+- **Variant (true error with the estimated clock and offsets):** RMS ratio 0.50 (canyon 0.43, open 0.66), true-error autocorrelation still 0.81 at 60 s; "blind" by the rule. But this variant equals the post-fit residual plus the line-of-sight projection of the position error (`u·(x̂ − x_true)/σ`), so it mainly measures the position error, which is large and slow by construction; it is not an independent test.
+- **Position view (descriptive):** horizontal RMSE per axis over the median predicted sigma, the inflation still needed: model 3.6 (canyon 5.0, open 2.5); `sandwich_track` 1.8 (canyon 1.9, open 1.8).
+- **Reading (proposed, not user-accepted; post-hoc, exploratory):** (1) The per-satellite residuals keep most of the true per-satellite error (83% of its RMS) and its memory, so the D40 blindness argument, in its per-satellite form, fails, as the declared rule says. (2) What the residuals cannot show is the part of the error the estimator turned into position and clock error; at the optimum it is absent from the residuals by construction (normal equations), and the median-clock true error removes most of its common-mode part. (3) The sandwich fixed the *shape* of the uncertainty (needed inflation 5.0 vs 2.5 between canyon and open becomes 1.9 vs 1.8) but not the *level*: a near-uniform 1.8× in sigma remains, consistent with a residual-based meat biased low (method C9). Two stretches of one drive only.
+- **Limits:** one drive; truth point about 0.6 m; median clock absorbs common-mode error (conservative against blindness); the position view uses truth and is descriptive only.
+
 ## 2026-11-05 · Probe A (D40, exploratory): sandwich covariance more credible than goGPS + Cauchy, not than scaled uniform + Cauchy
 
 - **Tested:** re-solve of goGPS + Cauchy with `--sandwich` at `ecb9bea` (run by the user, 635 s); checks, case folders and scoring at `b13a5fd` (`experiments/stage_c_sandwich/run.sh`, re-solve reused after amendment 5). Specification as amended before scoring (README section 6; amendments 1–5 user-accepted). Report: `results/full_sequence/stage_c_sandwich/report_20261105T100313.txt`.
