@@ -131,3 +131,15 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
 ## D48 / Nov 5 — no relinearization; precision threshold 20 with sensitivity 10
 
 **User-stated in conversation (5 Nov):** no relinearization in the VCE method; with the goGPS start (D47) the method is a single pass: preliminary goGPS + quadratic WLS, one VCE estimate, shared map for the final L2 and Cauchy solves (D42 unchanged on this point). The VCE precision threshold is `min_redundancy` = 20 as the primary choice (nominal sigma precision about ±16%) with `min_redundancy` = 10 as a pre-declared sensitivity case (one extra VCE run and A-L2/A-C solves per dataset). The owner first wrote "10 as primary and 10 as sensitivity" and confirmed "20 primary, 10 sensitivity" when asked. With D43–D47, all four decisions of the [VCE design brief](decision-briefs/2026-11-05-vce-design.md) are made. **Not decided:** the floor and ceiling of the variance bounds, the VCE stopping tolerance, the native/normalized contrast, the Cauchy constant handling and the proposed one-off uniform-start validation; these are to be proposed in a frozen spec for owner approval before any comparative run.
+
+## D49 / Nov 5 — VCE spec numbers A, B, C, E, F
+
+**User-accepted in conversation (5 Nov), on the [frozen-spec brief](decision-briefs/2026-11-05-vce-frozen-spec.md):**
+
+- **A:** variance floor 0.04 m² (σ = 0.2 m), from published F9P patch-antenna code noise.
+- **B:** non-binding ceiling 10⁶ m², with occupancy reported.
+- **C:** convergence at max |Δ log θ| < 10⁻⁶, at most 100 iterations per pass and 50 pooling passes; non-convergence is a reported failure with no goGPS or uniform substitute.
+- **E:** the same standardized Cauchy k = 2.3849 in every Cauchy cell.
+- **F:** one owner-run uniform-start validation on full Medium. It counts as start-independent if the median |Δ log θ| < 0.1 and the 95th percentile < 0.32; otherwise the dependence is disclosed and the owner decides, with no change to the primary method after seeing it.
+
+**Still open:** D (native primary with normalized diagnostic, or an alternative). The specs stay PROPOSED until D is decided.

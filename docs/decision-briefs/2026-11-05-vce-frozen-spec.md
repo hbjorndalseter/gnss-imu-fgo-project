@@ -46,7 +46,7 @@ So the floor only needs to be physically plausible, not tuned.
 - Choosing the value from these figures is agent reasoning.
 - The BeiDou value is for C2I, which is the signal this receiver uses (B1I, RINEX code C2I).
 
-**Status.** Open.
+**Status.** Decided 5 Nov: as proposed ([D49](../decisions.md#d49--nov-5--vce-spec-numbers-a-b-c-e-f)).
 
 ## B. Variance ceiling
 
@@ -62,7 +62,7 @@ So the floor only needs to be physically plausible, not tuned.
 
 **Where it comes from.** Smoke occupancy (derivation §8); the weight argument is standard least squares (agent reasoning).
 
-**Status.** Open.
+**Status.** Decided 5 Nov: as proposed ([D49](../decisions.md#d49--nov-5--vce-spec-numbers-a-b-c-e-f)).
 
 ## C. Stopping rule
 
@@ -80,7 +80,7 @@ The tolerance is about 10⁵ times smaller than the statistical precision of any
 - Convergence behaviour: smoke (97–114 iterations) and synthetic tests (13–22).
 - The no-fallback rule follows D43 ("do not automatically use goGPS fallback").
 
-**Status.** Open (low stakes).
+**Status.** Decided 5 Nov: as proposed ([D49](../decisions.md#d49--nov-5--vce-spec-numbers-a-b-c-e-f)).
 
 ## D. Native versus normalized scale
 
@@ -108,6 +108,65 @@ A-native vs G therefore mixes two effects: which satellites get more weight, and
 - Native-primary recommendation: [handoff](../vce-handoff.md) and [sprint 03](../sprints/03-uncertainty-model-comparison.md).
 - Scale effect: smoke sigmas (derivation §8).
 
+### D explained further (owner asked, 5 Nov)
+
+**Two properties of a variance map.** Every cell gives each code measurement a variance σ². Any such set of variances can be described by two separate things:
+
+- **Shape:** which measurements are trusted more than others. Relative weights only, e.g. "G05 is trusted four times more than C30".
+- **Level:** how large the variances are overall, measured as their geometric mean (the average on a log scale, which is what the goGPS rescaling already uses).
+
+Multiplying every variance by the same constant changes the level and leaves the shape untouched.
+
+**Why level matters here at all.** In GNSS-only least squares the level would not move the position, only its covariance. Our graph also contains IMU and Doppler factors with **fixed** covariances (D44). Doubling every code variance keeps the satellites' relative weights, but halves the trust in the pseudoranges *as a group* compared with the IMU and Doppler. The trajectory then follows the inertial/Doppler information more. So the level is a real design quantity: the GNSS–IMU balance.
+
+**What each cell does today.**
+
+| Cell | Shape | Level (geometric mean) |
+| --- | --- | --- |
+| U | flat (all equal) | 100 m² (10 m), fixed by assumption |
+| G | goGPS (elevation/C/N0) | 100 m², rescaled to match U (`match_baseline_geometric_mean`) |
+| A native | VCE estimate | VCE estimate; smoke row sigma median 15–21 m (about 225–440 m² for the median row) |
+
+So **U vs G is a pure shape comparison**: same level, different shape. **A-native vs G is not.** It changes the shape (VCE instead of goGPS) *and* the level (about 2–4× larger on the smoke). If A-native is more accurate than G, the result cannot tell whether VCE picked better satellites or whether trusting GNSS less overall was the main gain. Diagnostic F already found the 10 m level about 1.8× too small in sigma, so a level effect is plausible.
+
+**What normalization does.** The A-normalized map is the same VCE map with every variance multiplied by one constant, chosen so its geometric mean over all code rows equals 100 m². It has VCE's shape and U/G's level. Then:
+
+- **A-normalized vs G** = shape only: VCE's choice of which satellites to trust against goGPS's choice, at the same level.
+- **A-native vs A-normalized** = level only: VCE's estimated level against the assumed 100 m².
+- **A-native vs G** = both together, which is the method as it would be used.
+
+**Toy example (three satellites at one epoch).**
+
+| Satellite | G | A native | A normalized |
+| --- | ---: | ---: | ---: |
+| sat 1 | 50 | 25 | 6.25 |
+| sat 2 | 100 | 400 | 100 |
+| sat 3 | 200 | 6400 | 1600 |
+| geometric mean | 100 | 400 | 100 |
+
+A native and A normalized have identical relative weights; A normalized is A native divided by 4.
+
+**Why native as primary.** Accuracy is the primary objective (D42), and VCE estimates the level from the data. If that estimate helps, it is a legitimate part of what the method contributes; normalizing it away in the main comparison would understate VCE. The normalized run explains the result rather than replacing it.
+
+**Options again.**
+
+- **(i) Native only.** One fewer pair of runs; a gain or loss against G cannot be attributed to shape or level.
+- **(ii) Native primary, normalized diagnostic** (recommended). The main comparison is the method as used; the diagnostic splits it into shape and level. Cost: two extra final solves (A-L2, A-C) per dataset, about 30–40 min on the Mac (extrapolated); no extra VCE.
+- **(iii) Normalized primary.** The main A–G comparison becomes a clean shape comparison like U vs G, but VCE's level estimate is left out of the headline.
+
+**Caveats.**
+
+- **The split is approximate.** Shape and level can interact, especially with Cauchy: the Cauchy cut-off in metres is k·σ, so a higher level also means Cauchy cuts in later. The two diagnostic differences need not add up exactly to the total.
+- **VCE's level is relative to the fixed covariances.** It is estimated relative to the fixed Doppler (1 m/s) and IMU covariances. Since Doppler's own variance factor was about 2.45 on the smoke, part of VCE's higher code level may compensate for Doppler being over-trusted. That is one more reason to show the level effect separately.
+- **No truth fitting.** The normalizing constant uses no truth; it only matches U's assumed level, as the existing goGPS rescaling already does.
+
+**Where it comes from.**
+- Cell scaling: existing configs and runner.
+- Smoke sigmas and Doppler factor: derivation §8.
+- 1.8× shortfall: diagnostic F (results log, 5 Nov).
+- Native-primary recommendation: handoff and sprint 03.
+- The reading of shape versus level effects in the fused graph is agent reasoning, consistent with how weighted least squares combines fixed and estimated covariances.
+
 **Status.** Open.
 
 ## E. Cauchy constant
@@ -126,7 +185,7 @@ A-native vs G therefore mixes two effects: which satellites get more weight, and
 - Constant: Zhang 1997, as stated in the existing Cauchy configs (95% efficiency under Gaussian errors); the GTSAM Cauchy estimator.
 - Down-weighting shares: smoke `compare.json`.
 
-**Status.** Open.
+**Status.** Decided 5 Nov: as proposed ([D49](../decisions.md#d49--nov-5--vce-spec-numbers-a-b-c-e-f)).
 
 ## F. One-off uniform-start validation
 
@@ -143,7 +202,7 @@ A-native vs G therefore mixes two effects: which satellites get more weight, and
 
 **Where it comes from.** D47 and design brief decision 1; smoke relinearization (median 0.018, p95 0.117 on 120 s). Tying the bounds to the nominal precision is agent reasoning.
 
-**Status.** Open.
+**Status.** Decided 5 Nov: as proposed ([D49](../decisions.md#d49--nov-5--vce-spec-numbers-a-b-c-e-f)).
 
 ---
 

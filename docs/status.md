@@ -17,7 +17,7 @@ Read `AGENTS.md`, this file, [VCE handoff](vce-handoff.md), [VCE feasibility der
 
 ## Planned steps for the next conversation
 
-1. Owner decides the remaining spec numbers in the [frozen-spec brief](decision-briefs/2026-11-05-vce-frozen-spec.md) (proposed: floor 0.04 m², non-binding ceiling 10⁶ m², tolerance 10⁻⁶ with failure on non-convergence, native primary + normalized diagnostic, the same Cauchy k, one-off uniform-start validation with a pre-declared reading). Then mark the draft specs in `experiments/uncertainty_model_comparison/configs/` FROZEN with the decision reference.
+1. Owner decides item D (native vs normalized scale) in the [frozen-spec brief](decision-briefs/2026-11-05-vce-frozen-spec.md); A, B, C, E, F are decided (D49). Then mark the draft specs in `experiments/uncertainty_model_comparison/configs/` FROZEN with the decision references.
 2. Wire the frozen spec into the runner for the six cells plus the threshold-10 sensitivity, with non-overwriting outputs; propose (not run) the one-off uniform-start validation. No Medium accuracy is seen before the spec is committed.
 3. Prepare the dataset-parameterized runner and deterministic Deep CSV conversion/time handling using [readiness findings](deep-input-readiness.md). Keep raw data immutable; preserve timestamps rather than snapping them. Validate without ranking candidates on Deep.
 4. Owner-run Medium experiments (full sequence: expect roughly 10–30 min of VCE per stage-1 pass beside the nonlinear solve), then freeze code/configs/scoring and audit prior exposure before all six Deep cases.
