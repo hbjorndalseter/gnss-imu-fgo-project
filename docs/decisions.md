@@ -123,3 +123,7 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
 ## D46 / Nov 5 — offline estimator accepted; real-time desired
 
 **User-stated in conversation (5 Nov):** the study does not have to pretend this pipeline will run in real time. Offline calculations are accepted where they help reach the research goal, and real-time feasibility is desired, not required. For the adaptive model's grouping, an offline (non-causal) estimator plus a cited real-time relative (e.g. recursive LS-VCE) is enough; establishing that the approach works in theory is a valid result without proposing the real-time solution. The precision threshold and the track definition remain open ([brief, decision 3](decision-briefs/2026-11-05-vce-design.md#decision-3-how-the-adaptive-model-groups-measurements-into-variance-components)).
+
+## D47 / Nov 5 — goGPS start and track definition
+
+**User-stated in conversation (5 Nov), after the decision brief:** the adaptive (VCE) cells start from the goGPS preliminary weights ([brief, decision 1](decision-briefs/2026-11-05-vce-design.md#decision-1-which-start-defines-the-adaptive-cells-a-l2-a-c)); the dependency is on the starting point only and is disclosed. A satellite track (the unit of a VCE component) ends at any epoch in which the satellite is not admitted; no gap bridging. **Still open:** relinearization (recommended: none in the method, only the one-off uniform-start validation) and the precision threshold `min_redundancy` (recommended 20).

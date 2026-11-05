@@ -37,7 +37,7 @@ So **goGPS acts as a starting point, not as part of the model.** The converged m
 
 **Where it comes from.** Measured: smoke and relinearization runs, synthetic start case. Theory: the LS-VCE/REML fixed point (derivation section 2). Agent reasoning: the explanation of *why* goGPS is close (point 2) is plausible but not separately tested.
 
-**Status.** Open. Since offline processing is accepted (D46), the cost argument against (a) is weaker than first stated. The recommendation stands because (b) and (a) give the same map and the one-off validation still shows independence, but (a) or (c) is now a legitimate choice if a goGPS-free method matters more than the cost.
+**Status.** Decided 5 Nov: goGPS start ([D47](../decisions.md#d47--nov-5--gogps-start-and-track-definition)). Earlier note: since offline processing is accepted (D46), the cost argument against (a) is weaker than first stated. The recommendation stands because (b) and (a) give the same map and the one-off validation still shows independence, but (a) or (c) is now a legitimate choice if a goGPS-free method matters more than the cost.
 
 ---
 
@@ -57,7 +57,7 @@ So **goGPS acts as a starting point, not as part of the model.** The converged m
 
 **Where it comes from.** Measured: goGPS single pass vs relinearized, median |Δ log θ| 0.018 and p95 0.117 (derivation section 5). No published source found yet for alternating VCE and nonlinear factor-graph solves; that's one more reason not to rely on it.
 
-**Status.** Open; depends on decision 1.
+**Status.** Open, pending the owner's confirmation. With the goGPS start (D47) the recommendation is (i): single pass in the method, with relinearization only in the one-off uniform-start validation.
 
 ---
 
@@ -131,18 +131,32 @@ These are nominal: with correlated errors the real scatter was 2–17× larger i
 
 **Recommendation: (ii) 20.**
 
-- The nominal sigma precision of about ±16% is a round, defensible target.
+- *Wording corrected 5 Nov: the earlier text called ±16% "a round, defensible target". "Round" referred to the threshold 20, not to 16%. "Defensible" only means the value follows from a stated formula rather than from tuning; no source says 16% is the right precision.* What ±16% means: a variance estimated from r = 20 effective residuals has relative SD √(2/20) ≈ 0.32, so its square root, the sigma, has about 1/√(2·20) ≈ 0.16. The weight (1/σ²) then has about ±32%.
 - Correlated errors make real precision worse, so a stricter nominal target than 10 is prudent.
 - Rows on tracks of about 25 s or longer stay adaptive. That echoes your earlier 30 s idea, but is derived from precision, not chosen from Medium.
 
 Choose (iv) if you want the sensitivity in the report.
 
-**Related sub-choice to settle at the same time: what counts as a track.**
+**A less arbitrary way to read the table (agent reasoning).** The threshold only has to make estimation error small compared with the differences between satellites the adaptive model is meant to find.
+
+- On the 120 s smoke the VCE row sigmas span 2.5 m to 50 m between the 5th and 95th percentiles, a factor of about 20.
+- A two-SD band on the sigma lets the model separate satellites whose sigmas differ by about:
+  - ×1.6 at a threshold of 10;
+  - ×1.4 at 20;
+  - ×1.2 at 50.
+- All of these resolve the large differences, so within 10–50 the choice is mainly about collapse risk and the share of rows pooled, not about whether real differences can be seen.
+
+The decision is therefore lower-stakes than a free guess suggests. Correlated errors widen the bands (synthetic 2–17×), which argues for the stricter end.
+
+**Cost of a sensitivity check (option iv).** A different threshold changes only the VCE map, not the preliminary solve. Per dataset it adds one VCE run and two final solves (A-L2, A-C), not a whole matrix.
+
+**Related sub-choice: what counts as a track.**
 
 - **Currently:** a one-epoch dropout ends a track. That is why tracks are so short.
 - **Alternative 1:** bridge short gaps. This needs a gap-tolerance constant, i.e. another tuned number.
 - **Alternative 2:** one component per satellite for the whole drive. No constant and more precise, but no adaptation over time at all.
 - **Recommendation:** keep the current definition. It has no tuned constant, and a dropout often marks a real change in signal conditions (agent reasoning, not tested).
+- **Decided 5 Nov ([D47](../decisions.md#d47--nov-5--gogps-start-and-track-definition)):** a track ends at any epoch dropout.
 
 **Where it comes from.**
 
@@ -154,7 +168,7 @@ Choose (iv) if you want the sensitivity in the report.
 
 **Where it comes from.** Measured: synthetic block and correlation cases, smoke pooling rates (derivation sections 4 and 8). Sources: Teunissen & Amiri-Simkooei 2008 (precision formula); the recursive VCE papers above (real-time relatives).
 
-**Status.** Causality decided (D46). Threshold and track definition open.
+**Status.** Causality decided (D46); track definition decided (D47); precision threshold open.
 
 ---
 
