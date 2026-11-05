@@ -40,7 +40,7 @@ goGPS + Cauchy predicts a median horizontal sigma of 1.28 m against 6.5 m RMSE (
 
 **What would make it wrong.** 95% coverage below 0.45 in the primary case (the residuals do not carry the missing uncertainty; supports F and points to calibration on Medium judged on HK-Deep); check 1 or 2 fails (implementation fault); `sandwich_epoch` far from `sandwich_track` (common-mode error matters; a per-satellite description is incomplete).
 
-## 3. Diagnostic F: residual blindness (proposed; truth-labelled, diagnostic only)
+## 3. Diagnostic F: residual blindness (accepted with D40; truth-labelled, diagnostic only)
 
 Nothing from F enters any weighting or covariance on Medium.
 
@@ -48,6 +48,19 @@ Nothing from F enters any weighting or covariance on Medium.
 - **Compared with** the goGPS + Cauchy post-fit residuals; both divided by the goGPS sigma.
 - **Metrics:** RMS ratio post-fit/true; pooled per-track autocorrelation at lags 1–60 and each 1/e time; split into canyon (0–100 s, 400–520 s) and open (D34); with A's output, predicted sigma against error per stretch.
 - **Reading declared in advance:** blindness supported if RMS ratio ≤ 0.7 **or** post-fit 1/e time ≤ 0.5 × true, with the effect larger in the canyons. If neither holds, the blindness argument fails.
+
+**Implementation choices, declared 5 Nov 2026 before any truth-labelled run** (the specification above left them open):
+
+- **Measurement model:** the run's own code model (`evaluate_mixed`, records from the same provider at the given antenna position). Check before anything uses truth: re-evaluating at the estimated antenna, clock and offsets must reproduce the saved post-fit residuals to 1e-6 m, otherwise the run stops. Measured truth-free on 5 Nov in the cloud: 1.5e-8 m.
+- **Truth point:** the truth position is treated as the IMU point, so the truth antenna is truth + R·lever (estimated attitude); the unconfirmed truth point (about 0.6 m) is small against code errors of metres. Codes at epochs without truth within 1.5 s are skipped and counted; so are codes not usable at the truth position.
+- **Median clock (primary):** median over the epoch's admitted satellites of the same system, all admitted satellites, whatever their number; codes in system groups of fewer than 3 satellites are counted and reported (their error is largely absorbed).
+- **Quantity:** `z = residual / goGPS sigma` for both, not the Cauchy score `ψ`: F compares error sizes and memory, not what enters the sandwich.
+- **Autocorrelation:** the probe A estimator (pooled, pair-normalized, no mean removal) on tracks of consecutive admitted epochs, lags 1–60. 1/e time = first lag at or below e⁻¹; if not reached by lag 60 it is reported as "> 60". If only the true time exceeds 60, the ratio is reported as an upper bound (post-fit time / 60); if the post-fit time exceeds 60, the 1/e criterion cannot show blindness.
+- **Stretches:** D34 canyon (0–100 s, 400–520 s) and open; tracks are re-split at stretch boundaries. "Larger in the canyons" = canyon RMS ratio below the open one, or canyon 1/e ratio below the open one.
+- **Position view (descriptive, not part of the reading):** per stretch, horizontal RMSE per axis divided by the median predicted horizontal sigma, for the model covariance and `sandwich_track` ("needed inflation").
+- **Expectation:** blindness supported overall, with the RMS ratio between 0.4 and 0.8; based on probe A (residuals carried part of the canyon error but canyon coverage stayed at 0.52) and on `k2_code` = 1.13 for goGPS + Cauchy. Not a threshold.
+
+**Run** (user, locally, clean checkout): `experiments/stage_c_sandwich/run_blindness.sh`, about a minute. Output: `results/full_sequence/stage_c_sandwich/blindness/` (`blindness.json`, `report_<time>.txt`). Code: `src/gnss_imu_fgo/evaluation/blindness.py`, tests `tests/test_blindness.py`.
 
 ## 4. Implementation and run guide (probe A implemented 5 Nov 2026)
 

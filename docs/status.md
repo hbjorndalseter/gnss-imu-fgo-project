@@ -59,6 +59,8 @@ Established; need not be repeated ([evidence log at 1f25d85](https://github.com/
 
 **Done (5 Nov):** probe A run by the user: `sandwich_track` (L = 63) cov95 0.61, NLL 6.40 against 14.2 for goGPS + Cauchy (T2 met) and 7.9 for scaled uniform + Cauchy (T2 not met); T1 fails; accuracy unchanged (6.48 m). `sandwich_epoch` is uninformative by design (per-epoch states cancel the aggregated scores). Reading proposed: "A helps but falls short" ([results](../notes/results.md)).
 
-**Next task:** diagnostic F (residual blindness, D40 section 3 of the [experiment](../experiments/stage_c_sandwich/README.md)): implement, then the user runs it. Report writing starts 11 Nov.
+**Done (5 Nov):** diagnostic F implemented (`evaluation/blindness.py`, 8 tests; implementation choices and an expectation declared in the [experiment README, section 3](../experiments/stage_c_sandwich/README.md#3-diagnostic-f-residual-blindness-accepted-with-d40-truth-labelled-diagnostic-only)); truth-free reconstruction check on the real data: post-fit residuals reproduced to 1.5e-8 m. Not run with truth.
+
+**Next task:** the user runs `experiments/stage_c_sandwich/run_blindness.sh` (about a minute); then log the result and, with both probes in, the user decides how Stage C continues (D40 decision tree). Report writing starts 11 Nov.
 
 **Running full-sequence jobs in a cloud session.** Stage the four raw inputs and pass `--raw`/`--component`. One frozen-baseline run takes about 45 minutes on the 2-core cloud machine; run cases one at a time (background jobs stop after 2 hours). Write outputs back to `results/full_sequence/` in the user's checkout. The all-constellation RTKLIB reference is `results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos`.
