@@ -6,35 +6,22 @@
 - **Method:** VCE first, published residual-scale fallback if infeasible; two-stage offline graph, fixed variance map for final L2/Cauchy. No ground-truth fitting. Preliminary start weights (uniform vs goGPS) are assessed, not fixed ([D43](decisions.md#d43--nov-5--preliminary-start-weights-assessed-not-fixed)).
 - **VCE checkpoint done (proposed verdict): feasible within scope**, fallback not triggered. Start weights act through the linearization point: uniform single pass is not converged; one relinearization brought it onto the goGPS-start result on the 120 s smoke (r = 10); on 60 epochs at r = 20 the pooling partition followed the start instead. Temporal correlation makes per-satellite precision unreliable; Doppler variance factor ≈ 2.5. [Derivation and verdict](../experiments/vce_feasibility/derivation.md).
 - **Decisions:** VCE spec FROZEN (D44, D46–D50; [design brief](decision-briefs/2026-11-05-vce-design.md), [frozen-spec brief](decision-briefs/2026-11-05-vce-frozen-spec.md)); sprint 03 Gate 0 closed for the variance model. D51 (6 Nov): repair the VCE scoring step once, gated by a solver check ([brief](decision-briefs/2026-11-06-vce-nonconvergence.md)). Two agent implementation notes in D51 await the owner's confirmation. D52 decided the [iteration-cap brief](decision-briefs/2026-11-06-vce-iteration-cap.md).
-- **Runner (step 2):** merged (PR #79, `305a560`) and run by the owner on full Medium. **VCE did not converge** (goGPS primary, r = 10 and uniform relinearized; scoring phase unstable), so the A cells are invalid by D49 C, the D49 F reading is void and the U-L2 identity missed its tolerance by 0.24 mm, rejecting reuse. No accuracy has been read. [Results log](../notes/results.md).
+- **Runner (step 2):** D52 chain run by the owner on full Medium at `a73e53a` (root `vce-medium-v1-a73e53a`). VCE converged (primary 312, r10 348 iterations); solver check passes for both specs; all ten cells optimized; D49 F verdict `dependence_disclosed` (median 0.117, p95 1.77, driven by the pooling partition). **No accuracy has been read**: Gate 2 comes first. [Results log](../notes/results.md).
 - **Deep:** inputs checked; runner not Deep-ready (CSV adapter, input paths, 1 ms timestamp phase, reference treatment). [Audit](deep-input-readiness.md).
 - **Writing:** begin stable methods/history now; substantial drafting around 11 Nov, no later than 15 Nov. Due 16 Dec.
 
-Updated 6 Nov 2026. PR #80 (non-convergence brief) is merged. PR #81 (brief explained further) is open. PRs #81–#84 merged (main `a73e53a`). D52 Medium runs finished 6 Nov; results not yet reviewed (handoff below). [Drive planning history](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
+Updated 6 Nov 2026. PR #80 (non-convergence brief) is merged. PR #81 (brief explained further) is open. PRs #81–#84 merged (main `a73e53a`). D52 Medium runs finished and reviewed 6 Nov (no accuracy read); Gate 2 brief on branch `claude/gate2-evaluation-freeze` (handoff below). [Drive planning history](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
 
-## Handoff: owner runs finished (6 Nov, 15:54 UTC); results not yet reviewed
+## Handoff: Gate 2 brief awaiting the owner (6 Nov)
 
-**Active root:** `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-a73e53a/`, at main `a73e53a` (PR #84 merged). The chain is complete:
+**Active root:** `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-a73e53a/` (main `a73e53a`). Review steps 1–3 of the previous handoff are done (run health, solver check, D49 F statistics); see the [results log](../notes/results.md) and the [Gate 2 brief](decision-briefs/2026-11-06-gate2-evaluation-freeze.md).
 
-- **Carried from `vce-medium-v1-b866a42`** (hash-checked; solve code unchanged): G-L2, U-L2, U-C, G-C, `start_validation/uniform_stage1`, and the frozen solver-check runs.
-- **VCE re-estimated (D52) on the saved stage-1 system** `70165975…`: primary converged in 312 iterations, r10 in 348.
-- **Solver check (`solver_check/result.json`):** both specs **pass**. The repaired maps equal the Förstner-only maps (315 and 483 iterations) to below 1e-5; the frozen solver reproduced the failure; the component normal matrix is nonsingular (minimum eigenvalue 2.6 and 1.35).
-- **Normalized map written;** the six A cells optimized at `a73e53a` (786 epochs, clean tree). U/G cells were run at `b866a42`.
-- **D49 F:** `start_validation/result.json` gives the verdict **`dependence_disclosed`** by the pre-declared rule. Its statistics have not been reviewed. By D49 F the dependence is disclosed and the owner decides what follows, with no change to the primary method.
+**Owner decides (brief G2-1 to G2-6):** the frozen accuracy scorer (recommended: `credibility.py` for all numbers, `summary.json` as cross-check); the primary contrasts P1–P5 and the claim rule (interval excludes zero at 30 s and 60 s blocks; no non-inferiority margin); credibility carried from D35/D37 with T1 as legacy diagnostic; no selection among A, r10 and norm; the D49 F follow-up (recommended: two Medium start-sensitivity cells A-L2-ustart and A-C-ustart, declared before any accuracy); confirming the two D51 notes (recommended: confirm).
 
-**Next (agent, new conversation): review the results from the repo, step by step,** in this order:
+**Next (agent, after the decision):** record it in decisions; if G2-5 (b), add the two ustart cells to the protocol and runner (tests, smoke) for the owner to run; implement the frozen scoring step over the root; then step 5, accuracy and credibility of all cells from this root. Never read A-cell accuracy from the void roots `vce-medium-v1-305a560` and `…-b866a42`.
 
-1. run health: all summaries, iterations, VCE reports in `stage1_vce/`, the normalization report;
-2. the solver check;
-3. D49 F: the statistics and what they mean; the owner decides what follows;
-4. **Gate 2 before any results summary:** propose the frozen metric hierarchy, reference point and masks (decision brief) and get the owner's decision;
-5. accuracy and credibility of all ten cells from this root.
-
-Never read A-cell accuracy from the void roots `vce-medium-v1-305a560` and `…-b866a42` (the latter has no A cells).
-
-- **Open for the owner:** confirm the two agent implementation notes in D51: the scoring-to-scoring reading of "previous step", and estimability as a check criterion.
 - **In parallel:** step 3, the Deep adapter.
-- **Housekeeping:** `results/agent_sync/` holds two small sync bundles (ignored by Git) that the owner can delete. Agent shell notes: the cloud workspace has push access; the owner's Linux VM needs `UV_PROJECT_ENVIRONMENT` set to a VM-local environment; shell calls stop after 3 minutes.
+- **Housekeeping:** `results/agent_sync/` holds two small sync bundles (ignored by Git) that the owner can delete. `G-L2/vce_code_variances_*.json` in the active root are the carried non-converged b866a42 maps, unused by any cell. Agent shell notes: the cloud workspace has push access; the owner's Linux VM needs `UV_PROJECT_ENVIRONMENT` set to a VM-local environment; shell calls stop after 3 minutes.
 
 ## Resume here
 
@@ -54,7 +41,7 @@ Read `AGENTS.md`, this file, [VCE handoff](vce-handoff.md), [VCE feasibility der
    5. normalize and the A cells of each passing spec;
    6. validate-start compare.
 
-   Then the agent reads the results. Deep preparation (step 3) starts in parallel. Do not open A-cell accuracy from root `vce-medium-v1-305a560`.
+   Done 6 Nov (owner-run, root `vce-medium-v1-a73e53a`); the agent reviewed the health, solver check and D49 F results without reading accuracy. **Now:** the owner decides the [Gate 2 brief](decision-briefs/2026-11-06-gate2-evaluation-freeze.md). Deep preparation (step 3) starts in parallel. Do not open A-cell accuracy from root `vce-medium-v1-305a560`.
 3. Prepare the dataset-parameterized runner and deterministic Deep CSV conversion/time handling using [readiness findings](deep-input-readiness.md). Keep raw data immutable; preserve timestamps rather than snapping them. Validate without ranking candidates on Deep.
 4. After the step-2 Medium runs (full sequence: expect roughly 10–30 min per VCE spec beside the nonlinear solve), freeze code/configs/scoring and audit prior exposure before all six Deep cases.
 5. Write continuously using the Drive chapter plan; derivation sections 2–4 are draft methods material. Keep negative hybrids and D40 probes as separate historical evidence.
