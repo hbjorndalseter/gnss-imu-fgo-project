@@ -545,7 +545,15 @@ def test_frozen_variant_keeps_the_d49_cap():
     assert (forstner.max_iterations, forstner.scoring_switch) == (1000, None)
 
 
-def make_source_root(tmp_path, tag, *, revision=None, vce_converged=True):
+DATA_DIRS = {
+    # As in a real root: data directories without a solve summary (6 Nov carry failure).
+    "stage1_vce": ("summary.json", {"vce_converged": {"primary": True, "r10": True}}),
+    "maps": ("primary_normalized.report.json", {"map_sha256": "x"}),
+    "solver_check": ("result.json", {"specs": {}}),
+}
+
+
+def make_source_root(tmp_path, tag, *, revision=None, vce_converged=True, stage1_ok=True):
     source = uc.plan(plan_args(tmp_path, tag=tag))
     head = uc.git(REPO, "rev-parse", "HEAD")
     for item in uc.load_protocol(REPO, PROTOCOL)["carry"]["items"]:
@@ -555,6 +563,12 @@ def make_source_root(tmp_path, tag, *, revision=None, vce_converged=True):
             path.write_text(json.dumps({"item": item}))
             continue
         path.mkdir(parents=True)
+        if item in DATA_DIRS:
+            name, content = DATA_DIRS[item]
+            if item == uc.STAGE1_VCE and not stage1_ok:
+                content = {"vce_converged": {"primary": True, "r10": False}}
+            (path / name).write_text(json.dumps(content))
+            continue
         summary = {
             "status": "optimized",
             "working_tree_clean": True,
@@ -581,6 +595,7 @@ def test_carry_copies_declared_items_with_hashes_and_refuses_otherwise(tmp_path)
     for tag, kwargs, why in (
         ("rev", {"revision": "0" * 40}, "not the root commit"),
         ("conv", {"vce_converged": False}, "not converged"),
+        ("stage1", {"stage1_ok": False}, "maps not all converged"),
     ):
         bad = make_source_root(tmp_path, f"src-{tag}", **kwargs)
         dst = uc.plan(plan_args(tmp_path, tag=f"dst-{tag}"))
