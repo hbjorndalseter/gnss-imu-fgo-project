@@ -77,6 +77,71 @@ Not acceptable. They are not converged estimates (D49 C), and their content depe
 
 **Recommendation: (b).** It is driven by the evidence that every run reached the neighbourhood of the fixed point before the scoring step became unstable, and by the owner's goal of a waterproof study: a solver defect should be repaired and disclosed, not reported as a property of VCE. The declared stop rule keeps it bounded to one attempt.
 
+## Explained further (owner asked, 6 Nov)
+
+### What the VCE iteration does
+
+VCE looks for one variance θ per component, typically one satellite track, such that each component's squared whitened residuals add up to what its redundancy predicts: Σz² = Σr (derivation §2). The variances cannot be computed in one step, because the residuals depend on the weights and the weights depend on the variances. So the solver guesses, solves the weighted least squares on the fixed stage-1 linearization, corrects the guess, and repeats. **The answer is the point where corrections stop.** Nothing else about the method depends on how it gets there.
+
+Two kinds of correction are used, both from the cited literature:
+
+- **Förstner step:** θ ← θ · Σz²/Σr. If a component's residuals are larger than predicted, raise its variance by that ratio, and the other way round. It looks at each component on its own, which makes it cautious: it rarely overshoots, but it slows down near the answer.
+- **Fisher-scoring step:** the same correction for all components at once, using how they influence each other (the matrix Ñ). It is much faster near the answer, which is why the spec switches to it below 0.1 (D49 C). The smoke went from 135 to 30 iterations on the synthetic case.
+
+### What went wrong, in plain words
+
+The fast step is accurate only when the data behave the way its formula assumes it. Here the run had come close: in the goGPS primary, the largest correction had dropped to 0.02. Then the fast step started overshooting. Each step went past the answer and the next came back. The swings grew until they settled at about ±0.6 in log θ: one component's variance jumping between two values about 1.8× apart, every iteration, until the 100-iteration cap stopped it.
+
+The answer was not lost. The steps stopped approaching it. A ball rolling into a valley is the Förstner step; a ball pushed too hard that keeps jumping from one valley wall to the other is the scoring step here.
+
+The likely reason (agent reasoning, untested): Ñ is the curvature the formula *expects* if the errors are independent and Gaussian. Medium's code errors are heavy-tailed and correlated over about a minute (derivation §4, diagnostic F). The real curvature can then be more than twice the expected one in some direction, and a step of that size overshoots by more than it gains. The smokes had at most 19 components and short tracks; the full drive has 75–118 coupled components, so this is the first time it shows.
+
+### Why this is a solver defect, not a VCE result
+
+- Every run reached the neighbourhood of the answer before the instability began. A model that had no answer would wander or run into the bounds; neither happened, and floor and ceiling occupancy is 0.
+- The rule that defines the answer (Σz² = Σr per component) does not mention which step is used. Replacing a step that overshoots changes the route, not the destination.
+- Guarding a fast step this way is the standard practice. The usual remedy is to fall back to a safer step when the fast one makes things worse (Fisher scoring generally, and Kusche 2003 for VCE). It is not specific to this data.
+
+What is not known yet, and why the check in (b) comes first: whether the destination is unique. If the Förstner-only route and the repaired route end at the same map, the answer is well defined and the repair only fixed the route. If they end at different maps, VCE on this graph is not well determined, and the A cells are reported as failed, as in (a). That would be a real finding about VCE on this data.
+
+### What the repair would change, and what it would not
+
+| | Changes | Stays as frozen |
+| --- | --- | --- |
+| Estimator and its answer | — | LS-VCE/REML, Σz² = Σr per component |
+| Spec files and hashes | — | `vce_primary.json`, `vce_sensitivity_r10.json` unchanged |
+| Numbers | — | floor, ceiling, tolerance 10⁻⁶, 100 iterations per pass, 50 passes, switch at 0.1, thresholds 20/10 |
+| Grouping, start, normalization, cells | — | D47, D48, D50 |
+| Iteration route | a scoring step larger than the previous step is replaced by Förstner steps for the rest of that pass | — |
+| Runner | refuses non-converged maps; stage 1 saves the linearization (outside Git) | everything else |
+
+### What each option means for the report
+
+- **(a) Accept the failure.** The VCE chapter says that VCE, with the frozen solver, did not converge on full Medium, and the comparison becomes U/G × L2/Cauchy. That is honest, but it attributes to VCE a failure that the evidence locates in one step type. An examiner could ask why the standard safeguard was not used, and the answer would be "it was frozen". The D42 fallback (published residual-scale model) is a new specification round: brief, spec, freeze, runs. That is roughly 2–3 days before the Deep step can start.
+- **(b) Repair.** The report states, in the methods and in the limitations:
+  - the frozen solver did not converge on full Medium;
+  - the cause was diagnosed from truth-free iteration logs;
+  - the step-acceptance rule was added before any A-cell accuracy was seen;
+  - the fixed point was checked by an independent route.
+
+  The defence is sprint 03's repair rule (documented, before results, every affected case rerun) and the timestamps in Git. The risk is that the repaired solver also fails or the routes disagree. Then (b) ends in (a), having cost about a day.
+- **(c) Use the maps.** Not defensible: the A cells would depend on the iteration number at which the cap happened to stop the oscillation.
+
+### Is (b) tuning on Medium?
+
+No, in the sense the study forbids. Nothing is chosen to improve accuracy, no truth is read, and no number in the spec changes. The rule ("do not accept a step that grew") is fixed before the check runs, and the check's pass criteria are declared in this brief.
+
+What it does use is the knowledge that this solver failed on Medium. That is a development-data observation about numerics, which is what Medium is for. It is disclosed, and Deep then tests the repaired method without further changes.
+
+### Time
+
+| | Agent | Owner (Mac) |
+| --- | --- | --- |
+| (a) | status and report text (hours); fallback spec if chosen (days) | U/G reruns ~1.5 h |
+| (b) | code, tests, solver check (~half a day) | stage 1 ~40–70 min (also saves the linearization); after the check: six A cells ~1.5–3 h if run in parallel, D49 F ~1.2 h, U/G ~1.5 h |
+
+Both leave Deep step 3 (adapter, timestamps) to proceed in parallel. With (b) the Medium results could be complete around 8–9 Nov, inside sprint 03's schedule.
+
 ## Where it comes from
 
 - **Measured:** VCE reports in `G-L2/summary.json` and `start_validation/*/summary.json`; `reuse_check_2026-11-06T105815Z.json`; `start_validation/result.json`; `runs.jsonl` (root above).
