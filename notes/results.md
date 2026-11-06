@@ -2,6 +2,18 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-11-06 · D53 implementation: ustart cells, chained carry and the frozen `score` step (tests only)
+
+- **Tested:** branch `claude/ustart-and-score` (cloud workspace). `uv run pytest`: 245 passed; Ruff check and format clean; link checker clean.
+- **What is checked by tests:**
+  - the protocol declares the D53 cells, contrasts, claim rule and scorer settings;
+  - the ustart map is refused without the D49 F result, when not converged or when changed, and its cells are gated by the primary solver check;
+  - carry accepts a run made at an earlier commit only when the source root recorded that carry, and refuses an unrecorded or non-ancestor commit;
+  - `score` refuses smoke roots and undeclared truth files, and accepts only cells from this root or its recorded carry on their verified map;
+  - on synthetic correlated errors, the claim classes need both block lengths, the cross-check flags a 0.5 m scorer disagreement, the start reading detects a lost gain, and failed cells stay reported.
+- **Dry check against the real roots (git only):** the solve-path files that differ from `a73e53a` and `b866a42` to this branch are the runner and the new scoring module, both declared as allowed to change.
+- **Limits:** no real-data run. Truth was not read; the scorer on real files is exercised only when the owner runs `score`.
+
 ## 2026-11-06 · D52 chain on full Medium (owner-run): VCE converged, solver check passes, D49 F `dependence_disclosed`; accuracy not read
 
 - **Tested:** `main` at `a73e53a`, owner-run, root `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-a73e53a/`. Chain: plan, carry from `…-b866a42` (9 items, hashes equal), reestimate ×2, Förstner-only check ×2, evaluate, validate-start relin and compare, normalize, six A cells. Reviewed by the agent on 6 Nov: run status, VCE/normalization reports, solver check and D49 F maps only; **no accuracy or credibility read**.

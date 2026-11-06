@@ -1,7 +1,7 @@
 {
   "protocol": "vce-medium-v1",
   "dataset": "HK-Medium-Urban-1",
-  "status": "Declared 5 Nov 2026 from the frozen VCE spec (D44, D46-D50) before any comparative run. Cells, map sources and the start-validation reading follow docs/decision-briefs/2026-11-05-vce-frozen-spec.md (run list). Change only by a new owner decision. Amended 6 Nov 2026 by D51 (owner decision): VCE solver repaired (safeguarded scoring), stage 1 saves its linearization, a solver check gates the A cells, and the runner refuses non-converged maps. Amended 6 Nov 2026 by D52: max_iterations 1000 (new spec hashes); VCE maps are estimated by the reestimate step on the saved stage-1 linearization into stage1_vce/; unchanged solves may be carried from an earlier root.",
+  "status": "Declared 5 Nov 2026 from the frozen VCE spec (D44, D46-D50) before any comparative run. Cells, map sources and the start-validation reading follow docs/decision-briefs/2026-11-05-vce-frozen-spec.md (run list). Change only by a new owner decision. Amended 6 Nov 2026 by D51 (owner decision): VCE solver repaired (safeguarded scoring), stage 1 saves its linearization, a solver check gates the A cells, and the runner refuses non-converged maps. Amended 6 Nov 2026 by D52: max_iterations 1000 (new spec hashes); VCE maps are estimated by the reestimate step on the saved stage-1 linearization into stage1_vce/; unchanged solves may be carried from an earlier root. Amended 6 Nov 2026 by D53 (owner decision, Gate 2, before any accuracy was read): two Medium-only start-sensitivity cells (A-L2-ustart, A-C-ustart) with the converged uniform-relinearized map; carry extended to every solve and VCE output of root vce-medium-v1-a73e53a; the frozen scoring declaration (scoring).",
   "vce_specs": {
     "primary": {
       "path": "experiments/uncertainty_model_comparison/configs/vce_primary.json",
@@ -81,6 +81,16 @@
       "config": "experiments/uncertainty_model_comparison/configs/final_cauchy.yaml",
       "map": "r10",
       "role": "sensitivity (D48)"
+    },
+    "A-L2-ustart": {
+      "config": "experiments/uncertainty_model_comparison/configs/final_l2.yaml",
+      "map": "uniform_relin",
+      "role": "start sensitivity (D53)"
+    },
+    "A-C-ustart": {
+      "config": "experiments/uncertainty_model_comparison/configs/final_cauchy.yaml",
+      "map": "uniform_relin",
+      "role": "start sensitivity (D53)"
     }
   },
   "matched_settings": {
@@ -170,17 +180,24 @@
     "source": "reestimate step: every stage-1 spec on G-L2/vce_linearization.npz (fingerprint-checked); these are the A-cell maps (D52)"
   },
   "carry": {
-    "decision": "D52",
+    "decision": "D52, extended by D53",
     "items": [
       "G-L2",
       "U-L2",
       "U-C",
       "G-C",
+      "A-L2",
+      "A-C",
+      "A-L2-r10",
+      "A-C-r10",
+      "A-L2-norm",
+      "A-C-norm",
+      "stage1_vce",
+      "maps",
+      "solver_check",
       "start_validation/uniform_stage1",
-      "solver_check/primary_frozen.json",
-      "solver_check/primary_frozen.report.json",
-      "solver_check/r10_frozen.json",
-      "solver_check/r10_frozen.report.json"
+      "start_validation/uniform_relin",
+      "start_validation/result.json"
     ],
     "solve_paths": [
       "src",
@@ -193,8 +210,117 @@
       "experiments/uncertainty_model_comparison/configs/final_cauchy.yaml"
     ],
     "may_change": [
-      "src/gnss_imu_fgo/uncertainty_comparison.py"
+      "src/gnss_imu_fgo/uncertainty_comparison.py",
+      "src/gnss_imu_fgo/evaluation/comparison_score.py"
     ],
-    "source": "A run is carried only if the source root used the same inputs, the same max_epochs and a commit from which no solve-path file differs except the runner itself; carried VCE results must be converged (a converged result does not depend on the cap)."
+    "source": "A run is carried only if the source root used the same inputs and max_epochs, and no solve-path file differs between the commit the run was made at and HEAD except the runner and the scoring module (scoring only, D53). A run made at an earlier commit must have been carried into the source root with that commit recorded in its carry.json. Carried VCE results must be converged (a converged result does not depend on the cap)."
+  },
+  "start_sensitivity": {
+    "decision": "D53 G2-5",
+    "name": "uniform_relin",
+    "map": "start_validation/uniform_relin/vce_code_variances_primary.json",
+    "record": "start_validation/uniform_relin/summary.json",
+    "spec": "primary",
+    "requires": "start_validation/result.json",
+    "source": "Converged VCE map from the D49 F uniform start after one relinearization (primary spec). A start-sensitivity map, not the method: the primary A cells keep the goGPS start (D47, D48); its one relinearization is disclosed (D53)."
+  },
+  "scoring": {
+    "decision": "D53",
+    "scorer": "src/gnss_imu_fgo/evaluation/credibility.py (load_run, score_run, compare_runs) driven by src/gnss_imu_fgo/evaluation/comparison_score.py",
+    "epochs": "GNSS epochs with interpolated truth (655 on Medium; the 656th lies after the truth record); the 130 s receiver gap is excluded (D38)",
+    "accuracy_point": "antenna_point",
+    "credibility_point": "imu_point",
+    "credibility_variants": [
+      "plus_truth_sd",
+      "residual_scaled_plus_truth_sd"
+    ],
+    "blocks_s": [
+      30,
+      60
+    ],
+    "draws": 4000,
+    "seed": 0,
+    "truth_sd_sha256": "f6ea85e34a3e52ec31cd521e6f9c12fbddde63458c81405eadf61c25ca3f9366",
+    "cross_check_tolerance_m": 0.1,
+    "primary": {
+      "P1": [
+        "A-L2",
+        "G-L2"
+      ],
+      "P2": [
+        "A-C",
+        "G-C"
+      ],
+      "P3": [
+        "U-C",
+        "U-L2"
+      ],
+      "P4": [
+        "G-C",
+        "G-L2"
+      ],
+      "P5": [
+        "A-C",
+        "A-L2"
+      ]
+    },
+    "exploratory": {
+      "E1": [
+        "A-L2-norm",
+        "G-L2"
+      ],
+      "E2": [
+        "A-C-norm",
+        "G-C"
+      ],
+      "E3": [
+        "A-L2-r10",
+        "G-L2"
+      ],
+      "E4": [
+        "A-C-r10",
+        "G-C"
+      ],
+      "S1": [
+        "A-L2-ustart",
+        "G-L2"
+      ],
+      "S2": [
+        "A-C-ustart",
+        "G-C"
+      ],
+      "S3": [
+        "A-L2-ustart",
+        "A-L2"
+      ],
+      "S4": [
+        "A-C-ustart",
+        "A-C"
+      ],
+      "U1": [
+        "G-L2",
+        "U-L2"
+      ],
+      "U2": [
+        "G-C",
+        "U-C"
+      ],
+      "U3": [
+        "A-L2",
+        "U-L2"
+      ],
+      "U4": [
+        "A-C",
+        "U-C"
+      ]
+    },
+    "start_reading": {
+      "P1": "S1",
+      "P2": "S2"
+    },
+    "claim_rule": "Contrast = first cell minus second, horizontal RMSE at the antenna point. 'better' if the paired 95% interval lies entirely below zero at both block lengths, 'worse' if entirely above at both, otherwise 'not_resolved'. No multiplicity correction (five primary contrasts, disclosed). No non-inferiority margin. A headline claim needs the same class on frozen Deep; Medium-only results are development results (D53 G2-2).",
+    "credibility_rule": "T2 'more credible': the paired NLL-difference interval lies below zero at both block lengths and the |coverage95 - 0.95| gap is no larger, at the IMU point; reported for the raw (plus truth SD) and residual-scaled variants, and as undetermined if the antenna point disagrees. T1 bands are a legacy diagnostic, not pass/fail. The D37 iterated trigger is retired (D53 G2-3).",
+    "cross_check": "Each contrast's RMSE difference from summary.json (nearest-truth scorer, 656 epochs) must agree with the frozen value within 0.1 m; otherwise the contrast is flagged for investigation before reading (D53 G2-1).",
+    "start_rule": "If P1 and P2 keep their class with the ustart cells (S1, S2), the conclusion is robust to the start; otherwise the primary result stands and the dependence is stated. No switching (D53 G2-5)."
   }
 }

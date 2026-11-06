@@ -12,17 +12,16 @@
 
 Updated 6 Nov 2026. PR #80 (non-convergence brief) is merged. PR #81 (brief explained further) is open. PRs #81–#84 merged (main `a73e53a`). D52 Medium runs finished and reviewed 6 Nov (no accuracy read); Gate 2 brief on branch `claude/gate2-evaluation-freeze` (handoff below). [Drive planning history](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
 
-## Handoff: Gate 2 decided (D53, 6 Nov); implement the ustart cells and the frozen scoring step
+## Handoff: D53 implemented; owner runs the ustart cells and the scoring
 
-**Active root:** `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-a73e53a/` (main `a73e53a`). Run health, solver check and D49 F reviewed ([results log](../notes/results.md)). The owner accepted the [Gate 2 brief](decision-briefs/2026-11-06-gate2-evaluation-freeze.md) as [D53](decisions.md#d53--nov-6--gate-2-evaluation-freeze-and-d49-f-follow-up) (also confirming the two D51 notes). No accuracy has been read.
+**Branch `claude/ustart-and-score`** (PR to main) adds the two D53 start-sensitivity cells, chained carry and the frozen `score` step; tests only, no real-data run ([results log](../notes/results.md)). After merging, the owner runs the [current flow](../experiments/uncertainty_model_comparison/README.md#run-owner-on-the-mac-from-the-repository-root-after-merging):
 
-**Next (agent):** a focused `claude/` branch that:
+1. `plan` at the merge commit;
+2. `carry` from `vce-medium-v1-a73e53a`;
+3. `final` A-L2-ustart and A-C-ustart in parallel (about 15 and 50 min);
+4. `score` with the truth file and the SD export (a few minutes).
 
-1. adds A-L2-ustart and A-C-ustart to the protocol and runner, with the map source taken from `start_validation/uniform_relin` (converged and hash-checked);
-2. adds a `score` step over the root implementing D53 G2-1 to G2-3: `credibility.py` on 655 epochs, P1–P5 and the exploratory contrasts, the 0.1 m cross-check against `summary.json`, and a table output;
-3. includes tests and a truth-free smoke of the mechanics.
-
-**Then the owner** runs the two cells and the score step. **Then the agent** reads accuracy and credibility (step 5). Never read A-cell accuracy from the void roots `vce-medium-v1-305a560` and `…-b866a42`.
+**Then the agent** reads `scores/tables.md` and `score.json` (step 5) by the D53 rules: cross-check flags first, then P1–P5, then the start reading and the exploratory contrasts. Never read A-cell accuracy from the void roots `vce-medium-v1-305a560` and `…-b866a42`; `vce-medium-v1-a73e53a` is read only through the new root's `score`.
 
 - **In parallel:** step 3, the Deep adapter.
 - **Housekeeping:** `results/agent_sync/` holds two small sync bundles (ignored by Git) that the owner can delete. `G-L2/vce_code_variances_*.json` in the active root are the carried non-converged b866a42 maps, unused by any cell. Agent shell notes: the cloud workspace has push access; the owner's Linux VM needs `UV_PROJECT_ENVIRONMENT` set to a VM-local environment; shell calls stop after 3 minutes.
@@ -45,7 +44,7 @@ Read `AGENTS.md`, this file, [VCE handoff](vce-handoff.md), [VCE feasibility der
    5. normalize and the A cells of each passing spec;
    6. validate-start compare.
 
-   Done 6 Nov (owner-run, root `vce-medium-v1-a73e53a`); the agent reviewed the health, solver check and D49 F results without reading accuracy. **Gate 2 decided (D53).** Next: the ustart cells and the frozen scoring step. Deep preparation (step 3) starts in parallel. Do not open A-cell accuracy from root `vce-medium-v1-305a560`.
+   Done 6 Nov (owner-run, root `vce-medium-v1-a73e53a`); the agent reviewed the health, solver check and D49 F results without reading accuracy. **Gate 2 decided (D53)**, implemented on branch `claude/ustart-and-score`; the owner runs carry, the two ustart cells and `score`. Deep preparation (step 3) starts in parallel. Do not open A-cell accuracy from root `vce-medium-v1-305a560`.
 3. Prepare the dataset-parameterized runner and deterministic Deep CSV conversion/time handling using [readiness findings](deep-input-readiness.md). Keep raw data immutable; preserve timestamps rather than snapping them. Validate without ranking candidates on Deep.
 4. After the step-2 Medium runs (full sequence: expect roughly 10–30 min per VCE spec beside the nonlinear solve), freeze code/configs/scoring and audit prior exposure before all six Deep cases.
 5. Write continuously using the Drive chapter plan; derivation sections 2–4 are draft methods material. Keep negative hybrids and D40 probes as separate historical evidence.
