@@ -88,7 +88,7 @@ The two can differ slightly in the same cell.
   - For: direct continuity with D34 and RTKLIB.
   - Against: a table whose point estimate and interval come from two scorers invites the question of which one is right.
 
-**Recommendation: (a).** Agent reasoning: one scorer removes a degree of freedom, and the 0.1 m cross-check exposes any scorer artefact. The 0.1 m tolerance is an agent choice, about 1% of the expected RMSE level (D34) and below the 0.6 m truth-point allowance (D35).
+~~**Recommendation: (a).** Agent reasoning: one scorer removes a degree of freedom, and the 0.1 m cross-check exposes any scorer artefact. The 0.1 m tolerance is an agent choice, about 1% of the expected RMSE level (D34) and below the 0.6 m truth-point allowance (D35).~~ **Superseded 6 Nov** (see [explained further](#explained-further-owner-asked-6-nov)): the two scorers already differed by 0.3 m on the baseline, so a 0.1 m test on absolute RMSE would fire for a known, harmless reason. The revised recommendation keeps (a), but checks the paired contrasts instead.
 
 **Secondary accuracy (reported, not claimed):**
 
@@ -118,7 +118,7 @@ Sprint 03 names the contrasts. What is open is which ones are primary and how a 
   - Against: if A does not improve, the report cannot formally say "A is no worse than G".
 - **(ii) A declared practical margin, e.g. 0.5 m horizontal RMSE.** It would allow a non-inferiority statement on Deep. The 0.5 m is agent reasoning (about 4% of the D34 baseline level), not sourced.
 
-**Recommendation: the primary contrasts and claim rule as proposed, with (i).** It matches the sprint ("no significant detected accuracy loss is not a proof of equivalence") and adds no new number.
+**Recommendation: the primary contrasts and claim rule as proposed, with (i).** It matches the sprint ("no significant detected accuracy loss is not a proof of equivalence") and adds no new number. *Addition 6 Nov:* a headline claim also needs the same class on frozen Deep (see [explained further](#explained-further-owner-asked-6-nov)).
 
 ## Decision G2-3: credibility, secondary objective
 
@@ -183,6 +183,141 @@ D49 F leaves the follow-up to the owner, with no change to the primary method. T
    - It protects against a case shown synthetically.
 
 **Recommendation: confirm both.** Neither changed the Medium outcome; both are disclosed in D51.
+
+
+## Explained further (owner asked, 6 Nov)
+
+The six decisions in more depth. For each: what it means in practice, what the report could say under each option, and what a critic would attack. New facts here come from results that were already scored and logged before this round (cited); no new accuracy was read.
+
+### G2-1: which scorer, explained
+
+**What a scorer does.** It takes a cell's trajectory and the truth file and computes per-epoch errors, from which every RMSE, interval and credibility number follows. Two scorers exist, and they differ in three ways:
+
+| | `summary.json` (RTKLIB-reference scorer) | `evaluation/credibility.py` |
+| --- | --- | --- |
+| Truth matching | nearest truth row within 0.5 s | linear interpolation to the epoch time |
+| Epochs | 656 GNSS epochs | 655: the last epoch (96379.005 s) lies after the truth's last row and cannot be interpolated ([results log, 22 Oct](../../notes/results.md)) |
+| Point | antenna | antenna and IMU |
+| Intervals and pairing | none | gap-aware paired moving-block bootstrap |
+
+**What we already know** (logged 22 Oct, not new): the frozen baseline scored 13.49 m (summary scorer: antenna, 656 epochs) and 13.8 m (credibility scorer: IMU point, 655 epochs). On the same run that is 0.3 m, from the point, the dropped epoch and the matching together. So the earlier proposal (cross-check absolute RMSE within 0.1 m) would have fired for a known, harmless reason.
+
+**Why it still matters, and where it does not.** For the **contrasts** (A − G and so on), any scorer effect that is the same for every cell cancels: the same epochs, the same truth and the same interpolation enter both sides. For the **absolute** numbers that are compared with D34, RTKLIB and the papers, it does not cancel. A reader who finds "13.49" in one table and "13.8" in another will ask which is right.
+
+**Revised options:**
+
+- **(a′) One frozen scorer: `credibility.py`, 655 interpolated epochs, antenna point for accuracy, for all frozen tables and intervals.** **Recommended.**
+  - The summary-scorer RMSE (656 epochs) is shown in one labelled continuity column.
+  - Cross-check, fixed now: each primary contrast must agree between the two scorers within 0.1 m. A larger gap means the scorer treats the cells differently, which is investigated before reading.
+  - The report says once: "655 of 656 GNSS epochs; the last lies beyond the truth record".
+- **(b)** as before: point values from `summary.json`, intervals from `credibility.py`. The table then mixes 656 and 655 epochs and two matching rules.
+
+**Antenna for accuracy, IMU for credibility: why two points?**
+
+- Each quantity is scored where it is defined. GNSS positions and the published and RTKLIB numbers refer to the antenna. The graph's covariance is that of the IMU position (D35).
+- The two points differ by about 0.05 m in RMSE (sprint 02, D35), so the choice cannot change a conclusion. It only has to be stated.
+
+### G2-2: contrasts and claim rule, explained
+
+**What a paired contrast is.** For two cells on the same epochs, the difference of their horizontal RMSE. Pairing matters because both cells suffer in the same canyons. Comparing two independent intervals would count that shared difficulty twice and make every difference look uncertain.
+
+**Why a moving-block bootstrap, and why two block lengths.**
+
+- The errors are correlated over about a minute (results log, 22 Oct). Resampling single epochs would treat 655 epochs as 655 independent samples and give intervals that are far too narrow.
+- Resampling 30 s or 60 s blocks keeps the correlation inside each block.
+- The right block length is not known exactly, so requiring both is the conservative choice.
+- Already-logged example: elevation weighting vs the baseline was [−5.70, −0.29] m with 30 s blocks but [−6.02, +0.15] m with 60 s blocks ([results log, Stage C classical](../../notes/results.md)). Under the proposed rule that is "not resolved".
+
+**How wide the intervals will be.** Past paired RMSE intervals on this drive were about 2–5 m wide:
+
+- goGPS vs baseline: [−7.16, −2.51] m;
+- goGPS + Cauchy vs goGPS: [−3.39, −1.35] m.
+
+Agent reading: an A − G difference much below about 1 m will probably come out "not resolved" on one drive. That is not a flaw of the rule; it is what one drive can show.
+
+**Why name five primary contrasts now.**
+
+- The research question has two halves: adaptive vs conventional (P1, P2) and robust loss (P3–P5).
+- Naming them before scoring prevents choosing the favourable contrast afterwards.
+- Everything else (U contrasts, norm, r10, ustart, RTKLIB) is reported but labelled exploratory.
+
+**Multiplicity.**
+
+- With five contrasts at 95% each and no true effects, the chance that at least one comes out "resolved" by luck is at most about 23% (1 − 0.95⁵, if they were independent). They are positively correlated, so it is less.
+- **(i) No correction, but disclose the count.**
+- **(ii) Holm correction.** It keeps that chance at 5%, but the strongest contrast must then clear a 99% interval, which a 2–5 m-wide interval rarely does.
+- **Recommended: (i), plus a replication rule.** A headline claim needs the same class (better, worse or not resolved) on Medium **and** on frozen Deep. Medium-only results are labelled development results.
+  - Why: Medium is development data that has been examined extensively (sprint 03). An independent second drive is a stronger guard against luck than a stricter threshold on the same drive.
+  - Cost: none beyond the Deep runs already planned.
+  - Agent reasoning, not a sourced rule.
+
+**The margin, with example sentences** (hypothetical numbers, for illustration only).
+
+- **(i) no margin:** "A-L2 vs G-L2: −0.4 m, 95% interval [−1.9, +1.1] m, not resolved." The report cannot add "A is no worse than G".
+- **(ii) 0.5 m margin:** with the same numbers, "not shown non-inferior", because the upper end +1.1 exceeds 0.5. Non-inferiority could only be claimed with an upper end below +0.5 m.
+- Given intervals 2–5 m wide, (ii) would almost never succeed on one drive, and the 0.5 m has no source. That is why (i) is recommended.
+
+### G2-3: credibility, explained
+
+- **What is unchanged:** how covariance is scored (D35: coverage, NLL, energy score) and the truth-free residual-scaled variant (D37).
+- **Why relabel T1 (the calibration bands).** They were designed so that a calibrated adaptive method could pass. In practice every model so far is far from them: the baseline's 95% coverage is 0.16, the classical models reach at most 0.35 ([results log](../../notes/results.md)).
+  - As a pass/fail they would label all ten cells "fail" and carry no information.
+  - The comparison (NLL difference, T2) carries the information, so T1 stays reported as a diagnostic.
+- **Why retire the D37 iterated trigger.** That trigger would have run a code/Doppler variance-component estimation inside the scorer. The A cells now *are* a VCE method, so a second VCE in the scorer would change the method after seeing results.
+- **Disclosures, and what they mean for the reader:**
+  1. The ellipses ignore the uncertainty of the estimated weights. For A cells they are probably a little too small.
+  2. In Cauchy cells, the covariance is the curvature at the robust solution, not a calibrated covariance.
+  3. The Doppler variance factor of 2.0 from VCE says the fixed Doppler σ (D44) is about √2 too optimistic, which pushes every cell toward overconfidence. It is reported, not corrected, because D44 fixed it.
+
+### G2-4: no selection, explained
+
+- **The concrete situation it guards against.** Suppose A-norm beats A on Medium. Is A-norm then "the adaptive method"?
+- Under the proposal, no. A stays the primary native map, fixed before any accuracy (D48/D50).
+- A-norm answers a declared question: does the native absolute scale matter, or only the relative weights? r10 answers whether the precision threshold matters.
+- If A-norm wins, the report says "the relative weights help, the native scale hurts" as a finding about VCE. It does not swap the method.
+- **Why.** Picking the best of three on Medium makes the chosen one look better than it is: the winner is partly the luckiest. That is exactly what the Medium/Deep split exists to prevent, and all of them run on Deep anyway (sprint 03, Gate 3).
+
+### G2-5: the D49 F follow-up, explained
+
+**What pooling is, in plain words.**
+
+- VCE estimates one variance per satellite track.
+- A track with too little redundancy (below 20 independent residual degrees of freedom) cannot be estimated reliably, so it is merged into its constellation's pool, which gets one shared variance.
+- A track's redundancy depends on the weights at the linearization point, and the weights depend on the start. So a track near the threshold can land on either side.
+- Once pooled, its variance jumps to the pool's. G01 goes from 72 m² (σ 8.5 m) individually to 2,109 m² (σ 46 m) in the uniform-start pool, a factor of 29.
+- **Measured:** 6% of code rows switch side between the starts.
+
+**Does that matter for accuracy?** It is not known; that is what (b) tests. Two opposing arguments (agent reasoning):
+
+- **Probably small, for the switching rows.** A pooled row has σ of about 45 m, so it barely influences the solution. An individual track at the threshold is short and has a mid-range σ. Moving it between "weak" and "nearly ignored" changes little when about 16 other satellites are present per epoch (results log, 22 Oct).
+- **Possibly large, for C27.** It is very precise (σ 0.26–0.58 m), so it carries much weight in every epoch it covers (0–556, 70% of the drive). Its variance changes by a factor of 4.7 between starts, and its weight relative to other satellites changes by the same factor. A weight shift that large on the most precise satellite is the kind of thing that moves a trajectory.
+
+**What each option lets the report say:**
+
+- **(a) disclose only:** "The VCE map depends on the start (15% of rows by more than 1.5×). Whether this affects accuracy was not tested." A critic answers: then the A-vs-G result may belong to goGPS, not to VCE.
+- **(b) two ustart cells, reported in one of two ways** (illustrative wording):
+  - "With the uniform-start map, P1 and P2 fall in the same class; the conclusion is robust to the start although the map is not."
+  - Or: "With the uniform-start map, P2 changes from better to not resolved; the adaptive gain depends on the start, so the result is VCE refinement of goGPS."
+
+  Both are publishable findings. The second is exactly the falsification you asked for.
+- **(c) the existing solve:** it answers "does accuracy change if weights come from the single-pass uniform map", which mixes the start effect with not having converged from that start. A critic can dismiss it either way.
+
+**A caveat on (b).** The uniform-relinearized map is not "the same method with a different start" in every detail: it had one relinearization, which the primary goGPS method does not (D48). The report has to state that. It still answers the question that matters: do VCE weights from a goGPS-free start lead to the same conclusion?
+
+**Why the reading rule is fixed now.** If the rule were chosen after seeing the ustart accuracy, the result could be framed either way. Fixed now, the outcome cannot change the primary method or the claim rule; it can only add a stated limit.
+
+### G2-6: the D51 notes, explained
+
+- **Note 1, "the previous step".**
+  - D51 said a scoring step is rejected if it is larger than "the previous step". Scoring steps are naturally larger than the small Förstner steps before them, so read literally, the first scoring step would almost always be rejected and the solver would become Förstner-only.
+  - The agent read the rule as "the previous scoring step".
+  - On Medium this made no difference: the Förstner-only map equals the repaired map within 4e-7 in log θ.
+  - Confirming makes the record match the code. Not confirming would leave an undisclosed interpretation; no rerun is needed either way, because the maps are the same.
+- **Note 2, "estimable".**
+  - The agent added a check that each component's variance is identified on its own, not only as a sum with another component.
+  - Synthetic example: two satellites seen only together, sharing an offset. Their combined variance is known, the split is not.
+  - On Medium the check passed with a wide margin (minimum eigenvalue 2.58 and 1.35, where 0 would be a failure).
+  - Confirming adds a safeguard that did not bind. Not confirming means the solver-check verdict stands on the three criteria you approved; it still passes.
 
 ## Not decided here
 
