@@ -59,6 +59,77 @@ Not acceptable. The primary iterate may still be about 0.13 in log θ from the f
 
 **Recommendation: (b).** The iteration now demonstrably converges, so declaring VCE failed because of a budget set on a short smoke would misstate the finding. Raising the cap is also the smallest change that lets the frozen estimator finish. If the owner gives more weight to the one-attempt pre-commitment, (a) is the consistent choice and remains fully defensible as an honest negative result.
 
+## Explained further (owner asked, 6 Nov): is VCE the wrong estimator, and what fits the time left?
+
+The owner asked whether hundreds of iterations means VCE was the wrong choice, given that the time is running short and the outputs are growing.
+
+### Are hundreds of iterations normal?
+
+For this kind of iteration, yes.
+
+- **Förstner steps are EM-type steps.** The Förstner step θ ← θ·Σz²/Σr is the REML analogue of the EM-type variance-component iteration.
+  - The variance-component literature describes that family as stable but slow. It is often primed with a few EM steps and then switched to a Newton-type method, which is exactly what the frozen solver did (Förstner, then scoring).
+  - The same literature reports that the fast methods can be unstable near the solution when the variance structure is complex. That is what happened on 6 Nov.
+  - Sources: Zhou et al. (MM algorithms for variance components, [arXiv 1509.07426](https://arxiv.org/abs/1509.07426)); the Adelaide thesis on REML algorithms ([pdf](https://digital.library.adelaide.edu.au/dspace/bitstream/2440/49425/9/01front.pdf)); Kusche 2003 for VCE.
+- **Mature software hits the same thing.** The metafor package documents Fisher scoring failing at 100 iterations, then converging after about 250 with a higher cap or with a shorter step ([metafor notes](https://metafor-project.org/doku.php/tips:convergence_problems_rma)).
+- **Iterations are cheap here.** Each one is a linear re-solve on the fixed linearization (about 5–6 s), not a new graph solve. Three hundred iterations is about 30 min, which is the same order as one final solve.
+
+### What the slow rate does tell us
+
+This is agent reasoning, consistent with the derivation's own caveats.
+
+- **A rate of 0.96–0.98 means some components are weakly determined.** For EM-type iterations, the rate is governed by how little the data inform the slowest direction.
+- **This fits earlier findings.** The derivation already found that time-correlated errors make the per-satellite precision unreliable (§4), and some per-track components here are close to the redundancy threshold.
+- **So the issue is grouping, not the estimator.** Per-track VCE with 75–118 components is at the edge of what this drive supports. That is a reportable finding about the *grouping*.
+- **A coarser grouping is not an option now.** Per constellation or elevation band would be fast and stable, but it is a redesign: new spec, new decisions, a "search for a winner" risk. There is no time for it.
+
+### Was VCE the wrong choice?
+
+Agent assessment:
+
+- **The estimator family is right for the question.** Estimating observation variances from the data is the standard geodetic approach, and the derivation, synthetic checks and smokes behaved as the theory says.
+- **The grouping was ambitious.** One variance per satellite track is what makes it "adaptive", and also what makes it slow and fragile on correlated urban errors.
+- **The numerics followed common practice and failed in a documented way.** The run fits the pattern the literature describes.
+- **Choosing VCE because it is published** is a legitimate reason, and the study's rule that a failed adaptive candidate is not a failed project (AGENTS.md) covers either outcome.
+
+### What each path costs in the time left
+
+Due date 16 Dec. The sprint plan has the experiment cutoff on 15 Nov and substantial drafting from about 11 Nov. What remains in either path:
+
+- the Deep adapter (status step 3; agent, about 1 day);
+- the Gate 2 evaluation freeze (agent, about half a day);
+- the Deep runs (owner).
+
+| | (a) stop VCE now | (b) one more VCE run, hard stop |
+| --- | --- | --- |
+| Medium, extra | none | agent 1–2 h; owner about 2.5 h wall (parallel) |
+| Deep | 4 cells (U/G × L2/C) | 6 cells + stage-1 VCE (about 2–3 h more owner time, and it can fail there too) |
+| What the report can say | classical weighting vs robust loss on two drives, plus a documented VCE attempt (oscillation, slow convergence, weak identifiability) | the full planned comparison if VCE converges; otherwise the same as (a), one day later |
+| Risk | low | a second failure (then (a), about 4–5 h of compute spent) |
+
+### Keeping the project under control (either path)
+
+- **One live root per dataset.**
+  - The void Medium roots stay as labelled evidence; nobody needs to read them.
+  - Status names the one active root.
+  - The agent reads the results and reports the few numbers that matter, so the owner does not have to track the outputs.
+- **No new diagnostics or estimator variants.** VCE work ends after this decision, whatever the outcome.
+- **Optional time saver** (only if the owner wants it; it would need its own decision): run the normalized and r = 10 diagnostics on Medium only, not on Deep.
+
+### Recommendation (revised for the owner's time constraint)
+
+**(b), with a hard stop declared now:**
+
+- one run of the re-estimation with cap 1,000, rerunning the solver check;
+- if a spec passes, its A cells run; if it fails, its A cells are reported failed, as in (a);
+- **no further VCE changes of any kind**, on Medium or Deep;
+- Deep preparation (step 3) starts immediately in parallel, so VCE no longer blocks the schedule.
+
+**Why:** about 4 hours stands between the study and its central comparison. The evidence (steady convergence, every check except convergence passed) makes success likely but not certain, and the hard stop caps the downside at about one day.
+
+**If the owner values a guaranteed finish above the adaptive comparison, (a) is the right call.** It produces a complete, honest study with a documented negative VCE result.
+
+*Superseded:* the earlier recommendation of (b) without the hard stop and the parallel Deep start.
 ## Where it comes from
 
 - **Measured:**
