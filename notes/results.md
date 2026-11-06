@@ -2,6 +2,28 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-11-06 · Full Medium chain (owner-run): VCE did not converge; A cells invalid, D49 F void, reuse rejected
+
+- **Tested:** `main` at `305a560`, owner-run on the Mac, root `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-305a560/`. Steps run: `plan`, `stage1`, `normalize`, six A-cell `final` solves, `validate-start stage1|relin|compare`, `check-reuse`. Clean tree; gtsam 4.3.0, numpy 2.5.3, Python 3.12.2. The agent read status, VCE and reuse reports only; **no accuracy was read**.
+- **Runs:** all nine full-sequence solves optimized, 786 epochs, no iteration limit, GTSAM covariances recovered, raw files unchanged. Solve times 10–40 min.
+- **VCE:**
+  - goGPS-start primary (r = 20): **not converged** (112 iterations, 75 components, max step settling at 0.593 alternating).
+  - goGPS-start r = 10: **not converged** (119 iterations, 118 components, 0.085 → 0.113 at the cap).
+  - uniform single pass: converged (74 iterations, 58 components).
+  - uniform relinearized: **not converged** (114 iterations, 75 components, 0.606 alternating).
+  - In every failure the Fisher-scoring phase came close to the fixed point (goGPS primary down to 0.02) and then became unstable.
+  - No floor or ceiling occupancy. Code variance factor 1.00, Doppler 2.03, IMU/prior 1.5–1.6. Both specs share linearization `70165975…`.
+- **Reuse check:**
+  - G-L2 identity exact (0.0 m, 12 iterations both).
+  - U-L2 identity (uniform stage 1 vs `d32_baseline`) failed the declared tolerance: 0.24 mm, final cost 1.6e-9 relative, 19 iterations both.
+  - By the declared rule U-L2, U-C and G-C are to be rerun. Metadata and commit review passed for all three.
+- **Reading:**
+  - By D49 C the A cells computed from these maps are not valid results.
+  - The D49 F output (`dependence_disclosed`, median 0.117, p95 1.77) is void, because its maps are not converged.
+  - The runner accepted non-converged maps; this is a defect to fix.
+  - Options: [non-convergence brief](../docs/decision-briefs/2026-11-06-vce-nonconvergence.md).
+- **Limits:** the cause (scoring overshoot) is agent reasoning, not yet tested. The 0.24 mm explanation (numerical environment) is not tested.
+
 ## 2026-11-05 · Comparison runner smoke (truth-free, Medium first 60 epochs): whole chain runs; checks of the mechanics only
 
 - **Tested:** branch `claude/vce-runner` at `f6bc7e2` (clean clone on the Linux VM of the owner's machine, gtsam 4.3.0, numpy 2.5.3), `python -m gnss_imu_fgo.uncertainty_comparison plan --max-epochs 60`, then `stage1`, `normalize`, `final` (six A cells), `check-reuse`, `validate-start stage1|relin|compare`; run by the agent (short truth-free smoke, as agreed for this step). Frozen specs `vce_primary.json` / `vce_sensitivity_r10.json`. All summaries `truth_read: false`. Root: `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-f6bc7e2-smoke60/`.
