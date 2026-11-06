@@ -1,7 +1,7 @@
 {
   "protocol": "vce-medium-v1",
   "dataset": "HK-Medium-Urban-1",
-  "status": "Declared 5 Nov 2026 from the frozen VCE spec (D44, D46-D50) before any comparative run. Cells, map sources and the start-validation reading follow docs/decision-briefs/2026-11-05-vce-frozen-spec.md (run list). Change only by a new owner decision.",
+  "status": "Declared 5 Nov 2026 from the frozen VCE spec (D44, D46-D50) before any comparative run. Cells, map sources and the start-validation reading follow docs/decision-briefs/2026-11-05-vce-frozen-spec.md (run list). Change only by a new owner decision. Amended 6 Nov 2026 by D51 (owner decision): VCE solver repaired (safeguarded scoring), stage 1 saves its linearization, a solver check gates the A cells, and the runner refuses non-converged maps.",
   "vce_specs": {
     "primary": {
       "path": "experiments/uncertainty_model_comparison/configs/vce_primary.json",
@@ -15,7 +15,10 @@
   "stage1": {
     "cell": "G-L2",
     "config": "experiments/stage_c_classical/configs/gogps.yaml",
-    "vce": ["primary", "r10"],
+    "vce": [
+      "primary",
+      "r10"
+    ],
     "source": "goGPS + quadratic WLS preliminary solve (D42, D47), one linearization for both thresholds (D48); its trajectory is the G-L2 cell"
   },
   "normalized": {
@@ -24,29 +27,82 @@
     "source": "Native primary map times one constant so that its geometric mean over all code rows equals settings.code_variance_m2 (100 m2, the U/G level); relative-weight diagnostic, not calibrated variance (D50)"
   },
   "cells": {
-    "U-L2": {"config": "config/medium_full_sequence.yaml", "map": null, "role": "primary", "reuse": "results/full_sequence/fused_baseline/d32_baseline"},
-    "U-C": {"config": "experiments/stage_c_robust/configs/uniform_cauchy.yaml", "map": null, "role": "primary", "reuse": "results/full_sequence/stage_c_robust/uniform_cauchy"},
-    "G-L2": {"config": "experiments/stage_c_classical/configs/gogps.yaml", "map": null, "role": "primary", "stage1": true, "identity_reference": "results/full_sequence/stage_c_classical/gogps"},
-    "G-C": {"config": "experiments/stage_c_robust/configs/gogps_cauchy.yaml", "map": null, "role": "primary", "reuse": "results/full_sequence/stage_c_robust/gogps_cauchy"},
-    "A-L2": {"config": "experiments/uncertainty_model_comparison/configs/final_l2.yaml", "map": "primary", "role": "primary"},
-    "A-C": {"config": "experiments/uncertainty_model_comparison/configs/final_cauchy.yaml", "map": "primary", "role": "primary"},
-    "A-L2-norm": {"config": "experiments/uncertainty_model_comparison/configs/final_l2.yaml", "map": "primary_normalized", "role": "diagnostic (D50)"},
-    "A-C-norm": {"config": "experiments/uncertainty_model_comparison/configs/final_cauchy.yaml", "map": "primary_normalized", "role": "diagnostic (D50)"},
-    "A-L2-r10": {"config": "experiments/uncertainty_model_comparison/configs/final_l2.yaml", "map": "r10", "role": "sensitivity (D48)"},
-    "A-C-r10": {"config": "experiments/uncertainty_model_comparison/configs/final_cauchy.yaml", "map": "r10", "role": "sensitivity (D48)"}
+    "U-L2": {
+      "config": "config/medium_full_sequence.yaml",
+      "map": null,
+      "role": "primary",
+      "reuse": "results/full_sequence/fused_baseline/d32_baseline"
+    },
+    "U-C": {
+      "config": "experiments/stage_c_robust/configs/uniform_cauchy.yaml",
+      "map": null,
+      "role": "primary",
+      "reuse": "results/full_sequence/stage_c_robust/uniform_cauchy"
+    },
+    "G-L2": {
+      "config": "experiments/stage_c_classical/configs/gogps.yaml",
+      "map": null,
+      "role": "primary",
+      "stage1": true,
+      "identity_reference": "results/full_sequence/stage_c_classical/gogps"
+    },
+    "G-C": {
+      "config": "experiments/stage_c_robust/configs/gogps_cauchy.yaml",
+      "map": null,
+      "role": "primary",
+      "reuse": "results/full_sequence/stage_c_robust/gogps_cauchy"
+    },
+    "A-L2": {
+      "config": "experiments/uncertainty_model_comparison/configs/final_l2.yaml",
+      "map": "primary",
+      "role": "primary"
+    },
+    "A-C": {
+      "config": "experiments/uncertainty_model_comparison/configs/final_cauchy.yaml",
+      "map": "primary",
+      "role": "primary"
+    },
+    "A-L2-norm": {
+      "config": "experiments/uncertainty_model_comparison/configs/final_l2.yaml",
+      "map": "primary_normalized",
+      "role": "diagnostic (D50)"
+    },
+    "A-C-norm": {
+      "config": "experiments/uncertainty_model_comparison/configs/final_cauchy.yaml",
+      "map": "primary_normalized",
+      "role": "diagnostic (D50)"
+    },
+    "A-L2-r10": {
+      "config": "experiments/uncertainty_model_comparison/configs/final_l2.yaml",
+      "map": "r10",
+      "role": "sensitivity (D48)"
+    },
+    "A-C-r10": {
+      "config": "experiments/uncertainty_model_comparison/configs/final_cauchy.yaml",
+      "map": "r10",
+      "role": "sensitivity (D48)"
+    }
   },
   "matched_settings": {
-    "may_differ": ["code_weighting", "code_loss", "assumptions.code"],
+    "may_differ": [
+      "code_weighting",
+      "code_loss",
+      "assumptions.code"
+    ],
     "source": "Cells differ only in the code-variance model and the loss (sprint 03); every Cauchy cell has the same standardized k (D49 E)"
   },
   "reuse": {
     "identity": {
-      "max_position_difference_m": 1e-6,
-      "max_relative_final_cost_difference": 1e-9,
+      "max_position_difference_m": 1e-06,
+      "max_relative_final_cost_difference": 1e-09,
       "iterations_equal": true,
       "source": "Agent choice: same inputs, configs and gtsam/numpy versions should reproduce the batch solve to round-off; 1 um is far below any accuracy effect. A failed identity rejects every reuse."
     },
-    "solve_path": ["src", "pyproject.toml", "uv.lock"],
+    "solve_path": [
+      "src",
+      "pyproject.toml",
+      "uv.lock"
+    ],
     "reviewed_commits": {
       "ab6c809": "evaluation/block_bootstrap.py added; scoring statistics only, not the solve",
       "e38152a": "block_bootstrap.py gap-aware blocks; scoring statistics only",
@@ -64,7 +120,10 @@
     "reviewed_by": "agent, 5 Nov 2026, from git show of each commit on the solve-path files; supported empirically by the G-L2 full-drive identity",
     "review_base_commit": "7f08a3c2257f3ec1ccd6ee4863a4ec7490f2f90a",
     "after_base": "Solve-path commits after review_base_commit (this runner and anything later) are listed in the report and covered only by the identity check, which runs at the commit actually used",
-    "require_same_versions": ["gtsam", "numpy"]
+    "require_same_versions": [
+      "gtsam",
+      "numpy"
+    ]
   },
   "start_validation": {
     "decision": "D49 F",
@@ -75,5 +134,34 @@
     "median_abs_log_ratio_below": 0.1,
     "p95_abs_log_ratio_below": 0.32,
     "reading": "Start-independent if median |log(theta_uniform_relinearized / theta_gogps)| < 0.1 and its 95th percentile < 0.32 over all code rows; otherwise the dependence on the start is disclosed and the owner decides, with no change to the primary method after seeing it (D49 F)."
+  },
+  "solver_check": {
+    "decision": "D51",
+    "linearization_file": "G-L2/vce_linearization.npz",
+    "variants": {
+      "frozen": "the D49 solver (safeguard off); must reproduce the recorded non-convergence",
+      "forstner": "Förstner steps only (scoring_switch null), same caps; independent route to the fixed point"
+    },
+    "repaired_must_converge": true,
+    "agreement_with_forstner": {
+      "median_abs_log_ratio_below": 0.01,
+      "max_abs_log_ratio_below": 0.1
+    },
+    "recorded_failure": {
+      "root": "results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-305a560",
+      "linearization_sha256": "70165975054abaaeb6ae94349180e2977300414e4c92c707c2a27d8f5d534e08",
+      "map_sha256": {
+        "primary": "f27bd9b14410f0c250292381629350ef58dec5e3b25b29d9f1252ceecc1401bc",
+        "r10": "d84f8693edfc3d5579276523208860a61dc5837105fff5ce329963ae779e5d94"
+      },
+      "converged": {
+        "primary": false,
+        "r10": false
+      }
+    },
+    "gating": "A cells using a spec's map (and the normalized map for primary) run only if that spec passes; otherwise those cells are reported failed (D51, option a). Reproduction of the recorded map hash and fingerprint is reported, not required (the frozen solver must reproduce non-convergence).",
+    "reading": "Per spec: pass if the repaired stage-1 estimate converged and is estimable (nonsingular component normal matrix), the frozen solver does not converge on the same saved linearization, and the repaired map agrees with the Förstner-only map (median |log ratio| < 0.01 and max < 0.1); if Förstner-only does not converge, agreement is evaluated at its last iterate and reported as such. One attempt; no second repair (D51).",
+    "repaired_must_be_estimable": true,
+    "estimability_source": "Agent addition 6 Nov, before any repaired Medium run, for the owner to confirm: a converged estimate whose component normal matrix is singular (only a combination of components identified, e.g. two satellites sharing a per-epoch offset) is not a valid VCE estimate. Found by the synthetic test test_unidentified_split_is_flagged_by_the_precision_report."
   }
 }

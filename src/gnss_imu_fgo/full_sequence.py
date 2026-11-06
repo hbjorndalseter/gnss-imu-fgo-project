@@ -423,6 +423,12 @@ def main(argv=None) -> None:
         "written to vce_code_variances_NAME.json",
     )
     parser.add_argument(
+        "--save-linearization",
+        action="store_true",
+        help="with named --vce specs: also write the stage-1 linear system to "
+        "vce_linearization.npz (solver check, D51)",
+    )
+    parser.add_argument(
         "--max-epochs",
         type=int,
         help="Truth-free smoke: first N grid epochs only; truth is never read or scored",
@@ -430,6 +436,8 @@ def main(argv=None) -> None:
     args = parser.parse_args(argv)
     if args.max_epochs is not None and args.max_epochs < 2:
         parser.error("--max-epochs must be at least 2")
+    if args.save_linearization and not (args.vce and all("=" in v for v in args.vce)):
+        parser.error("--save-linearization needs named --vce NAME=PATH specs")
     out = args.output.resolve()
     if out.exists():
         parser.error("Output directory exists; choose a fresh one to preserve evidence")
@@ -659,6 +667,9 @@ def main(argv=None) -> None:
             else None,
             sandwich_specs=sandwich_specs,
             vce_spec=vce_spec,
+            vce_linearization_path=out / "vce_linearization.npz"
+            if args.save_linearization
+            else None,
         )
         solve_runtime = time.perf_counter() - solve_started
         if vce_spec is not None:
@@ -675,6 +686,9 @@ def main(argv=None) -> None:
                 if len(fingerprints) != 1:
                     raise RuntimeError("Named VCE specs did not share one linearization")
                 report["vce_linearization_sha256"] = fingerprints.pop()
+                report["vce_converged"] = {n: r["converged"] for n, r in report["vce"].items()}
+                if args.save_linearization:
+                    report["vce_linearization_file_sha256"] = sha(out / "vce_linearization.npz")
             else:
                 (out / "vce_code_variances.json").write_text(
                     json.dumps(vce["code_variances_m2"], allow_nan=False) + "\n"

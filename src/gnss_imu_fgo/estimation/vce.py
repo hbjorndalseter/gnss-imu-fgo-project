@@ -46,6 +46,11 @@ class VceSpec:
     # Fisher scoring (Δ log θ = Ñ⁻¹ (Σz² - Σr)/2); same fixed point, fewer iterations.
     chunk: int = 512
     notes: dict = field(default_factory=dict)
+    # D51 repair: a scoring step larger than the previous scoring step of the pass is replaced
+    # by a Förstner step and the pass continues with Förstner steps. (The first scoring step is
+    # not compared with the last Förstner step: scoring legitimately takes a larger first step.) False reproduces the solver frozen in D49
+    # (used only by the solver check). Not a spec-file key: the frozen specs are unchanged.
+    safeguard: bool = True
 
     def __post_init__(self):
         if self.block_epochs is not None and (
@@ -261,7 +266,8 @@ def estimate(a, b, row_tags, code_rows, sigma0_m2, spec, *, start_m2=None):
     converged = False
     for _pass in range(MAX_POOL_PASSES):
         p = len(names)
-        scoring, converged, weak_now = False, False, False
+        scoring, converged, weak_now, blocked = False, False, False, False
+        previous_scoring = np.inf
         for _iteration in range(spec.max_iterations):
             residual, red_code, a_k, lu = linear.solve(theta[labels], code_rows)
             sum_z2 = np.bincount(labels, residual[code_rows] ** 2, p)
@@ -271,16 +277,21 @@ def estimate(a, b, row_tags, code_rows, sigma0_m2, spec, *, start_m2=None):
             if np.any(sum_r < spec.min_redundancy):
                 weak_now = True  # estimability is required at every iterate: pool now
                 break
-            if scoring:
+            kind = "forstner"
+            if scoring and not blocked:
                 n_tilde = _precision(a_k, lu, code_rows, labels, spec.chunk)
                 log_step = np.clip(np.linalg.solve(n_tilde, 0.5 * (sum_z2 - sum_r)), -1.0, 1.0)
-                new = theta * np.exp(log_step)
-            else:
-                new = theta * sum_z2 / sum_r
-            new = np.clip(new, spec.floor_m2, spec.ceiling_m2)
+                new = np.clip(theta * np.exp(log_step), spec.floor_m2, spec.ceiling_m2)
+                kind = "scoring"
+                proposed = float(np.max(np.abs(np.log(new / theta))))
+                if spec.safeguard and proposed > previous_scoring:
+                    blocked, kind = True, "forstner_after_rejected_scoring"  # D51
+                previous_scoring = proposed
+            if kind != "scoring":
+                new = np.clip(theta * sum_z2 / sum_r, spec.floor_m2, spec.ceiling_m2)
             step = float(np.max(np.abs(np.log(new / theta))))
             history.append(step)
-            steps.append("scoring" if scoring else "forstner")
+            steps.append(kind)
             theta = new
             if step < spec.tolerance:
                 converged = True
@@ -345,6 +356,7 @@ def estimate(a, b, row_tags, code_rows, sigma0_m2, spec, *, start_m2=None):
     report = {
         "schema": 2,
         "method": "iterated Förstner/REML fixed point of minimum-variance LS-VCE, disjoint groups",
+        "solver": "safeguarded scoring (D51)" if spec.safeguard else "frozen D49 solver",
         "spec": {k: v for k, v in spec.__dict__.items()},
         "iterations": len(history),
         "converged": converged,
@@ -408,7 +420,7 @@ def linearization_fingerprint(a, b, code_rows, sigma0_m2):
     """
     import hashlib
 
-    a = sparse.csr_matrix(a, dtype=float)
+    a = sparse.csr_matrix(a, dtype=float, copy=True)
     a.sum_duplicates()
     a.sort_indices()
     digest = hashlib.sha256()
@@ -464,21 +476,56 @@ def from_graph(graph, values, tags, spec, *, start_m2=None, n_epochs=None):
     return _maps(row_tags, code_rows, variances, n_epochs), report
 
 
-def from_graph_specs(graph, values, tags, specs, *, n_epochs=None):
-    """Several declared VCE specs on ONE linearization of the converged graph.
+def save_linearization(path, a, b, row_tags, code_rows, sigma0_m2, n_epochs):
+    """Write the stage-1 linear system VCE works on (npz) and return its fingerprint.
 
-    specs: {name: VceSpec}. The graph is linearized once; each spec is estimated on that same
-    system (no graph re-solve, no relinearization), so their reports carry the same
-    linearization_sha256. Returns {name: (maps, report)} in the order given.
+    Lets the solver check (D51) re-run VCE on the identical system without re-solving the graph.
     """
+    a = sparse.csr_matrix(a, dtype=float, copy=True)
+    a.sum_duplicates()
+    a.sort_indices()
+    fingerprint = linearization_fingerprint(a, b, code_rows, sigma0_m2)
+    with open(path, "xb") as handle:  # never overwrite
+        np.savez_compressed(
+            handle,
+            data=a.data,
+            indices=a.indices,
+            indptr=a.indptr,
+            shape=np.asarray(a.shape),
+            b=np.asarray(b, dtype=float),
+            code_rows=np.asarray(code_rows, dtype=np.int64),
+            sigma0_m2=np.asarray(sigma0_m2, dtype=float),
+            kinds=np.asarray([t.kind for t in row_tags]),
+            satellites=np.asarray(["" if t.satellite is None else t.satellite for t in row_tags]),
+            epochs=np.asarray([-1 if t.epoch is None else t.epoch for t in row_tags]),
+            n_epochs=np.asarray(n_epochs),
+            fingerprint=np.asarray(fingerprint),
+        )
+    return fingerprint
+
+
+def load_linearization(path):
+    """Inverse of save_linearization; the stored fingerprint must match the loaded arrays."""
+    from gnss_imu_fgo.estimation.sandwich import RowTag
+
+    with np.load(path, allow_pickle=False) as z:
+        a = sparse.csr_matrix((z["data"], z["indices"], z["indptr"]), shape=tuple(z["shape"]))
+        b, code_rows, sigma0 = z["b"], z["code_rows"], z["sigma0_m2"]
+        row_tags = [
+            RowTag(str(k), None if s == "" else str(s), None if e < 0 else int(e))
+            for k, s, e in zip(z["kinds"], z["satellites"], z["epochs"], strict=True)
+        ]
+        n_epochs, stored = int(z["n_epochs"]), str(z["fingerprint"])
+    fingerprint = linearization_fingerprint(a, b, code_rows, sigma0)
+    if fingerprint != stored:
+        raise ValueError("Saved linearization does not match its fingerprint")
+    return a, b, row_tags, code_rows, sigma0, n_epochs, fingerprint
+
+
+def estimate_specs(a, b, row_tags, code_rows, sigma0, n_epochs, specs, fingerprint):
+    """Each named spec on one given linear system: {name: (maps, report)}."""
     import time
 
-    if not specs:
-        raise ValueError("At least one VCE spec required")
-    a, b, row_tags, code_rows, sigma0 = _linearize(graph, values, tags)
-    fingerprint = linearization_fingerprint(a, b, code_rows, sigma0)
-    if n_epochs is None:
-        n_epochs = 1 + max(t.epoch for t in tags if t.epoch is not None)
     out = {}
     for name, spec in specs.items():
         started = time.perf_counter()
@@ -487,3 +534,22 @@ def from_graph_specs(graph, values, tags, specs, *, n_epochs=None):
         report["linearization_sha256"] = fingerprint
         out[name] = (_maps(row_tags, code_rows, variances, n_epochs), report)
     return out
+
+
+def from_graph_specs(graph, values, tags, specs, *, n_epochs=None, save_path=None):
+    """Several declared VCE specs on ONE linearization of the converged graph.
+
+    specs: {name: VceSpec}. The graph is linearized once; each spec is estimated on that same
+    system (no graph re-solve, no relinearization), so their reports carry the same
+    linearization_sha256. Returns {name: (maps, report)} in the order given. save_path writes
+    that system (save_linearization) before estimating, for the solver check (D51).
+    """
+    if not specs:
+        raise ValueError("At least one VCE spec required")
+    a, b, row_tags, code_rows, sigma0 = _linearize(graph, values, tags)
+    fingerprint = linearization_fingerprint(a, b, code_rows, sigma0)
+    if n_epochs is None:
+        n_epochs = 1 + max(t.epoch for t in tags if t.epoch is not None)
+    if save_path is not None:
+        save_linearization(save_path, a, b, row_tags, code_rows, sigma0, n_epochs)
+    return estimate_specs(a, b, row_tags, code_rows, sigma0, n_epochs, specs, fingerprint)

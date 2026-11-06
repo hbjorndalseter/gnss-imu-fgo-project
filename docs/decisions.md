@@ -147,3 +147,21 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
 ## D50 / Nov 5 — native scale primary, normalized diagnostic
 
 **User-accepted in conversation (5 Nov), after the [explanation of item D](decision-briefs/2026-11-05-vce-frozen-spec.md#d-explained-further-owner-asked-5-nov):** the adaptive cells A-L2 and A-C use VCE's native estimated variances as the primary case. The same map rescaled by one constant to a geometric mean of 100 m² over all code rows (the U/G level) is run as a pre-declared diagnostic for the primary threshold only. It is labelled a relative-weight diagnostic, not calibrated variance. With D44 and D46–D49 this completes the VCE specification: `experiments/uncertainty_model_comparison/configs/vce_primary.json` (SHA-256 `56e18e22…`) and `vce_sensitivity_r10.json` (`198158f0…`) are FROZEN, closing sprint 03 Gate 0 for the variance model. Evaluation details (metric hierarchy, reference point, masks) are frozen separately before scoring (Gate 2).
+
+## D51 / Nov 6 — repair the VCE scoring step (one attempt)
+
+**User-accepted in conversation (6 Nov), on the [non-convergence brief](decision-briefs/2026-11-06-vce-nonconvergence.md):** option (b). The non-convergence of the frozen VCE solver on full Medium is treated as an implementation defect and repaired once.
+
+- **The repair:** a Fisher-scoring step whose max |Δ log θ| exceeds the previous step's is replaced by a Förstner step, and that pooling pass continues with Förstner steps only.
+- **Unchanged:** the estimator, its fixed point, the spec files and every frozen number (D44, D46–D50).
+- **Before any A-cell solve:** a truth-free solver check runs on the saved stage-1 linearization, with these criteria:
+  - the frozen solver must reproduce the recorded non-convergence;
+  - the repaired solver must converge within the frozen caps;
+  - its map must agree with a Förstner-only run, median |Δ log θ| < 0.01 and maximum < 0.1. If Förstner-only does not converge, agreement is checked at its last iterate and reported as such.
+- **If the repaired solver does not converge or the check fails:** the A cells are reported as failed (option a), with no second repair.
+- **Also:** the runner refuses non-converged maps. All cells, including U-L2, U-C and G-C, are rerun in a new root. The A-cell accuracy of root `vce-medium-v1-305a560` stays unread.
+
+**Implementation notes (agent, 6 Nov, before any repaired Medium run; to be confirmed by the owner):**
+
+1. *The previous step* is read as the previous **scoring** step of the pass. As first worded, the first scoring step would be compared with the last Förstner step and almost always rejected, because scoring legitimately takes a larger first step: a synthetic test showed this, and so do the owner-run logs (0.116 after a step below 0.1). That would have made the solver Förstner-only after 0.1. On the logs, the chosen reading triggers where the instability begins (0.021 after 0.020 in the goGPS primary).
+2. The solver check also requires the repaired estimate to be **estimable** (nonsingular component normal matrix). A synthetic test showed a case the redundancy rule misses: two satellites sharing a per-epoch offset with no third. The Förstner route then converges to an arbitrary split of the identified sum, and the existing precision report flags it as singular. On the failed full-Medium runs the matrix was nonsingular (minimum eigenvalue 1.4–2.6).

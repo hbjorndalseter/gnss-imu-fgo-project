@@ -2,6 +2,21 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-11-06 · D51 repaired chain, truth-free smoke (Medium first 60 epochs): mechanics and solver check pass
+
+- **Tested:** branch `claude/vce-solver-repair` at `a6956a3`, clean clone on the owner's Linux VM. The whole chain was run on 60 epochs: plan, stage1 (saving the linearization), solver-check (4 runs + evaluate), normalize, six A cells, validate-start, check-reuse. Run by the agent; no truth read. Root: `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-a6956a3-smoke60/`.
+- **Outcome:**
+  - The linearization fingerprint is identical to the 5 Nov smoke (`4c9ac2ed…`).
+  - Primary: the safeguard never triggered, and the result is the same 54-iteration estimate as before.
+  - r10: the safeguard rejected a scoring step and the estimate converged in 140 iterations (125 before).
+  - Repaired vs Förstner-only maps: max |Δ log θ| 5e-6 (primary) and 4e-6 (r10). Both specs are estimable (minimum eigenvalue 4.6 / 3.4) and pass. On this segment the frozen solver also converges, so that criterion is not applicable here.
+  - All six A cells optimized behind the gate. The D49 F numbers equal the 5 Nov smoke (pooling-partition effect on 60 epochs).
+- **Synthetic findings (tests):**
+  - With an overshooting scoring step the frozen solver stalls; the repaired solver reaches the Förstner-only fixed point to 1e-6.
+  - First wording of the rule: comparing the first scoring step with the last Förstner step rejected scoring even on well-behaved problems. The rule is therefore read as scoring-to-scoring (D51 notes).
+  - A pair of satellites sharing a per-epoch offset alone identifies only the sum of their variances. The Förstner route then stops at an arbitrary split that the precision report flags as singular, so estimability was added to the check (D51 notes).
+- **Limits:** 60 epochs; nothing was scored. Whether the repaired solver converges on full Medium is what the owner's run tests.
+
 ## 2026-11-06 · Full Medium chain (owner-run): VCE did not converge; A cells invalid, D49 F void, reuse rejected
 
 - **Tested:** `main` at `305a560`, owner-run on the Mac, root `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-305a560/`. Steps run: `plan`, `stage1`, `normalize`, six A-cell `final` solves, `validate-start stage1|relin|compare`, `check-reuse`. Clean tree; gtsam 4.3.0, numpy 2.5.3, Python 3.12.2. The agent read status, VCE and reuse reports only; **no accuracy was read**.
