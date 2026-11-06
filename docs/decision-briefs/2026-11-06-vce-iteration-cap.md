@@ -177,4 +177,4 @@ The whole-track results would be kept and reported as failed.
 
 ## Status
 
-Open. Owner decision needed: (a), (b) or something else. The agent will not change code until then. The U-L2, U-C and G-C reruns already running are needed in either case.
+Decided 6 Nov: (b) with the hard stop ([D52](../decisions.md#d52--nov-6--iteration-cap-1000-with-a-hard-stop-whole-track-critique-pre-registered)); the owner's critique is recorded there in coarse form. The short-interval proposal is not adopted.
