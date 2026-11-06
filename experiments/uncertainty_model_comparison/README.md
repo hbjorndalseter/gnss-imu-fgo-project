@@ -1,6 +1,6 @@
 # Revised uncertainty-model comparison
 
-**Status: Medium runner for the FROZEN VCE spec (D44, D46–D50), with the D51 solver repair and solver check. The first full run (root `vce-medium-v1-305a560`, 6 Nov) did not converge and is void for the A cells ([results log](../../notes/results.md)); its A-cell accuracy stays unread.** Deep is not wired yet (status step 3). The read-only Deep input audit utility is also here; it does not run positioning. Background: [handoff](../../docs/vce-handoff.md), [VCE derivation](../vce_feasibility/derivation.md), [frozen-spec brief](../../docs/decision-briefs/2026-11-05-vce-frozen-spec.md).
+**Status: Medium runner for the FROZEN VCE spec (D44, D46–D50), with the D51 solver repair and solver check, and the frozen D53 evaluation (`score`). The D52 chain converged on full Medium in root `vce-medium-v1-a73e53a`; the first full run (root `vce-medium-v1-305a560`) did not converge and is void for the A cells ([results log](../../notes/results.md)); its A-cell accuracy stays unread.** Deep is not wired yet (status step 3). The read-only Deep input audit utility is also here; it does not run positioning. Background: [handoff](../../docs/vce-handoff.md), [VCE derivation](../vce_feasibility/derivation.md), [frozen-spec brief](../../docs/decision-briefs/2026-11-05-vce-frozen-spec.md).
 
 Goal: separate satellite variance modelling from robust loss on Medium, then evaluate frozen methods on Deep. Governing protocol: [sprint 03](../../docs/sprints/03-uncertainty-model-comparison.md). Step: status step 2 (wire the frozen specs). Current work: [status](../../docs/status.md).
 
@@ -17,6 +17,7 @@ Goal: separate satellite variance modelling from robust loss on Medium, then eva
 | A-L2, A-C | `configs/final_l2.yaml`, `configs/final_cauchy.yaml` | VCE native, `min_redundancy` 20 | primary |
 | A-L2-norm, A-C-norm | same | primary map rescaled to geometric mean 100 m² | diagnostic (D50) |
 | A-L2-r10, A-C-r10 | same | VCE native, `min_redundancy` 10 | sensitivity (D48) |
+| A-L2-ustart, A-C-ustart | same | converged VCE map from the D49 F uniform start after one relinearization | start sensitivity, Medium only (D53) |
 
 - **Frozen specs:** [`configs/vce_primary.json`](configs/vce_primary.json) and [`configs/vce_sensitivity_r10.json`](configs/vce_sensitivity_r10.json); the runner refuses to start if their SHA-256 differs from the values in the protocol (D50).
 - **Stage 1** is the goGPS + quadratic WLS solve with `--vce primary=… --vce r10=…`. The graph is solved once, linearized once, and both specs are estimated on that one linear system. Each VCE report records the same `linearization_sha256`, and the runner refuses a stage 1 where they differ. Its trajectory is the G-L2 cell.
@@ -29,18 +30,35 @@ Goal: separate satellite variance modelling from robust loss on Medium, then eva
 
   A cells whose spec fails are reported failed; there is no second repair. `normalize`, `final` and `validate-start` refuse non-converged maps.
 - **Normalized map (D50):** the native primary map times one constant c = 100 m² / (geometric mean over all code rows). Not clipped; rows that fall below the native floor are only counted. Labelled a relative-weight diagnostic.
-- **Matched settings** are checked automatically when planning. All ten cell configs must be identical except `code_weighting`, `code_loss` and the `assumptions.code` text, and every Cauchy cell uses the same k = 2.3849 (D49 E). The A-cell configs are the D32/U-C configs with a new header.
+- **Matched settings** are checked automatically when planning. All cell configs must be identical except `code_weighting`, `code_loss` and the `assumptions.code` text, and every Cauchy cell uses the same k = 2.3849 (D49 E). The A-cell configs are the D32/U-C configs with a new header.
 - **Reuse check** for U-L2, U-C and G-C. A cell is reused only if all three pass; otherwise it is rerun:
   1. Metadata: optimized; clean tree; current config and input hashes; component pin; gtsam/numpy versions; epoch count; no options used.
   2. Every solve-path commit since the old run is on the reviewed list in the protocol, each with its reason. Commits after the review base, this runner included, are listed and covered only by step 3.
   3. The new G-L2 stage 1 reproduces the old G-L2 graph: same iterations, positions within 1 µm, final cost within 1e-9 relative. A failed identity rejects every reuse. If the uniform-start validation has run, its first solve is the U-L2 graph and is checked the same way.
+- **Frozen evaluation (D53), the `score` step:** the only step of this runner that reads truth. It needs the raw truth file and the maintainers' SD export, both hash-checked against the declaration.
+  - Every number comes from `evaluation/credibility.py` on the GNSS epochs with interpolated truth (655 on Medium): accuracy at the antenna point, credibility at the IMU point.
+  - The primary contrasts P1–P5 and the exploratory ones are declared in the protocol's `scoring` section; the claim class requires both 30 s and 60 s blocks to agree.
+  - Each contrast is cross-checked against the `summary.json` scorer within 0.1 m; disagreements are flagged.
+  - The start reading compares P1/P2 with S1/S2 (ustart cells).
+  - A cell that is missing, not optimized, not from this root or its recorded carry, or not on its verified map is listed as failed and its contrasts as missing; nothing is dropped silently. Smoke roots are refused.
+- **Carry (D53 extension):** every solve and VCE output can be carried from an earlier root. A run made at an earlier commit is accepted only if the source root carried it with that commit recorded, and the solve paths are checked from that commit to HEAD (only the runner and the scoring module may differ).
 - **Uniform-start validation (D49 F):** uniform config with `--vce primary`, then one relinearization (final L2 on that map with `--vce primary` again), then |Δ log θ| against the goGPS primary map over all code rows. The support must be exactly equal. Verdict `start_independent` if the median < 0.1 and p95 < 0.32, otherwise `dependence_disclosed`; the owner decides what follows, and the primary method is not changed.
 
 ## Run (owner, on the Mac, from the repository root after merging)
 
 Each step refuses to run if HEAD or the protocol file differs from the plan, if the tree is dirty, or if its output exists. Every step is appended to `runs.jsonl` in the root. Final solves score truth after optimization, as every earlier full-sequence run; the VCE maps, the normalization and the start validation never read truth.
 
-**Current flow (D52, continuing from root `vce-medium-v1-b866a42`).** The stage-1 solve, U-L2, U-C, G-C, the uniform-start stage 1 and the frozen solver-check runs are carried; the VCE maps are re-estimated on the saved system:
+**Current flow (D53, continuing from root `vce-medium-v1-a73e53a`).** Everything is carried; only the two ustart cells are solved, then all cells are scored. The truth SD export is in `results/legacy_windowed/medium_provenance/sources/`:
+
+```sh
+uv run python -m gnss_imu_fgo.uncertainty_comparison plan --raw data/UrbanNav/HK-Medium-Urban-1/raw --component ../RTKLIB-py --rtklib results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos
+uv run python -m gnss_imu_fgo.uncertainty_comparison carry --root ROOT --source results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-a73e53a
+uv run python -m gnss_imu_fgo.uncertainty_comparison final --root ROOT A-L2-ustart    # parallel with the next
+uv run python -m gnss_imu_fgo.uncertainty_comparison final --root ROOT A-C-ustart
+uv run python -m gnss_imu_fgo.uncertainty_comparison score --root ROOT --truth data/UrbanNav/HK-Medium-Urban-1/raw/ground_truth/UrbanNav_TST_GT_raw.txt --truth-sd results/legacy_windowed/medium_provenance/sources/UrbanNav_TST_GT_raw_with_std.txt
+```
+
+**Previous flow (D52, from root `vce-medium-v1-b866a42`; done 6 Nov).** The stage-1 solve, U-L2, U-C, G-C, the uniform-start stage 1 and the frozen solver-check runs are carried; the VCE maps are re-estimated on the saved system:
 
 ```sh
 uv run python -m gnss_imu_fgo.uncertainty_comparison plan --raw data/UrbanNav/HK-Medium-Urban-1/raw --component ../RTKLIB-py --rtklib results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos
@@ -69,12 +87,14 @@ uv run python -m gnss_imu_fgo.uncertainty_comparison status --root ROOT
 - `maps/primary_normalized.json` and its report.
 - `reuse_check_<UTC>.json`.
 - `start_validation/{uniform_stage1,uniform_relin,result.json}`.
+- `carry.json` (what was carried, from which commits, with hashes).
+- `scores/score.json` (authoritative) and `scores/tables.md` (compact tables), written once by `score`.
 
-Credibility scoring and the metric hierarchy are frozen separately (Gate 2) and are not part of this runner. Existing D39 hybrids and D40 probes stay in their original folders with their original semantics.
+The metric hierarchy, contrasts and claim rule are frozen by D53 in the protocol's `scoring` section. Existing D39 hybrids and D40 probes stay in their original folders with their original semantics.
 
 The planning-era implementation contract this runner replaces is kept at [`7f08a3c`](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/7f08a3c2257f3ec1ccd6ee4863a4ec7490f2f90a/experiments/uncertainty_model_comparison/README.md).
 
-Code: [`uncertainty_comparison.py`](../../src/gnss_imu_fgo/uncertainty_comparison.py), [`vce.from_graph_specs`](../../src/gnss_imu_fgo/estimation/vce.py); tests: `tests/test_uncertainty_comparison.py`, `tests/test_vce.py`.
+Code: [`uncertainty_comparison.py`](../../src/gnss_imu_fgo/uncertainty_comparison.py), [`vce.from_graph_specs`](../../src/gnss_imu_fgo/estimation/vce.py); [`evaluation/comparison_score.py`](../../src/gnss_imu_fgo/evaluation/comparison_score.py); tests: `tests/test_uncertainty_comparison.py`, `tests/test_comparison_score.py`, `tests/test_vce.py`.
 
 ## Deep input audit (read-only)
 

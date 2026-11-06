@@ -12,9 +12,12 @@ the FROZEN VCE specs (D44, D46-D50) through the existing full-sequence runner:
 - the one-off uniform-start validation with its pre-declared reading (D49 F), run by the owner.
 
 Every run gets a fresh output directory under one protocol root; nothing is overwritten and
-every step is appended to runs.jsonl. This module never reads ground truth: maps, the
-normalization and the start validation use only VCE outputs. The final solves score truth
-after optimization exactly as every earlier full-sequence run (unless --max-epochs is set).
+every step is appended to runs.jsonl. Apart from the `score` step, this module never reads
+ground truth: maps, the normalization and the start validation use only VCE outputs. The final
+solves score truth after optimization exactly as every earlier full-sequence run (unless
+--max-epochs is set). `score` (D53) is the frozen evaluation of all cells and refuses smoke
+roots; the D53 start-sensitivity cells (A-L2-ustart, A-C-ustart) use the converged map of the
+D49 F uniform-relinearized run.
 """
 
 from __future__ import annotations
@@ -82,6 +85,8 @@ def load_protocol(repo: Path, path: Path) -> dict:
             raise ValueError(f"Frozen VCE spec {name} changed: {actual} != {spec['sha256']}")
     cells = protocol["cells"]
     maps = {None, *protocol["vce_specs"], protocol["normalized"]["name"]}
+    if "start_sensitivity" in protocol:  # D53 G2-5
+        maps.add(protocol["start_sensitivity"]["name"])
     for cell, item in cells.items():
         if item["map"] not in maps:
             raise ValueError(f"Cell {cell} uses an undeclared map {item['map']!r}")
@@ -311,32 +316,45 @@ class Root:
         if dirty and not self.manifest["allow_dirty"]:
             raise SystemExit("Working tree has uncommitted changes; commit them first")
 
+    def start_map(self, name: str):
+        """The D53 start-sensitivity map declaration, if `name` is that map."""
+        declared = self.protocol.get("start_sensitivity")
+        return declared if declared and name == declared["name"] else None
+
     def map_path(self, name: str) -> Path:
         if name == self.protocol["normalized"]["name"]:
             return self.path / "maps" / f"{name}.json"
+        if self.start_map(name):
+            return self.path / self.start_map(name)["map"]
         return self.path / STAGE1_VCE / f"vce_code_variances_{name}.json"
 
     def verified_map(self, name: str) -> Path:
         """Map file whose hash matches the one recorded when it was written."""
         path = self.map_path(name)
+        start = self.start_map(name)
         if name == self.protocol["normalized"]["name"]:
             record = self.path / "maps" / f"{name}.report.json"
+        elif start:
+            if not (self.path / start["requires"]).exists():
+                raise SystemExit(f"Map {name} needs the D49 F reading first: {start['requires']}")
+            record = self.path / start["record"]
         else:
             record = self.path / STAGE1_VCE / "summary.json"
+        key = start["spec"] if start else name
         if not record.exists():
             raise SystemExit(f"Map {name} missing or changed: {record} not written yet")
         recorded = load_json(record)
         recorded = (
             recorded["map_sha256"]
             if "map_sha256" in recorded
-            else recorded.get("vce_map_sha256", {}).get(name)
+            else recorded.get("vce_map_sha256", {}).get(key)
         )
         if not path.exists() or sha(path) != recorded:
             raise SystemExit(f"Map {name} missing or changed: {path}")
         converged = (
             load_json(record).get("source_converged")
             if name == self.protocol["normalized"]["name"]
-            else load_json(record).get("vce", {}).get(name, {}).get("converged")
+            else load_json(record).get("vce", {}).get(key, {}).get("converged")
         )
         if converged is not True:
             raise SystemExit(f"Map {name} is not a converged VCE estimate; refused (D49 C, D51)")
@@ -344,6 +362,8 @@ class Root:
 
     def spec_of_map(self, name: str) -> str:
         normalized = self.protocol["normalized"]
+        if self.start_map(name):
+            return self.start_map(name)["spec"]
         return normalized["from"] if name == normalized["name"] else name
 
     def require_solver_check(self, spec: str) -> None:
@@ -749,6 +769,14 @@ def carry(args) -> int:
     unexpected = [c for c in changed if c not in rule["may_change"]]
     if unexpected:
         failures.append(f"solve-path files changed: {unexpected}")
+    # D53: a run made at an earlier commit may be carried again if the source root carried it
+    # with that commit recorded; the solve paths are then checked from that commit to HEAD.
+    earlier = {}
+    if (source / "carry.json").exists():
+        previous = load_json(source / "carry.json")
+        for item in previous.get("items", {}):
+            earlier[item] = previous["source_commit"]
+    revisions = {}
     items = {}
     for item in rule["items"]:
         path = source / item
@@ -760,20 +788,44 @@ def carry(args) -> int:
             s = load_json(summary)
             if s.get("status") != "optimized" or s.get("working_tree_clean") is not True:
                 failures.append(f"{item}: not an optimized clean run")
-            if s.get("code_revision") != src["commit"]:
-                failures.append(f"{item}: run at {s.get('code_revision')}, not the root commit")
+            revision = s.get("code_revision")
+            if revision not in (src["commit"], earlier.get(item)):
+                failures.append(
+                    f"{item}: run at {revision}, not the root commit or a recorded carry"
+                )
+            elif revision != src["commit"]:
+                revisions[item] = revision
             if item.startswith("start_validation") and not all(
                 v.get("converged") for v in s.get("vce", {}).values()
             ):
                 failures.append(f"{item}: carried VCE result not converged")
         files = [path] if path.is_file() else sorted(p for p in path.rglob("*") if p.is_file())
         items[item] = {str(f.relative_to(source)): sha(f) for f in files}
+    for revision in sorted(set(revisions.values())):
+        try:
+            if subprocess.run(
+                ["git", "-C", str(root.repo), "merge-base", "--is-ancestor", revision, head],
+                capture_output=True,
+                check=False,
+            ).returncode:
+                failures.append(f"run commit {revision} is not an ancestor of HEAD")
+                continue
+            moved = git(
+                root.repo, "diff", "--name-only", revision, head, "--", *rule["solve_paths"]
+            ).split()
+        except subprocess.CalledProcessError as error:
+            failures.append(f"git: {error}")
+            continue
+        bad = [c for c in moved if c not in rule["may_change"]]
+        if bad:
+            failures.append(f"solve-path files changed since {revision[:7]}: {bad}")
     report = {
-        "decision": "D52",
+        "decision": rule.get("decision", "D52"),
         "source": str(source),
         "source_commit": src["commit"],
         "commit": head,
         "changed_solve_path_files": changed,
+        "earlier_run_commits": revisions,
         "failures": failures,
         "items": items,
     }
@@ -953,6 +1005,101 @@ def solver_check(args) -> int:
     return 0
 
 
+def cell_problems(root, cell, item, summary) -> list[str]:
+    """Why a cell's solve is not a valid input to the frozen scoring (empty = valid)."""
+    problems = []
+    if summary.get("status") != "optimized":
+        problems.append(f"status {summary.get('status')!r}")
+    if summary.get("working_tree_clean") is not True:
+        problems.append("not run from a clean tree")
+    if summary.get("raw_files_unchanged") is not True:
+        problems.append("raw files not recorded unchanged")
+    allowed = {root.manifest["commit"]}
+    carried = root.path / "carry.json"
+    if carried.exists():
+        report = load_json(carried)
+        if cell in report.get("items", {}):
+            allowed.add(report["source_commit"])
+            earlier = report.get("earlier_run_commits", {}).get(cell)
+            if earlier:
+                allowed.add(earlier)
+    if summary.get("code_revision") not in allowed:
+        problems.append(f"run at {summary.get('code_revision')}, not this root or its carry")
+    if item["map"]:
+        expected = sha(root.verified_map(item["map"]))
+        if summary.get("code_variances_file", {}).get("sha256") != expected:
+            problems.append("variance map differs from the verified map")
+    return problems
+
+
+def score(args) -> int:
+    """D53: the frozen scoring of every declared cell; the only step that reads truth here."""
+    from gnss_imu_fgo.evaluation import credibility as cred
+    from gnss_imu_fgo.evaluation.comparison_score import score_cells, tables
+    from gnss_imu_fgo.io.medium import load_ground_truth
+
+    root = Root(args.root)
+    root.check_revision()
+    if root.smoke:
+        raise SystemExit("Truth-free smoke root: scoring reads truth and is not run here")
+    scoring = root.protocol["scoring"]
+    declared = (tuple(scoring["blocks_s"]), scoring["draws"], scoring["seed"])
+    if declared != (tuple(cred.BLOCKS_S), 4000, 0):
+        raise SystemExit(f"Scorer settings differ from the declaration: {declared}")
+    config = yaml.safe_load((root.repo / root.protocol["cells"]["U-L2"]["config"]).read_text())
+    truth_path, sd_path = Path(args.truth), Path(args.truth_sd)
+    if sha(truth_path) != config["expected_input_sha256"]["truth"]:
+        raise SystemExit(f"Truth file is not the declared one: {truth_path}")
+    if sha(sd_path) != scoring["truth_sd_sha256"]:
+        raise SystemExit(f"Truth SD export is not the declared one: {sd_path}")
+    out = root.path / "scores"
+    if out.exists():
+        raise SystemExit(f"Exists, not overwritten: {out}")
+    truth = load_ground_truth(truth_path)
+    truth_sd = cred.load_truth_sd(sd_path)
+    runs, summaries, failed, problems = {}, {}, [], {}
+    for cell, item in root.protocol["cells"].items():
+        path = root.path / cell
+        if not (path / "summary.json").exists():
+            failed.append(cell)
+            problems[cell] = ["not run"]
+            continue
+        summary = load_json(path / "summary.json")
+        issues = cell_problems(root, cell, item, summary)
+        if issues:
+            failed.append(cell)
+            problems[cell] = issues
+            continue
+        runs[cell] = cred.load_run(path, truth, truth_sd)
+        summaries[cell] = summary
+    report = score_cells(runs, summaries, scoring, failed)
+    report.update(
+        commit=root.manifest["commit"],
+        root=str(root.path),
+        truth_sha256=sha(truth_path),
+        truth_sd_sha256=sha(sd_path),
+        cell_problems=problems,
+        roles={c: i["role"] for c, i in root.protocol["cells"].items()},
+    )
+    out.mkdir()
+    write_new(out / "score.json", report)
+    with (out / "tables.md").open("x") as handle:
+        handle.write(tables(report))
+    append_record(
+        root.path,
+        {
+            "step": "score",
+            "output": "scores/score.json",
+            "failed_or_missing": failed,
+            "cross_check_flagged": report["cross_check_flagged"],
+        },
+    )
+    print(f"Scores: {out / 'score.json'} and {out / 'tables.md'}")
+    if failed:
+        print(f"Failed or missing cells (reported): {failed}")
+    return 0
+
+
 def show(args) -> int:
     root = Root(args.root)
     for cell, item in root.protocol["cells"].items():
@@ -987,6 +1134,7 @@ def main(argv=None) -> None:
         ("check-reuse", "compatibility check for the U-L2, U-C and G-C Stage C outputs"),
         ("validate-start", "D49 F uniform-start validation: stage1, relin, then compare"),
         ("status", "list cells and their state"),
+        ("score", "D53: frozen accuracy and credibility scoring of every cell (reads truth)"),
     ):
         q = sub.add_parser(name, help=help_text)
         q.add_argument("--root", type=Path, required=True)
@@ -998,6 +1146,9 @@ def main(argv=None) -> None:
             q.add_argument("--source", required=True, help="earlier root to carry from")
         if name == "reestimate":
             q.add_argument("--spec", help="one spec only (primary or r10); default both")
+        if name == "score":
+            q.add_argument("--truth", required=True, help="UrbanNav_TST_GT_raw.txt")
+            q.add_argument("--truth-sd", required=True, help="UrbanNav_TST_GT_raw_with_std.txt")
         if name == "solver-check":
             q.add_argument("part", choices=["run", "evaluate"])
             q.add_argument("--spec", help="run: primary or r10")
@@ -1016,6 +1167,7 @@ def main(argv=None) -> None:
         "reestimate": reestimate,
         "validate-start": validate_start,
         "status": show,
+        "score": score,
     }
     raise SystemExit(handlers[args.command](args))
 

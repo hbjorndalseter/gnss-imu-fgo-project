@@ -62,7 +62,7 @@ def test_declared_protocol_pins_the_frozen_specs_and_matches_settings():
     assert {cells[c]["map"] for c in ("A-L2-r10", "A-C-r10")} == {"r10"}
     configs = {c: yaml.safe_load((REPO / i["config"]).read_text()) for c, i in cells.items()}
     report = uc.check_matched_settings(configs, protocol["matched_settings"]["may_differ"])
-    assert set(report["code_loss"]) == {"U-C", "G-C", "A-C", "A-C-norm", "A-C-r10"}
+    assert set(report["code_loss"]) == {"U-C", "G-C", "A-C", "A-C-norm", "A-C-r10", "A-C-ustart"}
     assert {tuple(v) for v in report["code_loss"].values()} == {("cauchy", 2.3849)}  # D49 E
     assert protocol["start_validation"]["median_abs_log_ratio_below"] == 0.1  # D49 F
     assert protocol["start_validation"]["p95_abs_log_ratio_below"] == 0.32
@@ -590,3 +590,151 @@ def test_carry_copies_declared_items_with_hashes_and_refuses_otherwise(tmp_path)
     other = uc.plan(plan_args(tmp_path, tag="dst-epochs", max_epochs=30))
     with pytest.raises(SystemExit, match="max_epochs"):
         uc.carry(SimpleNamespace(root=other, source=source))
+
+
+# --- D53: start-sensitivity cells, chained carry, frozen scoring declaration ---------------
+
+
+def test_d53_declares_the_ustart_cells_scoring_and_primary_contrasts():
+    protocol = uc.load_protocol(REPO, PROTOCOL)
+    cells, start = protocol["cells"], protocol["start_sensitivity"]
+    assert {cells[c]["map"] for c in ("A-L2-ustart", "A-C-ustart")} == {start["name"]}
+    assert start["map"] == "start_validation/uniform_relin/vce_code_variances_primary.json"
+    assert start["spec"] == "primary"
+    scoring = protocol["scoring"]
+    assert scoring["primary"] == {
+        "P1": ["A-L2", "G-L2"],
+        "P2": ["A-C", "G-C"],
+        "P3": ["U-C", "U-L2"],
+        "P4": ["G-C", "G-L2"],
+        "P5": ["A-C", "A-L2"],
+    }
+    assert scoring["start_reading"] == {"P1": "S1", "P2": "S2"}
+    assert scoring["exploratory"]["S1"] == ["A-L2-ustart", "G-L2"]
+    assert (scoring["blocks_s"], scoring["draws"], scoring["seed"]) == ([30, 60], 4000, 0)
+    assert scoring["cross_check_tolerance_m"] == 0.1
+    declared = {
+        c for pair in [*scoring["primary"].values(), *scoring["exploratory"].values()] for c in pair
+    }
+    assert declared <= set(cells)  # every contrast uses declared cells only
+
+
+def fake_uniform_relin(root, maps, converged=True, with_result=True):
+    relin = root / "start_validation" / "uniform_relin"
+    relin.mkdir(parents=True)
+    (relin / "vce_code_variances_primary.json").write_text(json.dumps(maps))
+    (relin / "summary.json").write_text(
+        json.dumps(
+            {
+                "vce_map_sha256": {"primary": uc.sha(relin / "vce_code_variances_primary.json")},
+                "vce": {"primary": {"converged": converged}},
+            }
+        )
+    )
+    if with_result:
+        (root / "start_validation" / "result.json").write_text(json.dumps({"verdict": "x"}))
+
+
+def test_ustart_map_is_verified_and_gated_like_the_a_cells(tmp_path):
+    native = maps_from(np.full((5, 3), 30.0))
+    for tag, kwargs, why in (
+        ("noresult", {"with_result": False}, "D49 F reading first"),
+        ("noconv", {"converged": False}, "not a converged"),
+    ):
+        root = uc.plan(plan_args(tmp_path, tag=tag))
+        fake_uniform_relin(root, native, **kwargs)
+        with pytest.raises(SystemExit, match=why):
+            uc.Root(root).verified_map("uniform_relin")
+    root = uc.plan(plan_args(tmp_path, tag="ok"))
+    fake_uniform_relin(root, native)
+    r = uc.Root(root)
+    assert r.verified_map("uniform_relin").parent.name == "uniform_relin"
+    assert r.spec_of_map("uniform_relin") == "primary"
+    with pytest.raises(SystemExit, match="Solver check not evaluated"):
+        uc.final(SimpleNamespace(root=root, cells=["A-L2-ustart"]))
+    (root / "start_validation" / "uniform_relin" / "vce_code_variances_primary.json").write_text(
+        "[]"
+    )
+    with pytest.raises(SystemExit, match="changed"):
+        r.verified_map("uniform_relin")
+
+
+def test_carry_accepts_a_recorded_earlier_run_commit_and_refuses_an_unknown_one(tmp_path):
+    try:
+        earlier = uc.git(REPO, "rev-parse", "HEAD~1")
+    except subprocess.CalledProcessError:
+        pytest.skip("shallow clone without a parent commit")
+    changed = uc.git(REPO, "diff", "--name-only", earlier, "HEAD", "--", "src", "config").split()
+    rule = uc.load_protocol(REPO, PROTOCOL)["carry"]
+    if any(c not in rule["may_change"] for c in changed):
+        pytest.skip("parent commit differs in solve-path files")
+    for tag, revision, recorded, why in (
+        ("chain", earlier, True, None),
+        ("unrecorded", earlier, False, "not the root commit or a recorded carry"),
+        ("unknown", "1" * 40, True, "not an ancestor"),
+    ):
+        source = make_source_root(tmp_path, f"src-{tag}")
+        summary = json.loads((source / "U-L2" / "summary.json").read_text())
+        (source / "U-L2" / "summary.json").write_text(
+            json.dumps({**summary, "code_revision": revision})
+        )
+        if recorded:
+            (source / "carry.json").write_text(
+                json.dumps({"source_commit": revision, "items": {"U-L2": {}}})
+            )
+        target = uc.plan(plan_args(tmp_path, tag=f"dst-{tag}"))
+        if why is None:
+            assert uc.carry(SimpleNamespace(root=target, source=source)) == 0
+            report = json.loads((target / "carry.json").read_text())
+            assert report["earlier_run_commits"] == {"U-L2": earlier}
+        else:
+            with pytest.raises(SystemExit, match=why):
+                uc.carry(SimpleNamespace(root=target, source=source))
+
+
+def test_score_refuses_smoke_roots_and_undeclared_truth_files(tmp_path):
+    smoke = uc.plan(plan_args(tmp_path, tag="smoke"))
+    args = SimpleNamespace(root=smoke, truth=tmp_path / "t.txt", truth_sd=tmp_path / "s.txt")
+    with pytest.raises(SystemExit, match="smoke"):
+        uc.score(args)
+    full = uc.plan(plan_args(tmp_path, tag="full", max_epochs=None))
+    (tmp_path / "t.txt").write_text("not the truth")
+    (tmp_path / "s.txt").write_text("not the export")
+    args = SimpleNamespace(root=full, truth=tmp_path / "t.txt", truth_sd=tmp_path / "s.txt")
+    with pytest.raises(SystemExit, match="Truth file is not the declared one"):
+        uc.score(args)
+    assert not (full / "scores").exists()
+
+
+def test_score_cell_validity_accepts_this_root_and_its_carry_only(tmp_path):
+    root = uc.plan(plan_args(tmp_path, tag="cells", max_epochs=None))
+    r = uc.Root(root)
+    head = r.manifest["commit"]
+    (root / "carry.json").write_text(
+        json.dumps(
+            {
+                "source_commit": "a" * 40,
+                "items": {"U-L2": {}, "A-L2": {}},
+                "earlier_run_commits": {"U-L2": "b" * 40},
+            }
+        )
+    )
+    ok = {"status": "optimized", "working_tree_clean": True, "raw_files_unchanged": True}
+    item = r.protocol["cells"]["U-L2"]
+    assert uc.cell_problems(r, "U-L2", item, {**ok, "code_revision": head}) == []
+    assert uc.cell_problems(r, "U-L2", item, {**ok, "code_revision": "b" * 40}) == []
+    assert uc.cell_problems(r, "U-C", item, {**ok, "code_revision": "b" * 40})  # not carried
+    bad = uc.cell_problems(
+        r, "U-L2", item, {**ok, "status": "iteration_limit", "code_revision": head}
+    )
+    assert bad == ["status 'iteration_limit'"]
+    native = maps_from(np.full((5, 3), 30.0))
+    fake_stage1(root, {"primary": native, "r10": native})
+    a_item = r.protocol["cells"]["A-L2"]
+    good_map = {"sha256": uc.sha(r.verified_map("primary"))}
+    a_ok = {**ok, "code_revision": head, "code_variances_file": good_map}
+    assert uc.cell_problems(r, "A-L2", a_item, a_ok) == []
+    wrong = {**a_ok, "code_variances_file": {"sha256": "0" * 64}}
+    assert uc.cell_problems(r, "A-L2", a_item, wrong) == [
+        "variance map differs from the verified map"
+    ]
