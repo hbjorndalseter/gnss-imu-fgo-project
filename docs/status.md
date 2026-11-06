@@ -10,7 +10,36 @@
 - **Deep:** inputs checked; runner not Deep-ready (CSV adapter, input paths, 1 ms timestamp phase, reference treatment). [Audit](deep-input-readiness.md).
 - **Writing:** begin stable methods/history now; substantial drafting around 11 Nov, no later than 15 Nov. Due 16 Dec.
 
-Updated 6 Nov 2026. PR #80 (non-convergence brief) is merged. PR #81 (brief explained further) is open. PRs #81–#82 merged (main `b866a42`); the D52 work is on `claude/vce-cap-1000`, which includes #83. [Drive planning history](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
+Updated 6 Nov 2026. PR #80 (non-convergence brief) is merged. PR #81 (brief explained further) is open. PRs #81–#84 merged (main `a73e53a`). Owner runs in progress; see the handoff below. [Drive planning history](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
+
+## Handoff: owner runs in progress (6 Nov, about 14:00 UTC)
+
+**Active root:** `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-a73e53a/`, at main `a73e53a` (PR #84 merged).
+
+- **Done:** plan, and the carry from `vce-medium-v1-b866a42` (9 items). Carried: G-L2 solve plus its saved linearization `70165975…`, U-L2, U-C, G-C, `start_validation/uniform_stage1` (converged), and the frozen solver-check runs.
+- **Running on the owner's Mac, started about 13:50 UTC:**
+  - `reestimate --spec primary` and `reestimate --spec r10`;
+  - `solver-check run --variant forstner` for primary and for r10;
+  - `validate-start relin`.
+- **Owner's next commands,** each tab after `cd ~/Programmering/gnss-imu-fgo-project` and `ROOT=results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-$(git rev-parse --short=7 HEAD)`:
+  1. `uv run python -m gnss_imu_fgo.uncertainty_comparison solver-check --root $ROOT evaluate`.
+     - If a spec fails: its A cells are failed (D52 hard stop); do not run them.
+  2. `… normalize --root $ROOT`.
+  3. `… final --root $ROOT A-L2 A-C`, `… A-L2-norm A-C-norm` and `… A-L2-r10 A-C-r10`, in three tabs.
+  4. `… validate-start --root $ROOT compare`, after relin.
+  5. `… status --root $ROOT`.
+- **Then the agent reads the results from the repo, step by step,** in this order:
+  1. run health (status, iterations, convergence);
+  2. the solver check (`solver_check/result.json`);
+  3. D49 F (`start_validation/result.json`);
+  4. accuracy last, all ten cells from this root.
+
+  Never read A-cell accuracy from the void roots `vce-medium-v1-305a560` and `…-b866a42` (the latter has no A cells).
+- **Open for the owner:** confirm the two agent implementation notes in D51: the scoring-to-scoring reading of "previous step", and estimability as a check criterion.
+- **After Medium:**
+  - Gate 2: freeze the metric hierarchy, reference point and masks before any scoring summary is written.
+  - Step 3: Deep adapter, which can start in parallel.
+- **Housekeeping:** `results/agent_sync/` holds two small sync bundles (ignored by Git) that the owner can delete. Agent shell notes: the cloud workspace has push access; the owner's Linux VM needs `UV_PROJECT_ENVIRONMENT` set to a VM-local environment; shell calls stop after 3 minutes.
 
 ## Resume here
 
