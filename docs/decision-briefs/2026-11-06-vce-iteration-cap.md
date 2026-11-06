@@ -130,6 +130,39 @@ Due date 16 Dec. The sprint plan has the experiment cutoff on 15 Nov and substan
 **If the owner values a guaranteed finish above the adaptive comparison, (a) is the right call.** It produces a complete, honest study with a documented negative VCE result.
 
 *Superseded:* the earlier recommendation of (b) without the hard stop and the parallel Deep start.
+## Owner proposal reviewed (6 Nov): estimate variances from a short-interval history instead of whole tracks
+
+**The owner's reasoning.**
+
+1. One variance per whole satellite track is a weak description of per-satellite uncertainty, because quality changes within a pass.
+2. A replaces goGPS's elevation/C/N0 structure, which is known to be informative, with a per-track (or per-system) constant. That alone is a point of critique when A is compared with G.
+3. A short-interval history could capture time-varying effects that a whole-track estimate averages away.
+
+The whole-track results would be kept and reported as failed.
+
+**Agent review.**
+
+- **Point 1 is correct and supported by our own evidence.** A constant per track cannot follow within-track changes. In the synthetic time-varying case (derivation §4) the whole-track estimate had an RMS log error of 1.99, against 0.13 for blocks aligned with the change, under white errors.
+- **Point 2 is correct, with a nuance.**
+  - The A map is per track, not per system. But 28% of code rows (primary; 18% at r = 10) end up in constellation pools, and for those it *is* a per-system constant.
+  - Within a track the A variance is flat while elevation and C/N0 change, so A discards that structure.
+  - This is a fair critique, and **the existing design already tests it**: A-normalized vs G compares VCE's shape with goGPS's shape at the same level (D50). If goGPS's elevation/C/N0 structure carries information that A loses, A-norm will be worse than G.
+- **Point 3 is where our evidence points the other way.**
+  - **Short windows are poorly determined on these errors.** A variance from a short window has few effective samples. Medium's code errors are correlated over about a minute (D40, diagnostic F), which removes most of the information inside a window. In the synthetic correlated case (ρ = 0.95) 60- and 150-epoch blocks were still poor (RMS log error 1.6–1.8), and the shortest blocks could not be run in time (derivation §4).
+  - **It brings back a window length.** Any short-window choice is a time-scale parameter that would naturally be chosen near Medium's correlation time. That is exactly what the owner ruled out (no settings fitted to Medium-specific properties such as its about-60 s correlation, D45).
+  - **It makes the numerics worse.** More, shorter components means more weakly determined components: slower and less stable than the 75–118 tracks that already needed hundreds of iterations.
+  - **It is close to work already done.** A residual-history reliability factor is what D39 did (goGPS × m × f, kept as negative historical evidence). A new variant would re-enter that territory after seeing results.
+  - **It costs time.** It is a new specification round (brief, spec, freeze, smoke, full runs), about 2–3 days, on top of Deep.
+- **A middle ground exists, but not now.** A VCE that keeps the goGPS shape within a group and estimates only its level per group (θ_k × goGPS σ²) addresses point 2 without short windows. It is a standard formulation for weighting between systems, but it moves the A cells towards "goGPS plus estimated system weights". It is a new design too.
+
+**Recommendation.** Do not switch now. Run (b) with the hard stop as recommended above. Record the owner's critique as a pre-registered discussion point for the report, before the A results are seen:
+
+- whole-track grouping cannot follow within-track quality changes;
+- A discards goGPS's elevation/C/N0 structure, tested by A-norm vs G;
+- short-interval or goGPS-shaped VCE are the natural next steps, not done here because of the time and the correlation constraint.
+
+*If the owner prefers the short-interval design anyway:* it needs its own brief with a window rule that is not fitted to Medium, a smoke, and a schedule that still leaves Deep. The agent advises against it within this project's deadline.
+
 ## Where it comes from
 
 - **Measured:**
