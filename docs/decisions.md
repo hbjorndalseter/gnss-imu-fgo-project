@@ -165,3 +165,14 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
 
 1. *The previous step* is read as the previous **scoring** step of the pass. As first worded, the first scoring step would be compared with the last Förstner step and almost always rejected, because scoring legitimately takes a larger first step: a synthetic test showed this, and so do the owner-run logs (0.116 after a step below 0.1). That would have made the solver Förstner-only after 0.1. On the logs, the chosen reading triggers where the instability begins (0.021 after 0.020 in the goGPS primary).
 2. The solver check also requires the repaired estimate to be **estimable** (nonsingular component normal matrix). A synthetic test showed a case the redundancy rule misses: two satellites sharing a per-epoch offset with no third. The Förstner route then converges to an arbitrary split of the identified sum, and the existing precision report flags it as singular. On the failed full-Medium runs the matrix was nonsingular (minimum eigenvalue 1.4–2.6).
+
+## D52 / Nov 6 — iteration cap 1,000 with a hard stop; whole-track critique pre-registered
+
+**User-accepted in conversation (6 Nov), on the [iteration-cap brief](decision-briefs/2026-11-06-vce-iteration-cap.md):** option (b) with the hard stop.
+
+- **The change:**
+  - VCE `max_iterations` per pooling pass goes from 100 to 1,000 in both spec files.
+  - Unchanged: the tolerance 10⁻⁶, the safeguarded solver (D51), the solver-check criteria (D51), and every other number (D44, D46–D50).
+- **What is rerun:** VCE is re-estimated on the saved stage-1 linearization; the graph is not re-solved. Solves whose code is unchanged are carried from root `vce-medium-v1-b866a42` with hashes.
+- **Hard stop:** this is the last VCE change of any kind, on Medium and Deep. A spec that still fails the solver check has its A cells reported failed.
+- **Owner critique, recorded before any A-cell accuracy is seen, as a discussion point for the report:** whole-track components cannot follow quality changes within a satellite pass, and the VCE map replaces goGPS's elevation/C/N0 structure with a per-track or pooled constant. A-normalized vs G is where this shows. Short-interval or goGPS-shaped variance estimation are named as further work, not done here (time; correlation constraint, D45).
