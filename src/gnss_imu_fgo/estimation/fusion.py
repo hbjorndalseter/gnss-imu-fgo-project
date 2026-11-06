@@ -254,6 +254,7 @@ def solve_batch(
     code_loss=None,
     sandwich_specs=None,
     vce_spec=None,
+    vce_linearization_path=None,
 ):
     """Optimize supplied states. No truth access, automatic attitude or tuning.
 
@@ -267,7 +268,8 @@ def solve_batch(
     vce_spec (VCE feasibility checkpoint, D42 stage 1) adds output-only VCE code variances
     under report["vce"] from the converged quadratic-loss graph; the estimate is unchanged.
     A {name: VceSpec} mapping estimates every spec on the same single linearization and
-    reports them under report["vce"]["specs"][name].
+    reports them under report["vce"]["specs"][name]; vce_linearization_path also saves that
+    linear system for the solver check (D51).
     """
     if not seed_provenance or not isinstance(seed_provenance, str):
         raise ValueError("Explicit initialization provenance is required")
@@ -519,7 +521,7 @@ def solve_batch(
                 "specs": {
                     name: {"report": rep, "code_variances_m2": maps}
                     for name, (maps, rep) in vce_specs_from_graph(
-                        graph, values, tags, vce_spec, n_epochs=n
+                        graph, values, tags, vce_spec, n_epochs=n, save_path=vce_linearization_path
                     ).items()
                 }
             }

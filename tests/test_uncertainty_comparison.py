@@ -291,7 +291,7 @@ def test_plan_writes_a_manifest_once_and_builds_declared_commands(tmp_path):
         r.run("stage1", cmd, root / "G-L2")
 
 
-def fake_stage1(root, maps):
+def fake_stage1(root, maps, converged=True):
     stage1 = root / "G-L2"
     stage1.mkdir()
     hashes = {}
@@ -299,8 +299,9 @@ def fake_stage1(root, maps):
         path = stage1 / f"vce_code_variances_{name}.json"
         path.write_text(json.dumps(m))
         hashes[name] = uc.sha(path)
+    vce = {name: {"converged": converged} for name in maps}
     (stage1 / "summary.json").write_text(
-        json.dumps({"status": "optimized", "vce_map_sha256": hashes})
+        json.dumps({"status": "optimized", "vce_map_sha256": hashes, "vce": vce})
     )
 
 
@@ -339,7 +340,10 @@ def test_normalize_and_start_validation_steps_are_truth_free_and_non_overwriting
     (relin / "vce_code_variances_primary.json").write_text(json.dumps(near))
     (relin / "summary.json").write_text(
         json.dumps(
-            {"vce_map_sha256": {"primary": uc.sha(relin / "vce_code_variances_primary.json")}}
+            {
+                "vce_map_sha256": {"primary": uc.sha(relin / "vce_code_variances_primary.json")},
+                "vce": {"primary": {"converged": True}},
+            }
         )
     )
     assert uc.validate_start(SimpleNamespace(root=root, part="compare")) == 0
@@ -362,8 +366,8 @@ def test_final_refuses_undeclared_cells_and_the_stage1_cell(tmp_path):
         uc.final(SimpleNamespace(root=root, cells=["A-X"]))
     with pytest.raises(SystemExit, match="stage1"):
         uc.final(SimpleNamespace(root=root, cells=["G-L2"]))
-    with pytest.raises(SystemExit, match="missing or changed"):
-        uc.final(SimpleNamespace(root=root, cells=["A-L2"]))  # no stage-1 map yet
+    with pytest.raises(SystemExit, match="Solver check not evaluated"):
+        uc.final(SimpleNamespace(root=root, cells=["A-L2"]))  # gated before any map is used
 
 
 def test_check_reuse_requires_identity_metadata_and_review(tmp_path, monkeypatch):
@@ -419,3 +423,97 @@ def test_check_reuse_requires_identity_metadata_and_review(tmp_path, monkeypatch
         assert report["identities"]["G-L2"]["passed"] == (tag != "moved")
         for item in report["cells"].values():
             assert ("rerun" in item) == (item["decision"] == "rerun")
+
+
+def fake_stage1_from_linearization(root, converged_override=None):
+    """Stage-1 outputs from a synthetic linear system, estimated with the frozen spec files."""
+    from gnss_imu_fgo.estimation.vce import estimate_specs, save_linearization
+    from gnss_imu_fgo.estimation.vce_synthetic import problem, standard_constellation
+    from gnss_imu_fgo.full_sequence import load_vce_spec
+
+    sats = standard_constellation(60, [4.0, 9.0, 25.0, 100.0, 400.0, 900.0])
+    a, b, tags, code, s0 = problem(sats, 60, rng=np.random.default_rng(1))
+    stage1 = root / "G-L2"
+    stage1.mkdir()
+    fingerprint = save_linearization(stage1 / "vce_linearization.npz", a, b, tags, code, s0, 60)
+    protocol = uc.load_protocol(REPO, PROTOCOL)
+    specs = {
+        n: load_vce_spec(REPO / protocol["vce_specs"][n]["path"])[0] for n in ("primary", "r10")
+    }
+    results = estimate_specs(a, b, tags, code, s0, 60, specs, fingerprint)
+    summary = {
+        "status": "optimized",
+        "vce": {},
+        "vce_map_sha256": {},
+        "vce_linearization_sha256": fingerprint,
+        "vce_linearization_file_sha256": uc.sha(stage1 / "vce_linearization.npz"),
+    }
+    for name, (maps, report) in results.items():
+        path = stage1 / f"vce_code_variances_{name}.json"
+        path.write_text(json.dumps(maps))
+        if converged_override is not None:
+            report["converged"] = converged_override
+        summary["vce"][name] = report
+        summary["vce_map_sha256"][name] = uc.sha(path)
+    (stage1 / "summary.json").write_text(json.dumps(summary))
+    return results
+
+
+def run_solver_check(root):
+    for spec in ("primary", "r10"):
+        for variant in ("frozen", "forstner"):
+            args = SimpleNamespace(root=root, part="run", spec=spec, variant=variant)
+            assert uc.solver_check(args) == 0
+    assert uc.solver_check(SimpleNamespace(root=root, part="evaluate")) == 0
+    return json.loads((root / "solver_check" / "result.json").read_text())
+
+
+def test_solver_check_runs_on_the_saved_linearization_and_gates_the_a_cells(tmp_path):
+    root = uc.plan(plan_args(tmp_path))
+    with pytest.raises(SystemExit, match="Solver check not evaluated"):
+        uc.Root(root).require_solver_check("primary")
+    results = fake_stage1_from_linearization(root)
+    result = run_solver_check(root)
+    for spec in ("primary", "r10"):
+        item = result["specs"][spec]
+        assert item["passed"], item
+        assert item["criteria"]["frozen_does_not_converge"] is None  # smoke: not applicable
+        assert item["agreement"]["max_abs_log_ratio"] < 1e-4  # same fixed point, other route
+        assert item["forstner"]["converged"]
+        report = json.loads((root / "solver_check" / f"{spec}_frozen.report.json").read_text())
+        assert report["solver"] == "frozen D49 solver"
+        assert report["linearization_sha256"] == results[spec][1]["linearization_sha256"]
+    assert "Smoke" in result["note"]
+    r = uc.Root(root)
+    r.require_solver_check("primary")
+    r.require_solver_check(r.spec_of_map("primary_normalized"))
+    with pytest.raises(SystemExit, match="not overwritten"):
+        uc.solver_check(SimpleNamespace(root=root, part="run", spec="r10", variant="frozen"))
+    with pytest.raises(FileExistsError):
+        uc.solver_check(SimpleNamespace(root=root, part="evaluate"))
+
+
+def test_non_converged_maps_are_refused_and_fail_the_solver_check(tmp_path):
+    root = uc.plan(plan_args(tmp_path))
+    fake_stage1_from_linearization(root, converged_override=False)
+    r = uc.Root(root)
+    with pytest.raises(SystemExit, match="not a converged"):
+        r.verified_map("primary")
+    with pytest.raises(SystemExit, match="not a converged"):
+        uc.normalize(SimpleNamespace(root=root))
+    result = run_solver_check(root)
+    assert not result["specs"]["primary"]["passed"]
+    assert result["specs"]["primary"]["criteria"]["repaired_converged"] is False
+    with pytest.raises(SystemExit, match="failed the solver check"):
+        r.require_solver_check("primary")
+    with pytest.raises(SystemExit, match="failed the solver check"):
+        uc.final(SimpleNamespace(root=root, cells=["A-L2-r10"]))
+
+
+def test_solver_check_refuses_a_changed_linearization(tmp_path):
+    root = uc.plan(plan_args(tmp_path))
+    fake_stage1_from_linearization(root)
+    path = root / "G-L2" / "vce_linearization.npz"
+    path.write_bytes(path.read_bytes() + b"x")
+    with pytest.raises(SystemExit, match="missing or changed"):
+        uc.solver_check(SimpleNamespace(root=root, part="run", spec="primary", variant="frozen"))

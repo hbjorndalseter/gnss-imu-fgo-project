@@ -332,9 +332,31 @@ class Root:
         )
         if not path.exists() or sha(path) != recorded:
             raise SystemExit(f"Map {name} missing or changed: {path}")
+        converged = (
+            load_json(record).get("source_converged")
+            if name == self.protocol["normalized"]["name"]
+            else load_json(record).get("vce", {}).get(name, {}).get("converged")
+        )
+        if converged is not True:
+            raise SystemExit(f"Map {name} is not a converged VCE estimate; refused (D49 C, D51)")
         return path
 
-    def command(self, config, output, *, code_variances=None, case=None, vce=()):
+    def spec_of_map(self, name: str) -> str:
+        normalized = self.protocol["normalized"]
+        return normalized["from"] if name == normalized["name"] else name
+
+    def require_solver_check(self, spec: str) -> None:
+        """A cells run only if their spec passed the D51 solver check."""
+        result = self.path / "solver_check" / "result.json"
+        if not result.exists():
+            raise SystemExit("Solver check not evaluated yet (solver-check run/evaluate, D51)")
+        verdict = load_json(result)["specs"].get(spec, {})
+        if verdict.get("passed") is not True:
+            raise SystemExit(f"Spec {spec} failed the solver check; its A cells are failed (D51)")
+
+    def command(
+        self, config, output, *, code_variances=None, case=None, vce=(), save_linearization=False
+    ):
         m = self.manifest
         cmd = [sys.executable, "-m", "gnss_imu_fgo.full_sequence", "--config", str(config)]
         cmd += ["--raw", m["raw"], "--component", m["component"], "--output", str(output)]
@@ -344,6 +366,8 @@ class Root:
             cmd += ["--code-variances", str(code_variances), "--case", case]
         for name in vce:
             cmd += ["--vce", f"{name}={self.repo / self.protocol['vce_specs'][name]['path']}"]
+        if save_linearization:
+            cmd += ["--save-linearization"]
         if m["max_epochs"] is not None:
             cmd += ["--max-epochs", str(m["max_epochs"])]
         return cmd
@@ -431,7 +455,9 @@ def stage1(args) -> int:
     root = Root(args.root)
     root.check_revision()
     s = root.protocol["stage1"]
-    cmd = root.command(root.repo / s["config"], root.path / STAGE1_CELL, vce=s["vce"])
+    cmd = root.command(
+        root.repo / s["config"], root.path / STAGE1_CELL, vce=s["vce"], save_linearization=True
+    )
     return root.run("stage1", cmd, root.path / STAGE1_CELL)
 
 
@@ -451,6 +477,7 @@ def normalize(args) -> int:
     with target.open("x") as handle:
         handle.write(json.dumps(scaled, allow_nan=False) + "\n")
     report.update(
+        source_converged=True,  # verified_map refuses a non-converged source
         source_map=str(source.relative_to(root.path)),
         source_map_sha256=sha(source),
         map_sha256=sha(target),
@@ -479,6 +506,8 @@ def final(args) -> int:
             raise SystemExit(f"Unknown cell {cell}; declared: {sorted(cells)}")
         if item.get("stage1"):
             raise SystemExit(f"{cell} is the stage-1 run; use the stage1 step")
+        if item["map"]:
+            root.require_solver_check(root.spec_of_map(item["map"]))
         variances = root.verified_map(item["map"]) if item["map"] else None
         cmd = root.command(
             root.repo / item["config"],
@@ -576,9 +605,11 @@ def validate_start(args) -> int:
         return root.run("validate-start stage1", cmd, first)
     if args.part == "relin":
         source = first / f"vce_code_variances_{sv['spec']}.json"
-        recorded = load_json(first / "summary.json")["vce_map_sha256"][sv["spec"]]
-        if sha(source) != recorded:
+        summary = load_json(first / "summary.json")
+        if sha(source) != summary["vce_map_sha256"][sv["spec"]]:
             raise SystemExit(f"Uniform-start map changed: {source}")
+        if summary["vce"][sv["spec"]]["converged"] is not True:
+            raise SystemExit("Uniform-start VCE did not converge; D49 F cannot proceed")
         cmd = root.command(
             root.repo / sv["relinearization_config"],
             second,
@@ -588,8 +619,11 @@ def validate_start(args) -> int:
         )
         return root.run("validate-start relin", cmd, second)
     uniform_map = second / f"vce_code_variances_{sv['spec']}.json"
-    if sha(uniform_map) != load_json(second / "summary.json")["vce_map_sha256"][sv["spec"]]:
+    summary = load_json(second / "summary.json")
+    if sha(uniform_map) != summary["vce_map_sha256"][sv["spec"]]:
         raise SystemExit(f"Relinearized map changed: {uniform_map}")
+    if summary["vce"][sv["spec"]]["converged"] is not True:
+        raise SystemExit("Relinearized uniform-start VCE did not converge; D49 F reading void")
     gogps_map = root.verified_map(sv["compare_to"])
     stats = compare_maps(load_json(uniform_map), load_json(gogps_map))
     result = {
@@ -609,6 +643,153 @@ def validate_start(args) -> int:
     write_new(base / "result.json", result)
     append_record(root.path, {"step": "validate-start compare", "verdict": result["verdict"]})
     print(json.dumps({"verdict": result["verdict"], **stats}, indent=2))
+    return 0
+
+
+def solver_variant(spec, variant):
+    """The D51 check variants of a frozen spec (no spec file changes)."""
+    from dataclasses import replace
+
+    if variant == "frozen":
+        return replace(spec, safeguard=False)
+    if variant == "forstner":
+        return replace(spec, scoring_switch=None)
+    raise ValueError(f"Unknown solver variant {variant!r}")
+
+
+def solver_check(args) -> int:
+    """D51: frozen and Förstner-only VCE on the saved stage-1 linearization, then the verdict."""
+    from gnss_imu_fgo.estimation.vce import estimate_specs, load_linearization
+    from gnss_imu_fgo.full_sequence import load_vce_spec
+
+    root = Root(args.root)
+    root.check_revision()
+    sc = root.protocol["solver_check"]
+    out = root.path / "solver_check"
+    stage1 = load_json(root.path / STAGE1_CELL / "summary.json")
+    specs = root.protocol["stage1"]["vce"]
+    if args.part == "run":
+        if args.spec not in specs:
+            raise SystemExit(f"--spec must be one of {specs}")
+        path = root.path / sc["linearization_file"]
+        if sha(path) != stage1.get("vce_linearization_file_sha256"):
+            raise SystemExit(f"Saved linearization missing or changed: {path}")
+        a, b, tags, code_rows, sigma0, n_epochs, fingerprint = load_linearization(path)
+        if fingerprint != stage1["vce_linearization_sha256"]:
+            raise SystemExit("Saved linearization is not the stage-1 system")
+        spec, _ = load_vce_spec(root.repo / root.protocol["vce_specs"][args.spec]["path"])
+        variant = solver_variant(spec, args.variant)
+        out.mkdir(exist_ok=True)
+        name = f"{args.spec}_{args.variant}"
+        if (out / f"{name}.json").exists():
+            raise SystemExit(f"Exists, not overwritten: {out / name}.json")
+        print(f"[solver-check] {name} on {fingerprint[:12]}", flush=True)
+        ((maps, report),) = estimate_specs(
+            a, b, tags, code_rows, sigma0, n_epochs, {name: variant}, fingerprint
+        ).values()
+        with (out / f"{name}.json").open("x") as handle:
+            handle.write(json.dumps(maps, allow_nan=False) + "\n")
+        report.update(variant=args.variant, map_sha256=sha(out / f"{name}.json"))
+        write_new(out / f"{name}.report.json", report)
+        append_record(
+            root.path,
+            {
+                "step": f"solver-check run {name}",
+                "converged": report["converged"],
+                "runtime_s": report["runtime_s"],
+            },
+        )
+        print(
+            f"[solver-check] {name}: converged={report['converged']} "
+            f"iterations={report['iterations']} {report['runtime_s'] / 60:.1f} min"
+        )
+        return 0
+    missing = [
+        f"{s}_{v}"
+        for s in specs
+        for v in sc["variants"]
+        if not (out / f"{s}_{v}.report.json").exists()
+    ]
+    if missing:
+        raise SystemExit(f"Run these first (solver-check run): {missing}")
+    recorded = sc["recorded_failure"]
+    bounds = sc["agreement_with_forstner"]
+    result = {
+        "decision": sc["decision"],
+        "commit": root.manifest["commit"],
+        "specs": {},
+        "reading": sc["reading"],
+    }
+    for s in specs:
+        repaired = stage1["vce"][s]
+        frozen = load_json(out / f"{s}_frozen.report.json")
+        forstner = load_json(out / f"{s}_forstner.report.json")
+        for item in (frozen, forstner):
+            if item["linearization_sha256"] != stage1["vce_linearization_sha256"]:
+                raise SystemExit("Solver-check run on a different linearization")
+        stats = compare_maps(
+            load_json(root.verified_map(s))
+            if repaired["converged"]
+            else load_json(root.map_path(s)),
+            load_json(out / f"{s}_forstner.json"),
+        )
+        agree = (
+            stats["median_abs_log_ratio"] < bounds["median_abs_log_ratio_below"]
+            and stats["max_abs_log_ratio"] < bounds["max_abs_log_ratio_below"]
+        )
+        reproduce = None if root.smoke else frozen["converged"] is False
+        precision = repaired.get("precision", {})
+        criteria = {
+            "repaired_converged": repaired["converged"] is True,
+            "repaired_estimable": "error" not in precision
+            and precision.get("min_eigenvalue", 0) > 0,
+            "frozen_does_not_converge": reproduce,
+            "agrees_with_forstner": agree,
+        }
+        result["specs"][s] = {
+            "criteria": criteria,
+            "passed": all(v is not False for v in criteria.values()),
+            "repaired": {
+                "iterations": repaired["iterations"],
+                "precision": precision,
+                "step_types": sorted(set(repaired["step_types"])),
+            },
+            "frozen": {
+                "converged": frozen["converged"],
+                "iterations": frozen["iterations"],
+                "map_equals_recorded": frozen["map_sha256"] == recorded["map_sha256"][s],
+            },
+            "forstner": {
+                "converged": forstner["converged"],
+                "iterations": forstner["iterations"],
+                "agreement_at": "converged map"
+                if forstner["converged"]
+                else "last iterate (Förstner-only did not converge)",
+            },
+            "agreement": stats,
+        }
+    result["linearization_equals_recorded"] = (
+        stage1["vce_linearization_sha256"] == recorded["linearization_sha256"]
+    )
+    if root.smoke:
+        result["note"] = (
+            "Smoke segment: the recorded full-Medium failure does not apply, so "
+            "frozen non-convergence is not required; not the D51 check"
+        )
+    write_new(out / "result.json", result)
+    append_record(
+        root.path,
+        {
+            "step": "solver-check evaluate",
+            "passed": {s: v["passed"] for s, v in result["specs"].items()},
+        },
+    )
+    print(
+        json.dumps(
+            {s: {"passed": v["passed"], **v["criteria"]} for s, v in result["specs"].items()},
+            indent=2,
+        )
+    )
     return 0
 
 
@@ -639,6 +820,7 @@ def main(argv=None) -> None:
     for name, help_text in (
         ("stage1", "goGPS + quadratic WLS solve with --vce primary and r10 (= G-L2)"),
         ("normalize", "write the normalized primary map (D50)"),
+        ("solver-check", "D51: frozen and Förstner-only VCE on the saved linearization; verdict"),
         ("final", "final L2/Cauchy solves (default: all A cells)"),
         ("check-reuse", "compatibility check for the U-L2, U-C and G-C Stage C outputs"),
         ("validate-start", "D49 F uniform-start validation: stage1, relin, then compare"),
@@ -650,6 +832,10 @@ def main(argv=None) -> None:
             q.add_argument("cells", nargs="*")
         if name == "validate-start":
             q.add_argument("part", choices=["stage1", "relin", "compare"])
+        if name == "solver-check":
+            q.add_argument("part", choices=["run", "evaluate"])
+            q.add_argument("--spec", help="run: primary or r10")
+            q.add_argument("--variant", choices=["frozen", "forstner"], help="run: solver")
     args = parser.parse_args(argv)
     if args.command == "plan":
         plan(args)
@@ -659,6 +845,7 @@ def main(argv=None) -> None:
         "normalize": normalize,
         "final": final,
         "check-reuse": check_reuse,
+        "solver-check": solver_check,
         "validate-start": validate_start,
         "status": show,
     }

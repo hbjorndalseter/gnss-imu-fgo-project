@@ -151,4 +151,4 @@ Both leave Deep step 3 (adapter, timestamps) to proceed in parallel. With (b) th
 
 ## Status
 
-Open. Owner decision needed: (a), (b) or something else. The agent will not change code or rerun anything until then.
+Decided 6 Nov: (b), the repair with one attempt and the solver check first ([D51](../decisions.md#d51--nov-6--repair-the-vce-scoring-step-one-attempt)).

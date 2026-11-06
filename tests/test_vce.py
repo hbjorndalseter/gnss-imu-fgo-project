@@ -1,5 +1,7 @@
 """VCE feasibility checkpoint (experiments/vce_feasibility/derivation.md): estimator checks."""
 
+from dataclasses import replace
+
 import gtsam
 import numpy as np
 import pytest
@@ -123,7 +125,9 @@ def test_component_losing_redundancy_during_iteration_is_pooled_after_convergenc
         Satellite("E02", 2500.0, 0, 149),
     ]
     data = problem(sats, 150, rng=np.random.default_rng(8), offset_prefixes=("E",))
-    _, report = estimate(*data, SPEC)
+    # Along the D49 route (scoring, no safeguard) E01 loses redundancy and is pooled; the
+    # safeguarded (D51) route on this ridge is checked in the test below.
+    _, report = estimate(*data, replace(SPEC, safeguard=False))
     assert report["pooled_at_start"] == []  # 75 each at uniform start weights
     assert "E01@0-149" in report["pooled_after_convergence"]
     assert report["converged"]
@@ -252,3 +256,82 @@ def test_named_specs_share_one_linearization_and_match_separate_estimates():
     assert from_graph(*other, SPEC)[1]["linearization_sha256"] not in fingerprints
     with pytest.raises(ValueError, match="At least one"):
         from_graph_specs(*problem_, {})
+
+
+def test_safeguard_replaces_overshooting_scoring_and_keeps_the_fixed_point(monkeypatch):
+    """D51: scoring with too small a curvature overshoots and oscillates; the safeguarded
+    solver falls back to Förstner steps and reaches the same fixed point as Förstner only."""
+    from gnss_imu_fgo.estimation import vce
+
+    a, b, tags, code, s0 = small(seed=5)
+    forstner_v, forstner_r = estimate(a, b, tags, code, s0, replace(SPEC, scoring_switch=None))
+    assert forstner_r["converged"] and set(forstner_r["step_types"]) == {"forstner"}
+    real = vce._precision
+    monkeypatch.setattr(vce, "_precision", lambda *args: 0.3 * real(*args))  # too-flat Ñ
+    _, frozen_r = estimate(a, b, tags, code, s0, replace(SPEC, safeguard=False))
+    assert not frozen_r["converged"]
+    assert frozen_r["solver"] == "frozen D49 solver"
+    assert min(frozen_r["max_log_step_history"][-10:]) > 1e-3  # stuck, as on full Medium
+    fixed_v, fixed_r = estimate(a, b, tags, code, s0, SPEC)
+    assert fixed_r["converged"] and fixed_r["solver"] == "safeguarded scoring (D51)"
+    assert "forstner_after_rejected_scoring" in fixed_r["step_types"]
+    after = fixed_r["step_types"].index("forstner_after_rejected_scoring")
+    assert "scoring" not in fixed_r["step_types"][after:]  # Förstner for the rest of the pass
+    np.testing.assert_allclose(fixed_v, forstner_v, rtol=1e-6)
+    # Where scoring behaves, the safeguard never triggers and the result is unchanged.
+    monkeypatch.setattr(vce, "_precision", real)
+    plain_v, plain_r = estimate(a, b, tags, code, s0, replace(SPEC, safeguard=False))
+    safe_v, safe_r = estimate(a, b, tags, code, s0, SPEC)
+    assert safe_r["step_types"] == plain_r["step_types"]
+    np.testing.assert_array_equal(safe_v, plain_v)
+
+
+def test_saved_linearization_round_trips_with_its_fingerprint(tmp_path):
+    from gnss_imu_fgo.estimation.vce import (
+        estimate_specs,
+        linearization_fingerprint,
+        load_linearization,
+        save_linearization,
+    )
+
+    a, b, tags, code, s0 = small(seed=6)
+    path = tmp_path / "lin.npz"
+    fingerprint = save_linearization(path, a, b, tags, code, s0, 60)
+    assert fingerprint == linearization_fingerprint(a, b, code, s0)
+    a2, b2, tags2, code2, s02, n, fp2 = load_linearization(path)
+    assert fp2 == fingerprint and n == 60 and tags2 == list(tags)
+    ((maps, report),) = estimate_specs(a2, b2, tags2, code2, s02, n, {"x": SPEC}, fp2).values()
+    direct, _ = estimate(a, b, tags, code, s0, SPEC)
+    np.testing.assert_array_equal([maps[tags[r].epoch][tags[r].satellite] for r in code], direct)
+    assert report["linearization_sha256"] == fingerprint
+    with pytest.raises(FileExistsError):
+        save_linearization(path, a, b, tags, code, s0, 60)
+    z = dict(np.load(path))
+    z["b"] = z["b"] + 1e-9
+    np.savez(tmp_path / "tampered.npz", **z)
+    with pytest.raises(ValueError, match="fingerprint"):
+        load_linearization(tmp_path / "tampered.npz")
+
+
+def test_unidentified_split_is_flagged_by_the_precision_report():
+    """Two satellites sharing a per-epoch offset with no third: only θ1 + θ2 is identified.
+    Routes may stop at different splits of the same sum; the safeguarded route's split is
+    flagged as not estimable (singular component normal matrix), which the D51 check gates."""
+    sats = standard_constellation(150, VARIANCES) + [
+        Satellite("E01", 1.0, 0, 149),
+        Satellite("E02", 2500.0, 0, 149),
+    ]
+    data = problem(sats, 150, rng=np.random.default_rng(8), offset_prefixes=("E",))
+    rows = {t.satellite: [] for t in data[2] if t.kind == "code"}
+    for k, r in enumerate(data[3]):
+        rows[data[2][r].satellite].append(k)
+    sums = []
+    for safeguard in (False, True):
+        v, report = estimate(*data, replace(SPEC, safeguard=safeguard))
+        assert report["converged"]
+        sums.append(v[rows["E01"][0]] + v[rows["E02"][0]])
+        if safeguard:
+            assert "error" in report["precision"]  # singular: not estimable
+        else:
+            assert report["precision"]["min_eigenvalue"] > 1
+    assert sums[0] == pytest.approx(sums[1], rel=1e-3)  # the identified combination agrees
