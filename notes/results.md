@@ -2,6 +2,15 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-11-06 · D52 chain on full Medium (owner-run): VCE converged, solver check passes, D49 F `dependence_disclosed`; accuracy not read
+
+- **Tested:** `main` at `a73e53a`, owner-run, root `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-a73e53a/`. Chain: plan, carry from `…-b866a42` (9 items, hashes equal), reestimate ×2, Förstner-only check ×2, evaluate, validate-start relin and compare, normalize, six A cells. Reviewed by the agent on 6 Nov: run status, VCE/normalization reports, solver check and D49 F maps only; **no accuracy or credibility read**.
+- **Run health:** all ten cells and both D49 F solves optimized (786 epochs, 656 with GNSS, 11–46 of 60 iterations), clean tree, raw unchanged, identical 656-epoch GNSS support. A cells use the converged `stage1_vce` maps (`058d6416…`, `d2a4e97c…`) and the normalized map (`e180a739…`, constant 2.53).
+- **VCE:** primary 312 iterations (307 Förstner steps), 75 components, 395/467 groups and 28% of code rows pooled; r10 348 iterations, 118 components. Floor/ceiling occupancy 0. Minimum eigenvalue 2.58 / 1.35. Doppler variance factor 2.03. About 41–46 min per estimate.
+- **Solver check:** both specs pass; repaired vs Förstner-only max |Δ log θ| 3.9e-7 / 7.8e-7; the frozen solver again does not converge.
+- **D49 F:** median |Δ log θ| 0.117 (limit 0.1), p95 1.77 (limit 0.32) → `dependence_disclosed`. Both uniform-start VCE runs converged (80, 263 iterations). Agent decomposition: 6% of rows switch pool membership (all > 1.5×) and alone fill the top 5%; among individual tracks, C27 (5.5% of rows) moves 4.7× despite relative SD 0.25.
+- **Limits:** the follow-up and the Gate 2 evaluation definition are owner decisions ([brief](../docs/decision-briefs/2026-11-06-gate2-evaluation-freeze.md)).
+
 ## 2026-11-06 · D52 flow, truth-free smoke (60 epochs): carry, re-estimate, check, A cells
 
 - **Tested:** branch `claude/vce-cap-1000` at `1ff1168` on the owner's Linux VM. The source smoke root `vce-medium-v1-a6956a3-smoke60` was completed with U-L2/U-C/G-C at its own commit. The new root `vce-medium-v1-1ff1168-smoke60` then ran: carry (9 items, hashes equal, no solve-path change except the runner), reestimate (primary 54 iterations, r10 140, both converged), Förstner-only checks, evaluate (both pass; repaired vs Förstner max 5e-6 / 4e-6), normalize, three A cells, validate-start relin and compare. Agent-run; no truth read.

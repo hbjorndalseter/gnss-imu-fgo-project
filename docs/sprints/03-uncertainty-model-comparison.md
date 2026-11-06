@@ -41,6 +41,8 @@ Audit previous Deep exposure before calling it held out. Input validation may in
 
 ## Gate 2: Medium development and freeze
 
+**Evaluation definition frozen on 6 Nov 2026 by [D53](../decisions.md#d53--nov-6--gate-2-evaluation-freeze-and-d49-f-follow-up)** (scorer, mask, primary contrasts P1–P5, claim rule with Deep replication, credibility carry-over, no selection, two Medium start-sensitivity cells), before any accuracy was read. The text below is the gate as planned.
+
 Run the declared matrix with new, non-overwriting output paths. Diagnose nonfinite solutions, covariance failures, iteration limits and nonstationarity before ranking methods. Any alternative starts use the same declared policy across affected cases. Compare A-L2 against G-L2 and A-C against G-C; compare Cauchy versus L2 within each variance family. These are distinct contrasts, not a single winner table.
 
 Inspect variance distributions, floor/ceiling occupancy, fallback rates, satellite/epoch contributions and GNSS-versus-IMU balance. Report error versus uncertainty separately, including cases where a method fails one objective. Score all variants, retain failed runs and label revised designs exploratory on Medium. Evaluation is not permission to optimize model parameters against reference errors.
