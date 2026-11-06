@@ -1,15 +1,15 @@
 {
   "protocol": "vce-medium-v1",
   "dataset": "HK-Medium-Urban-1",
-  "status": "Declared 5 Nov 2026 from the frozen VCE spec (D44, D46-D50) before any comparative run. Cells, map sources and the start-validation reading follow docs/decision-briefs/2026-11-05-vce-frozen-spec.md (run list). Change only by a new owner decision. Amended 6 Nov 2026 by D51 (owner decision): VCE solver repaired (safeguarded scoring), stage 1 saves its linearization, a solver check gates the A cells, and the runner refuses non-converged maps.",
+  "status": "Declared 5 Nov 2026 from the frozen VCE spec (D44, D46-D50) before any comparative run. Cells, map sources and the start-validation reading follow docs/decision-briefs/2026-11-05-vce-frozen-spec.md (run list). Change only by a new owner decision. Amended 6 Nov 2026 by D51 (owner decision): VCE solver repaired (safeguarded scoring), stage 1 saves its linearization, a solver check gates the A cells, and the runner refuses non-converged maps. Amended 6 Nov 2026 by D52: max_iterations 1000 (new spec hashes); VCE maps are estimated by the reestimate step on the saved stage-1 linearization into stage1_vce/; unchanged solves may be carried from an earlier root.",
   "vce_specs": {
     "primary": {
       "path": "experiments/uncertainty_model_comparison/configs/vce_primary.json",
-      "sha256": "56e18e22772976f943e01e2e47884e0b86139161ca650b3ea1b223175f4e6d34"
+      "sha256": "04bc8969577475da8fd939ac74eb6e1f75a04fd47eda3d4429184b008c42caaf"
     },
     "r10": {
       "path": "experiments/uncertainty_model_comparison/configs/vce_sensitivity_r10.json",
-      "sha256": "198158f0279136aaa77e2533c6be6a63206a922a107ae20f03cf1621861ed29c"
+      "sha256": "5a16536d4d98b80cecfe57f950d974661c7725b96e31f666b648ed1775d0c6cf"
     }
   },
   "stage1": {
@@ -139,7 +139,7 @@
     "decision": "D51",
     "linearization_file": "G-L2/vce_linearization.npz",
     "variants": {
-      "frozen": "the D49 solver (safeguard off); must reproduce the recorded non-convergence",
+      "frozen": "the D49 solver (safeguard off, max_iterations 100 as frozen in D49); must reproduce the recorded non-convergence",
       "forstner": "Förstner steps only (scoring_switch null), same caps; independent route to the fixed point"
     },
     "repaired_must_converge": true,
@@ -162,6 +162,39 @@
     "gating": "A cells using a spec's map (and the normalized map for primary) run only if that spec passes; otherwise those cells are reported failed (D51, option a). Reproduction of the recorded map hash and fingerprint is reported, not required (the frozen solver must reproduce non-convergence).",
     "reading": "Per spec: pass if the repaired stage-1 estimate converged and is estimable (nonsingular component normal matrix), the frozen solver does not converge on the same saved linearization, and the repaired map agrees with the Förstner-only map (median |log ratio| < 0.01 and max < 0.1); if Förstner-only does not converge, agreement is evaluated at its last iterate and reported as such. One attempt; no second repair (D51).",
     "repaired_must_be_estimable": true,
-    "estimability_source": "Agent addition 6 Nov, before any repaired Medium run, for the owner to confirm: a converged estimate whose component normal matrix is singular (only a combination of components identified, e.g. two satellites sharing a per-epoch offset) is not a valid VCE estimate. Found by the synthetic test test_unidentified_split_is_flagged_by_the_precision_report."
+    "estimability_source": "Agent addition 6 Nov, before any repaired Medium run, for the owner to confirm: a converged estimate whose component normal matrix is singular (only a combination of components identified, e.g. two satellites sharing a per-epoch offset) is not a valid VCE estimate. Found by the synthetic test test_unidentified_split_is_flagged_by_the_precision_report.",
+    "frozen_max_iterations": 100
+  },
+  "stage1_vce": {
+    "dir": "stage1_vce",
+    "source": "reestimate step: every stage-1 spec on G-L2/vce_linearization.npz (fingerprint-checked); these are the A-cell maps (D52)"
+  },
+  "carry": {
+    "decision": "D52",
+    "items": [
+      "G-L2",
+      "U-L2",
+      "U-C",
+      "G-C",
+      "start_validation/uniform_stage1",
+      "solver_check/primary_frozen.json",
+      "solver_check/primary_frozen.report.json",
+      "solver_check/r10_frozen.json",
+      "solver_check/r10_frozen.report.json"
+    ],
+    "solve_paths": [
+      "src",
+      "pyproject.toml",
+      "uv.lock",
+      "config",
+      "experiments/stage_c_classical/configs",
+      "experiments/stage_c_robust/configs",
+      "experiments/uncertainty_model_comparison/configs/final_l2.yaml",
+      "experiments/uncertainty_model_comparison/configs/final_cauchy.yaml"
+    ],
+    "may_change": [
+      "src/gnss_imu_fgo/uncertainty_comparison.py"
+    ],
+    "source": "A run is carried only if the source root used the same inputs, the same max_epochs and a commit from which no solve-path file differs except the runner itself; carried VCE results must be converged (a converged result does not depend on the cap)."
   }
 }

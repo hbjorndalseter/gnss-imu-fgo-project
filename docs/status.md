@@ -5,12 +5,12 @@
 - **Accepted:** accuracy-first satellite weighting study; uncertainty secondary; Medium development → frozen Deep evaluation; no required Harsh.
 - **Method:** VCE first, published residual-scale fallback if infeasible; two-stage offline graph, fixed variance map for final L2/Cauchy. No ground-truth fitting. Preliminary start weights (uniform vs goGPS) are assessed, not fixed ([D43](decisions.md#d43--nov-5--preliminary-start-weights-assessed-not-fixed)).
 - **VCE checkpoint done (proposed verdict): feasible within scope**, fallback not triggered. Start weights act through the linearization point: uniform single pass is not converged; one relinearization brought it onto the goGPS-start result on the 120 s smoke (r = 10); on 60 epochs at r = 20 the pooling partition followed the start instead. Temporal correlation makes per-satellite precision unreliable; Doppler variance factor ≈ 2.5. [Derivation and verdict](../experiments/vce_feasibility/derivation.md).
-- **Decisions:** VCE spec FROZEN (D44, D46–D50; [design brief](decision-briefs/2026-11-05-vce-design.md), [frozen-spec brief](decision-briefs/2026-11-05-vce-frozen-spec.md)); sprint 03 Gate 0 closed for the variance model. D51 (6 Nov): repair the VCE scoring step once, gated by a solver check ([brief](decision-briefs/2026-11-06-vce-nonconvergence.md)). Two agent implementation notes in D51 await the owner's confirmation. **Open:** the [iteration-cap brief](decision-briefs/2026-11-06-vce-iteration-cap.md).
+- **Decisions:** VCE spec FROZEN (D44, D46–D50; [design brief](decision-briefs/2026-11-05-vce-design.md), [frozen-spec brief](decision-briefs/2026-11-05-vce-frozen-spec.md)); sprint 03 Gate 0 closed for the variance model. D51 (6 Nov): repair the VCE scoring step once, gated by a solver check ([brief](decision-briefs/2026-11-06-vce-nonconvergence.md)). Two agent implementation notes in D51 await the owner's confirmation. D52 decided the [iteration-cap brief](decision-briefs/2026-11-06-vce-iteration-cap.md).
 - **Runner (step 2):** merged (PR #79, `305a560`) and run by the owner on full Medium. **VCE did not converge** (goGPS primary, r = 10 and uniform relinearized; scoring phase unstable), so the A cells are invalid by D49 C, the D49 F reading is void and the U-L2 identity missed its tolerance by 0.24 mm, rejecting reuse. No accuracy has been read. [Results log](../notes/results.md).
 - **Deep:** inputs checked; runner not Deep-ready (CSV adapter, input paths, 1 ms timestamp phase, reference treatment). [Audit](deep-input-readiness.md).
 - **Writing:** begin stable methods/history now; substantial drafting around 11 Nov, no later than 15 Nov. Due 16 Dec.
 
-Updated 6 Nov 2026. PR #80 (non-convergence brief) is merged. PR #81 (brief explained further) is open. The D51 repair is on `claude/vce-solver-repair`, built on #81. [Drive planning history](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
+Updated 6 Nov 2026. PR #80 (non-convergence brief) is merged. PR #81 (brief explained further) is open. PRs #81–#82 merged (main `b866a42`); the D52 work is on `claude/vce-cap-1000`, which includes #83. [Drive planning history](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
 
 ## Resume here
 
@@ -21,7 +21,16 @@ Read `AGENTS.md`, this file, [VCE handoff](vce-handoff.md), [VCE feasibility der
 1. Done: VCE spec FROZEN (D49, D50; [brief](decision-briefs/2026-11-05-vce-frozen-spec.md)). Gate 0 closed for the variance model.
 2. Implemented in PR #79 (merged): the six cells from [`protocol_medium.json`](../experiments/uncertainty_model_comparison/protocol_medium.json); stage 1 (= G-L2) estimating the primary and r = 10 specs on one linearization; the normalized diagnostic (D50); a manifest, non-overwriting roots and an append-only run log; the reuse check for U-L2/U-C/G-C (metadata, reviewed solve-path commits, full-drive G-L2 identity); and the D49 F validation, prepared but not run.
    Owner-run on full Medium 6 Nov: VCE not converged; see the results log. D51 repair implemented with the solver check and convergence gates; the 60-epoch smoke passes.
-   Owner-run at `b866a42` (6 Nov): the repaired VCE converges steadily but stops at the 100-iteration cap, so the solver check fails for both specs ([results log](../notes/results.md)). **Next: owner decision on the [iteration-cap brief](decision-briefs/2026-11-06-vce-iteration-cap.md)**: (a) A cells failed as D51 declared, or (b) raise the cap to 1,000 and re-estimate on the saved linearization (recommended). The U-L2/U-C/G-C reruns in root `vce-medium-v1-b866a42` are needed either way. Do not open A-cell accuracy from root `vce-medium-v1-305a560`.
+   Owner-run at `b866a42` (6 Nov): the repaired VCE converged steadily but stopped at the 100-iteration cap. **D52 (6 Nov):** cap 1,000 with a hard stop: the last VCE change, on Medium and Deep. Implemented with `carry` and `reestimate` (no graph re-solve); the 60-epoch smoke passes.
+   **Next (owner, after merging):** a new root at the merge commit. Run in order:
+   1. plan;
+   2. carry from `vce-medium-v1-b866a42`;
+   3. in parallel: reestimate ×2, Förstner-only check ×2, validate-start relin;
+   4. evaluate;
+   5. normalize and the A cells of each passing spec;
+   6. validate-start compare.
+
+   Then the agent reads the results. Deep preparation (step 3) starts in parallel. Do not open A-cell accuracy from root `vce-medium-v1-305a560`.
 3. Prepare the dataset-parameterized runner and deterministic Deep CSV conversion/time handling using [readiness findings](deep-input-readiness.md). Keep raw data immutable; preserve timestamps rather than snapping them. Validate without ranking candidates on Deep.
 4. After the step-2 Medium runs (full sequence: expect roughly 10–30 min per VCE spec beside the nonlinear solve), freeze code/configs/scoring and audit prior exposure before all six Deep cases.
 5. Write continuously using the Drive chapter plan; derivation sections 2–4 are draft methods material. Keep negative hybrids and D40 probes as separate historical evidence.

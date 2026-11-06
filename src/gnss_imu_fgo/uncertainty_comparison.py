@@ -35,6 +35,7 @@ import yaml
 DEFAULT_PROTOCOL = Path("experiments/uncertainty_model_comparison/protocol_medium.json")
 RESULTS = Path("results/full_sequence/uncertainty_model_comparison/medium")
 STAGE1_CELL = "G-L2"
+STAGE1_VCE = "stage1_vce"  # A-cell maps, re-estimated on the saved stage-1 system (D52)
 OPTION_KEYS = ("code_variances_file", "vce_file", "vce_files", "sandwich_file", "max_epochs")
 
 
@@ -313,7 +314,7 @@ class Root:
     def map_path(self, name: str) -> Path:
         if name == self.protocol["normalized"]["name"]:
             return self.path / "maps" / f"{name}.json"
-        return self.path / STAGE1_CELL / f"vce_code_variances_{name}.json"
+        return self.path / STAGE1_VCE / f"vce_code_variances_{name}.json"
 
     def verified_map(self, name: str) -> Path:
         """Map file whose hash matches the one recorded when it was written."""
@@ -321,7 +322,7 @@ class Root:
         if name == self.protocol["normalized"]["name"]:
             record = self.path / "maps" / f"{name}.report.json"
         else:
-            record = self.path / STAGE1_CELL / "summary.json"
+            record = self.path / STAGE1_VCE / "summary.json"
         if not record.exists():
             raise SystemExit(f"Map {name} missing or changed: {record} not written yet")
         recorded = load_json(record)
@@ -646,12 +647,165 @@ def validate_start(args) -> int:
     return 0
 
 
-def solver_variant(spec, variant):
+def load_stage1_system(root):
+    """The saved stage-1 linear system, checked against the stage-1 summary."""
+    from gnss_imu_fgo.estimation.vce import load_linearization
+
+    stage1 = load_json(root.path / STAGE1_CELL / "summary.json")
+    path = root.path / root.protocol["solver_check"]["linearization_file"]
+    if not path.exists() or sha(path) != stage1.get("vce_linearization_file_sha256"):
+        raise SystemExit(f"Saved linearization missing or changed: {path}")
+    system = load_linearization(path)
+    if system[-1] != stage1["vce_linearization_sha256"]:
+        raise SystemExit("Saved linearization is not the stage-1 system")
+    return stage1, system
+
+
+def reestimate(args) -> int:
+    """D52: every stage-1 spec on the saved stage-1 system -> stage1_vce/ (the A-cell maps).
+
+    With --spec, one spec per call (to run them in parallel); the summary is written when the
+    last one is done. No graph is re-solved and no truth is read.
+    """
+    from gnss_imu_fgo.estimation.vce import estimate_specs
+    from gnss_imu_fgo.full_sequence import load_vce_spec
+
+    root = Root(args.root)
+    root.check_revision()
+    specs = root.protocol["stage1"]["vce"]
+    names = [args.spec] if args.spec else specs
+    if any(n not in specs for n in names):
+        raise SystemExit(f"--spec must be one of {specs}")
+    out = root.path / STAGE1_VCE
+    out.mkdir(exist_ok=True)
+    _stage1, (a, b, tags, code_rows, sigma0, n_epochs, fingerprint) = load_stage1_system(root)
+    for name in names:
+        maps_path = out / f"vce_code_variances_{name}.json"
+        if maps_path.exists():
+            raise SystemExit(f"Exists, not overwritten: {maps_path}")
+        spec_path = root.repo / root.protocol["vce_specs"][name]["path"]
+        spec, digest = load_vce_spec(spec_path)
+        print(f"[reestimate] {name} on {fingerprint[:12]}", flush=True)
+        ((maps, report),) = estimate_specs(
+            a, b, tags, code_rows, sigma0, n_epochs, {name: spec}, fingerprint
+        ).values()
+        with maps_path.open("x") as handle:
+            handle.write(json.dumps(maps, allow_nan=False) + "\n")
+        report.update(spec_sha256=digest, map_sha256=sha(maps_path))
+        write_new(out / f"{name}.report.json", report)
+        append_record(
+            root.path,
+            {
+                "step": f"reestimate {name}",
+                "converged": report["converged"],
+                "runtime_s": report["runtime_s"],
+            },
+        )
+        print(
+            f"[reestimate] {name}: converged={report['converged']} "
+            f"iterations={report['iterations']} {report['runtime_s'] / 60:.1f} min"
+        )
+    if all((out / f"{n}.report.json").exists() for n in specs):
+        reports = {n: load_json(out / f"{n}.report.json") for n in specs}
+        summary = {
+            "decision": "D52",
+            "commit": root.manifest["commit"],
+            "linearization_sha256": fingerprint,
+            "vce": reports,
+            "vce_map_sha256": {n: r["map_sha256"] for n, r in reports.items()},
+            "vce_converged": {n: r["converged"] for n, r in reports.items()},
+        }
+        write_new(out / "summary.json", summary)
+        print(json.dumps({"converged": summary["vce_converged"]}))
+    return 0
+
+
+def carry(args) -> int:
+    """D52: copy unchanged solves from an earlier root, with hashes and the checks declared."""
+    import shutil
+
+    root = Root(args.root)
+    root.check_revision()
+    rule = root.protocol["carry"]
+    source = Path(args.source).resolve()
+    src = load_json(source / "manifest.json")
+    head = root.manifest["commit"]
+    failures = []
+    for key in ("raw", "component", "rtklib", "rtklib_sha256", "max_epochs"):
+        if src.get(key) != root.manifest.get(key):
+            failures.append(f"manifest {key} differs")
+    try:
+        if subprocess.run(
+            ["git", "-C", str(root.repo), "merge-base", "--is-ancestor", src["commit"], head],
+            capture_output=True,
+            check=False,
+        ).returncode:
+            failures.append("source commit is not an ancestor of HEAD")
+        changed = git(
+            root.repo, "diff", "--name-only", src["commit"], head, "--", *rule["solve_paths"]
+        ).split()
+    except subprocess.CalledProcessError as error:
+        changed, failures = [], [*failures, f"git: {error}"]
+    unexpected = [c for c in changed if c not in rule["may_change"]]
+    if unexpected:
+        failures.append(f"solve-path files changed: {unexpected}")
+    items = {}
+    for item in rule["items"]:
+        path = source / item
+        if not path.exists():
+            failures.append(f"missing {item}")
+            continue
+        summary = path / "summary.json" if path.is_dir() else None
+        if summary is not None:
+            s = load_json(summary)
+            if s.get("status") != "optimized" or s.get("working_tree_clean") is not True:
+                failures.append(f"{item}: not an optimized clean run")
+            if s.get("code_revision") != src["commit"]:
+                failures.append(f"{item}: run at {s.get('code_revision')}, not the root commit")
+            if item.startswith("start_validation") and not all(
+                v.get("converged") for v in s.get("vce", {}).values()
+            ):
+                failures.append(f"{item}: carried VCE result not converged")
+        files = [path] if path.is_file() else sorted(p for p in path.rglob("*") if p.is_file())
+        items[item] = {str(f.relative_to(source)): sha(f) for f in files}
+    report = {
+        "decision": "D52",
+        "source": str(source),
+        "source_commit": src["commit"],
+        "commit": head,
+        "changed_solve_path_files": changed,
+        "failures": failures,
+        "items": items,
+    }
+    if failures:
+        write_new(root.path / "carry_refused.json", report)
+        raise SystemExit(f"Carry refused: {failures}")
+    for item in rule["items"]:
+        target = root.path / item
+        if target.exists():
+            raise SystemExit(f"Exists, not overwritten: {target}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if (source / item).is_dir():
+            shutil.copytree(source / item, target)
+        else:
+            shutil.copy2(source / item, target)
+    for item, files in items.items():
+        for rel, digest in files.items():
+            if sha(root.path / rel) != digest:
+                raise SystemExit(f"Copy differs from source: {rel}")
+    write_new(root.path / "carry.json", report)
+    append_record(root.path, {"step": "carry", "source": str(source), "items": rule["items"]})
+    print(f"Carried {len(items)} items from {source.name}; report carry.json")
+    return 0
+
+
+def solver_variant(spec, variant, frozen_max_iterations=None):
     """The D51 check variants of a frozen spec (no spec file changes)."""
     from dataclasses import replace
 
-    if variant == "frozen":
-        return replace(spec, safeguard=False)
+    if variant == "frozen":  # the D49 solver as frozen: no safeguard, the D49 cap
+        cap = frozen_max_iterations or spec.max_iterations
+        return replace(spec, safeguard=False, max_iterations=cap)
     if variant == "forstner":
         return replace(spec, scoring_switch=None)
     raise ValueError(f"Unknown solver variant {variant!r}")
@@ -678,7 +832,7 @@ def solver_check(args) -> int:
         if fingerprint != stage1["vce_linearization_sha256"]:
             raise SystemExit("Saved linearization is not the stage-1 system")
         spec, _ = load_vce_spec(root.repo / root.protocol["vce_specs"][args.spec]["path"])
-        variant = solver_variant(spec, args.variant)
+        variant = solver_variant(spec, args.variant, sc.get("frozen_max_iterations"))
         out.mkdir(exist_ok=True)
         name = f"{args.spec}_{args.variant}"
         if (out / f"{name}.json").exists():
@@ -720,8 +874,14 @@ def solver_check(args) -> int:
         "specs": {},
         "reading": sc["reading"],
     }
+    stage1_vce = root.path / STAGE1_VCE / "summary.json"
+    if not stage1_vce.exists():
+        raise SystemExit("Run reestimate first (stage1_vce/summary.json missing, D52)")
+    reestimated = load_json(stage1_vce)
+    if reestimated["linearization_sha256"] != stage1["vce_linearization_sha256"]:
+        raise SystemExit("stage1_vce was not estimated on the stage-1 linearization")
     for s in specs:
-        repaired = stage1["vce"][s]
+        repaired = reestimated["vce"][s]
         frozen = load_json(out / f"{s}_frozen.report.json")
         forstner = load_json(out / f"{s}_forstner.report.json")
         for item in (frozen, forstner):
@@ -820,6 +980,8 @@ def main(argv=None) -> None:
     for name, help_text in (
         ("stage1", "goGPS + quadratic WLS solve with --vce primary and r10 (= G-L2)"),
         ("normalize", "write the normalized primary map (D50)"),
+        ("carry", "D52: copy unchanged solves from an earlier root (--source ROOT)"),
+        ("reestimate", "D52: VCE maps for the A cells on the saved stage-1 system"),
         ("solver-check", "D51: frozen and Förstner-only VCE on the saved linearization; verdict"),
         ("final", "final L2/Cauchy solves (default: all A cells)"),
         ("check-reuse", "compatibility check for the U-L2, U-C and G-C Stage C outputs"),
@@ -832,6 +994,10 @@ def main(argv=None) -> None:
             q.add_argument("cells", nargs="*")
         if name == "validate-start":
             q.add_argument("part", choices=["stage1", "relin", "compare"])
+        if name == "carry":
+            q.add_argument("--source", required=True, help="earlier root to carry from")
+        if name == "reestimate":
+            q.add_argument("--spec", help="one spec only (primary or r10); default both")
         if name == "solver-check":
             q.add_argument("part", choices=["run", "evaluate"])
             q.add_argument("--spec", help="run: primary or r10")
@@ -846,6 +1012,8 @@ def main(argv=None) -> None:
         "final": final,
         "check-reuse": check_reuse,
         "solver-check": solver_check,
+        "carry": carry,
+        "reestimate": reestimate,
         "validate-start": validate_start,
         "status": show,
     }

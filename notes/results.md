@@ -2,6 +2,11 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-11-06 · D52 flow, truth-free smoke (60 epochs): carry, re-estimate, check, A cells
+
+- **Tested:** branch `claude/vce-cap-1000` at `1ff1168` on the owner's Linux VM. The source smoke root `vce-medium-v1-a6956a3-smoke60` was completed with U-L2/U-C/G-C at its own commit. The new root `vce-medium-v1-1ff1168-smoke60` then ran: carry (9 items, hashes equal, no solve-path change except the runner), reestimate (primary 54 iterations, r10 140, both converged), Förstner-only checks, evaluate (both pass; repaired vs Förstner max 5e-6 / 4e-6), normalize, three A cells, validate-start relin and compare. Agent-run; no truth read.
+- **Limits:** 60 epochs; nothing scored.
+
 ## 2026-11-06 · D51 solver check on full Medium (owner-run): repaired VCE stops at the iteration cap; check failed
 
 - **Tested:** `main` at `b866a42`, owner-run, root `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-b866a42/`. Stage 1 (G-L2 plus the saved linearization), then the four solver-check runs and `evaluate`. No A cell was run; no accuracy read.

@@ -44,8 +44,11 @@ def test_vce_arguments_bare_or_named():
 
 def test_declared_protocol_pins_the_frozen_specs_and_matches_settings():
     protocol = uc.load_protocol(REPO, PROTOCOL)
-    assert protocol["vce_specs"]["primary"]["sha256"].startswith("56e18e22")
-    assert protocol["vce_specs"]["r10"]["sha256"].startswith("198158f0")
+    assert protocol["vce_specs"]["primary"]["sha256"].startswith("04bc8969")  # D52 amendment
+    assert protocol["vce_specs"]["r10"]["sha256"].startswith("5a16536d")
+    for name in ("primary", "r10"):  # D52 changed max_iterations only
+        spec = json.loads((REPO / protocol["vce_specs"][name]["path"]).read_text())
+        assert spec["max_iterations"] == 1000 and spec["tolerance"] == 1e-6
     cells = protocol["cells"]
     assert {c for c, i in cells.items() if i["role"] == "primary"} == {
         "U-L2",
@@ -292,16 +295,17 @@ def test_plan_writes_a_manifest_once_and_builds_declared_commands(tmp_path):
 
 
 def fake_stage1(root, maps, converged=True):
-    stage1 = root / "G-L2"
-    stage1.mkdir()
+    """Maps as the reestimate step writes them (stage1_vce/, D52)."""
+    out = root / uc.STAGE1_VCE
+    out.mkdir()
     hashes = {}
     for name, m in maps.items():
-        path = stage1 / f"vce_code_variances_{name}.json"
+        path = out / f"vce_code_variances_{name}.json"
         path.write_text(json.dumps(m))
         hashes[name] = uc.sha(path)
     vce = {name: {"converged": converged} for name in maps}
-    (stage1 / "summary.json").write_text(
-        json.dumps({"status": "optimized", "vce_map_sha256": hashes, "vce": vce})
+    (out / "summary.json").write_text(
+        json.dumps({"vce_map_sha256": hashes, "vce": vce, "linearization_sha256": "x"})
     )
 
 
@@ -353,7 +357,7 @@ def test_normalize_and_start_validation_steps_are_truth_free_and_non_overwriting
     with pytest.raises(FileExistsError):
         uc.validate_start(SimpleNamespace(root=root, part="compare"))
     # A tampered map is refused rather than silently used.
-    (root / "G-L2" / "vce_code_variances_r10.json").write_text("[]")
+    (root / uc.STAGE1_VCE / "vce_code_variances_r10.json").write_text("[]")
     with pytest.raises(SystemExit, match="changed"):
         r.verified_map("r10")
     log = [json.loads(line)["step"] for line in (root / "runs.jsonl").read_text().splitlines()]
@@ -426,37 +430,33 @@ def test_check_reuse_requires_identity_metadata_and_review(tmp_path, monkeypatch
 
 
 def fake_stage1_from_linearization(root, converged_override=None):
-    """Stage-1 outputs from a synthetic linear system, estimated with the frozen spec files."""
-    from gnss_imu_fgo.estimation.vce import estimate_specs, save_linearization
+    """Stage-1 outputs from a synthetic linear system, then the reestimate step (D52)."""
+    from gnss_imu_fgo.estimation.vce import save_linearization
     from gnss_imu_fgo.estimation.vce_synthetic import problem, standard_constellation
-    from gnss_imu_fgo.full_sequence import load_vce_spec
 
     sats = standard_constellation(60, [4.0, 9.0, 25.0, 100.0, 400.0, 900.0])
     a, b, tags, code, s0 = problem(sats, 60, rng=np.random.default_rng(1))
     stage1 = root / "G-L2"
     stage1.mkdir()
     fingerprint = save_linearization(stage1 / "vce_linearization.npz", a, b, tags, code, s0, 60)
-    protocol = uc.load_protocol(REPO, PROTOCOL)
-    specs = {
-        n: load_vce_spec(REPO / protocol["vce_specs"][n]["path"])[0] for n in ("primary", "r10")
-    }
-    results = estimate_specs(a, b, tags, code, s0, 60, specs, fingerprint)
     summary = {
         "status": "optimized",
-        "vce": {},
-        "vce_map_sha256": {},
         "vce_linearization_sha256": fingerprint,
         "vce_linearization_file_sha256": uc.sha(stage1 / "vce_linearization.npz"),
     }
-    for name, (maps, report) in results.items():
-        path = stage1 / f"vce_code_variances_{name}.json"
-        path.write_text(json.dumps(maps))
-        if converged_override is not None:
-            report["converged"] = converged_override
-        summary["vce"][name] = report
-        summary["vce_map_sha256"][name] = uc.sha(path)
     (stage1 / "summary.json").write_text(json.dumps(summary))
-    return results
+    if converged_override is None:
+        for spec in ("primary", "r10"):  # one per call, as the owner runs them in parallel
+            assert uc.reestimate(SimpleNamespace(root=root, spec=spec)) == 0
+    else:
+        assert uc.reestimate(SimpleNamespace(root=root, spec=None)) == 0
+        out = root / uc.STAGE1_VCE
+        done = json.loads((out / "summary.json").read_text())
+        for report in done["vce"].values():
+            report["converged"] = converged_override
+        (out / "summary.json").chmod(0o644)
+        (out / "summary.json").write_text(json.dumps(done))  # test-only tampering
+    return json.loads((root / uc.STAGE1_VCE / "summary.json").read_text())
 
 
 def run_solver_check(root):
@@ -482,7 +482,7 @@ def test_solver_check_runs_on_the_saved_linearization_and_gates_the_a_cells(tmp_
         assert item["forstner"]["converged"]
         report = json.loads((root / "solver_check" / f"{spec}_frozen.report.json").read_text())
         assert report["solver"] == "frozen D49 solver"
-        assert report["linearization_sha256"] == results[spec][1]["linearization_sha256"]
+        assert report["linearization_sha256"] == results["linearization_sha256"]
     assert "Smoke" in result["note"]
     r = uc.Root(root)
     r.require_solver_check("primary")
@@ -517,3 +517,76 @@ def test_solver_check_refuses_a_changed_linearization(tmp_path):
     path.write_bytes(path.read_bytes() + b"x")
     with pytest.raises(SystemExit, match="missing or changed"):
         uc.solver_check(SimpleNamespace(root=root, part="run", spec="primary", variant="frozen"))
+
+
+def test_reestimate_writes_converged_maps_once_and_records_the_spec(tmp_path):
+    root = uc.plan(plan_args(tmp_path))
+    summary = fake_stage1_from_linearization(root)
+    assert summary["vce_converged"] == {"primary": True, "r10": True}
+    protocol = uc.load_protocol(REPO, PROTOCOL)
+    for name in ("primary", "r10"):
+        report = summary["vce"][name]
+        assert report["spec_sha256"] == protocol["vce_specs"][name]["sha256"]
+        assert report["spec"]["max_iterations"] == 1000  # D52
+        assert report["linearization_sha256"] == summary["linearization_sha256"]
+    assert uc.Root(root).verified_map("primary").parent.name == uc.STAGE1_VCE
+    with pytest.raises(SystemExit, match="not overwritten"):
+        uc.reestimate(SimpleNamespace(root=root, spec="primary"))
+
+
+def test_frozen_variant_keeps_the_d49_cap():
+    from gnss_imu_fgo.full_sequence import load_vce_spec
+
+    protocol = uc.load_protocol(REPO, PROTOCOL)
+    spec, _ = load_vce_spec(REPO / protocol["vce_specs"]["primary"]["path"])
+    frozen = uc.solver_variant(spec, "frozen", protocol["solver_check"]["frozen_max_iterations"])
+    assert (frozen.max_iterations, frozen.safeguard) == (100, False)
+    forstner = uc.solver_variant(spec, "forstner")
+    assert (forstner.max_iterations, forstner.scoring_switch) == (1000, None)
+
+
+def make_source_root(tmp_path, tag, *, revision=None, vce_converged=True):
+    source = uc.plan(plan_args(tmp_path, tag=tag))
+    head = uc.git(REPO, "rev-parse", "HEAD")
+    for item in uc.load_protocol(REPO, PROTOCOL)["carry"]["items"]:
+        path = source / item
+        if item.endswith(".json"):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"item": item}))
+            continue
+        path.mkdir(parents=True)
+        summary = {
+            "status": "optimized",
+            "working_tree_clean": True,
+            "code_revision": revision or head,
+        }
+        if item.startswith("start_validation"):
+            summary["vce"] = {"primary": {"converged": vce_converged}}
+        (path / "summary.json").write_text(json.dumps(summary))
+        (path / "graph.json").write_text(json.dumps({"item": item}))
+    return source
+
+
+def test_carry_copies_declared_items_with_hashes_and_refuses_otherwise(tmp_path):
+    source = make_source_root(tmp_path, "src")
+    target = uc.plan(plan_args(tmp_path, tag="dst"))
+    assert uc.carry(SimpleNamespace(root=target, source=source)) == 0
+    report = json.loads((target / "carry.json").read_text())
+    assert report["failures"] == [] and report["changed_solve_path_files"] == []
+    for files in report["items"].values():
+        for rel, digest in files.items():
+            assert uc.sha(target / rel) == digest == uc.sha(source / rel)
+    with pytest.raises(SystemExit, match="not overwritten"):
+        uc.carry(SimpleNamespace(root=target, source=source))
+    for tag, kwargs, why in (
+        ("rev", {"revision": "0" * 40}, "not the root commit"),
+        ("conv", {"vce_converged": False}, "not converged"),
+    ):
+        bad = make_source_root(tmp_path, f"src-{tag}", **kwargs)
+        dst = uc.plan(plan_args(tmp_path, tag=f"dst-{tag}"))
+        with pytest.raises(SystemExit, match=why):
+            uc.carry(SimpleNamespace(root=dst, source=bad))
+        assert not (dst / "G-L2").exists()  # nothing copied on refusal
+    other = uc.plan(plan_args(tmp_path, tag="dst-epochs", max_epochs=30))
+    with pytest.raises(SystemExit, match="max_epochs"):
+        uc.carry(SimpleNamespace(root=other, source=source))

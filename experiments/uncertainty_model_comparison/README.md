@@ -20,6 +20,7 @@ Goal: separate satellite variance modelling from robust loss on Medium, then eva
 
 - **Frozen specs:** [`configs/vce_primary.json`](configs/vce_primary.json) and [`configs/vce_sensitivity_r10.json`](configs/vce_sensitivity_r10.json); the runner refuses to start if their SHA-256 differs from the values in the protocol (D50).
 - **Stage 1** is the goGPS + quadratic WLS solve with `--vce primary=… --vce r10=…`. The graph is solved once, linearized once, and both specs are estimated on that one linear system. Each VCE report records the same `linearization_sha256`, and the runner refuses a stage 1 where they differ. Its trajectory is the G-L2 cell.
+- **Iteration cap (D52):** 1,000 per pooling pass, from the measured convergence rate of the D51 solver; tolerance unchanged. The A-cell maps are estimated by `reestimate` on the saved stage-1 system into `stage1_vce/`. Solves whose code is unchanged can be carried from an earlier root (`carry`, hash-checked; only the runner may differ on the solve path).
 - **Solver (D51):** a Fisher-scoring step larger than the previous scoring step of the pass is replaced by a Förstner step, and the pass continues with Förstner steps; the estimator, fixed point and spec files are unchanged. Stage 1 also saves its linear system (`G-L2/vce_linearization.npz`, about 20 MB, fingerprinted).
 - **Solver check (D51), gating the A cells:** on the saved system, the frozen D49 solver and a Förstner-only run are estimated for each spec. A spec passes if:
   - its repaired estimate converged and is estimable (nonsingular component normal matrix);
@@ -39,27 +40,24 @@ Goal: separate satellite variance modelling from robust loss on Medium, then eva
 
 Each step refuses to run if HEAD or the protocol file differs from the plan, if the tree is dirty, or if its output exists. Every step is appended to `runs.jsonl` in the root. Final solves score truth after optimization, as every earlier full-sequence run; the VCE maps, the normalization and the start validation never read truth.
 
+**Current flow (D52, continuing from root `vce-medium-v1-b866a42`).** The stage-1 solve, U-L2, U-C, G-C, the uniform-start stage 1 and the frozen solver-check runs are carried; the VCE maps are re-estimated on the saved system:
+
 ```sh
-RAW=data/UrbanNav/HK-Medium-Urban-1/raw
-uv run python -m gnss_imu_fgo.uncertainty_comparison plan --raw $RAW --component ../RTKLIB-py \
-  --rtklib results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos      # prints ROOT
-uv run python -m gnss_imu_fgo.uncertainty_comparison stage1 --root ROOT     # ~40 min solve + 2 × ~15 min VCE (6 Nov run)
-for s in primary r10; do for v in frozen forstner; do                           # D51 solver check, ~15 min each
-  uv run python -m gnss_imu_fgo.uncertainty_comparison solver-check --root ROOT run --spec $s --variant $v
-done; done
-uv run python -m gnss_imu_fgo.uncertainty_comparison solver-check --root ROOT evaluate   # verdict per spec
-uv run python -m gnss_imu_fgo.uncertainty_comparison normalize --root ROOT  # seconds
-uv run python -m gnss_imu_fgo.uncertainty_comparison check-reuse --root ROOT  # seconds; prints reuse/rerun per cell
-uv run python -m gnss_imu_fgo.uncertainty_comparison final --root ROOT      # six A cells (refused if their spec failed), 10–40 min each
-#   or one cell per terminal in parallel:  ... final --root ROOT A-L2      (A-C, A-L2-norm, ...)
-#   a cell the reuse check rejects:        ... final --root ROOT U-C
-uv run python -m gnss_imu_fgo.uncertainty_comparison validate-start --root ROOT stage1   # D49 F, ~1–1.5 h in total
-uv run python -m gnss_imu_fgo.uncertainty_comparison validate-start --root ROOT relin
+uv run python -m gnss_imu_fgo.uncertainty_comparison plan --raw data/UrbanNav/HK-Medium-Urban-1/raw --component ../RTKLIB-py --rtklib results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos
+uv run python -m gnss_imu_fgo.uncertainty_comparison carry --root ROOT --source results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-b866a42
+uv run python -m gnss_imu_fgo.uncertainty_comparison reestimate --root ROOT --spec primary      # parallel with the next three
+uv run python -m gnss_imu_fgo.uncertainty_comparison reestimate --root ROOT --spec r10
+uv run python -m gnss_imu_fgo.uncertainty_comparison solver-check --root ROOT run --spec primary --variant forstner
+uv run python -m gnss_imu_fgo.uncertainty_comparison solver-check --root ROOT run --spec r10 --variant forstner
+uv run python -m gnss_imu_fgo.uncertainty_comparison validate-start --root ROOT relin           # parallel too
+uv run python -m gnss_imu_fgo.uncertainty_comparison solver-check --root ROOT evaluate
+uv run python -m gnss_imu_fgo.uncertainty_comparison normalize --root ROOT
+uv run python -m gnss_imu_fgo.uncertainty_comparison final --root ROOT A-L2 A-C A-L2-norm A-C-norm A-L2-r10 A-C-r10
 uv run python -m gnss_imu_fgo.uncertainty_comparison validate-start --root ROOT compare
 uv run python -m gnss_imu_fgo.uncertainty_comparison status --root ROOT
 ```
 
-Times are from the 6 Nov full run; the safeguarded VCE may take longer. If `validate-start stage1` runs before `check-reuse`, the reuse report includes the U-L2 identity too. `--max-epochs N` on `plan` makes the whole chain a truth-free smoke (the reuse check then reports `smoke_only`, and the start validation is labelled as not the D49 F reading).
+**From scratch** (a new dataset or no earlier root): `plan`, `stage1`, `reestimate`, all four `solver-check run` variants, then as above from `evaluate`, plus `final --root ROOT U-L2 U-C G-C` and `validate-start stage1` before `relin`. `--max-epochs N` on `plan` makes the whole chain a truth-free smoke.
 
 ## Outputs
 
