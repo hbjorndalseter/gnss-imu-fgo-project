@@ -161,7 +161,7 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
 - **If the repaired solver does not converge or the check fails:** the A cells are reported as failed (option a), with no second repair.
 - **Also:** the runner refuses non-converged maps. All cells, including U-L2, U-C and G-C, are rerun in a new root. The A-cell accuracy of root `vce-medium-v1-305a560` stays unread.
 
-**Implementation notes (agent, 6 Nov, before any repaired Medium run; to be confirmed by the owner):**
+**Implementation notes (agent, 6 Nov, before any repaired Medium run; confirmed by the owner in conversation on 6 Nov, [D53](#d53--nov-6--gate-2-evaluation-freeze-and-d49-f-follow-up) G2-6):**
 
 1. *The previous step* is read as the previous **scoring** step of the pass. As first worded, the first scoring step would be compared with the last Förstner step and almost always rejected, because scoring legitimately takes a larger first step: a synthetic test showed this, and so do the owner-run logs (0.116 after a step below 0.1). That would have made the solver Förstner-only after 0.1. On the logs, the chosen reading triggers where the instability begins (0.021 after 0.020 in the goGPS primary).
 2. The solver check also requires the repaired estimate to be **estimable** (nonsingular component normal matrix). A synthetic test showed a case the redundancy rule misses: two satellites sharing a per-epoch offset with no third. The Förstner route then converges to an arbitrary split of the identified sum, and the existing precision report flags it as singular. On the failed full-Medium runs the matrix was nonsingular (minimum eigenvalue 1.4–2.6).
@@ -176,3 +176,42 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
 - **What is rerun:** VCE is re-estimated on the saved stage-1 linearization; the graph is not re-solved. Solves whose code is unchanged are carried from root `vce-medium-v1-b866a42` with hashes.
 - **Hard stop:** this is the last VCE change of any kind, on Medium and Deep. A spec that still fails the solver check has its A cells reported failed.
 - **Owner critique, recorded before any A-cell accuracy is seen, as a discussion point for the report:** whole-track components cannot follow quality changes within a satellite pass, and the VCE map replaces goGPS's elevation/C/N0 structure with a per-track or pooled constant. A-normalized vs G is where this shows. Short-interval or goGPS-shaped variance estimation are named as further work, not done here (time; correlation constraint, D45).
+
+## D53 / Nov 6 — Gate 2 evaluation freeze and D49 F follow-up
+
+**User-accepted in conversation (6 Nov), on the [Gate 2 brief](decision-briefs/2026-11-06-gate2-evaluation-freeze.md) as recommended,** after the review of root `vce-medium-v1-a73e53a` and before any accuracy or credibility was read. The owner accepted on condition that the agent stood by the recommendations; the agent confirmed and added the two clarifications marked below.
+
+- **G2-1, scorer:**
+  - All frozen accuracy and credibility numbers and paired intervals come from `evaluation/credibility.py`, on the 655 GNSS epochs with interpolated truth (the 656th lies after the truth record).
+  - Accuracy is scored at the antenna point; credibility at the IMU point (D35).
+  - The `summary.json` RMSE is a labelled continuity column.
+  - Cross-check: each primary contrast must agree between the two scorers within 0.1 m; otherwise it is investigated before reading.
+  - Mask: the D38 gap excluded; secondary metrics as listed in the brief.
+- **G2-2, contrasts and claims:**
+  - Primary contrasts:
+    - P1: A-L2 − G-L2;
+    - P2: A-C − G-C;
+    - P3–P5: X-C − X-L2 for X = U, G, A.
+  - Everything else is exploratory.
+  - Interval: paired moving-block bootstrap of the horizontal-RMSE difference, with 30 s and 60 s blocks, 4000 draws, seed 0, gap-aware.
+  - "Better" or "worse" only if the interval excludes zero at both block lengths; otherwise "not resolved".
+  - No multiplicity correction; the count of contrasts is disclosed.
+  - No non-inferiority margin.
+  - A headline claim needs the same class on frozen Deep. Medium-only results are labelled development results. *Clarification (agent):* if Deep cannot be made valid, the report has no headline claims, only those labelled results.
+- **G2-3, credibility:**
+  - D35 and D37 are carried over. The T1 bands are reported as a legacy diagnostic, not pass/fail.
+  - T2 ("more credible than") is applied to P1–P5.
+  - The D37 iterated-VCE trigger is retired.
+  - Disclosures: the covariance conditions on the estimated weights; Cauchy covariance is local curvature; the Doppler variance factor is about 2.
+- **G2-4, no selection:**
+  - A is the primary native map; r10 and norm remain sensitivity and diagnostic cells and never replace A.
+  - All cells are reported. The declared cells run on Deep unchanged.
+  - Defect repairs rerun every affected cell, and D52 remains the last VCE change.
+- **G2-5, D49 F follow-up, option (b):**
+  - Two pre-declared Medium-only start-sensitivity cells, A-L2-ustart and A-C-ustart, use the converged uniform-relinearized map (`start_validation/uniform_relin/vce_code_variances_primary.json`).
+  - Reading rule: if P1/P2 keep their class, the report says the conclusion is robust to the start; otherwise the primary result stands and the dependence is stated. No switching.
+  - The map's one relinearization is disclosed. Deep runs no ustart cells.
+  - *Clarification (agent):* the paired contrast A-ustart − A (L2 and Cauchy) is also reported, with its interval, as exploratory.
+- **G2-6:** both D51 implementation notes are confirmed (scoring-to-scoring reading; estimability criterion).
+
+**Consequence:** the evaluation definition is frozen for Medium and Deep. Next, the agent adds the two ustart cells and the frozen scoring step (tests, smoke) for the owner to run; accuracy is read only through that scoring step.

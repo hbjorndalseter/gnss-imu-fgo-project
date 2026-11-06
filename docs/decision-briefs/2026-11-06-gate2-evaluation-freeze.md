@@ -334,4 +334,4 @@ Agent reading: an A − G difference much below about 1 m will probably come out
 
 ## Status
 
-Open. The owner decides G2-1 to G2-6. No accuracy is read before that.
+**Owner-decided 6 Nov:** all six as recommended, including the 6 Nov revisions, recorded in [D53](../decisions.md#d53--nov-6--gate-2-evaluation-freeze-and-d49-f-follow-up) with two agent clarifications (Deep validity and the claim rule; the direct A-ustart − A contrast). No accuracy was read before the decision.
