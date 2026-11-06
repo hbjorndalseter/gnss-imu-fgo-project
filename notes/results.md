@@ -2,6 +2,17 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-11-06 · D51 solver check on full Medium (owner-run): repaired VCE stops at the iteration cap; check failed
+
+- **Tested:** `main` at `b866a42`, owner-run, root `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-b866a42/`. Stage 1 (G-L2 plus the saved linearization), then the four solver-check runs and `evaluate`. No A cell was run; no accuracy read.
+- **Outcome:**
+  - The linearization is identical to 6 Nov (`70165975…`), and the frozen solver reproduced the 6 Nov maps exactly (same hashes).
+  - The repaired solver fired its safeguard once per spec, then converged steadily but slowly (step ratio 0.960 primary, 0.979 r10) and hit the 100-iteration cap of the final pass: last step 0.0053 / 0.00016. Förstner-only also hit the cap (0.0061 / 0.0033).
+  - Both repaired estimates are estimable.
+  - Agreement with Förstner-only at the last iterates: primary max 0.019, r10 max 0.134.
+  - Verdict: both specs **fail** (not converged), so by D51 the A cells are failed unless a new decision is taken ([brief](../docs/decision-briefs/2026-11-06-vce-iteration-cap.md)).
+- **Limits:** the remaining distance to the fixed point (about 0.13 in log θ for the primary worst component) is a geometric-tail estimate, not measured.
+
 ## 2026-11-06 · D51 repaired chain, truth-free smoke (Medium first 60 epochs): mechanics and solver check pass
 
 - **Tested:** branch `claude/vce-solver-repair` at `a6956a3`, clean clone on the owner's Linux VM. The whole chain was run on 60 epochs: plan, stage1 (saving the linearization), solver-check (4 runs + evaluate), normalize, six A cells, validate-start, check-reuse. Run by the agent; no truth read. Root: `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-a6956a3-smoke60/`.
