@@ -160,3 +160,8 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
   - its map must agree with a Förstner-only run, median |Δ log θ| < 0.01 and maximum < 0.1. If Förstner-only does not converge, agreement is checked at its last iterate and reported as such.
 - **If the repaired solver does not converge or the check fails:** the A cells are reported as failed (option a), with no second repair.
 - **Also:** the runner refuses non-converged maps. All cells, including U-L2, U-C and G-C, are rerun in a new root. The A-cell accuracy of root `vce-medium-v1-305a560` stays unread.
+
+**Implementation notes (agent, 6 Nov, before any repaired Medium run; to be confirmed by the owner):**
+
+1. *The previous step* is read as the previous **scoring** step of the pass. As first worded, the first scoring step would be compared with the last Förstner step and almost always rejected, because scoring legitimately takes a larger first step: a synthetic test showed this, and so do the owner-run logs (0.116 after a step below 0.1). That would have made the solver Förstner-only after 0.1. On the logs, the chosen reading triggers where the instability begins (0.021 after 0.020 in the goGPS primary).
+2. The solver check also requires the repaired estimate to be **estimable** (nonsingular component normal matrix). A synthetic test showed a case the redundancy rule misses: two satellites sharing a per-epoch offset with no third. The Förstner route then converges to an arbitrary split of the identified sum, and the existing precision report flags it as singular. On the failed full-Medium runs the matrix was nonsingular (minimum eigenvalue 1.4–2.6).
