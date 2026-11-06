@@ -2,6 +2,17 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-11-06 · Carry fix for data directories, dry run on the real roots
+
+- **Failure (owner-run):** `carry` from `vce-medium-v1-a73e53a` into `vce-medium-v1-6819abe` crashed before copying anything. It assumed every carried directory holds a solve `summary.json` (`maps/` holds none, and `stage1_vce/summary.json` is not a solve summary). The test fixture had given every directory one. Root `…-6819abe` holds only its plan.
+- **Fix:** branch `claude/carry-data-dirs`. Solve directories (with `graph.json`) get the solve checks; data directories are carried by hash; `stage1_vce` must hold converged maps. The fixture now matches the real layout. 245 tests pass; Ruff clean.
+- **Dry run (agent, on the owner's VM in a scratch directory; no file in the owner's folders changed):**
+  - plan, then carry from the real `…-a73e53a` with the fixed module: 16 items carried, no failures, 5 runs recorded at `b866a42`;
+  - all ten cells pass the score step's validity check, and the ustart map and solver-check gate resolve;
+  - `score` on the real truth files completed (655 epochs, 10 cells, 17 contrasts, the 2 ustart cells reported missing, 94 s);
+  - only these counts were printed; no accuracy or credibility value was displayed, and the scratch output was deleted.
+- **Limits:** the owner's run at the fix's merge commit is authoritative.
+
 ## 2026-11-06 · D53 implementation: ustart cells, chained carry and the frozen `score` step (tests only)
 
 - **Tested:** branch `claude/ustart-and-score` (cloud workspace). `uv run pytest`: 245 passed; Ruff check and format clean; link checker clean.

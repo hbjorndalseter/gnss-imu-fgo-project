@@ -14,7 +14,7 @@ Updated 6 Nov 2026. PR #80 (non-convergence brief) is merged. PR #81 (brief expl
 
 ## Handoff: D53 implemented; owner runs the ustart cells and the scoring
 
-**Branch `claude/ustart-and-score`** (PR to main) adds the two D53 start-sensitivity cells, chained carry and the frozen `score` step; tests only, no real-data run ([results log](../notes/results.md)). After merging, the owner runs the [current flow](../experiments/uncertainty_model_comparison/README.md#run-owner-on-the-mac-from-the-repository-root-after-merging):
+Merged as PR #87; carry fix on branch `claude/carry-data-dirs` (dry-run on the real roots passed, [results log](../notes/results.md)). Root `vce-medium-v1-6819abe` holds only a plan and is not used. After merging the fix, the owner runs the [current flow](../experiments/uncertainty_model_comparison/README.md#run-owner-on-the-mac-from-the-repository-root-after-merging):
 
 1. `plan` at the merge commit;
 2. `carry` from `vce-medium-v1-a73e53a`;

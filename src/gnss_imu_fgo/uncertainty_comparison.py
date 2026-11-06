@@ -783,9 +783,18 @@ def carry(args) -> int:
         if not path.exists():
             failures.append(f"missing {item}")
             continue
-        summary = path / "summary.json" if path.is_dir() else None
-        if summary is not None:
-            s = load_json(summary)
+        # A solve directory holds graph.json + summary.json; data directories (stage1_vce,
+        # maps, solver_check) are carried by hash, and stage1_vce must hold converged maps.
+        is_run = path.is_dir() and (path / "graph.json").exists()
+        if is_run and not (path / "summary.json").exists():
+            failures.append(f"{item}: solve without summary.json")
+            is_run = False
+        if item == STAGE1_VCE and path.is_dir():
+            vce = load_json(path / "summary.json") if (path / "summary.json").exists() else {}
+            if not vce.get("vce_converged") or not all(vce["vce_converged"].values()):
+                failures.append(f"{item}: carried VCE maps not all converged")
+        if is_run:
+            s = load_json(path / "summary.json")
             if s.get("status") != "optimized" or s.get("working_tree_clean") is not True:
                 failures.append(f"{item}: not an optimized clean run")
             revision = s.get("code_revision")
