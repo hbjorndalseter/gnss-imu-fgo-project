@@ -10,7 +10,31 @@
 - **Deep:** inputs checked; runner not Deep-ready (CSV adapter, input paths, 1 ms timestamp phase, reference treatment). [Audit](deep-input-readiness.md).
 - **Writing:** begin stable methods/history now; substantial drafting around 11 Nov, no later than 15 Nov. Due 16 Dec.
 
-Updated 6 Nov 2026. PR #80 (non-convergence brief) is merged. PR #81 (brief explained further) is open. PRs #81–#82 merged (main `b866a42`); the D52 work is on `claude/vce-cap-1000`, which includes #83. [Drive planning history](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
+Updated 6 Nov 2026. PR #80 (non-convergence brief) is merged. PR #81 (brief explained further) is open. PRs #81–#84 merged (main `a73e53a`). D52 Medium runs finished 6 Nov; results not yet reviewed (handoff below). [Drive planning history](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
+
+## Handoff: owner runs finished (6 Nov, 15:54 UTC); results not yet reviewed
+
+**Active root:** `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-a73e53a/`, at main `a73e53a` (PR #84 merged). The chain is complete:
+
+- **Carried from `vce-medium-v1-b866a42`** (hash-checked; solve code unchanged): G-L2, U-L2, U-C, G-C, `start_validation/uniform_stage1`, and the frozen solver-check runs.
+- **VCE re-estimated (D52) on the saved stage-1 system** `70165975…`: primary converged in 312 iterations, r10 in 348.
+- **Solver check (`solver_check/result.json`):** both specs **pass**. The repaired maps equal the Förstner-only maps (315 and 483 iterations) to below 1e-5; the frozen solver reproduced the failure; the component normal matrix is nonsingular (minimum eigenvalue 2.6 and 1.35).
+- **Normalized map written;** the six A cells optimized at `a73e53a` (786 epochs, clean tree). U/G cells were run at `b866a42`.
+- **D49 F:** `start_validation/result.json` gives the verdict **`dependence_disclosed`** by the pre-declared rule. Its statistics have not been reviewed. By D49 F the dependence is disclosed and the owner decides what follows, with no change to the primary method.
+
+**Next (agent, new conversation): review the results from the repo, step by step,** in this order:
+
+1. run health: all summaries, iterations, VCE reports in `stage1_vce/`, the normalization report;
+2. the solver check;
+3. D49 F: the statistics and what they mean; the owner decides what follows;
+4. **Gate 2 before any results summary:** propose the frozen metric hierarchy, reference point and masks (decision brief) and get the owner's decision;
+5. accuracy and credibility of all ten cells from this root.
+
+Never read A-cell accuracy from the void roots `vce-medium-v1-305a560` and `…-b866a42` (the latter has no A cells).
+
+- **Open for the owner:** confirm the two agent implementation notes in D51: the scoring-to-scoring reading of "previous step", and estimability as a check criterion.
+- **In parallel:** step 3, the Deep adapter.
+- **Housekeeping:** `results/agent_sync/` holds two small sync bundles (ignored by Git) that the owner can delete. Agent shell notes: the cloud workspace has push access; the owner's Linux VM needs `UV_PROJECT_ENVIRONMENT` set to a VM-local environment; shell calls stop after 3 minutes.
 
 ## Resume here
 
