@@ -40,6 +40,15 @@ Do not apply the front vector to splitter data. The rear (splitter) antenna is d
 
 The default is the dataset calibration `xsens_imu_param.yaml`, average-axis: `acc_n` 0.011197, `gyr_n` 0.010271, `acc_w` 1.1752e-4, `gyr_w` 9.1355e-5, used as continuous white-noise densities (`_n`) and bias random-walk densities (`_w`), the Kalibr/imu_utils convention ([GTSAM preintegration parameters](https://borglab.github.io/gtsam/preintegrationparams/) require continuous-time densities). The semantics are **unverified**: imu_utils export code suggests `_n` may include sampling-rate scaling and `_w` may be a bias-instability value, not a random-walk density. The manufacturer brochure values (gyro 0.03 °/s/√Hz, accel 60 µg/√Hz; in-run stability 18 °/h, 15 µg, which is not a random-walk density) are a sensitivity case in `config/medium_manufacturer_noise.yaml`. The paper reports a two-hour static Allan calibration and lever-arm precision better than 5 cm (against ±0.1 m in the YAML); these conflicts are kept, not resolved.
 
+## HK-Deep (D56)
+
+Same platform and contract as above, with these dataset-specific facts:
+
+- Inputs: ordinary F9P `UrbanNav-HK-Deep-Urban-1.ublox.f9p.obs` (1,534 epochs, no receiver gap), BKG day-141 navigation, Xsens `xsense_imu_deep_urban1.csv` (ROS CSV only; `io/ros_imu.py` reads `field.header.stamp`, GPS − UTC = 18 s), reference `UrbanNav_whampoa_raw.txt` (Q 1–5). Hashes: [readiness](deep-input-readiness.md) and the Deep configs.
+- Epoch times: tags move from .004 to .005 s at epoch 640; states sit at the recorded times (D56 T1).
+- Lever arm and IMU noise: the Deep `extrinsic.yaml` and `xsens_imu_param.yaml` (UrbanNav `e53717a4`) give exactly the D32 lever and D31 average-axis values; the open items below apply unchanged (D56 C1).
+- Reference: treated as on Medium (D56 R1); Q is a diagnostic stratum only. Reference SDs: open (D56 R2).
+
 ## Open items
 
 Carried as stated limitations; none blocks Stage C.

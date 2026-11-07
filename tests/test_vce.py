@@ -335,3 +335,11 @@ def test_unidentified_split_is_flagged_by_the_precision_report():
         else:
             assert report["precision"]["min_eigenvalue"] > 1
     assert sums[0] == pytest.approx(sums[1], rel=1e-3)  # the identified combination agrees
+
+
+def test_report_start_value_is_null_for_a_merged_component():
+    from gnss_imu_fgo.estimation.vce import start_value
+
+    starts = {"C24@0-47": 4.0, "pool:all": 9.0}
+    assert start_value(starts, "C24@0-47") == 4.0
+    assert start_value(starts, "C24@0-47+pool:all") is None

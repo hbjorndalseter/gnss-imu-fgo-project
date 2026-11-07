@@ -44,6 +44,7 @@ from gnss_imu_fgo.gnss.quality import shape_multiplier
 from gnss_imu_fgo.gnss.range_rate import collect_multi_rates
 from gnss_imu_fgo.io.imu import xsens_stream
 from gnss_imu_fgo.io.medium import load_ground_truth, load_xsens
+from gnss_imu_fgo.io.ros_imu import load_ros_imu_csv
 from gnss_imu_fgo.time import GPS_EPOCH_UNIX_SECONDS
 
 RECEIVER_FILES = {
@@ -53,6 +54,32 @@ RECEIVER_FILES = {
 NAVIGATION_FILE = "gnss/BRDM00DLR_S_20211370000_01D_MN.rnx"
 IMU_FILE = "imu/xsense_imu_medium_urban1_update.txt"
 TRUTH_FILE = "ground_truth/UrbanNav_TST_GT_raw.txt"
+# Dataset layouts under --raw (D56). The config's optional `dataset` key selects one; absent
+# means Medium, whose entries are the constants above, unchanged. `held_out` datasets run
+# only truth-free (--max-epochs) until their evaluation is frozen (D56 G1).
+DEFAULT_DATASET = "HK-Medium-Urban-1"
+DATASETS = {
+    "HK-Medium-Urban-1": {
+        "receivers": RECEIVER_FILES,
+        "navigation": NAVIGATION_FILE,
+        "imu": IMU_FILE,
+        "imu_format": "xsens_text",
+        "truth": TRUTH_FILE,
+        "held_out": False,
+    },
+    "HK-Deep-Urban-1": {
+        "receivers": {"ublox.f9p": "gnss/UrbanNav-HK-Deep-Urban-1.ublox.f9p.obs"},
+        "navigation": "gnss/BRDM00DLR_S_20211410000_01D_MN.rnx",
+        "imu": "imu/xsense_imu_deep_urban1.csv",
+        "imu_format": "ros_csv",
+        # GPS-UTC on 21 May 2021 (18 leap seconds since 2017); the Deep reference export's
+        # paired UTC/GPST columns agree (docs/deep-input-readiness.md).
+        "gps_minus_utc_s": 18,
+        "truth": "ground_truth/UrbanNav_whampoa_raw.txt",
+        "held_out": True,
+    },
+}
+EPOCH_SLOT_BOUND = 0.1  # fraction of a step; only for locating epochs without data (D56 T1)
 CONFIG_KEYS = {
     "mode",
     "receiver",
@@ -72,6 +99,7 @@ OPTIONAL_KEYS = {
     "doppler_constellations",  # default [GPS], the pre-D32 behaviour
     "code_weighting",  # Stage C classical models; absent = uniform frozen baseline
     "code_loss",  # Stage C robust losses; absent = L2 frozen baseline
+    "dataset",  # D56; absent = HK-Medium-Urban-1
 }
 WEIGHTING_MODELS = {"uniform", "elevation", "cn0", "gogps"}
 WEIGHTING_SCALES = {"base", "match_baseline_geometric_mean"}
@@ -210,8 +238,11 @@ def load_config(path: Path) -> tuple[dict, Settings]:
         )
     if config["mode"] != "diagnostic":
         raise ValueError("Only diagnostic mode is supported; no calibrated baseline claimed")
-    if config["receiver"] not in RECEIVER_FILES:
-        raise ValueError(f"Receiver must be one of {sorted(RECEIVER_FILES)}")
+    dataset = config.get("dataset", DEFAULT_DATASET)
+    if dataset not in DATASETS:
+        raise ValueError(f"Dataset must be one of {sorted(DATASETS)}")
+    if config["receiver"] not in DATASETS[dataset]["receivers"]:
+        raise ValueError(f"Receiver must be one of {sorted(DATASETS[dataset]['receivers'])}")
     if config["constellations"] not in (["GPS", "Galileo"], ["GPS", "Galileo", "BeiDou"]):
         raise ValueError("Constellations must be [GPS, Galileo] or [GPS, Galileo, BeiDou]")
     if not config["grid_step_s"] > 0:
@@ -258,23 +289,53 @@ def load_config(path: Path) -> tuple[dict, Settings]:
     return config, Settings(**config["settings"])
 
 
-def epoch_grid(gnss_times, imu_start_s, imu_end_s, step_s, *, tolerance_s=1e-3):
-    """Regular grid on the GNSS time phase, inside IMU support.
+def epoch_grid(gnss_times, imu_start_s, imu_end_s, step_s, *, slot_bound=EPOCH_SLOT_BOUND):
+    """Graph epochs at the recorded GNSS epoch times, inside IMU support (D56 T1).
 
-    Returns (gps_s, gnss_index or None). GNSS epochs off the grid are an error,
-    never silently dropped or snapped.
+    Returns (gps_s, gnss_index or None). Every GNSS epoch keeps its own timestamp; nothing
+    is snapped, shifted or dropped. A slot index (offset from the first epoch, rounded to
+    whole steps) only locates epochs without data, which get t0 + k * step. An epoch more
+    than `slot_bound` steps from its slot, or two epochs in one slot, is an error.
     """
     gnss_times = np.asarray(gnss_times, dtype=float)
     inside = np.flatnonzero((gnss_times >= imu_start_s) & (gnss_times <= imu_end_s))
     if len(inside) < 2:
         raise ValueError("Fewer than two GNSS epochs inside IMU support")
+    if not 0 < slot_bound < 0.5:
+        raise ValueError("Slot bound must lie in (0, 0.5) steps")
     t0 = gnss_times[inside[0]]
     offsets = (gnss_times[inside] - t0) / step_s
     slots = np.round(offsets).astype(int)
-    if np.any(np.abs(offsets - slots) * step_s > tolerance_s) or len(set(slots)) != len(slots):
-        raise ValueError("GNSS epochs are not on a regular grid")
+    if np.any(np.abs(offsets - slots) > slot_bound) or len(set(slots)) != len(slots):
+        raise ValueError(
+            f"GNSS epochs are not on a regular grid (more than {slot_bound} step from a slot, "
+            "or two epochs in one slot)"
+        )
     lookup = dict(zip(slots.tolist(), inside.tolist(), strict=True))
-    return [(t0 + k * step_s, lookup.get(k)) for k in range(int(slots[-1]) + 1)]
+    return [
+        (gnss_times[lookup[k]] if k in lookup else t0 + k * step_s, lookup.get(k))
+        for k in range(int(slots[-1]) + 1)
+    ]
+
+
+def epoch_time_report(grid, step_s, *, change_s=1e-5):
+    """Offsets of the recorded epoch times from the first epoch's phase, and phase changes.
+
+    Reported, not corrected (D56 T1). A change is a step of more than `change_s` in that
+    offset between consecutive GNSS epochs.
+    """
+    t0 = grid[0][0]
+    rows = [(i, t, t - (t0 + i * step_s)) for i, (t, j) in enumerate(grid) if j is not None]
+    changes = [
+        {"epoch": i, "gps_s": t, "offset_before_s": a, "offset_after_s": b}
+        for (_, _, a), (i, t, b) in pairwise(rows)
+        if abs(b - a) > change_s
+    ]
+    return {
+        "policy": "recorded GNSS epoch times; epochs without data at t0 + k * step (D56 T1)",
+        "max_abs_offset_from_first_phase_s": max(abs(d) for _, _, d in rows),
+        "phase_changes": changes,
+    }
 
 
 class CachedRecords:
@@ -476,11 +537,18 @@ def main(argv=None) -> None:
         if args.sandwich is not None:
             sandwich_specs, digest = load_sandwich_specs(args.sandwich)
             report["sandwich_file"] = {"path": str(args.sandwich), "sha256": digest}
+        dataset_name = config.get("dataset", DEFAULT_DATASET)
+        dataset = DATASETS[dataset_name]
+        if dataset["held_out"] and args.max_epochs is None:
+            raise ValueError(
+                f"{dataset_name} is held out: only truth-free --max-epochs runs until its "
+                "evaluation is frozen (D56 G1)"
+            )
         files = {
-            "observations": args.raw / RECEIVER_FILES[config["receiver"]],
-            "navigation": args.raw / NAVIGATION_FILE,
-            "imu": args.raw / IMU_FILE,
-            "truth": args.raw / TRUTH_FILE,
+            "observations": args.raw / dataset["receivers"][config["receiver"]],
+            "navigation": args.raw / dataset["navigation"],
+            "imu": args.raw / dataset["imu"],
+            "truth": args.raw / dataset["truth"],
         }
         phase = "input_integrity"
         hashes = {name: sha(path) for name, path in files.items()}
@@ -517,12 +585,17 @@ def main(argv=None) -> None:
             {"GPS": "G", "Galileo": "E", "BeiDou": "C"}[name]
             for name in config["doppler_constellations"]
         )
-        imu = load_xsens(files["imu"])
+        if dataset["imu_format"] == "ros_csv":
+            imu = load_ros_imu_csv(files["imu"], gps_minus_utc_s=dataset["gps_minus_utc_s"])
+        else:
+            imu = load_xsens(files["imu"])
         stream = xsens_stream(imu)
         gnss_times = [provider.absolute(obs.t) for obs in decoder.obslist]
         grid = epoch_grid(gnss_times, stream.times[0], stream.times[-1], config["grid_step_s"])
         if args.max_epochs is not None:
             grid = grid[: args.max_epochs]
+        report["dataset"] = dataset_name
+        report["epoch_times"] = epoch_time_report(grid, config["grid_step_s"])
         times = np.array([t for t, _ in grid])
         n = len(grid)
         phase = "seeds"
@@ -709,6 +782,14 @@ def main(argv=None) -> None:
                 code_loss=config.get("code_loss"),
                 graph_sha256=sha(out / "graph.json"),
                 truth_read=False,
+                # Truth-free admission counts (D56 readiness).
+                epochs_without_gps_anchor=anchorless_dropped,
+                code_factors_by_system={
+                    "GPS": int(sum(gps_admitted)),
+                    "Galileo": int(sum(galileo_admitted)),
+                    "BeiDou": int(sum(beidou_admitted)),
+                },
+                doppler_factors=int(sum(len(r) for r in rates)),
             )
             report["raw_files_unchanged"] = hashes == {n: sha(p) for n, p in files.items()}
             raise _SmokeDone

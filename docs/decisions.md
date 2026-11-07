@@ -247,3 +247,18 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
   - Keep the decision briefs in the repo.
 - **C2 (a):** no code is removed now. The legacy windowed runner (`baseline.py` and its two configs) stays until after Deep, because any `src/` or `config/` change would block Medium carry; it is revisited then.
 - **C3 (a):** on the owner's machine, delete `results/agent_sync/` and the plan-only root `vce-medium-v1-6819abe`. The void roots (D51/D52 evidence) and all scored roots are kept.
+
+## D56 / Nov 7 — the Deep adapter and the Deep protocol (Gate 1)
+
+**User-accepted in conversation (7 Nov), on the [Deep adapter brief](decision-briefs/2026-11-07-deep-adapter.md), as recommended except R2 (open):** before any Deep solve, and with no Deep accuracy, coverage or ranking read.
+
+- **T1 (a):** every GNSS state sits at its own recorded epoch time; slots only for epochs without data (unambiguity bound 0.1 step, otherwise an error); IMU-only slots stay at `t0 + k·step`; phase changes are recorded. No timestamp is rounded.
+- **T2 (a), "as long as it is valid work":** input fingerprints of every Medium solve at main `11167b6` and on the branch, then G-L2 with stage-1 VCE and A-C rerun by the owner and compared with `vce-medium-v1-939b71a` under `reuse.identity`. Any difference stops the work. *Executed 7 Nov:* all 15 fingerprints identical; the owner reran G-L2 only (the agent noted A-C adds little beyond its fingerprint), bit-identical to the root.
+- **R1 (a):** the D53 treatment unchanged ("same configs as for Medium to provide a fair comparison"): accuracy at the antenna point, credibility at the IMU point with the 0.6 m allowance; all Q codes scored; Q stratification only as a diagnostic.
+- **R2: open.** The file the owner supplied (`HK-Deep-Urban-1/raw/ground_truth/UrbanNav_TST_GT_raw_with_std.txt`) is the Medium export: SHA-256 equal to the declared Medium `truth_sd_sha256`, 787 rows at GPS SOW 95593–96379 (17 May), not Deep's 455342–456880. Pending a Whampoa export; fallback (b) no reference SD on Deep. The scorer will refuse an SD file that does not span the truth epochs.
+- **C1:** Deep IMU noise and lever from the Deep `xsens_imu_param.yaml` and `extrinsic.yaml` (`e53717a4`), equal to the D31/D32 values ("Suppose I agree here").
+- **E1 (a):** no canyon/open split on Deep. **E2:** no Deep-specific exclusion. **E3:** on Deep the solver check keeps convergence, estimability and Förstner agreement, and reports (does not require) the frozen solver's outcome.
+- **P1 (a):** ten Deep cells: six primary, A-L2-r10, A-C-r10, A-L2-norm, A-C-norm, with Deep's own stage 1, reestimate and solver check; no ustart, no ablate.
+- **X1:** the exposure record as proposed. Owner statement: "no one has looked at Deep's truth."
+- **G1:** Deep scoring and Deep final runs refuse until a freeze record is committed; only truth-free runs before that.
+- **Defect repair found during Gate 1 (agent, 7 Nov; proposed, owner to acknowledge):** a truth-free 150-epoch Deep smoke showed that the VCE report wrote NaN as the start value of a component formed by a confounded-partner merge (D51), so the strict `summary.json` writer failed after the solve. Repaired as report-only (null). The estimator, its fixed point and the spec files are unchanged, so this is not a VCE change under D52, and no Medium output changes ([results log](../notes/results.md)).

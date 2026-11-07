@@ -26,6 +26,15 @@ Hashes identify the local files; no provider checksum was available to independe
 
 IMU checks passed: strictly increasing header timestamps, no gaps above 20 ms, maximum gap 9.376 ms, median interval 2.497 ms, finite quaternion/gyro/acceleration columns, quaternion norms within approximately 7e-13 of one. Reference UTC/GPST fields agree with GPS−UTC = 18 s for this date. These are data-integrity checks, not physical calibration validation.
 
+## Adapter status (7 Nov, D56)
+
+Problems 1 and 2 are addressed on branch `claude/deep-adapter` ([D56](decisions.md#d56--nov-7--the-deep-adapter-and-the-deep-protocol-gate-1)); problem 3 is split into R1 (decided: as Medium) and R2 (reference SDs, open); problem 5 is the exposure record of the Deep protocol PR. Truth-blind measurements at the branch (`deep_readiness.py`, owner's VM; [results log](../notes/results.md)):
+
+- 1,534 epochs, all inside IMU support, no slot without data; one phase change at epoch 640 (0-based 639), +1.000166 ms; states keep the recorded times.
+- IMU via `io/ros_imu.py`: 614,782 samples, interval median 2.497 ms, maximum 9.376 ms (none above the 20 ms policy), quaternion norm error ≤ 7e-13.
+- Records per epoch (min/median/max): GPS 3/6/9, Galileo 2/4/7, BeiDou 4/8/10; records without satellite state (missing ephemeris or unusable code): GPS 270 of 8,911, Galileo 284 of 5,985, BeiDou 753 of 11,533.
+- Truth-free smokes of the G-L2 cell: 40 epochs optimized in 10 s; 150 epochs with both VCE specs converged, after a report-only repair (null instead of NaN for a merged component's start value).
+
 ## Reproduce
 
 From the repository root:
