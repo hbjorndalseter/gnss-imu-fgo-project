@@ -16,18 +16,15 @@ Updated 7 Nov 2026 (Deep adapter, D56). The previous version, with the step-by-s
   - there is no per-system offset;
   - the D53 scores reproduce exactly.
   - Medium A is a development result; the headline claim needs Deep.
-- **Deep:** adapter decided (D56) and implemented on branch `claude/deep-adapter` (PR pending): dataset layouts, recorded epoch times, ROS IMU reader, Deep configs, truth-blind readiness. Medium solve inputs identical on all 15 solves, and the owner's G-L2 rerun is bit-identical. R2 (Deep reference SDs) is open. See the [readiness audit](deep-input-readiness.md#adapter-status-7-nov-d56).
+- **Deep:** adapter decided (D56) and implemented on branch `claude/deep-adapter` (PR pending): dataset layouts, recorded epoch times, ROS IMU reader, Deep configs, truth-blind readiness. Medium solve inputs identical on all 15 solves, and the owner's G-L2 rerun is bit-identical. R2: no reference SDs on Deep (b). See the [readiness audit](deep-input-readiness.md#adapter-status-7-nov-d56).
 - **Repository:** cleaned under D55. The legacy windowed runner stays until after Deep.
 
 ## Now
 
-1. **Owner:**
-   - review and merge the adapter PR (#92). The end-to-end identity check passed: the G-L2 rerun is bit-identical to `vce-medium-v1-939b71a` ([results log](../notes/results.md));
-   - run the full-length truth-free Deep runtime run (same README section); it crosses the epoch-640 phase change and measures the per-cell cost;
-   - R2: find a Whampoa SD export in the issue #53 thread, or accept fallback (b). The file added on 7 Nov is the Medium export;
-   - acknowledge the report-only VCE repair (D56, last bullet).
-2. **Agent, next (after the adapter PR):** the Deep protocol PR (`claude/deep-protocol`): `protocol_deep.json` with the D56 cell list, solver-check rule and scoring settings (no canyon split, R1, R2), the exposure record (X1), and the G1 guard replaced by a freeze-record check. Then the owner's freeze decision and the Deep runs.
-3. **Writing:** methods and history now (derivation sections 2–4 are draft methods text); substantial drafting no later than 15 Nov. Chapter plan in the [Drive planning record](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
+1. **Done 7 Nov:** adapter PR #92 merged (Medium identity: 15 fingerprints identical, G-L2 rerun bit-identical); R2 (b) and the report-only VCE repair owner-decided (D56).
+2. **Owner, running:** the full-length truth-free Deep G-L2 run ([command](../experiments/uncertainty_model_comparison/README.md#deep-adapter-d56)); it crosses the epoch-640 phase change and measures the per-cell cost. The agent reads only its `summary.json` status, iterations, VCE convergence, phase change and runtime.
+3. **Agent, in progress:** the Deep protocol PR (`claude/deep-protocol`): `protocol_deep.json` with the D56 cell list, solver-check rule and scoring settings (no canyon split, R1, R2), the exposure record (X1), and the G1 guard replaced by a freeze-record check. Then the owner's freeze decision and the Deep runs.
+4. **Writing:** methods and history now (derivation sections 2–4 are draft methods text); substantial drafting no later than 15 Nov. Chapter plan in the [Drive planning record](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
 
 ## Result roots (owner's machine, outside Git)
 
