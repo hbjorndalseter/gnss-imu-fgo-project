@@ -1,8 +1,8 @@
 # Revised uncertainty-model comparison
 
-**Status: Medium runner for the FROZEN VCE spec (D44, D46–D50), with the D51 solver repair and solver check, and the frozen D53 evaluation (`score`). The D52 chain converged on full Medium in root `vce-medium-v1-a73e53a`; the first full run (root `vce-medium-v1-305a560`) did not converge and is void for the A cells ([results log](../../notes/results.md)); its A-cell accuracy stays unread.** Deep is not wired yet (status step 3). The read-only Deep input audit utility is also here; it does not run positioning. Background: [handoff](../../docs/vce-handoff.md), [VCE derivation](../vce_feasibility/derivation.md), [frozen-spec brief](../../docs/decision-briefs/2026-11-05-vce-frozen-spec.md).
+**Status (7 Nov):** Medium runner for the frozen VCE spec (D44–D52) and the frozen evaluation (`score`, D53). The Medium cells are scored in root `vce-medium-v1-23deeff`, and the D54 ablation is in progress ([results log](../../notes/results.md)). Roots `vce-medium-v1-305a560` and `…-b866a42` are void for the A cells and stay unread. Deep is not wired yet ([status](../../docs/status.md)). The read-only Deep input audit utility is also here; it does not run positioning. Background: [VCE derivation](../vce_feasibility/derivation.md), [frozen-spec brief](../../docs/decision-briefs/2026-11-05-vce-frozen-spec.md).
 
-Goal: separate satellite variance modelling from robust loss on Medium, then evaluate frozen methods on Deep. Governing protocol: [sprint 03](../../docs/sprints/03-uncertainty-model-comparison.md). Step: status step 2 (wire the frozen specs). Current work: [status](../../docs/status.md).
+Goal: separate satellite variance modelling from robust loss on Medium, then evaluate frozen methods on Deep. Governing protocol: [sprint 03](../../docs/sprints/03-uncertainty-model-comparison.md). Step: comparison sequence 4–5. Current work: [status](../../docs/status.md).
 
 ## What is declared
 
@@ -62,34 +62,9 @@ uv run python -m gnss_imu_fgo.uncertainty_comparison score --root ROOT --truth d
 uv run python experiments/uncertainty_model_comparison/mechanism_diagnostics.py ROOT
 ```
 
-**Previous flow (D53, from root `vce-medium-v1-a73e53a`; done 6 Nov).** The truth SD export is in `results/legacy_windowed/medium_provenance/sources/`:
+Earlier flows (D52 from `…-b866a42`, D53 from `…-a73e53a`) are kept at [commit 939b71a](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/939b71ab1d8c4b7c9f862f8700398ab19bb7d55f/experiments/uncertainty_model_comparison/README.md); their roots and run logs are listed in the [results log](../../notes/results.md).
 
-```sh
-uv run python -m gnss_imu_fgo.uncertainty_comparison plan --raw data/UrbanNav/HK-Medium-Urban-1/raw --component ../RTKLIB-py --rtklib results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos
-uv run python -m gnss_imu_fgo.uncertainty_comparison carry --root ROOT --source results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-a73e53a
-uv run python -m gnss_imu_fgo.uncertainty_comparison final --root ROOT A-L2-ustart    # parallel with the next
-uv run python -m gnss_imu_fgo.uncertainty_comparison final --root ROOT A-C-ustart
-uv run python -m gnss_imu_fgo.uncertainty_comparison score --root ROOT --truth data/UrbanNav/HK-Medium-Urban-1/raw/ground_truth/UrbanNav_TST_GT_raw.txt --truth-sd results/legacy_windowed/medium_provenance/sources/UrbanNav_TST_GT_raw_with_std.txt
-```
-
-**Previous flow (D52, from root `vce-medium-v1-b866a42`; done 6 Nov).** The stage-1 solve, U-L2, U-C, G-C, the uniform-start stage 1 and the frozen solver-check runs are carried; the VCE maps are re-estimated on the saved system:
-
-```sh
-uv run python -m gnss_imu_fgo.uncertainty_comparison plan --raw data/UrbanNav/HK-Medium-Urban-1/raw --component ../RTKLIB-py --rtklib results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos
-uv run python -m gnss_imu_fgo.uncertainty_comparison carry --root ROOT --source results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-b866a42
-uv run python -m gnss_imu_fgo.uncertainty_comparison reestimate --root ROOT --spec primary      # parallel with the next three
-uv run python -m gnss_imu_fgo.uncertainty_comparison reestimate --root ROOT --spec r10
-uv run python -m gnss_imu_fgo.uncertainty_comparison solver-check --root ROOT run --spec primary --variant forstner
-uv run python -m gnss_imu_fgo.uncertainty_comparison solver-check --root ROOT run --spec r10 --variant forstner
-uv run python -m gnss_imu_fgo.uncertainty_comparison validate-start --root ROOT relin           # parallel too
-uv run python -m gnss_imu_fgo.uncertainty_comparison solver-check --root ROOT evaluate
-uv run python -m gnss_imu_fgo.uncertainty_comparison normalize --root ROOT
-uv run python -m gnss_imu_fgo.uncertainty_comparison final --root ROOT A-L2 A-C A-L2-norm A-C-norm A-L2-r10 A-C-r10
-uv run python -m gnss_imu_fgo.uncertainty_comparison validate-start --root ROOT compare
-uv run python -m gnss_imu_fgo.uncertainty_comparison status --root ROOT
-```
-
-**From scratch** (a new dataset or no earlier root): `plan`, `stage1`, `reestimate`, all four `solver-check run` variants, then as above from `evaluate`, plus `final --root ROOT U-L2 U-C G-C` and `validate-start stage1` before `relin`. `--max-epochs N` on `plan` makes the whole chain a truth-free smoke.
+**From scratch** (a new dataset or no earlier root), in order: `plan`; `stage1`; `reestimate`; the four `solver-check run` variants (`--variant frozen|forstner` per spec); `solver-check evaluate`; `normalize`; `final` for U-L2, U-C, G-C and the A cells; `validate-start stage1`, `relin`, `compare`; then the cells that need the start validation or the ablation map (`final A-L2-ustart A-C-ustart`, `ablate`, `final A-L2-ablate`); `score`. `--max-epochs N` on `plan` makes the whole chain a truth-free smoke (and `score` refuses it).
 
 ## Outputs
 

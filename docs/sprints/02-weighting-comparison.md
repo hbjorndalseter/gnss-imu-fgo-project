@@ -1,5 +1,7 @@
 # Sprint 02: weighting comparison (Stage C)
 
+> **Historical (Stage C, 21 Oct–5 Nov 2026).** Governs the Stage C experiments and the D35/D37 credibility rules that D53 carries forward. Superseded for new work by [sprint 03](03-uncertainty-model-comparison.md). Current work: [status](../status.md).
+
 > Historical protocol for the original Stage C comparisons. For work authorized on 5 Nov 2026, see [sprint 03](03-uncertainty-model-comparison.md) and [status](../status.md). Original thresholds and outcomes below remain unchanged.
 
 Comparison-sequence steps 2–4 in the [overview](../project-overview.md#comparison-sequence): classical variance models, robust losses, then adaptive per-satellite reliability. Every method runs on the frozen Stage B baseline ([D32](../decisions.md#d32--oct-21--stage-b-gono-go-after-three-prs)): same receiver, constellations, factors, lever arm, IMU noise, seeds, epochs and scorer. Only the code-noise model or loss changes. Comparisons use the 656 GNSS epochs; the 130 s receiver gap is a receiver malfunction and is excluded from evaluation ([D38](../decisions.md#d38--oct-22--the-130-s-receiver-gap-is-excluded-from-evaluation)), reported only as a labelled outage diagnostic.

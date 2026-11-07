@@ -106,7 +106,7 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
 
 ## D42 / Nov 5 — accuracy-first VCE with bounded fallback
 
-**User-accepted in conversation after PR #75:** position accuracy primary, uncertainty secondary; keep uniform/goGPS/adaptive × L2/Cauchy and historical hybrid separately; two-stage offline architecture and no fitting to Medium truth. Select VCE with a bounded published residual-scale fallback, avoiding an open-ended estimator search. Preliminary goGPS + quadratic **weighted** least squares was explicitly accepted after explaining why classical VCE cannot simply use Cauchy residuals unchanged. Final L2/Cauchy cases share the estimated variance map. **Not accepted as final numerical rules:** exact VCE variant, windows/grouping, activation threshold (30 s was an idea), floors, scale normalization and fallback formula. The earlier unsourced pooled-residual proxy is withdrawn. goGPS initialization/fallback dependencies must be disclosed; “independent” does not mean absent dependencies. Authority and implementation boundaries: [handoff](vce-handoff.md). The owner requested drift reconciliation, Deep download checks and a new handoff PR because PR #75 was already merged. No new experiment results are implied.
+**User-accepted in conversation after PR #75:** position accuracy primary, uncertainty secondary; keep uniform/goGPS/adaptive × L2/Cauchy and historical hybrid separately; two-stage offline architecture and no fitting to Medium truth. Select VCE with a bounded published residual-scale fallback, avoiding an open-ended estimator search. Preliminary goGPS + quadratic **weighted** least squares was explicitly accepted after explaining why classical VCE cannot simply use Cauchy residuals unchanged. Final L2/Cauchy cases share the estimated variance map. **Not accepted as final numerical rules:** exact VCE variant, windows/grouping, activation threshold (30 s was an idea), floors, scale normalization and fallback formula. The earlier unsourced pooled-residual proxy is withdrawn. goGPS initialization/fallback dependencies must be disclosed; “independent” does not mean absent dependencies. Authority and implementation boundaries: [handoff](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/939b71ab1d8c4b7c9f862f8700398ab19bb7d55f/docs/vce-handoff.md) (retired by D55; superseded by D44–D54). The owner requested drift reconciliation, Deep download checks and a new handoff PR because PR #75 was already merged. No new experiment results are implied.
 
 ## D43 / Nov 5 — preliminary start weights assessed, not fixed
 
@@ -234,3 +234,16 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
   - if it is "not resolved" or "worse", the report says the Medium gain rests on the dominant tracks.
   - A-L2-ablate − A-L2 is reported beside it as exploratory.
   - The cell is a diagnostic: it never replaces A and never runs on Deep. The D53 rules are unchanged.
+
+## D55 / Nov 7 — repository cleanup before Deep
+
+**User-accepted in conversation (7 Nov), on the [cleanup brief](decision-briefs/2026-11-07-repository-cleanup.md), all as recommended:**
+
+- **C1 (a):** the documentation actions in the brief's table.
+  - Delete `docs/variables.md` and `.vscode/settings.json`.
+  - Retire `docs/vce-handoff.md` and `experiments/stage_c_adaptive/outcome-and-open-questions.md` with permalinks.
+  - Rewrite the entry points (README, docs index, experiments index, status).
+  - Update the contracts to the code, compress the runner README, and mark historical folders.
+  - Keep the decision briefs in the repo.
+- **C2 (a):** no code is removed now. The legacy windowed runner (`baseline.py` and its two configs) stays until after Deep, because any `src/` or `config/` change would block Medium carry; it is revisited then.
+- **C3 (a):** on the owner's machine, delete `results/agent_sync/` and the plan-only root `vce-medium-v1-6819abe`. The void roots (D51/D52 evidence) and all scored roots are kept.

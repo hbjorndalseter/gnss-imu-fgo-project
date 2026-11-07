@@ -102,3 +102,5 @@ So the A cells at about 5 m are below the D34 adaptive range and below the publi
 ## Status
 
 **Owner-decided 7 Nov:** option (c), including (b), recorded as [D54](../decisions.md#d54--nov-7--d34-investigation-of-the-medium-a-cell-gain-diagnostics-and-one-ablation-cell).
+
+**Outcome (7 Nov):** (c) ran in root `vce-medium-v1-939b71a`. D1 is "better" (−3.29 m), so the reading is `gain_not_only_dominant_tracks`; the two tracks carry about 0.3 m of the gain (D2). See the [results log](../../notes/results.md).

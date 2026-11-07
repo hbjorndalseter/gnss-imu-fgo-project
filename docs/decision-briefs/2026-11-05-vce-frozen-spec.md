@@ -105,7 +105,7 @@ A-native vs G therefore mixes two effects: which satellites get more weight, and
 
 **Where it comes from.**
 - goGPS scaling: existing config and runner (`match_baseline_geometric_mean`).
-- Native-primary recommendation: [handoff](../vce-handoff.md) and [sprint 03](../sprints/03-uncertainty-model-comparison.md).
+- Native-primary recommendation: [handoff](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/939b71ab1d8c4b7c9f862f8700398ab19bb7d55f/docs/vce-handoff.md) and [sprint 03](../sprints/03-uncertainty-model-comparison.md).
 - Scale effect: smoke sigmas (derivation §8).
 
 ### D explained further (owner asked, 5 Nov)

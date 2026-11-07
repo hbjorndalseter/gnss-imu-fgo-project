@@ -48,6 +48,10 @@ RTKLIB_POS=results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos \
 
 Outputs: `summary.json` (metrics, counts, hashes), `graph.json` (full solution), `trajectory.csv` and `errors.png`. See the [experiment README](../experiments/full_sequence_baseline/README.md).
 
+## Uncertainty-model comparison (sprint 03)
+
+The protocol runner `python -m gnss_imu_fgo.uncertainty_comparison` (plan, carry, VCE steps, final cells, `score`) is described with its current run flow in the [experiment README](../experiments/uncertainty_model_comparison/README.md). Every step refuses to run if HEAD differs from the root's planned commit, so do not merge while a root still has steps to run. `--max-epochs N` on `plan` gives a truth-free smoke of the whole chain.
+
 ## If a command fails
 
 - Import failure: run `uv sync --locked` and use this repository's `.venv`, not a system Python.

@@ -2,6 +2,26 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-11-07 · D54 ablation (owner-run): the A-L2 gain survives without the two dominant tracks; D53 scores reproduce exactly
+
+- **Tested:** `main` at `939b71a`, owner-run, root `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-939b71a/`. Steps:
+  - carry from `…-23deeff` (18 items, no failures);
+  - `ablate`: C27 655 and G21 653 rows set to their goGPS variances; their weight share went from 0.72 to 0.12; map `c5870458…`;
+  - `final A-L2-ablate`: 20 iterations, clean tree, raw unchanged;
+  - `score`: no failed cell, no cross-check flag;
+  - mechanism diagnostics.
+- **Reproducibility:** all 9,549 values of the D53 cells, contrasts and start reading in `scores/score.json` are identical to root `…-23deeff`.
+- **D54 reading (pre-declared): `gain_not_only_dominant_tracks`.**
+  - A-L2-ablate has a horizontal RMSE of 5.38 m.
+  - **D1** A-L2-ablate − G-L2: −3.29 m, [−5.57, −1.60] / [−5.82, −1.60], better.
+  - **D2** A-L2-ablate − A-L2: +0.34 m, [+0.10, +0.60] / [+0.07, +0.65], worse. The two tracks carry about 0.3 m of the 3.6 m P1 gain.
+- **Secondary:**
+  - mean Up error +5.8 m (A-L2 +2.6, G-L2 +24.6);
+  - receiver-gap RMSE 102 m (A-L2 125, G-L2 32);
+  - 95% coverage 0.20, median predicted σ 1.00 m.
+- **Truth-free:** with the two tracks ablated, the weight still concentrates on the next tracks (G07 0.16, C07 0.15, C37 0.15 mean share; effective satellites median 4.5 vs goGPS 9.8). The fixed cell list of `mechanism_diagnostics.py` does not include the ablated cell; these numbers were computed by the agent from `maps/primary_ablate.json`.
+- **Proposed reading (agent, by D54 and D34):** the investigation is complete. The gain is a property of VCE's whole-constellation reweighting, not of C27 and G21 alone, and the D32 check found no per-system offset (D54 b). The Medium A result stands as a **development result**; a headline claim still needs the same class on frozen Deep (D53 G2-2). The caveats stay attached: concentrated weights, overconfident covariance, a worse receiver-gap bridge.
+
 ## 2026-11-07 · D54 (b) truth-free mechanism diagnostics of the scored Medium root
 
 - **Tested:** `experiments/uncertainty_model_comparison/mechanism_diagnostics.py` (branch `claude/ablation-and-diagnostics`), run by the agent on the owner's VM against root `vce-medium-v1-23deeff`. It reads only `graph.json` files; no truth. Output was kept in VM scratch; the owner's D54 flow writes it to the new root.
@@ -201,7 +221,7 @@ One short entry per meaningful result: date, tested commit, command, inputs, out
 - **Outcome (pass 2, 656 GNSS epochs; IMU point + truth SD for credibility):** H RMSE `adaptive_m` 9.53 m, `adaptive_f` 12.78, `adaptive_mf` 22.63, `adaptive_mf_w61` 23.81 against 6.48 m for goGPS + Cauchy; raw 95% coverage 0.27–0.29 (comparator 0.27); raw NLL 17.4–24.8 (14.3). T1 fails raw and scaled; T2 and T3 fail against goGPS + Cauchy in every case (against uniform + Cauchy T3 holds only for `adaptive_m`). Every case is outside its declared expectations, on the bad side. D37 trigger not fired (T2 fails raw and scaled); the 31 s and 61 s windows agree on every verdict; both `mf` cases exceed the pass-change limit (0.49 > log 1.5). Report: `results/full_sequence/stage_c_adaptive/report_20261104T121707.txt`.
 - **Pipeline verified:** the pass-0 variances fed through `--code-variances` (null map, `results/full_sequence/stage_c_adaptive_null/`) reproduce pass 0 exactly (final cost 12398.76, 6.48 m, zero difference in all 786 positions, variances and covariances). Graph variances equal the maps in every pass; admission equals pass 0.
 - **Diagnostics** (`experiments/stage_c_adaptive/diagnostics.py`, saved outputs only): the Cauchy loss strongly down-weights 4.3% of codes in pass 0 and 0.0–0.2% in the adaptive runs; code information is 1.26× (`m`), 0.15× (`f`), 0.23× (`mf`) that of pass 0. Accuracy already falls in pass 1 (7.8 / 12.3 / 15.4 / 15.7 m) and further in pass 2. The loss is concentrated in the canyons and the 60 s before the gap; in 140–400 s `adaptive_m` is slightly better than the comparator (4.15 → 3.85 m, coverage 0.33 → 0.41), and after the gap `f`/`mf` reach coverage 0.86–0.90 (time windows chosen after seeing the plots: exploratory).
-- **Reading (proposed, not yet user-accepted):** the method as declared fails; likely mechanisms are inflation of sigma switching off the Cauchy outlier rejection, weaker code against Doppler and IMU (slow drift), and residual feedback between passes. Open questions and the review: [outcome and open questions](../experiments/stage_c_adaptive/outcome-and-open-questions.md).
+- **Reading (proposed, not yet user-accepted):** the method as declared fails; likely mechanisms are inflation of sigma switching off the Cauchy outlier rejection, weaker code against Doppler and IMU (slow drift), and residual feedback between passes. Open questions and the review: [outcome and open questions](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/939b71ab1d8c4b7c9f862f8700398ab19bb7d55f/experiments/stage_c_adaptive/outcome-and-open-questions.md).
 - **Limits:** one drive; pass 1 not scored for credibility; seed sensitivity not tested; mechanisms partly inferred.
 
 ## 2026-11-04 · Step 4 pass-0 residual diagnostic (truth-free): declared `m` sits on its floor; short tracks carry the large residuals

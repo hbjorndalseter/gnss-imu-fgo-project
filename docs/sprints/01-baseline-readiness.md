@@ -1,5 +1,7 @@
 # Sprint 01 — trustworthy baseline
 
+> **Historical (Stage B, closed 21 Oct 2026 by D32).** Governs the frozen baseline only. Current work: [status](../status.md).
+
 [Status](../status.md) records progress; this file defines acceptance. **Stage B passed and the baseline is frozen (D32, 21 Oct 2026).**
 
 ## Exit criterion (user-agreed 21 Oct 2026, D28)

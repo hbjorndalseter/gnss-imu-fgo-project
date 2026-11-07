@@ -2,7 +2,7 @@
 
 Research code for the project assignment *Adaptive Per-Satellite Reliability for GNSS/IMU Factor Graph Optimization*: how conventional, robust and adaptive per-satellite weighting affect accuracy and uncertainty consistency in tightly coupled low-cost GNSS/IMU FGO. Development data: UrbanNav HK-Medium-Urban-1.
 
-**Current stage: preparing the revised Medium → Deep comparison.** The Stage B physical baseline and historical results are retained. [Status](docs/status.md) assigns the next task; [sprint 03](docs/sprints/03-uncertainty-model-comparison.md) specifies the proposed controlled comparison and readiness gates. VCE is selected with a bounded fallback; its feasibility and numerical specification are the next task ([handoff](docs/vce-handoff.md)). Harsh is not required; report drafting proceeds alongside experiments.
+**Current stage (7 Nov 2026): Medium comparison scored; Deep adapter next.** The six-cell comparison (uniform / goGPS / VCE-adaptive × L2 / Cauchy) ran on Medium with the evaluation frozen before scoring (D53). The adaptive result is under the pre-declared investigation (D54). Next is the frozen evaluation on HK-Deep. [Status](docs/status.md) assigns the next task; [sprint 03](docs/sprints/03-uncertainty-model-comparison.md) is the governing protocol and [decisions](docs/decisions.md) the authority. Report drafting runs alongside; the deadline is 16 Dec 2026.
 
 ## Start and test
 
@@ -24,8 +24,8 @@ The synthetic command needs no UrbanNav data and exercises IMU slicing, initiali
 | `src/gnss_imu_fgo/` | The package: readers, GNSS models, factor graph, initialization, evaluation, real-data runner. See [architecture](docs/architecture.md). |
 | `tests/`, `tools/` | Regression tests; synthetic scenario scripts and the link checker. |
 | `experiments/` | Full-sequence experiments, one folder each. |
-| `config/`, `data/` | Frozen assumptions, noise values, RTKLIB configuration and the dataset manifest. |
-| `docs/` | Status, scope, exit criterion, decisions, model contracts, calibration contract, testing. |
+| `config/`, `data/` | Frozen assumptions, noise values, RTKLIB configuration and the Medium/Deep dataset manifests. |
+| `docs/` | Status, scope, decisions and decision briefs, sprints (acceptance), model and sensor contracts, testing ([index](docs/README.md)). |
 | `notes/` | `results.md`, the results log. |
 | `results/` | Local outputs, excluded from Git: `full_sequence/` (current) and `legacy_windowed/`. |
 
