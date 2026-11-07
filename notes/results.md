@@ -2,6 +2,26 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-11-07 · D54 (b) truth-free mechanism diagnostics of the scored Medium root
+
+- **Tested:** `experiments/uncertainty_model_comparison/mechanism_diagnostics.py` (branch `claude/ablation-and-diagnostics`), run by the agent on the owner's VM against root `vce-medium-v1-23deeff`. It reads only `graph.json` files; no truth. Output was kept in VM scratch; the owner's D54 flow writes it to the new root.
+- **Weight concentration** (median per epoch; map weights, so robust reweighting in the Cauchy cells is not included):
+
+  | | effective satellites (p10) | top-satellite share | C27 + G21 share, canyon / open | epochs with C27 + G21 > 50% |
+  | --- | --- | ---: | --- | ---: |
+  | U-L2 | 16.0 (12.0) | 0.06 | 0.14 / 0.12 | 0% |
+  | G-L2 | 9.8 (6.8) | 0.17 | 0.30 / 0.25 | 0% |
+  | A-L2 | 1.8 (1.4) | 0.73 | 0.95 / 0.53 | 75% |
+  | A-L2-ustart | 1.3 (1.1) | 0.86 | 0.97 / 0.81 | 91% |
+
+  The uniform-start map is even more concentrated, yet the two have the same accuracy (S3).
+- **Per-constellation code residuals (D32 check):** the weighted mean is 0 for every system in every L2 cell, so no systematic per-system offset exists. The unweighted mean is positive and grows with down-weighting: GPS +5.6 m (G-L2), +11.0 m (A-L2), with BeiDou and Galileo +0.6 to +2.2 m. *Agent reading, unverified:* positive excess delays on satellites the solution no longer follows, as NLOS reception predicts, not a model defect.
+- **IMU bias states vs G-L2:**
+  - the A cells' accelerometer biases differ by about 0.12 (x) and 0.17 (y) m/s², nearly constant over the drive; U-L2 also differs by 0.20 m/s² in x;
+  - the forward (y) bias at about −0.04 to −0.21 m/s² ranks with the receiver-gap RMSE across cells: G-L2 −0.04 / 32 m, U-L2 −0.09 / 32 m, G-C −0.09 / 52 m, ustart −0.12 / 78 m, U-C −0.15 / 81 m, A-C −0.19 / 90 m, A-L2 −0.21 / 125 m;
+  - the gap values come from the D53 scores (agent observation, not a test).
+- **Limits:** the canyon split is relative to the first GNSS epoch (an approximation of the scorer's split). This is diagnostic evidence for D34; it changes no cell or rule.
+
 ## 2026-11-07 · Frozen D53 scores, full Medium (owner-run): A cells about 5 m, gain carried mostly by two tracks; investigation pending (D34)
 
 - **Tested:** `main` at `23deeff`, owner-run, root `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-23deeff/`. Steps: plan; carry from `…-a73e53a` (16 items, no failures); `final` A-L2-ustart and A-C-ustart (12 and 14 iterations, map `cfb0ed96…`); `score`. No failed cell; no cross-check flag. Output: `scores/score.json`, `scores/tables.md`.

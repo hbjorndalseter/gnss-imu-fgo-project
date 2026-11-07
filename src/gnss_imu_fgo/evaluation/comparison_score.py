@@ -171,6 +171,27 @@ def start_reading(contrasts, scoring) -> dict:
     return {"pairs": pairs, "verdict": verdict, "rule": scoring["start_rule"]}
 
 
+def ablation_reading(contrasts, scoring) -> dict | None:
+    """D54: is the gain carried by the dominant tracks? None if not declared."""
+    declared = scoring.get("ablation_reading")
+    if declared is None:
+        return None
+    item = contrasts.get(declared["contrast"], {})
+    if "accuracy" not in item:
+        verdict, cls = "incomplete", None
+    else:
+        cls = item["accuracy"]["class"]
+        verdict = (
+            "gain_not_only_dominant_tracks" if cls == "better" else "gain_rests_on_dominant_tracks"
+        )
+    return {
+        "contrast": declared["contrast"],
+        "class": cls,
+        "verdict": verdict,
+        "rule": declared["rule"],
+    }
+
+
 def score_cells(runs, summaries, scoring, failed=()) -> dict:
     """All frozen numbers of one root. `runs` and `summaries` are keyed by cell name;
     `failed` lists declared cells without a valid solve (reported, never dropped)."""
@@ -206,6 +227,7 @@ def score_cells(runs, summaries, scoring, failed=()) -> dict:
         "contrasts": contrasts,
         "cross_check_flagged": flagged,
         "start_reading": start_reading(contrasts, scoring),
+        "ablation_reading": ablation_reading(contrasts, scoring),
         "claim_rule": scoring["claim_rule"],
         "credibility_rule": scoring["credibility_rule"],
     }
@@ -256,6 +278,8 @@ def tables(report) -> str:
         )
     reading = report["start_reading"]
     lines += ["", f"Start reading (D53 G2-5): **{reading['verdict']}**."]
+    if report.get("ablation_reading"):
+        lines.append(f"Ablation reading (D54): **{report['ablation_reading']['verdict']}**.")
     if report["cross_check_flagged"]:
         lines.append(f"Cross-check flagged (investigate first): {report['cross_check_flagged']}.")
     if report["failed_or_missing_cells"]:

@@ -101,4 +101,4 @@ So the A cells at about 5 m are below the D34 adaptive range and below the publi
 
 ## Status
 
-Open. The owner decides (a), (b) or (c). Deep adapter work (status step 3) continues in parallel.
+**Owner-decided 7 Nov:** option (c), including (b), recorded as [D54](../decisions.md#d54--nov-7--d34-investigation-of-the-medium-a-cell-gain-diagnostics-and-one-ablation-cell).

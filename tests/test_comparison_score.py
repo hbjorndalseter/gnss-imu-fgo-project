@@ -57,7 +57,17 @@ def test_claim_class_needs_both_block_lengths():
 
 
 def test_score_cells_classes_cross_check_and_start_reading():
-    cells = ["U-L2", "U-C", "G-L2", "G-C", "A-L2", "A-C", "A-L2-ustart", "A-C-ustart"]
+    cells = [
+        "U-L2",
+        "U-C",
+        "G-L2",
+        "G-C",
+        "A-L2",
+        "A-C",
+        "A-L2-ustart",
+        "A-C-ustart",
+        "A-L2-ablate",
+    ]
     scale = {
         "U-L2": 1.0,
         "U-C": 1.0,
@@ -67,6 +77,7 @@ def test_score_cells_classes_cross_check_and_start_reading():
         "A-C": 0.5,
         "A-L2-ustart": 0.5,
         "A-C-ustart": 1.0,
+        "A-L2-ablate": 1.0,
     }
     runs = {c: synthetic_run(scale[c]) for c in cells}
     summaries = {c: summary_for(runs[c]) for c in cells}
@@ -86,6 +97,10 @@ def test_score_cells_classes_cross_check_and_start_reading():
     assert reading["pairs"]["P1"]["same_class"] is True
     assert reading["pairs"]["P2"]["classes"] == ["better", "not_resolved"]
     assert reading["verdict"] == "start_dependent"
+    # D54: the ablated cell loses the gain, so the gain rests on the dominant tracks.
+    assert report["ablation_reading"]["class"] == "not_resolved"
+    assert report["ablation_reading"]["verdict"] == "gain_rests_on_dominant_tracks"
+    assert c["D2"]["accuracy"]["class"] == "worse"
     # Failed cells are reported and their contrasts kept as missing, never dropped.
     assert report["failed_or_missing_cells"] == sorted(missing)
     assert c["E1"]["missing"] == ["A-L2-norm"]
@@ -94,6 +109,7 @@ def test_score_cells_classes_cross_check_and_start_reading():
     assert cell["accuracy"]["frozen"]["epochs"] == 300 and cell["dropped_without_truth"] == 1
     text = cs.tables(report)
     assert "start_dependent" in text and "FLAG" in text and "missing" in text
+    assert "gain_rests_on_dominant_tracks" in text
 
 
 def test_score_cells_refuses_different_epochs():
