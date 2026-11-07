@@ -1,12 +1,15 @@
 # Repository documentation
 
-- [Setup and overview](../README.md), [working rules](../AGENTS.md)
-- [Current status and next task](status.md)
-- [Accepted VCE decisions and handoff](vce-handoff.md), [Deep input readiness](deep-input-readiness.md)
-- [Active Medium → Deep protocol](sprints/03-uncertainty-model-comparison.md), [research and writing planning record](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit)
-- [Project scope](project-overview.md), acceptance for [Stage B](sprints/01-baseline-readiness.md) and [Stage C](sprints/02-weighting-comparison.md), [decisions](decisions.md)
-- [Architecture](architecture.md), [factor graph model](runtime-fusion.md), [GNSS measurement boundary](gnss-adapter.md), [variables](variables.md)
-- [Sensor and reference contract](calibration-contract.md)
-- [Testing and commands](testing.md)
+**Start here:** [status](status.md) (current state and the next task), then the [working rules](../AGENTS.md).
 
-Experiments live under [experiments](../experiments/README.md); results are logged in [notes/results.md](../notes/results.md). Literature and sources are in Notion, decision notes in the user's Google Drive (see [where things live](../AGENTS.md#where-things-live-keep-the-repo-slim)).
+| What | Where |
+| --- | --- |
+| Scope and the comparison sequence | [project overview](project-overview.md) |
+| Active protocol (Medium → Deep) | [sprint 03](sprints/03-uncertainty-model-comparison.md); historical acceptance: [Stage B](sprints/01-baseline-readiness.md), [Stage C](sprints/02-weighting-comparison.md) |
+| Authority | [decisions](decisions.md); the reasoning before each owner decision: [decision briefs](decision-briefs/README.md) |
+| Results | [results log](../notes/results.md) |
+| Code map | [architecture](architecture.md) |
+| Model contracts | [factor graph](runtime-fusion.md), [GNSS measurement boundary](gnss-adapter.md), [Medium sensors and reference](calibration-contract.md), [Deep input readiness](deep-input-readiness.md) |
+| Running things | [testing and commands](testing.md); experiments under [experiments](../experiments/README.md) |
+
+Literature and sources are in Notion, decision notes and report drafts in the owner's Google Drive, and the plan on Miro ([where things live](../AGENTS.md#where-things-live-keep-the-repo-slim)). The research and writing planning record is in [Drive](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).

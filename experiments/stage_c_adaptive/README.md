@@ -1,8 +1,10 @@
 # Stage C step 4: adaptive per-satellite reliability (implementation spec, D39)
 
+> **Historical (4 Nov 2026), negative result (D39).** Kept as separate historical evidence; not the adaptive model of sprint 03. Current work: [status](../../docs/status.md).
+
 **Goal:** set each satellite's pseudorange variance from its own recent residual history, truth-free, in two parts: a reliability factor `m` (how large its errors currently are) and a correlation factor `f` (how long they persist), and test whether this makes the uncertainty credible (D35) without losing accuracy. **Step:** 4, adaptive reliability; D33 checks 2 and 3.
 
-**Status:** specified and user-accepted on 4 Nov 2026 (D39), amended before any run ([section 8](#8-amendments-before-any-run-4-nov-2026)), implemented and **run on 4 Nov 2026: negative result** ([results](../../notes/results.md); [outcome and open questions](outcome-and-open-questions.md)). This file is the complete specification for the implementing agent: follow it exactly; any deviation needs the user's decision first. Design rationale and the user's review: decision note "Stage C step 4: adaptive per-satellite reliability design" (user's Google Drive).
+**Status:** specified and user-accepted on 4 Nov 2026 (D39), amended before any run ([section 8](#8-amendments-before-any-run-4-nov-2026)), implemented and **run on 4 Nov 2026: negative result** ([results](../../notes/results.md); [outcome and open questions](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/939b71ab1d8c4b7c9f862f8700398ab19bb7d55f/experiments/stage_c_adaptive/outcome-and-open-questions.md) (retired by D55; its open task was settled by D40–D42)). This file is the complete specification for the implementing agent: follow it exactly; any deviation needs the user's decision first. Design rationale and the user's review: decision note "Stage C step 4: adaptive per-satellite reliability design" (user's Google Drive).
 
 ## 1. Starting point and inputs
 

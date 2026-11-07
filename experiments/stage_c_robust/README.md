@@ -1,5 +1,7 @@
 # Stage C robust losses (comparison step 3)
 
+> **Historical (22 Oct 2026).** Reproducible record of the robust-loss runs; the Cauchy configs are the U-C/G-C configs in sprint 03. Current work: [status](../../docs/status.md).
+
 **Goal:** add a robust loss on the whitened pseudorange residual, separately from the noise model, and measure accuracy and credibility (D35, D37) against the frozen baseline and the goGPS classical model. **Step:** 3, robust losses as a separate controlled dimension.
 
 ## Cases (declared 22 Oct 2026, before any run)

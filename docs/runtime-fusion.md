@@ -42,6 +42,10 @@ After optimization, `estimation/marginals.py` requests every pose covariance blo
 
 `solve_batch(..., code_variances_m2=...)` takes one map {satellite: variance} per epoch, used for every admitted code instead of the constant variance; an admitted satellite without a declared variance fails. The map is computed before the solve and frozen. The full-sequence runner builds it from the optional `code_weighting` config block (`gnss/quality.py: shape_multiplier`: uniform, elevation, cn0, gogps; scale `base` or `match_baseline_geometric_mean`), and records the applied variances in `graph.json` and a summary in `summary.json`. Absent, the frozen baseline is unchanged. `code_loss=('huber' | 'cauchy', k)` (config block `code_loss`) wraps every code factor in that GTSAM M-estimator on the whitened residual; Doppler stays L2.
 
+**From a file (adaptive cells).** `full_sequence --code-variances FILE --case NAME` reads the map from a JSON list with one {satellite: variance in m²} row per epoch, with exactly the admitted support. It records the file's hash in `summary.json` (`code_variances_file`). The comparison runner passes the VCE maps this way ([experiment](../experiments/uncertainty_model_comparison/README.md)).
+**VCE output hook.** `--vce [NAME=]SPEC` estimates code variance components on the converged, linearized quadratic-loss graph after the solve, and writes `vce_code_variances_<NAME>.json` with its report. It does not change the solve; `--save-linearization` keeps the linear system for re-estimation (D51/D52). Estimator: `estimation/vce.py`, derivation in [the VCE checkpoint](../experiments/vce_feasibility/derivation.md).
+**Covariance under a robust loss.** In Cauchy cells the reported marginals are the curvature at the robust solution, not a calibrated covariance (D53 G2-3).
+
 ## Optional controls (`GraphControls`)
 
 Off by default; default calls are unchanged.

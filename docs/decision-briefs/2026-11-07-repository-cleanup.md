@@ -1,6 +1,6 @@
 # Decision brief: repository cleanup before Deep (7 Nov 2026)
 
-Requested by the owner on 7 Nov: a clean, structured repository before the transfer to Deep. This brief is the read-only inventory and the proposed cleanup. **Nothing has been changed yet.** Format: [decision briefs](README.md). Inventory at main `939b71a`.
+Requested by the owner on 7 Nov: a clean, structured repository before the transfer to Deep. This brief is the read-only inventory and the proposed cleanup, made before any change. Format: [decision briefs](README.md). Inventory at main `939b71a`.
 
 ## What is decided
 
@@ -81,4 +81,4 @@ Proposed actions, one per file:
 
 ## Status
 
-Open. The owner decides C1, C2 and C3. The agent starts the Deep adapter (status step 3) in the meantime.
+**Owner-decided 7 Nov:** C1 (a), C2 (a), C3 (a), recorded as [D55](../decisions.md#d55--nov-7--repository-cleanup-before-deep).

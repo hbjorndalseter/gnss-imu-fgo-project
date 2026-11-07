@@ -1,6 +1,6 @@
 # VCE feasibility checkpoint: derivation, estimability, checks and verdict
 
-Bounded checkpoint required by the [handoff](../../docs/vce-handoff.md) and [D42](../../docs/decisions.md#d42--nov-5--accuracy-first-vce-with-bounded-fallback), with the start-weight amendment [D43](../../docs/decisions.md#d43--nov-5--preliminary-start-weights-assessed-not-fixed). Prepared 5 Nov 2026 on branch `claude/vce-feasibility`. Code: [`estimation/vce.py`](../../src/gnss_imu_fgo/estimation/vce.py); tests: [`tests/test_vce.py`](../../tests/test_vce.py); how to run: [README](README.md). Truth was not read by any check here; synthetic "truth" exists only inside the generator.
+Bounded checkpoint required by the [handoff](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/939b71ab1d8c4b7c9f862f8700398ab19bb7d55f/docs/vce-handoff.md) (retired by D55) and [D42](../../docs/decisions.md#d42--nov-5--accuracy-first-vce-with-bounded-fallback), with the start-weight amendment [D43](../../docs/decisions.md#d43--nov-5--preliminary-start-weights-assessed-not-fixed). Prepared 5 Nov 2026 on branch `claude/vce-feasibility`. Code: [`estimation/vce.py`](../../src/gnss_imu_fgo/estimation/vce.py); tests: [`tests/test_vce.py`](../../tests/test_vce.py); how to run: [README](README.md). Truth was not read by any check here; synthetic "truth" exists only inside the generator.
 
 ## 1. Verdict
 
