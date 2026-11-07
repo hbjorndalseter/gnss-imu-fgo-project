@@ -6,22 +6,27 @@
 - **Method:** VCE first, published residual-scale fallback if infeasible; two-stage offline graph, fixed variance map for final L2/Cauchy. No ground-truth fitting. Preliminary start weights (uniform vs goGPS) are assessed, not fixed ([D43](decisions.md#d43--nov-5--preliminary-start-weights-assessed-not-fixed)).
 - **VCE checkpoint done (proposed verdict): feasible within scope**, fallback not triggered. Start weights act through the linearization point: uniform single pass is not converged; one relinearization brought it onto the goGPS-start result on the 120 s smoke (r = 10); on 60 epochs at r = 20 the pooling partition followed the start instead. Temporal correlation makes per-satellite precision unreliable; Doppler variance factor ≈ 2.5. [Derivation and verdict](../experiments/vce_feasibility/derivation.md).
 - **Decisions:** VCE spec FROZEN (D44, D46–D50; [design brief](decision-briefs/2026-11-05-vce-design.md), [frozen-spec brief](decision-briefs/2026-11-05-vce-frozen-spec.md)); sprint 03 Gate 0 closed for the variance model. D51 (6 Nov): repair the VCE scoring step once, gated by a solver check ([brief](decision-briefs/2026-11-06-vce-nonconvergence.md)). The two D51 implementation notes are confirmed (D53). D52 decided the [iteration-cap brief](decision-briefs/2026-11-06-vce-iteration-cap.md).
-- **Runner (step 2):** D52 chain run by the owner on full Medium at `a73e53a` (root `vce-medium-v1-a73e53a`). VCE converged (primary 312, r10 348 iterations); solver check passes for both specs; all ten cells optimized; D49 F verdict `dependence_disclosed` (median 0.117, p95 1.77, driven by the pooling partition). **No accuracy has been read**; Gate 2 is frozen (D53). [Results log](../notes/results.md).
+- **Runner (step 2):** D52 chain run by the owner on full Medium at `a73e53a` (root `vce-medium-v1-a73e53a`). VCE converged (primary 312, r10 348 iterations); solver check passes for both specs; all ten cells optimized; D49 F verdict `dependence_disclosed` (median 0.117, p95 1.77, driven by the pooling partition). Scored by the frozen D53 step in root `vce-medium-v1-23deeff` (7 Nov): A ≈ 5 m vs G 8.7 m; investigation before belief (D34). [Results log](../notes/results.md).
 - **Deep:** inputs checked; runner not Deep-ready (CSV adapter, input paths, 1 ms timestamp phase, reference treatment). [Audit](deep-input-readiness.md).
 - **Writing:** begin stable methods/history now; substantial drafting around 11 Nov, no later than 15 Nov. Due 16 Dec.
 
 Updated 6 Nov 2026. PR #80 (non-convergence brief) is merged. PR #81 (brief explained further) is open. PRs #81–#84 merged (main `a73e53a`). D52 Medium runs finished and reviewed 6 Nov (no accuracy read); Gate 2 brief on branch `claude/gate2-evaluation-freeze` (handoff below). [Drive planning history](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
 
-## Handoff: D53 implemented; owner runs the ustart cells and the scoring
+## Handoff: Medium scored (7 Nov); D34 investigation decision open
 
-Merged as PR #87; carry fix on branch `claude/carry-data-dirs` (dry-run on the real roots passed, [results log](../notes/results.md)). Root `vce-medium-v1-6819abe` holds only a plan and is not used. After merging the fix, the owner runs the [current flow](../experiments/uncertainty_model_comparison/README.md#run-owner-on-the-mac-from-the-repository-root-after-merging):
+**Scored root:** `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-23deeff/` (main `23deeff`).
 
-1. `plan` at the merge commit;
-2. `carry` from `vce-medium-v1-a73e53a`;
-3. `final` A-L2-ustart and A-C-ustart in parallel (about 15 and 50 min);
-4. `score` with the truth file and the SD export (a few minutes).
+- Horizontal RMSE: A-L2 5.04 m and A-C 4.83 m, against G-L2 8.67 m and G-C 6.48 m. P1–P4 are better and P5 is not resolved; the start reading is robust.
+- No A cell is more credible than its G cell.
+- The receiver-gap outage diagnostic is much worse for A.
+- The gain is carried mostly by two satellite tracks (C27, G21).
+- Full numbers: [results log](../notes/results.md).
 
-**Then the agent** reads `scores/tables.md` and `score.json` (step 5) by the D53 rules: cross-check flags first, then P1–P5, then the start reading and the exploratory contrasts. Never read A-cell accuracy from the void roots `vce-medium-v1-305a560` and `…-b866a42`; `vce-medium-v1-a73e53a` is read only through the new root's `score`.
+The A result is below the D34 range, so it is investigated before being believed.
+
+**Owner decides:** the [investigation brief](decision-briefs/2026-11-07-medium-results-investigation.md): (a) none, (b) truth-free diagnostics, or (c) diagnostics plus one pre-declared ablation cell (recommended).
+
+**Next (agent):** the chosen investigation; the Deep adapter (step 3) in parallel, as the critical path to the 15 Nov experiment cutoff. Never read A-cell accuracy from the void roots `vce-medium-v1-305a560` and `…-b866a42`; `…-6819abe` holds only a plan.
 
 - **In parallel:** step 3, the Deep adapter.
 - **Housekeeping:** `results/agent_sync/` holds two small sync bundles (ignored by Git) that the owner can delete. `G-L2/vce_code_variances_*.json` in the active root are the carried non-converged b866a42 maps, unused by any cell. Agent shell notes: the cloud workspace has push access; the owner's Linux VM needs `UV_PROJECT_ENVIRONMENT` set to a VM-local environment; shell calls stop after 3 minutes.
