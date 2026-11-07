@@ -221,6 +221,16 @@ def _merge_confounded(names, labels, weak, n_tilde):
     return new_names, mapping[labels], [names[k], names[partner]], float(coupling[k, partner])
 
 
+def start_value(theta_start: dict, name: str) -> float | None:
+    """Report-only start variance of a component; None for a component formed by a merge.
+
+    A confounded-partner merge (D51) creates a component name that had no start value. The
+    report wrote NaN there, which a strict JSON writer refuses (found on a truth-free HK-Deep
+    smoke, D56); the estimate itself never uses this value.
+    """
+    return float(theta_start[name]) if name in theta_start else None
+
+
 def estimate(a, b, row_tags, code_rows, sigma0_m2, spec, *, start_m2=None):
     """Iterate VCE on one fixed linearization. Returns (per-code-row variances, report).
 
@@ -385,7 +395,7 @@ def estimate(a, b, row_tags, code_rows, sigma0_m2, spec, *, start_m2=None):
                 "name": names[k],
                 "rows": int(counts[k]),
                 "redundancy": float(sum_r[k]),
-                "theta_start_m2": float(theta_start.get(names[k], np.nan)),
+                "theta_start_m2": start_value(theta_start, names[k]),
                 "theta_m2": float(theta[k]),
             }
             for k in range(p)
