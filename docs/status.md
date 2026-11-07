@@ -10,23 +10,19 @@ Updated 7 Nov 2026. The previous version, with the step-by-step history of 5–7
 - **Medium result (root `vce-medium-v1-23deeff`, 7 Nov):**
   - horizontal RMSE A-L2 5.04 m and A-C 4.83 m, against G-L2 8.67 m and G-C 6.48 m;
   - P1–P4 better, P5 not resolved; robust to the start;
-  - no A cell is more credible; the receiver-gap bridge is worse for A;
-  - the gain is carried mostly by two tracks (C27, G21).
-  - The result is below the D34 range, so it is under the D54 investigation before being believed.
+  - no A cell is more credible; the receiver-gap bridge is worse for A.
+- **D54 investigation complete (root `…-939b71a`):**
+  - the gain survives removing the two dominant tracks (A-L2-ablate 5.38 m; D1 −3.29 m, better);
+  - there is no per-system offset;
+  - the D53 scores reproduce exactly.
+  - Medium A is a development result; the headline claim needs Deep.
 - **Deep:** inputs checked; the runner is not Deep-ready (CSV adapter, input paths, 1 ms timestamp phase, reference treatment). See the [readiness audit](deep-input-readiness.md).
 - **Repository:** cleaned under D55. The legacy windowed runner stays until after Deep.
 
 ## Now
 
-1. **Owner run in progress:** the D54 chain in a new root at main `939b71a`:
-   - carry from `…-23deeff`;
-   - `ablate`;
-   - `final A-L2-ablate`;
-   - `score`;
-   - the mechanism diagnostics script.
-
-   [Run flow](../experiments/uncertainty_model_comparison/README.md#run-owner-on-the-mac-from-the-repository-root-after-merging). **Do not merge anything until it has finished:** every step refuses to run if HEAD differs from the root's planned commit.
-2. **Agent, when it finishes:** read the D54 ablation reading (D1 class), and check that every D53 number reproduces exactly in the new root. Log both.
+1. **Owner:** merge the cleanup PR (#91, D55). The D54 run is finished, so nothing is blocked any more.
+2. **Done 7 Nov:** the D54 ablation reading (`gain_not_only_dominant_tracks`) and exact reproduction of the D53 scores ([results log](../notes/results.md)).
 3. **Agent, next task: the Deep adapter** (sprint 03 Gate 1):
    - a dataset-parameterized runner;
    - deterministic Deep CSV conversion and time handling from the [readiness findings](deep-input-readiness.md);
@@ -41,7 +37,7 @@ Updated 7 Nov 2026. The previous version, with the step-by-step history of 5–7
 | Root under `results/full_sequence/uncertainty_model_comparison/medium/` | Role |
 | --- | --- |
 | `vce-medium-v1-23deeff` | **Scored** by D53 (the Medium result) |
-| the D54 root (planned at `939b71a`) | ablation cell and re-score, in progress |
+| `vce-medium-v1-939b71a` | D54: all cells plus A-L2-ablate, re-scored (identical D53 numbers) and diagnostics; the current complete Medium root |
 | `vce-medium-v1-a73e53a` | converged D52 chain, carried forward; read only through a later root's `score` |
 | `vce-medium-v1-305a560`, `vce-medium-v1-b866a42` | **void** for the A cells (D51/D52 evidence); never read their A-cell accuracy |
 
