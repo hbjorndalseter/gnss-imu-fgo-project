@@ -453,6 +453,43 @@ def write_products(directory, rows, summary):
     plt.close(fig)
 
 
+def held_out_permission(dataset_name: str, protocol_path) -> dict:
+    """The owner's freeze record that lets a held-out dataset read truth (D56 G1).
+
+    The protocol must name the dataset, carry `freeze.status == "frozen"` with a decision,
+    and be committed unmodified in its Git checkout (the commit is the proof of the freeze).
+    """
+    if protocol_path is None:
+        raise ValueError(
+            f"{dataset_name} is held out: only truth-free --max-epochs runs, or --protocol "
+            "with a frozen protocol (D56 G1)"
+        )
+    path = Path(protocol_path).resolve()
+    protocol = json.loads(path.read_text())
+    if protocol.get("dataset") != dataset_name:
+        raise ValueError(f"Protocol {path.name} is not for {dataset_name}")
+    freeze = protocol.get("freeze") or {}
+    if freeze.get("status") != "frozen" or not freeze.get("decision"):
+        raise ValueError(f"Protocol {path.name} is not frozen: truth may not be read (D56 G1)")
+    try:
+        subprocess.check_output(
+            ["git", "-C", str(path.parent), "ls-files", "--error-unmatch", path.name],
+            stderr=subprocess.DEVNULL,
+        )
+        unchanged = (
+            subprocess.run(
+                ["git", "-C", str(path.parent), "diff", "--quiet", "HEAD", "--", path.name],
+                check=False,
+            ).returncode
+            == 0
+        )
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        unchanged = False
+    if not unchanged:
+        raise ValueError(f"Protocol {path.name} is not committed unmodified (D56 G1)")
+    return {"protocol": str(path), "sha256": sha(path), "freeze": freeze}
+
+
 class _SmokeDone(Exception):
     """Truth-free smoke runs end after optimization; truth is never loaded."""
 
@@ -488,6 +525,11 @@ def main(argv=None) -> None:
         action="store_true",
         help="with named --vce specs: also write the stage-1 linear system to "
         "vce_linearization.npz (solver check, D51)",
+    )
+    parser.add_argument(
+        "--protocol",
+        type=Path,
+        help="frozen protocol of a held-out dataset; required for its runs that read truth (D56)",
     )
     parser.add_argument(
         "--max-epochs",
@@ -540,10 +582,7 @@ def main(argv=None) -> None:
         dataset_name = config.get("dataset", DEFAULT_DATASET)
         dataset = DATASETS[dataset_name]
         if dataset["held_out"] and args.max_epochs is None:
-            raise ValueError(
-                f"{dataset_name} is held out: only truth-free --max-epochs runs until its "
-                "evaluation is frozen (D56 G1)"
-            )
+            report["held_out_permission"] = held_out_permission(dataset_name, args.protocol)
         files = {
             "observations": args.raw / dataset["receivers"][config["receiver"]],
             "navigation": args.raw / dataset["navigation"],

@@ -1,6 +1,6 @@
 # Revised uncertainty-model comparison
 
-**Status (7 Nov):** Medium runner for the frozen VCE spec (D44–D52) and the frozen evaluation (`score`, D53). The Medium cells are scored in root `vce-medium-v1-23deeff`, and the D54 ablation is in progress ([results log](../../notes/results.md)). Roots `vce-medium-v1-305a560` and `…-b866a42` are void for the A cells and stay unread. Deep adapter: see [Deep adapter (D56)](#deep-adapter-d56); the Deep protocol and freeze come next ([status](../../docs/status.md)). The read-only Deep input audit utility is also here; it does not run positioning. Background: [VCE derivation](../vce_feasibility/derivation.md), [frozen-spec brief](../../docs/decision-briefs/2026-11-05-vce-frozen-spec.md).
+**Status (7 Nov):** Medium runner for the frozen VCE spec (D44–D52) and the frozen evaluation (`score`, D53). The Medium cells are scored in root `vce-medium-v1-23deeff`, and the D54 ablation is in progress ([results log](../../notes/results.md)). Roots `vce-medium-v1-305a560` and `…-b866a42` are void for the A cells and stay unread. Deep: adapter in [Deep adapter (D56)](#deep-adapter-d56); protocol [`protocol_deep.json`](protocol_deep.json) declared by D56 and frozen by D57 ([brief](../../docs/decision-briefs/2026-11-07-deep-freeze.md)); run flow in [Deep frozen run](#deep-frozen-run-d56-d57). The read-only Deep input audit utility is also here; it does not run positioning. Background: [VCE derivation](../vce_feasibility/derivation.md), [frozen-spec brief](../../docs/decision-briefs/2026-11-05-vce-frozen-spec.md).
 
 Goal: separate satellite variance modelling from robust loss on Medium, then evaluate frozen methods on Deep. Governing protocol: [sprint 03](../../docs/sprints/03-uncertainty-model-comparison.md). Step: comparison sequence 4–5. Current work: [status](../../docs/status.md).
 
@@ -110,9 +110,31 @@ Decided in [D56](../../docs/decisions.md#d56--nov-7--the-deep-adapter-and-the-de
 
   Expected: both `identity.passed` true and `vce_linearization.npz` equal. The G-L2 maps are compared with the root's `stage1_vce/` maps (the converged re-estimates on the same linearization; the root's own `G-L2/` maps came from the pre-D52 spec). A map SHA difference with a passed identity is reported, not a failure, because the in-run estimate and the re-estimate are separate computations.
 
+## Deep frozen run (D56, D57)
+
+[`protocol_deep.json`](protocol_deep.json) declares the ten D56 cells on [`configs/deep/`](configs/deep/) with the Medium method and scoring unchanged, and the Deep settings (no canyon split, no reference SDs, Q strata as a diagnostic, solver check without the Medium recorded failure). Its `freeze` record says `frozen` (D57, 7 Nov); without that committed record `plan` accepts only `--max-epochs` roots and `full_sequence` refuses any Deep run that would read truth. On `main` with a clean tree, in order:
+
+```sh
+P=experiments/uncertainty_model_comparison/protocol_deep.json
+uv run python -m gnss_imu_fgo.uncertainty_comparison plan --protocol $P --raw data/UrbanNav/HK-Deep-Urban-1/raw --component ../RTKLIB-py
+ROOT=results/full_sequence/uncertainty_model_comparison/deep/vce-deep-v1-<commit7>   # printed by plan
+uv run python -m gnss_imu_fgo.uncertainty_comparison stage1 --root $ROOT
+uv run python -m gnss_imu_fgo.uncertainty_comparison reestimate --root $ROOT
+for s in primary r10; do for v in frozen forstner; do uv run python -m gnss_imu_fgo.uncertainty_comparison solver-check run --root $ROOT --spec $s --variant $v; done; done
+uv run python -m gnss_imu_fgo.uncertainty_comparison solver-check evaluate --root $ROOT
+uv run python -m gnss_imu_fgo.uncertainty_comparison normalize --root $ROOT
+uv run python -m gnss_imu_fgo.uncertainty_comparison final --root $ROOT U-L2 U-C G-C
+uv run python -m gnss_imu_fgo.uncertainty_comparison final --root $ROOT
+uv run python -m gnss_imu_fgo.uncertainty_comparison score --root $ROOT --truth data/UrbanNav/HK-Deep-Urban-1/raw/ground_truth/UrbanNav_whampoa_raw.txt
+```
+
+`final` without cell names runs the A cells; a spec that failed the solver check makes its A cells refuse, and `score` reports them as failed (D51). `score` takes no `--truth-sd` on Deep (R2). The final solves pass `--protocol` themselves. Do not merge anything into `main` while this root has steps to run: every step checks that HEAD is the planned commit.
+
+A 60-epoch truth-free smoke of this whole chain (agent, 7 Nov) is at `results/.../deep/vce-deep-v1-2ac05f2-smoke60/`: every step ran, and the non-smoke `plan` was refused. The solver check failed on that segment (repaired and Förstner-only maps disagreed beyond the bound), so `final A-L2` was refused as D51 prescribes. That is not the Deep verdict.
+
 ## Outputs
 
-`results/full_sequence/uncertainty_model_comparison/medium/<protocol>-<commit7>[-smokeN][-tag]/`:
+`results/full_sequence/uncertainty_model_comparison/{medium,deep}/<protocol>-<commit7>[-smokeN][-tag]/` (the protocol's `results_dir`):
 
 - `manifest.json` (written once): commit, hashes, matched-settings result, environment.
 - `runs.jsonl`: append-only log of every step.

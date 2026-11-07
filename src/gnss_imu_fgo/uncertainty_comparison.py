@@ -1,6 +1,7 @@
-"""Medium runner for the uncertainty-model comparison (sprint 03 Gate 2, status step 2).
+"""Runner for the uncertainty-model comparison (sprint 03 Gates 2-3).
 
-Runs the declared cells of experiments/uncertainty_model_comparison/protocol_medium.json with
+Runs the declared cells of a protocol (Medium: experiments/uncertainty_model_comparison/
+protocol_medium.json; Deep: protocol_deep.json, D56) with
 the FROZEN VCE specs (D44, D46-D50) through the existing full-sequence runner:
 
 - stage 1: goGPS + quadratic WLS solve with --vce for the primary (r = 20) and the r = 10
@@ -36,7 +37,7 @@ import numpy as np
 import yaml
 
 DEFAULT_PROTOCOL = Path("experiments/uncertainty_model_comparison/protocol_medium.json")
-RESULTS = Path("results/full_sequence/uncertainty_model_comparison/medium")
+RESULTS = Path("results/full_sequence/uncertainty_model_comparison/medium")  # protocol default
 STAGE1_CELL = "G-L2"
 STAGE1_VCE = "stage1_vce"  # A-cell maps, re-estimated on the saved stage-1 system (D52)
 OPTION_KEYS = ("code_variances_file", "vce_file", "vce_files", "sandwich_file", "max_epochs")
@@ -94,7 +95,29 @@ def load_protocol(repo: Path, path: Path) -> dict:
             raise ValueError(f"Cell {cell} uses an undeclared map {item['map']!r}")
     if not cells[protocol["stage1"]["cell"]].get("stage1"):
         raise ValueError("The stage-1 cell must be marked stage1")
+    from gnss_imu_fgo.full_sequence import DATASETS
+
+    if protocol["dataset"] not in DATASETS:
+        raise ValueError(f"Protocol dataset {protocol['dataset']!r} is not a declared layout")
     return protocol
+
+
+def held_out(protocol: dict) -> bool:
+    from gnss_imu_fgo.full_sequence import DATASETS
+
+    return bool(DATASETS[protocol["dataset"]]["held_out"])
+
+
+def frozen(protocol: dict) -> bool:
+    """The owner's freeze record (D56 G1); Medium protocols carry none and are not held out."""
+    freeze = protocol.get("freeze") or {}
+    return freeze.get("status") == "frozen" and bool(freeze.get("decision"))
+
+
+def require(protocol: dict, key: str, step: str):
+    if key not in protocol:
+        raise SystemExit(f"{step} is not declared in protocol {protocol['protocol']}")
+    return protocol[key]
 
 
 def strip_differences(config: dict, may_differ) -> dict:
@@ -441,6 +464,9 @@ class Root:
             cmd += ["--save-linearization"]
         if m["max_epochs"] is not None:
             cmd += ["--max-epochs", str(m["max_epochs"])]
+        elif held_out(self.protocol):
+            # A held-out dataset reads truth only under the committed freeze record (D56 G1).
+            cmd += ["--protocol", str(self.repo / m["protocol_file"])]
         return cmd
 
     def run(self, step: str, cmd, output: Path) -> int:
@@ -470,6 +496,11 @@ class Root:
 def plan(args) -> Path:
     repo = Path(args.repo).resolve()
     protocol = load_protocol(repo, args.protocol)
+    if held_out(protocol) and args.max_epochs is None and not frozen(protocol):
+        raise SystemExit(
+            f"{protocol['dataset']} is held out and {args.protocol} is not frozen: only "
+            "truth-free --max-epochs roots until the owner's freeze decision (D56 G1)"
+        )
     commit = git(repo, "rev-parse", "HEAD")
     dirty = bool(git(repo, "status", "--porcelain", "--untracked-files=no"))
     if dirty and not args.allow_dirty:
@@ -484,7 +515,8 @@ def plan(args) -> Path:
         name += f"-smoke{args.max_epochs}"
     if args.tag:
         name += f"-{args.tag}"
-    root = (repo / (args.output_root or RESULTS) / name).resolve()
+    results = args.output_root or Path(protocol.get("results_dir", RESULTS))
+    root = (repo / results / name).resolve()
     root.mkdir(parents=True, exist_ok=False)
     rtklib = str(Path(args.rtklib).resolve()) if args.rtklib else None
     manifest = {
@@ -503,7 +535,9 @@ def plan(args) -> Path:
         "max_epochs": args.max_epochs,
         "classification": "smoke_truth_free"
         if args.max_epochs is not None
-        else "medium_development",
+        else ("held_out_frozen_evaluation" if held_out(protocol) else "medium_development"),
+        "dataset": protocol["dataset"],
+        "freeze": protocol.get("freeze"),
         "vce_specs": protocol["vce_specs"],
         "cells": {
             cell: {**item, "config_sha256": config_hashes[cell]}
@@ -569,7 +603,7 @@ def ablate(args) -> int:
     """D54: the dominant-track ablation map (truth-free)."""
     root = Root(args.root)
     root.check_revision()
-    spec = root.protocol["ablation"]
+    spec = require(root.protocol, "ablation", "ablate")
     source = root.verified_map(spec["from"])
     stage1 = root.path / root.protocol["stage1"]["cell"]
     summary = load_json(stage1 / "summary.json")
@@ -630,6 +664,8 @@ def check_reuse(args) -> int:
     root = Root(args.root)
     root.check_revision()
     reuse = root.protocol["reuse"]
+    if "identity_reference" not in root.protocol["cells"][STAGE1_CELL]:
+        raise SystemExit(f"check-reuse is not declared in protocol {root.protocol['protocol']}")
     head = root.manifest["commit"]
     stage1_dir = root.path / STAGE1_CELL
     new_summary = load_json(stage1_dir / "summary.json")
@@ -704,7 +740,7 @@ def validate_start(args) -> int:
     """D49 F: uniform start -> map -> one relinearization -> compare with the goGPS map."""
     root = Root(args.root)
     root.check_revision()
-    sv = root.protocol["start_validation"]
+    sv = require(root.protocol, "start_validation", "validate-start")
     base = root.path / "start_validation"
     first, second = base / "uniform_stage1", base / "uniform_relin"
     if args.part == "stage1":
@@ -832,7 +868,7 @@ def carry(args) -> int:
 
     root = Root(args.root)
     root.check_revision()
-    rule = root.protocol["carry"]
+    rule = require(root.protocol, "carry", "carry")
     source = Path(args.source).resolve()
     src = load_json(source / "manifest.json")
     head = root.manifest["commit"]
@@ -1015,7 +1051,8 @@ def solver_check(args) -> int:
     ]
     if missing:
         raise SystemExit(f"Run these first (solver-check run): {missing}")
-    recorded = sc["recorded_failure"]
+    recorded = sc.get("recorded_failure")  # Medium only; Deep reports, not requires (D56 E3)
+    must_fail = sc.get("frozen_must_not_converge", True)
     bounds = sc["agreement_with_forstner"]
     result = {
         "decision": sc["decision"],
@@ -1046,7 +1083,7 @@ def solver_check(args) -> int:
             stats["median_abs_log_ratio"] < bounds["median_abs_log_ratio_below"]
             and stats["max_abs_log_ratio"] < bounds["max_abs_log_ratio_below"]
         )
-        reproduce = None if root.smoke else frozen["converged"] is False
+        reproduce = None if (root.smoke or not must_fail) else frozen["converged"] is False
         precision = repaired.get("precision", {})
         criteria = {
             "repaired_converged": repaired["converged"] is True,
@@ -1066,7 +1103,9 @@ def solver_check(args) -> int:
             "frozen": {
                 "converged": frozen["converged"],
                 "iterations": frozen["iterations"],
-                "map_equals_recorded": frozen["map_sha256"] == recorded["map_sha256"][s],
+                "map_equals_recorded": frozen["map_sha256"] == recorded["map_sha256"][s]
+                if recorded
+                else None,
             },
             "forstner": {
                 "converged": forstner["converged"],
@@ -1078,7 +1117,7 @@ def solver_check(args) -> int:
             "agreement": stats,
         }
     result["linearization_equals_recorded"] = (
-        stage1["vce_linearization_sha256"] == recorded["linearization_sha256"]
+        stage1["vce_linearization_sha256"] == recorded["linearization_sha256"] if recorded else None
     )
     if root.smoke:
         result["note"] = (
@@ -1139,21 +1178,33 @@ def score(args) -> int:
     root.check_revision()
     if root.smoke:
         raise SystemExit("Truth-free smoke root: scoring reads truth and is not run here")
+    if held_out(root.protocol) and not frozen(root.protocol):
+        raise SystemExit("Held-out protocol is not frozen: scoring refused (D56 G1)")
     scoring = root.protocol["scoring"]
     declared = (tuple(scoring["blocks_s"]), scoring["draws"], scoring["seed"])
     if declared != (tuple(cred.BLOCKS_S), 4000, 0):
         raise SystemExit(f"Scorer settings differ from the declaration: {declared}")
     config = yaml.safe_load((root.repo / root.protocol["cells"]["U-L2"]["config"]).read_text())
-    truth_path, sd_path = Path(args.truth), Path(args.truth_sd)
+    truth_path = Path(args.truth)
     if sha(truth_path) != config["expected_input_sha256"]["truth"]:
         raise SystemExit(f"Truth file is not the declared one: {truth_path}")
-    if sha(sd_path) != scoring["truth_sd_sha256"]:
-        raise SystemExit(f"Truth SD export is not the declared one: {sd_path}")
+    declared_sd = scoring["truth_sd_sha256"]
+    if declared_sd is None and args.truth_sd is not None:
+        raise SystemExit("This protocol declares no reference SDs (D56 R2); omit --truth-sd")
+    if declared_sd is not None:
+        if args.truth_sd is None:
+            raise SystemExit("--truth-sd is required by this protocol")
+        if sha(args.truth_sd) != declared_sd:
+            raise SystemExit(f"Truth SD export is not the declared one: {args.truth_sd}")
     out = root.path / "scores"
     if out.exists():
         raise SystemExit(f"Exists, not overwritten: {out}")
     truth = load_ground_truth(truth_path)
-    truth_sd = cred.load_truth_sd(sd_path)
+    truth_sd = None
+    if declared_sd is not None:
+        truth_sd = cred.load_truth_sd(args.truth_sd)
+        cred.check_sd_covers_truth(truth_sd, truth)
+    canyons = tuple(tuple(c) for c in scoring.get("canyons_s", cred.CANYONS_S))
     runs, summaries, failed, problems = {}, {}, [], {}
     for cell, item in root.protocol["cells"].items():
         path = root.path / cell
@@ -1167,17 +1218,19 @@ def score(args) -> int:
             failed.append(cell)
             problems[cell] = issues
             continue
-        runs[cell] = cred.load_run(path, truth, truth_sd)
+        runs[cell] = cred.load_run(path, truth, truth_sd, canyons=canyons)
         summaries[cell] = summary
     report = score_cells(runs, summaries, scoring, failed)
     report.update(
         commit=root.manifest["commit"],
         root=str(root.path),
         truth_sha256=sha(truth_path),
-        truth_sd_sha256=sha(sd_path),
+        truth_sd_sha256=sha(args.truth_sd) if truth_sd is not None else None,
         cell_problems=problems,
         roles={c: i["role"] for c, i in root.protocol["cells"].items()},
     )
+    if "reference_sd" in scoring:  # Deep: no reference SDs (D56 R2)
+        report["reference_sd"] = scoring["reference_sd"]
     out.mkdir()
     write_new(out / "score.json", report)
     with (out / "tables.md").open("x") as handle:
@@ -1214,7 +1267,7 @@ def main(argv=None) -> None:
     p = sub.add_parser("plan", help="create a new protocol root and manifest (runs nothing)")
     p.add_argument("--repo", default=".")
     p.add_argument("--protocol", type=Path, default=DEFAULT_PROTOCOL)
-    p.add_argument("--raw", required=True, help="HK-Medium-Urban-1/raw directory")
+    p.add_argument("--raw", required=True, help="the dataset's raw directory")
     p.add_argument("--component", required=True, help="Pinned RTKLIB-py checkout")
     p.add_argument("--rtklib", help="RTKLIB .pos for the same-epoch comparison (as Stage C)")
     p.add_argument("--max-epochs", type=int, help="truth-free smoke on the first N epochs")
@@ -1245,8 +1298,10 @@ def main(argv=None) -> None:
         if name == "reestimate":
             q.add_argument("--spec", help="one spec only (primary or r10); default both")
         if name == "score":
-            q.add_argument("--truth", required=True, help="UrbanNav_TST_GT_raw.txt")
-            q.add_argument("--truth-sd", required=True, help="UrbanNav_TST_GT_raw_with_std.txt")
+            q.add_argument("--truth", required=True, help="the dataset's raw reference file")
+            q.add_argument(
+                "--truth-sd", type=Path, help="Medium: UrbanNav_TST_GT_raw_with_std.txt; Deep: none"
+            )
         if name == "solver-check":
             q.add_argument("part", choices=["run", "evaluate"])
             q.add_argument("--spec", help="run: primary or r10")

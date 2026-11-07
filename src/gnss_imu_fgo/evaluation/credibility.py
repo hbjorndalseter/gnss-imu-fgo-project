@@ -144,6 +144,17 @@ def frame_origin(epochs, lever):
     return origin, enu_frame(origin), spread
 
 
+def check_sd_covers_truth(truth_sd, truth):
+    """Refuse reference SDs that do not span the truth epochs (np.interp would clamp; D56 R2)."""
+    sd_t = truth_sd[0]
+    truth_t = truth.gps_week.to_numpy() * 604800.0 + truth.gps_sow.to_numpy()
+    if sd_t[0] > truth_t[0] or sd_t[-1] < truth_t[-1]:
+        raise ValueError(
+            f"Reference SDs cover GPS s {sd_t[0]:.0f}-{sd_t[-1]:.0f}, truth "
+            f"{truth_t[0]:.0f}-{truth_t[-1]:.0f}: not this drive's export"
+        )
+
+
 def load_truth_sd(path):
     """Per-epoch reported SDNorth/SDEast (m) from the maintainers' export (issue #53)."""
     rows = []
@@ -158,8 +169,13 @@ def load_truth_sd(path):
     return table[:, 0], table[:, 1], table[:, 2]
 
 
-def load_run(run_dir, truth, truth_sd, *, max_gap_s=1.5):
-    """Errors and covariances at the GNSS epochs of one run, for both scoring points."""
+def load_run(run_dir, truth, truth_sd, *, max_gap_s=1.5, canyons=CANYONS_S):
+    """Errors and covariances at the GNSS epochs of one run, for both scoring points.
+
+    `truth_sd` None means no reference SDs (zero reference covariance; Deep, D56 R2).
+    `canyons` empty means no canyon/open split (`canyon` None; Deep, D56 E1). `quality` is the
+    reference quality code of each scored epoch (the worse of the two bracketing truth rows).
+    """
     run_dir = Path(run_dir)
     graph = json.loads((run_dir / "graph.json").read_text())
     summary = json.loads((run_dir / "summary.json").read_text())
@@ -179,6 +195,7 @@ def load_run(run_dir, truth, truth_sd, *, max_gap_s=1.5):
     reference = interpolate_reference(truth, times, max_gap_s=max_gap_s)
     keep = np.array([r["ecef_m"] is not None for r in reference])
     ref = np.array([r["ecef_m"] for r, k in zip(reference, keep) if k])
+    quality = np.array([r["quality"] for r, k in zip(reference, keep) if k], dtype=int)
     gnss = [e for e, k in zip(gnss, keep) if k]
     times = times[keep]
     imu_ecef = np.array([origin + frame @ np.asarray(e["imu_position_enu_m"]) for e in gnss])
@@ -188,18 +205,22 @@ def load_run(run_dir, truth, truth_sd, *, max_gap_s=1.5):
     err_imu, err_ant = enu_imu[:, :2], enu_ant[:, :2]
     var_up = np.array([np.asarray(e["imu_position_covariance_enu_m2"])[2][2] for e in gnss])
     cov = np.array([np.asarray(e["imu_position_covariance_enu_m2"])[:2, :2] for e in gnss])
-    sd_t, sd_n, sd_e = truth_sd
     ref_cov = np.zeros_like(cov)
-    ref_cov[:, 0, 0] = np.interp(times, sd_t, sd_e) ** 2
-    ref_cov[:, 1, 1] = np.interp(times, sd_t, sd_n) ** 2
+    if truth_sd is not None:
+        sd_t, sd_n, sd_e = truth_sd
+        ref_cov[:, 0, 0] = np.interp(times, sd_t, sd_e) ** 2
+        ref_cov[:, 1, 1] = np.interp(times, sd_t, sd_n) ** 2
     rel = times - first
-    canyon = np.zeros(len(times), bool)
-    for a, b in CANYONS_S:
-        canyon |= (rel >= a) & (rel < b)
+    canyon = None
+    if canyons:
+        canyon = np.zeros(len(times), bool)
+        for a, b in canyons:
+            canyon |= (rel >= a) & (rel < b)
     return {
         "variance_factors": residual_variance_factors(graph, summary),
         "times": times,
         "canyon": canyon,
+        "quality": quality,
         "cov": cov,
         "ref_cov": ref_cov,
         "err": {"imu_point": err_imu, "antenna_point": err_ant},
@@ -306,15 +327,19 @@ def score_run(run):
         for name, cov in variants(run).items():
             cols = per_epoch(err, cov)
             entry = summarize(cols, run["times"])
-            entry["split"] = {
-                part: {
-                    "epochs": int(mask.sum()),
-                    "coverage95": float(cols["in95"][mask].mean()),
-                    "mean_nll": float(cols["nll"][mask].mean()),
-                    "horizontal_rmse_m": float(np.sqrt(cols["sq_err"][mask].mean())),
+            entry["split"] = (
+                None
+                if run["canyon"] is None
+                else {
+                    part: {
+                        "epochs": int(mask.sum()),
+                        "coverage95": float(cols["in95"][mask].mean()),
+                        "mean_nll": float(cols["nll"][mask].mean()),
+                        "horizontal_rmse_m": float(np.sqrt(cols["sq_err"][mask].mean())),
+                    }
+                    for part, mask in (("canyon", run["canyon"]), ("open", ~run["canyon"]))
                 }
-                for part, mask in (("canyon", run["canyon"]), ("open", ~run["canyon"]))
-            }
+            )
             entry["median_predicted_sigma_m"] = float(
                 np.median(np.sqrt(np.trace(cov, axis1=1, axis2=2) / 2))
             )

@@ -1,0 +1,217 @@
+{
+ "protocol": "vce-deep-v1",
+ "dataset": "HK-Deep-Urban-1",
+ "results_dir": "results/full_sequence/uncertainty_model_comparison/deep",
+ "status": "Declared 7 Nov 2026 by D56 (owner decisions on the Deep adapter brief) before any Deep solve beyond truth-free smokes, and with no Deep accuracy, coverage or ranking read. The method (VCE specs, normalization, matched settings, scoring, claim rule) is the Medium protocol's, unchanged (D53 G2-4); Deep-specific: dataset, configs, cell list (P1), solver-check rule (E3), no canyon split (E1), no reference SDs (R2), Q strata as a diagnostic (R1), no Deep-specific exclusion (E2). Deep runs that read truth are refused until `freeze` records the owner's freeze decision (G1). Frozen 7 Nov 2026 by D57 (owner decision F1 (a), before any Deep solve that feeds the evaluation).",
+ "freeze": {
+  "status": "frozen",
+  "decision": "D57",
+  "source": "Set to {status: 'frozen', decision: <ID>} only by the owner's freeze decision (sprint 03 Gate 2: algorithm, configs, scale sensitivity, hashes, exposure record, reference treatment, metrics, output schema, selection and rerun policy). full_sequence and the runner refuse Deep runs that read truth until then (D56 G1).",
+  "date": "2026-11-07"
+ },
+ "vce_specs": {
+  "primary": {
+   "path": "experiments/uncertainty_model_comparison/configs/vce_primary.json",
+   "sha256": "04bc8969577475da8fd939ac74eb6e1f75a04fd47eda3d4429184b008c42caaf"
+  },
+  "r10": {
+   "path": "experiments/uncertainty_model_comparison/configs/vce_sensitivity_r10.json",
+   "sha256": "5a16536d4d98b80cecfe57f950d974661c7725b96e31f666b648ed1775d0c6cf"
+  }
+ },
+ "stage1": {
+  "cell": "G-L2",
+  "config": "experiments/uncertainty_model_comparison/configs/deep/gogps_l2.yaml",
+  "vce": [
+   "primary",
+   "r10"
+  ],
+  "source": "goGPS + quadratic WLS preliminary solve on Deep (D42, D47), one linearization for both thresholds (D48); its trajectory is the Deep G-L2 cell. Deep maps come only from this solve; no Medium map is reused (D56 P1)."
+ },
+ "normalized": {
+  "name": "primary_normalized",
+  "from": "primary",
+  "source": "Native primary map times one constant so that its geometric mean over all code rows equals settings.code_variance_m2 (100 m2, the U/G level); relative-weight diagnostic, not calibrated variance (D50)"
+ },
+ "cells": {
+  "U-L2": {
+   "config": "experiments/uncertainty_model_comparison/configs/deep/u_l2.yaml",
+   "map": null,
+   "role": "primary"
+  },
+  "U-C": {
+   "config": "experiments/uncertainty_model_comparison/configs/deep/u_cauchy.yaml",
+   "map": null,
+   "role": "primary"
+  },
+  "G-L2": {
+   "config": "experiments/uncertainty_model_comparison/configs/deep/gogps_l2.yaml",
+   "map": null,
+   "role": "primary",
+   "stage1": true
+  },
+  "G-C": {
+   "config": "experiments/uncertainty_model_comparison/configs/deep/gogps_cauchy.yaml",
+   "map": null,
+   "role": "primary"
+  },
+  "A-L2": {
+   "config": "experiments/uncertainty_model_comparison/configs/deep/final_l2.yaml",
+   "map": "primary",
+   "role": "primary"
+  },
+  "A-C": {
+   "config": "experiments/uncertainty_model_comparison/configs/deep/final_cauchy.yaml",
+   "map": "primary",
+   "role": "primary"
+  },
+  "A-L2-norm": {
+   "config": "experiments/uncertainty_model_comparison/configs/deep/final_l2.yaml",
+   "map": "primary_normalized",
+   "role": "diagnostic (D50)"
+  },
+  "A-C-norm": {
+   "config": "experiments/uncertainty_model_comparison/configs/deep/final_cauchy.yaml",
+   "map": "primary_normalized",
+   "role": "diagnostic (D50)"
+  },
+  "A-L2-r10": {
+   "config": "experiments/uncertainty_model_comparison/configs/deep/final_l2.yaml",
+   "map": "r10",
+   "role": "sensitivity (D48)"
+  },
+  "A-C-r10": {
+   "config": "experiments/uncertainty_model_comparison/configs/deep/final_cauchy.yaml",
+   "map": "r10",
+   "role": "sensitivity (D48)"
+  }
+ },
+ "cells_source": "D56 P1: the six primary cells, the r10 scale sensitivity (D48) and the normalized diagnostic (D50); no ustart cells (D53 G2-5) and no ablation cell (D54).",
+ "matched_settings": {
+  "may_differ": [
+   "code_weighting",
+   "code_loss",
+   "assumptions.code"
+  ],
+  "source": "Cells differ only in the code-variance model and the loss (sprint 03); every Cauchy cell has the same standardized k (D49 E)"
+ },
+ "stage1_vce": {
+  "dir": "stage1_vce",
+  "source": "reestimate step: every stage-1 spec on G-L2/vce_linearization.npz (fingerprint-checked); these are the A-cell maps (D52)"
+ },
+ "solver_check": {
+  "decision": "D51, Deep rule D56 E3",
+  "linearization_file": "G-L2/vce_linearization.npz",
+  "variants": {
+   "frozen": "the D49 solver (safeguard off, max_iterations 100 as frozen in D49); must reproduce the recorded non-convergence",
+   "forstner": "Förstner steps only (scoring_switch null), same caps; independent route to the fixed point"
+  },
+  "repaired_must_converge": true,
+  "agreement_with_forstner": {
+   "median_abs_log_ratio_below": 0.01,
+   "max_abs_log_ratio_below": 0.1
+  },
+  "gating": "A cells using a spec's map (and the normalized map for primary) run only if that spec passes; otherwise those cells are reported failed (D51, option a). On Deep there is no recorded failure: the frozen solver's outcome is reported, not required (D56 E3).",
+  "reading": "Per spec: pass if the repaired stage-1 estimate converged and is estimable (nonsingular component normal matrix) and the repaired map agrees with the Förstner-only map (median |log ratio| < 0.01 and max < 0.1); if Förstner-only does not converge, agreement is evaluated at its last iterate and reported as such. The frozen solver's convergence is reported, not required (D56 E3). One attempt; no second repair (D51).",
+  "repaired_must_be_estimable": true,
+  "estimability_source": "Agent addition 6 Nov, before any repaired Medium run, for the owner to confirm: a converged estimate whose component normal matrix is singular (only a combination of components identified, e.g. two satellites sharing a per-epoch offset) is not a valid VCE estimate. Found by the synthetic test test_unidentified_split_is_flagged_by_the_precision_report.",
+  "frozen_max_iterations": 100,
+  "frozen_must_not_converge": false
+ },
+ "scoring": {
+  "decision": "D53, Deep settings D56",
+  "scorer": "src/gnss_imu_fgo/evaluation/credibility.py (load_run, score_run, compare_runs) driven by src/gnss_imu_fgo/evaluation/comparison_score.py",
+  "epochs": "GNSS epochs with interpolated truth (gap <= 1.5 s); no Deep-specific exclusion (D56 E2; Deep has no receiver gap)",
+  "accuracy_point": "antenna_point",
+  "credibility_point": "imu_point",
+  "credibility_variants": [
+   "plus_truth_sd",
+   "residual_scaled_plus_truth_sd"
+  ],
+  "blocks_s": [
+   30,
+   60
+  ],
+  "draws": 4000,
+  "seed": 0,
+  "truth_sd_sha256": null,
+  "cross_check_tolerance_m": 0.1,
+  "primary": {
+   "P1": [
+    "A-L2",
+    "G-L2"
+   ],
+   "P2": [
+    "A-C",
+    "G-C"
+   ],
+   "P3": [
+    "U-C",
+    "U-L2"
+   ],
+   "P4": [
+    "G-C",
+    "G-L2"
+   ],
+   "P5": [
+    "A-C",
+    "A-L2"
+   ]
+  },
+  "exploratory": {
+   "E1": [
+    "A-L2-norm",
+    "G-L2"
+   ],
+   "E2": [
+    "A-C-norm",
+    "G-C"
+   ],
+   "E3": [
+    "A-L2-r10",
+    "G-L2"
+   ],
+   "E4": [
+    "A-C-r10",
+    "G-C"
+   ],
+   "U1": [
+    "G-L2",
+    "U-L2"
+   ],
+   "U2": [
+    "G-C",
+    "U-C"
+   ],
+   "U3": [
+    "A-L2",
+    "U-L2"
+   ],
+   "U4": [
+    "A-C",
+    "U-C"
+   ]
+  },
+  "claim_rule": "Contrast = first cell minus second, horizontal RMSE at the antenna point. 'better' if the paired 95% interval lies entirely below zero at both block lengths, 'worse' if entirely above at both, otherwise 'not_resolved'. No multiplicity correction (five primary contrasts, disclosed). No non-inferiority margin. On Deep this is the frozen evaluation: a headline claim needs the same class here as on Medium (D53 G2-2).",
+  "credibility_rule": "T2 'more credible': the paired NLL-difference interval lies below zero at both block lengths and the |coverage95 - 0.95| gap is no larger, at the IMU point; reported for the raw (plus truth SD) and residual-scaled variants, and as undetermined if the antenna point disagrees. T1 bands are a legacy diagnostic, not pass/fail. The D37 iterated trigger is retired (D53 G2-3).",
+  "cross_check": "Each contrast's RMSE difference from summary.json (nearest-truth scorer) must agree with the frozen value within 0.1 m; otherwise the contrast is flagged for investigation before reading (D53 G2-1).",
+  "reference_sd": "none on Deep (D56 R2): the variants named plus_truth_sd add a zero reference covariance; the 0.6 m point-allowance variants remain the reference sensitivity",
+  "canyons_s": [],
+  "canyon_source": "no canyon/open split on Deep (D56 E1)",
+  "q_strata": true,
+  "q_strata_source": "horizontal RMSE at the antenna point by the reference quality code of the nearest truth epoch; diagnostic only, no claim (D56 R1)"
+ },
+ "reuse": {
+  "identity": {
+   "max_position_difference_m": 1e-06,
+   "max_relative_final_cost_difference": 1e-09,
+   "iterations_equal": true,
+   "source": "Agent choice: same inputs, configs and gtsam/numpy versions should reproduce the batch solve to round-off; 1 um is far below any accuracy effect. A failed identity rejects every reuse."
+  },
+  "require_same_versions": [
+   "gtsam",
+   "numpy"
+  ],
+  "source": "No reuse on Deep: every cell is solved in its root (D56)."
+ }
+}

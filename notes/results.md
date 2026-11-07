@@ -2,6 +2,17 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-11-07 · Deep protocol (D56): truth-free 60-epoch smoke of the whole runner chain
+
+- **Tested:** branch `claude/deep-protocol` at `0d9d113`, agent-run on the owner's VM from a scratch Git copy (commit `2ac05f2`); Deep raw files read in place, reference file never opened.
+- **Outcome:**
+  - a non-smoke `plan` was refused (protocol not frozen, G1);
+  - `plan --max-epochs 60`, `stage1` (41 s; both specs converged), `reestimate`, four `solver-check run`, `evaluate`, `normalize`, and `final U-L2 U-C G-C` all ran (optimized, `truth_read` false);
+  - `solver-check evaluate` **failed both specs on this segment**: repaired and Förstner-only runs both converged on the same 17 (primary) and 20 (r10) components, but their maps differ beyond the D51 bound (max |Δ log θ| 0.130 primary, 0.427 r10; bound 0.1; medians 0.004 and 0.009). The frozen solver converged too (reported, not required, E3);
+  - `final A-L2` was therefore refused (D51 gating) and `score` refused the smoke root.
+- **Reading (agent):** the chain is wired end to end and the gates act as declared. The disagreement on a 60-epoch segment is the case the check exists for: two routes stopping at different points of a flat or multimodal likelihood on few data. It is not a defect and changes no rule. It does mean the full-Deep verdict is open: if the A specs fail there, the A cells are reported failed under D51.
+- **Output:** `results/full_sequence/uncertainty_model_comparison/deep/vce-deep-v1-2ac05f2-smoke60/`.
+
 ## 2026-11-07 · Deep adapter (D56): Medium solve inputs identical; Deep truth-blind readiness
 
 - **Tested:** branch `claude/deep-adapter`.
