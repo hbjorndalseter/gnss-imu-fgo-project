@@ -782,6 +782,14 @@ def main(argv=None) -> None:
                 code_loss=config.get("code_loss"),
                 graph_sha256=sha(out / "graph.json"),
                 truth_read=False,
+                # Truth-free admission counts (D56 readiness).
+                epochs_without_gps_anchor=anchorless_dropped,
+                code_factors_by_system={
+                    "GPS": int(sum(gps_admitted)),
+                    "Galileo": int(sum(galileo_admitted)),
+                    "BeiDou": int(sum(beidou_admitted)),
+                },
+                doppler_factors=int(sum(len(r) for r in rates)),
             )
             report["raw_files_unchanged"] = hashes == {n: sha(p) for n, p in files.items()}
             raise _SmokeDone

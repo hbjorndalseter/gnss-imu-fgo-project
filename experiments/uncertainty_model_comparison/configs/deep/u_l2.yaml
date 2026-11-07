@@ -1,0 +1,53 @@
+# HK-Deep copy of config/medium_full_sequence.yaml (D56): identical solve settings; only `dataset`, the input
+# hashes and the calibration-file citation differ. Deep extrinsic.yaml (SHA-256 76b2e120...)
+# and xsens_imu_param.yaml (55da278a...) at UrbanNav e53717a4 give exactly the Medium
+# lever arm and average-axis noise (C1). Held out: truth-free runs only until frozen (G1).
+# Full-sequence tightly coupled GNSS/IMU baseline (Stage B, D28/D30/D32), frozen by D32. Not calibrated.
+mode: diagnostic
+receiver: ublox.f9p
+constellations: [GPS, Galileo, BeiDou]
+grid_step_s: 1.0
+lever_imu_to_antenna_body_m: [0, 0.86, -0.31]
+lever_source: >-
+  UrbanNav-HK-Deep-Urban-1/extrinsic.yaml ANTENNA_T_IMU translation (repository revision
+  e53717a4), identity rotation, RFU body, manually measured +-0.1 m. Direction (u-blox antenna in
+  front of and below the IMU) as stated by the maintainer in UrbanNav issue #89; the front
+  antenna serves the u-blox receivers (issues #20, #37; calibration contract). D32.
+doppler_sigma_mps: 1.0
+doppler_constellations: [GPS, Galileo, BeiDou]
+velocity_median_window: 5
+# The ordinary F9P RINEX header has no approximate position (all zeros). Coarse Hong Kong
+# seed rounded to 1 km, used only to start the first WLS solve; the local ENU origin is
+# the first converged WLS fix.
+approximate_position_ecef_m: [-2419000.0, 5385000.0, 2405000.0]
+seed_policy:
+  position: "GPS-only WLS fix per epoch (checked initializer); linear interpolation across epochs without a converged fix, including the receiver gap. Seed only."
+  attitude: "Interpolated Xsens AHRS quaternion at every epoch, assumed body-to-ENU. Seed only; no attitude factor."
+  velocity: "Gradient of seed positions, 5-sample median filter. Seed only; no velocity factor beyond the first-epoch prior."
+  bias: "Zero accelerometer and gyro bias seed; estimated with a random walk."
+  clock: "WLS receiver clock; interpolated where no fix converged."
+settings:
+  gravity_mps2: 9.81
+  accel_density: 0.011197412605492375
+  gyro_density: 0.010270904839480961
+  integration_covariance: 0.00000001
+  bias_walk_density: [0.00011751767903346351, 0.00011751767903346351, 0.00011751767903346351, 0.000091355383994881894, 0.000091355383994881894, 0.000091355383994881894]
+  pose_prior_sigmas: [0.2, 0.2, 0.2, 30, 30, 30]
+  velocity_prior_sigmas: [10, 10, 10]
+  bias_prior_sigmas: [0.2, 0.2, 0.2, 0.02, 0.02, 0.02]
+  code_variance_m2: 100.0
+  max_imu_dt_s: 0.02
+  max_iterations: 60
+assumptions:
+  noise: "D31 default: UrbanNav xsens_imu_param.yaml average-axis acc_n/gyr_n as continuous white-noise densities and acc_w/gyr_w as bias random-walk densities (Kalibr/imu_utils convention). Semantics unverified (calibration contract)."
+  code: "Uniform 10 m code sigma for GPS C1C and Galileo E1, L2 loss: the Stage B constant-variance baseline."
+  doppler: "GPS D1C, Galileo D1C and BeiDou D2I on admitted code support, 1 m/s sigma (D24), one clock-rate state per epoch shared by all systems; lever-arm velocity from the measured gyro at the epoch (bias not modelled)."
+  galileo: "Independent per-epoch Galileo-GPS clock offset; Galileo dropped at epochs with no admitted GPS anchor."
+  frame: "Fixed local ENU at the RINEX header position; Earth curvature over ~2 km ignored."
+  reference: "Antenna position scored against raw truth export point at the nearest truth epoch (0.5 s); about 0.5-1 m point offsets unresolved."
+expected_input_sha256:
+  observations: b357a8b9847d50d8cd10cd9afdc5d80a046c050c7ded1748710ce784d90ce40a
+  navigation: 4608f017b6a8dac5f161562f3446c299a4ccf7502b338363e9b2f5bfa9263cc1
+  imu: 40ade891c52bdc0a262a92eae6d4b1376a5cee7d0b485fb729a51248737228f0
+  truth: cb35bc9ebfb171147d290672a46b9d7426475501c922d84ae81edde92c3ba272
+dataset: HK-Deep-Urban-1

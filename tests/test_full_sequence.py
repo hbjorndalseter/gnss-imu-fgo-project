@@ -162,3 +162,28 @@ def test_held_out_dataset_refuses_a_run_that_would_read_truth(tmp_path):
     summary = json.loads((out / "summary.json").read_text())
     assert summary["status"] == "failed" and "held out" in summary["error"]
     assert "input_sha256" not in summary  # stopped before touching any input
+
+
+DEEP_CONFIGS = {
+    "u_l2.yaml": "config/medium_full_sequence.yaml",
+    "u_cauchy.yaml": "experiments/stage_c_robust/configs/uniform_cauchy.yaml",
+    "gogps_l2.yaml": "experiments/stage_c_classical/configs/gogps.yaml",
+    "gogps_cauchy.yaml": "experiments/stage_c_robust/configs/gogps_cauchy.yaml",
+    "final_l2.yaml": "experiments/uncertainty_model_comparison/configs/final_l2.yaml",
+    "final_cauchy.yaml": "experiments/uncertainty_model_comparison/configs/final_cauchy.yaml",
+}
+
+
+@pytest.mark.parametrize("deep_name", sorted(DEEP_CONFIGS))
+def test_deep_configs_differ_from_medium_only_in_dataset_inputs_and_citation(deep_name):
+    repo = Path(__file__).parents[1]
+    deep, deep_settings = load_config(
+        repo / "experiments/uncertainty_model_comparison/configs/deep" / deep_name
+    )
+    medium, medium_settings = load_config(repo / DEEP_CONFIGS[deep_name])
+    assert deep.pop("dataset") == "HK-Deep-Urban-1"
+    assert deep.pop("expected_input_sha256") != medium.pop("expected_input_sha256")
+    assert "HK-Deep-Urban-1/extrinsic.yaml" in deep.pop("lever_source")
+    medium.pop("lever_source")
+    assert deep == medium
+    assert repr(deep_settings) == repr(medium_settings)
