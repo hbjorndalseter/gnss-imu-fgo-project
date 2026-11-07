@@ -261,3 +261,4 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
 - **P1 (a):** ten Deep cells: six primary, A-L2-r10, A-C-r10, A-L2-norm, A-C-norm, with Deep's own stage 1, reestimate and solver check; no ustart, no ablate.
 - **X1:** the exposure record as proposed. Owner statement: "no one has looked at Deep's truth."
 - **G1:** Deep scoring and Deep final runs refuse until a freeze record is committed; only truth-free runs before that.
+- **Defect repair found during Gate 1 (agent, 7 Nov; proposed, owner to acknowledge):** a truth-free 150-epoch Deep smoke showed that the VCE report wrote NaN as the start value of a component formed by a confounded-partner merge (D51), so the strict `summary.json` writer failed after the solve. Repaired as report-only (null). The estimator, its fixed point and the spec files are unchanged, so this is not a VCE change under D52, and no Medium output changes ([results log](../notes/results.md)).

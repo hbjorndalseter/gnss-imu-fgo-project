@@ -1,6 +1,6 @@
 # Revised uncertainty-model comparison
 
-**Status (7 Nov):** Medium runner for the frozen VCE spec (D44–D52) and the frozen evaluation (`score`, D53). The Medium cells are scored in root `vce-medium-v1-23deeff`, and the D54 ablation is in progress ([results log](../../notes/results.md)). Roots `vce-medium-v1-305a560` and `…-b866a42` are void for the A cells and stay unread. Deep is not wired yet ([status](../../docs/status.md)). The read-only Deep input audit utility is also here; it does not run positioning. Background: [VCE derivation](../vce_feasibility/derivation.md), [frozen-spec brief](../../docs/decision-briefs/2026-11-05-vce-frozen-spec.md).
+**Status (7 Nov):** Medium runner for the frozen VCE spec (D44–D52) and the frozen evaluation (`score`, D53). The Medium cells are scored in root `vce-medium-v1-23deeff`, and the D54 ablation is in progress ([results log](../../notes/results.md)). Roots `vce-medium-v1-305a560` and `…-b866a42` are void for the A cells and stay unread. Deep adapter: see [Deep adapter (D56)](#deep-adapter-d56); the Deep protocol and freeze come next ([status](../../docs/status.md)). The read-only Deep input audit utility is also here; it does not run positioning. Background: [VCE derivation](../vce_feasibility/derivation.md), [frozen-spec brief](../../docs/decision-briefs/2026-11-05-vce-frozen-spec.md).
 
 Goal: separate satellite variance modelling from robust loss on Medium, then evaluate frozen methods on Deep. Governing protocol: [sprint 03](../../docs/sprints/03-uncertainty-model-comparison.md). Step: comparison sequence 4–5. Current work: [status](../../docs/status.md).
 
@@ -65,6 +65,50 @@ uv run python experiments/uncertainty_model_comparison/mechanism_diagnostics.py 
 Earlier flows (D52 from `…-b866a42`, D53 from `…-a73e53a`) are kept at [commit 939b71a](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/939b71ab1d8c4b7c9f862f8700398ab19bb7d55f/experiments/uncertainty_model_comparison/README.md); their roots and run logs are listed in the [results log](../../notes/results.md).
 
 **From scratch** (a new dataset or no earlier root), in order: `plan`; `stage1`; `reestimate`; the four `solver-check run` variants (`--variant frozen|forstner` per spec); `solver-check evaluate`; `normalize`; `final` for U-L2, U-C, G-C and the A cells; `validate-start stage1`, `relin`, `compare`; then the cells that need the start validation or the ablation map (`final A-L2-ustart A-C-ustart`, `ablate`, `final A-L2-ablate`); `score`. `--max-epochs N` on `plan` makes the whole chain a truth-free smoke (and `score` refuses it).
+
+## Deep adapter (D56)
+
+Decided in [D56](../../docs/decisions.md#d56--nov-7--the-deep-adapter-and-the-deep-protocol-gate-1) on the [brief](../../docs/decision-briefs/2026-11-07-deep-adapter.md). Truth-blind throughout: no Deep accuracy, coverage or ranking is computed before the freeze, and `full_sequence` refuses a Deep run without `--max-epochs`.
+
+- **Configs:** [`configs/deep/`](configs/deep/) holds HK-Deep copies of the six Medium cell configs (U-L2 `u_l2.yaml`, U-C `u_cauchy.yaml`, G-L2 `gogps_l2.yaml`, G-C `gogps_cauchy.yaml`, A cells `final_l2.yaml`, `final_cauchy.yaml`). They differ from Medium only in `dataset`, the input hashes and the calibration citation (tested).
+- **IMU reader check** (Medium, truth-free): converting Medium's `xsense_imu_medium_urban1.csv` must reproduce `xsense_imu_medium_urban1_update.txt` (row count, times within 0.5 µs, values within 5e-11):
+
+  ```sh
+  uv run python experiments/uncertainty_model_comparison/check_ros_imu_reader.py data/UrbanNav/HK-Medium-Urban-1/raw/imu/xsense_imu_medium_urban1.csv data/UrbanNav/HK-Medium-Urban-1/raw/imu/xsense_imu_medium_urban1_update.txt
+  ```
+
+- **Deep readiness** (never opens the reference file): input hashes, IMU integrity and support, epoch phase changes, records and ephemeris availability per system:
+
+  ```sh
+  uv run python experiments/uncertainty_model_comparison/deep_readiness.py --config experiments/uncertainty_model_comparison/configs/deep/gogps_l2.yaml --raw data/UrbanNav/HK-Deep-Urban-1/raw --component ../RTKLIB-py
+  ```
+
+- **Full-length truth-free runtime run** (owner): the stage-1 cell over all 1,534 epochs, which never reads truth:
+
+  ```sh
+  uv run python -m gnss_imu_fgo.full_sequence --config experiments/uncertainty_model_comparison/configs/deep/gogps_l2.yaml --raw data/UrbanNav/HK-Deep-Urban-1/raw --component ../RTKLIB-py --output results/full_sequence/uncertainty_model_comparison/deep/readiness-<commit7>/G-L2 --max-epochs 1534 --vce primary=experiments/uncertainty_model_comparison/configs/vce_primary.json --vce r10=experiments/uncertainty_model_comparison/configs/vce_sensitivity_r10.json --save-linearization
+  ```
+
+- **Medium identity proof (T2).** (1) Solve-input fingerprints of every solve in `vce-medium-v1-939b71a` at main `11167b6` and at the branch, compared run by run (agent-run; G-L2 and the uniform stage 1 were run at `b866a42` with that commit's VCE spec files, passed with `--spec-dir`):
+
+  ```sh
+  PYTHONPATH=<checkout>/src uv run python tools/solve_input_fingerprint.py ROOT --repo <checkout> --raw data/UrbanNav/HK-Medium-Urban-1/raw --component ../RTKLIB-py --spec-dir <dir with b866a42 vce_*.json> > fp_<rev>.json
+  uv run python tools/solve_input_fingerprint.py --compare fp_11167b6.json fp_<branch>.json
+  ```
+
+  (2) End to end (owner): rerun G-L2 with both VCE specs and A-C at the branch commit into a scratch directory and compare with the root:
+
+  ```sh
+  R=results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-939b71a
+  N=results/full_sequence/uncertainty_model_comparison/medium/identity-<commit7>
+  C=experiments/uncertainty_model_comparison/configs
+  uv run python -m gnss_imu_fgo.full_sequence --config experiments/stage_c_classical/configs/gogps.yaml --raw data/UrbanNav/HK-Medium-Urban-1/raw --component ../RTKLIB-py --rtklib results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos --output $N/G-L2 --vce primary=$C/vce_primary.json --vce r10=$C/vce_sensitivity_r10.json --save-linearization
+  uv run python -m gnss_imu_fgo.full_sequence --config $C/final_cauchy.yaml --raw data/UrbanNav/HK-Medium-Urban-1/raw --component ../RTKLIB-py --rtklib results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos --output $N/A-C --code-variances $R/stage1_vce/vce_code_variances_primary.json --case A-C
+  uv run python tools/medium_identity_check.py $N/G-L2 $R/G-L2 --maps-reference $R/stage1_vce
+  uv run python tools/medium_identity_check.py $N/A-C $R/A-C
+  ```
+
+  Expected: both `identity.passed` true and `vce_linearization.npz` equal. The G-L2 maps are compared with the root's `stage1_vce/` maps (the converged re-estimates on the same linearization; the root's own `G-L2/` maps came from the pre-D52 spec). A map SHA difference with a passed identity is reported, not a failure, because the in-run estimate and the re-estimate are separate computations.
 
 ## Outputs
 

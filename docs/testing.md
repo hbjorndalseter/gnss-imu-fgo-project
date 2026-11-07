@@ -52,6 +52,10 @@ Outputs: `summary.json` (metrics, counts, hashes), `graph.json` (full solution),
 
 The protocol runner `python -m gnss_imu_fgo.uncertainty_comparison` (plan, carry, VCE steps, final cells, `score`) is described with its current run flow in the [experiment README](../experiments/uncertainty_model_comparison/README.md). Every step refuses to run if HEAD differs from the root's planned commit, so do not merge while a root still has steps to run. `--max-epochs N` on `plan` gives a truth-free smoke of the whole chain.
 
+## Deep adapter checks and the Medium identity proof (D56)
+
+Commands and expected outcomes are in the [experiment README](../experiments/uncertainty_model_comparison/README.md#deep-adapter-d56): the ROS IMU reader check against Medium's own export, the truth-blind Deep readiness report and smoke, the solve-input fingerprints of every Medium solve at two revisions (`tools/solve_input_fingerprint.py`), and the end-to-end rerun comparison (`tools/medium_identity_check.py`). Deep runs refuse anything but `--max-epochs` until the Deep evaluation is frozen.
+
 ## If a command fails
 
 - Import failure: run `uv sync --locked` and use this repository's `.venv`, not a system Python.
