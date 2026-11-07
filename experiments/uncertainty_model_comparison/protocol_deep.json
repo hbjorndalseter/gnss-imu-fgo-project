@@ -2,11 +2,12 @@
  "protocol": "vce-deep-v1",
  "dataset": "HK-Deep-Urban-1",
  "results_dir": "results/full_sequence/uncertainty_model_comparison/deep",
- "status": "Declared 7 Nov 2026 by D56 (owner decisions on the Deep adapter brief) before any Deep solve beyond truth-free smokes, and with no Deep accuracy, coverage or ranking read. The method (VCE specs, normalization, matched settings, scoring, claim rule) is the Medium protocol's, unchanged (D53 G2-4); Deep-specific: dataset, configs, cell list (P1), solver-check rule (E3), no canyon split (E1), no reference SDs (R2), Q strata as a diagnostic (R1), no Deep-specific exclusion (E2). Deep runs that read truth are refused until `freeze` records the owner's freeze decision (G1).",
+ "status": "Declared 7 Nov 2026 by D56 (owner decisions on the Deep adapter brief) before any Deep solve beyond truth-free smokes, and with no Deep accuracy, coverage or ranking read. The method (VCE specs, normalization, matched settings, scoring, claim rule) is the Medium protocol's, unchanged (D53 G2-4); Deep-specific: dataset, configs, cell list (P1), solver-check rule (E3), no canyon split (E1), no reference SDs (R2), Q strata as a diagnostic (R1), no Deep-specific exclusion (E2). Deep runs that read truth are refused until `freeze` records the owner's freeze decision (G1). Frozen 7 Nov 2026 by D57 (owner decision F1 (a), before any Deep solve that feeds the evaluation).",
  "freeze": {
-  "status": "not frozen",
-  "decision": null,
-  "source": "Set to {status: 'frozen', decision: <ID>} only by the owner's freeze decision (sprint 03 Gate 2: algorithm, configs, scale sensitivity, hashes, exposure record, reference treatment, metrics, output schema, selection and rerun policy). full_sequence and the runner refuse Deep runs that read truth until then (D56 G1)."
+  "status": "frozen",
+  "decision": "D57",
+  "source": "Set to {status: 'frozen', decision: <ID>} only by the owner's freeze decision (sprint 03 Gate 2: algorithm, configs, scale sensitivity, hashes, exposure record, reference treatment, metrics, output schema, selection and rerun policy). full_sequence and the runner refuse Deep runs that read truth until then (D56 G1).",
+  "date": "2026-11-07"
  },
  "vce_specs": {
   "primary": {

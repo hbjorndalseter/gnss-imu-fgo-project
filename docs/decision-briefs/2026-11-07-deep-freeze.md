@@ -34,4 +34,4 @@ Everything below is in [`protocol_deep.json`](../../experiments/uncertainty_mode
 
 ## Status
 
-Open, 7 Nov. Needed from the owner: F1. On "freeze", the agent sets the freeze record (decision D57) in a commit for you to merge; the [run flow](../../experiments/uncertainty_model_comparison/README.md#deep-frozen-run-d56-d57) then applies.
+Owner-decided 7 Nov: F1 (a), "ok freeze" ([D57](../decisions.md#d57--nov-7--deep-evaluation-frozen)). The freeze record is in `protocol_deep.json`; the [run flow](../../experiments/uncertainty_model_comparison/README.md#deep-frozen-run-d56-d57) applies after it is merged.

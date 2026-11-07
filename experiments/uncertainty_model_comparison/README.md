@@ -1,6 +1,6 @@
 # Revised uncertainty-model comparison
 
-**Status (7 Nov):** Medium runner for the frozen VCE spec (D44–D52) and the frozen evaluation (`score`, D53). The Medium cells are scored in root `vce-medium-v1-23deeff`, and the D54 ablation is in progress ([results log](../../notes/results.md)). Roots `vce-medium-v1-305a560` and `…-b866a42` are void for the A cells and stay unread. Deep: adapter in [Deep adapter (D56)](#deep-adapter-d56); protocol [`protocol_deep.json`](protocol_deep.json) declared by D56, awaiting the owner's freeze ([brief](../../docs/decision-briefs/2026-11-07-deep-freeze.md)); run flow in [Deep frozen run](#deep-frozen-run-d56-d57). The read-only Deep input audit utility is also here; it does not run positioning. Background: [VCE derivation](../vce_feasibility/derivation.md), [frozen-spec brief](../../docs/decision-briefs/2026-11-05-vce-frozen-spec.md).
+**Status (7 Nov):** Medium runner for the frozen VCE spec (D44–D52) and the frozen evaluation (`score`, D53). The Medium cells are scored in root `vce-medium-v1-23deeff`, and the D54 ablation is in progress ([results log](../../notes/results.md)). Roots `vce-medium-v1-305a560` and `…-b866a42` are void for the A cells and stay unread. Deep: adapter in [Deep adapter (D56)](#deep-adapter-d56); protocol [`protocol_deep.json`](protocol_deep.json) declared by D56 and frozen by D57 ([brief](../../docs/decision-briefs/2026-11-07-deep-freeze.md)); run flow in [Deep frozen run](#deep-frozen-run-d56-d57). The read-only Deep input audit utility is also here; it does not run positioning. Background: [VCE derivation](../vce_feasibility/derivation.md), [frozen-spec brief](../../docs/decision-briefs/2026-11-05-vce-frozen-spec.md).
 
 Goal: separate satellite variance modelling from robust loss on Medium, then evaluate frozen methods on Deep. Governing protocol: [sprint 03](../../docs/sprints/03-uncertainty-model-comparison.md). Step: comparison sequence 4–5. Current work: [status](../../docs/status.md).
 
@@ -112,7 +112,7 @@ Decided in [D56](../../docs/decisions.md#d56--nov-7--the-deep-adapter-and-the-de
 
 ## Deep frozen run (D56, D57)
 
-[`protocol_deep.json`](protocol_deep.json) declares the ten D56 cells on [`configs/deep/`](configs/deep/) with the Medium method and scoring unchanged, and the Deep settings (no canyon split, no reference SDs, Q strata as a diagnostic, solver check without the Medium recorded failure). Until its `freeze` record says `frozen`, `plan` accepts only `--max-epochs` roots and `full_sequence` refuses any Deep run that would read truth. After the freeze (on `main`, clean tree), in order:
+[`protocol_deep.json`](protocol_deep.json) declares the ten D56 cells on [`configs/deep/`](configs/deep/) with the Medium method and scoring unchanged, and the Deep settings (no canyon split, no reference SDs, Q strata as a diagnostic, solver check without the Medium recorded failure). Its `freeze` record says `frozen` (D57, 7 Nov); without that committed record `plan` accepts only `--max-epochs` roots and `full_sequence` refuses any Deep run that would read truth. On `main` with a clean tree, in order:
 
 ```sh
 P=experiments/uncertainty_model_comparison/protocol_deep.json

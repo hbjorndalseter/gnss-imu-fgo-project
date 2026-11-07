@@ -262,3 +262,12 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
 - **X1:** the exposure record as proposed. Owner statement: "no one has looked at Deep's truth."
 - **G1:** Deep scoring and Deep final runs refuse until a freeze record is committed; only truth-free runs before that.
 - **Defect repair found during Gate 1 (agent, 7 Nov; owner-acknowledged 7 Nov):** a truth-free 150-epoch Deep smoke showed that the VCE report wrote NaN as the start value of a component formed by a confounded-partner merge (D51), so the strict `summary.json` writer failed after the solve. Repaired as report-only (null). The estimator, its fixed point and the spec files are unchanged, so this is not a VCE change under D52, and no Medium output changes ([results log](../notes/results.md)).
+
+## D57 / Nov 7 — Deep evaluation frozen
+
+**User-accepted in conversation (7 Nov), on the [freeze brief](decision-briefs/2026-11-07-deep-freeze.md), option F1 (a): "ok freeze".** Before any Deep solve that feeds the evaluation, with no Deep accuracy, coverage or ranking read, and before the Deep solver-check verdict exists (only the 60-epoch smoke, which failed on that segment, was known).
+
+- `protocol_deep.json` carries `freeze: {status: frozen, decision: D57}`; together with its pinned VCE specs, the six Deep configs and their input hashes, the [exposure record](deep-exposure-record.md) and the D53 scorer, this is the frozen Deep evaluation listed in the brief (Gate 2 items).
+- From the merge of this record on, `plan` accepts a non-smoke Deep root and `full_sequence` accepts Deep runs that read truth, only under this committed file.
+- No parameter, cell, rule or threshold changes after this point. A genuine defect allows a documented repair and a rerun of every affected cell; a performance-driven change makes Deep development data and ends the independence claim (sprint 03 Gate 3).
+

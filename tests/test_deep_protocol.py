@@ -22,7 +22,8 @@ MEDIUM = uc.DEFAULT_PROTOCOL
 
 def test_deep_protocol_declares_the_d56_cells_and_keeps_the_medium_method():
     deep, medium = uc.load_protocol(REPO, DEEP), uc.load_protocol(REPO, MEDIUM)
-    assert deep["dataset"] == "HK-Deep-Urban-1" and uc.held_out(deep) and not uc.frozen(deep)
+    assert deep["dataset"] == "HK-Deep-Urban-1" and uc.held_out(deep) and uc.frozen(deep)
+    assert deep["freeze"]["decision"] == "D57"
     assert list(deep["cells"]) == [
         "U-L2", "U-C", "G-L2", "G-C", "A-L2", "A-C", "A-L2-norm", "A-C-norm", "A-L2-r10", "A-C-r10"
     ]  # fmt: skip
@@ -64,14 +65,28 @@ def plan_args(tmp_path, **kw):
 
 
 def test_unfrozen_deep_plans_only_truth_free_roots(tmp_path):
+    unfrozen = json.loads((REPO / DEEP).read_text())
+    unfrozen["freeze"] = {"status": "not frozen", "decision": None}
+    copy = tmp_path / "protocol_deep_unfrozen.json"
+    copy.write_text(json.dumps(unfrozen))
     with pytest.raises(SystemExit, match="held out"):
-        uc.plan(plan_args(tmp_path))
-    root = uc.plan(plan_args(tmp_path, max_epochs=40))
+        uc.plan(plan_args(tmp_path, protocol=copy))
+    root = uc.plan(plan_args(tmp_path, protocol=copy, max_epochs=40))
     manifest = json.loads((root / "manifest.json").read_text())
     assert manifest["classification"] == "smoke_truth_free"
     assert manifest["dataset"] == "HK-Deep-Urban-1"
     cmd = uc.Root(root).command("cfg.yaml", root / "U-L2")
     assert "--max-epochs" in cmd and "--protocol" not in cmd
+
+
+def test_frozen_deep_plans_an_evaluation_root_whose_runs_carry_the_protocol(tmp_path):
+    root = uc.plan(plan_args(tmp_path))
+    manifest = json.loads((root / "manifest.json").read_text())
+    assert manifest["classification"] == "held_out_frozen_evaluation"
+    assert manifest["freeze"]["decision"] == "D57"
+    cmd = uc.Root(root).command("cfg.yaml", root / "U-L2")
+    assert "--max-epochs" not in cmd
+    assert cmd[cmd.index("--protocol") + 1] == str(REPO / DEEP)
 
 
 def git(repo, *args):
