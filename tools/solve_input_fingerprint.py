@@ -62,13 +62,20 @@ def solve_runs(root: Path) -> list[str]:
     return runs
 
 
-def rebuild_command(root: Path, run: str, repo: Path, raw: Path, component: Path, output: Path):
+def rebuild_command(
+    root: Path, run: str, repo: Path, raw: Path, component: Path, output: Path, spec_dirs=()
+):
+    """The run's command, its files found by the SHA-256 its summary recorded.
+
+    `spec_dirs` adds VCE spec files of earlier revisions (a run carried from an older commit
+    used that commit's spec files, e.g. extracted with `git show REV:path`).
+    """
     summary = json.loads((root / run / "summary.json").read_text())
-    configs, specs, maps = (
-        by_hash(repo, CONFIG_GLOBS),
-        by_hash(repo, VCE_GLOBS),
-        by_hash(root, MAP_GLOBS),
-    )
+    configs, maps = by_hash(repo, CONFIG_GLOBS), by_hash(root, MAP_GLOBS)
+    specs = by_hash(repo, VCE_GLOBS)
+    for extra in spec_dirs:
+        for key, path in by_hash(Path(extra), ("*.json",)).items():
+            specs.setdefault(key, path)
     config = configs.get(summary["config_sha256"])
     if config is None:
         raise FileNotFoundError(
