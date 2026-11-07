@@ -2,6 +2,29 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-11-07 · Frozen D53 scores, full Medium (owner-run): A cells about 5 m, gain carried mostly by two tracks; investigation pending (D34)
+
+- **Tested:** `main` at `23deeff`, owner-run, root `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-23deeff/`. Steps: plan; carry from `…-a73e53a` (16 items, no failures); `final` A-L2-ustart and A-C-ustart (12 and 14 iterations, map `cfb0ed96…`); `score`. No failed cell; no cross-check flag. Output: `scores/score.json`, `scores/tables.md`.
+- **Accuracy (horizontal RMSE, antenna point, 655 epochs):**
+  - U-L2 13.50, U-C 7.55, G-L2 8.67, G-C 6.48, A-L2 5.04, A-C 4.83;
+  - norm 5.91 / 5.98; r10 5.07 / 4.85; ustart 5.01 / 4.79.
+  - U-L2 and G-L2 − U-L2 reproduce the logged Stage B/C values (13.49 m, −4.83 m).
+- **Primary contrasts (D53 rule):** P1 −3.63 m and P2 −1.66 m better; P3 −5.95 m and P4 −2.19 m better; P5 −0.22 m, [−0.95, +0.38] / [−0.74, +0.46], not resolved.
+- **Start reading:** `robust_to_start` (S3 −0.03 m, S4 −0.04 m).
+- **Exploratory:**
+  - norm vs G: E1 better, E2 not resolved (the native scale matters);
+  - r10 ≈ primary;
+  - G-C − U-C not resolved at 60 s.
+- **Credibility:** every cell is overconfident (95% coverage 0.11–0.27). No A cell is more credible than its G cell. The median predicted σ of A-L2 is 0.86 m against 5 m RMSE.
+- **Secondary:** mean Up error +43 m (U-L2) → +2.6 m (A-L2), +0.3 m (A-C). The receiver-gap outage diagnostic is worse for A: 125 m A-L2 vs 32 m G-L2 (full drive 51 vs 15 m).
+- **Truth-free mechanism findings (agent):**
+  - VCE gives the most-weighted satellite a median 0.73 share of per-epoch code weight (goGPS 0.17); C27 carries 54% and G21 19% of all code weight, and Galileo 1.6%;
+  - C27's residual RMS falls from 3.5 m (G-L2) to 0.9 m (A-L2);
+  - at the gap entry the A cells hold a lateral accelerometer bias of about −0.2 m/s² (G-L2 −0.04).
+- **Limits:**
+  - the A results lie below the D34 range (8–10 m), so they are not yet treated as believed. Investigation options: [brief](../docs/decision-briefs/2026-11-07-medium-results-investigation.md);
+  - Medium-only results are development results until replicated on frozen Deep (D53).
+
 ## 2026-11-06 · Carry fix for data directories, dry run on the real roots
 
 - **Failure (owner-run):** `carry` from `vce-medium-v1-a73e53a` into `vce-medium-v1-6819abe` crashed before copying anything. It assumed every carried directory holds a solve `summary.json` (`maps/` holds none, and `stage1_vce/summary.json` is not a solve summary). The test fixture had given every directory one. Root `…-6819abe` holds only its plan.
