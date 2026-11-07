@@ -149,4 +149,4 @@ The Deep `score` step and every Deep final run refuse unless `protocol_deep.json
 
 ## Status
 
-Open, 7 Nov. Needed from the owner: T1, T2, R1, R2 (and the result of the issue #53 check), C1, E1, E2, E3, P1, X1 (with the statement in point 3) and G1. No code is written before these answers.
+Owner-decided 7 Nov ([D56](../decisions.md#d56--nov-7--the-deep-adapter-and-the-deep-protocol-gate-1)): all as recommended except **R2, open**. The SD file supplied on 7 Nov is the Medium export (same SHA-256 as the declared Medium file; GPS SOW 95593–96379, 17 May), not a Deep one. Needed: a Whampoa export from the issue #53 thread, or the fallback (b).
