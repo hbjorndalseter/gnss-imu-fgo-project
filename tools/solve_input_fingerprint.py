@@ -16,7 +16,9 @@ mean the solver receives identical inputs. It never reads truth (the runner read
 after the solver) and writes only to a temporary directory and stdout.
 
     PYTHONPATH=<checkout>/src python tools/solve_input_fingerprint.py ROOT \\
-        --repo <checkout> --raw HK-Medium-Urban-1/raw --component RTKLIB-py [--runs A-L2 ...]
+        --repo <checkout> --raw HK-Medium-Urban-1/raw --component RTKLIB-py \\
+        [--spec-dir DIR] [--runs A-L2 ...] > fingerprint.json
+    python tools/solve_input_fingerprint.py --compare old.json new.json
 
 Each solve needs a fresh process (the GNSS component uses global imports); the tool starts
 one per run.
@@ -69,24 +71,28 @@ def rebuild_command(root: Path, run: str, repo: Path, raw: Path, component: Path
     )
     config = configs.get(summary["config_sha256"])
     if config is None:
-        raise SystemExit(f"{run}: no config in {repo} with SHA-256 {summary['config_sha256']}")
+        raise FileNotFoundError(
+            f"{run}: no config in {repo} with SHA-256 {summary['config_sha256']}"
+        )
     cmd = ["--config", str(config), "--raw", str(raw), "--component", str(component)]
     cmd += ["--output", str(output)]
     variances = summary.get("code_variances_file")
     if variances:
         path = maps.get(variances["sha256"])
         if path is None:
-            raise SystemExit(f"{run}: code-variance map {variances['sha256']} not in {root}")
+            raise FileNotFoundError(f"{run}: code-variance map {variances['sha256']} not in {root}")
         cmd += ["--code-variances", str(path), "--case", variances["case"]]
     for name, item in (summary.get("vce_files") or {}).items():
         path = specs.get(item["sha256"])
         if path is None:
-            raise SystemExit(f"{run}: VCE spec {name} {item['sha256']} not in {repo}")
+            raise FileNotFoundError(f"{run}: VCE spec {name} {item['sha256']} not in {repo}")
         cmd += ["--vce", f"{name}={path}"]
     if summary.get("vce_file"):
         path = specs.get(summary["vce_file"]["sha256"])
         if path is None:
-            raise SystemExit(f"{run}: VCE spec {summary['vce_file']['sha256']} not in {repo}")
+            raise FileNotFoundError(
+                f"{run}: VCE spec {summary['vce_file']['sha256']} not in {repo}"
+            )
         cmd += ["--vce", str(path)]
     if "vce_linearization_file_sha256" in summary:
         cmd += ["--save-linearization"]
@@ -176,6 +182,26 @@ def fingerprint_one(argv) -> dict:
     return captured
 
 
+def compare(a: dict, b: dict) -> dict:
+    """Per-run equality of two fingerprint reports; every run must be present and equal."""
+    runs = sorted(set(a["runs"]) | set(b["runs"]))
+    result = {}
+    for run in runs:
+        x, y = a["runs"].get(run, {}), b["runs"].get(run, {})
+        if "total" not in x or "total" not in y:
+            result[run] = "missing or failed"
+        elif x["total"] == y["total"]:
+            result[run] = "identical"
+        else:
+            parts = sorted(k for k in x["parts"] if x["parts"][k] != y["parts"].get(k))
+            result[run] = f"differs: {parts}"
+    return {
+        "revisions": [a.get("code_revision"), b.get("code_revision")],
+        "runs": result,
+        "all_identical": all(v == "identical" for v in result.values()),
+    }
+
+
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path, nargs="?")
@@ -183,8 +209,19 @@ def main(argv=None) -> None:
     parser.add_argument("--raw", type=Path)
     parser.add_argument("--component", type=Path)
     parser.add_argument("--runs", nargs="*", help="run directories (default: every solve)")
+    parser.add_argument(
+        "--spec-dir", action="append", default=[], type=Path, help="extra VCE spec directory"
+    )
     parser.add_argument("--one", help=argparse.SUPPRESS)  # internal: JSON argv of one run
+    parser.add_argument("--compare", nargs=2, type=Path, metavar=("A.json", "B.json"))
     args = parser.parse_args(argv)
+    if args.compare:
+        a, b = (json.loads(p.read_text()) for p in args.compare)
+        result = compare(a, b)
+        print(json.dumps(result, indent=2))
+        if not result["all_identical"]:
+            raise SystemExit(1)
+        return
     if args.one is not None:
         print(json.dumps(fingerprint_one(json.loads(args.one))))
         return
@@ -200,9 +237,20 @@ def main(argv=None) -> None:
         report["code_revision"] = "unavailable"
     for run in args.runs or solve_runs(root):
         with tempfile.TemporaryDirectory() as tmp:
-            cmd = rebuild_command(
-                root, run, repo, args.raw.resolve(), args.component.resolve(), Path(tmp) / "run"
-            )
+            try:
+                cmd = rebuild_command(
+                    root,
+                    run,
+                    repo,
+                    args.raw.resolve(),
+                    args.component.resolve(),
+                    Path(tmp) / "run",
+                    args.spec_dir,
+                )
+            except FileNotFoundError as error:
+                report["runs"][run] = {"error": [str(error)]}
+                print(f"{run}: {error}", file=sys.stderr, flush=True)
+                continue
             done = subprocess.run(
                 [sys.executable, __file__, "--one", json.dumps(cmd)],
                 capture_output=True,

@@ -13,9 +13,7 @@ from gnss_imu_fgo.io.output import check_new_file, write_new_text
 
 
 def build_inputs():
-    build = runpy.run_path(str(Path(__file__).parent / "synthetic_fusion.py"))[
-        "build_scenario"
-    ]
+    build = runpy.run_path(str(Path(__file__).parent / "synthetic_fusion.py"))["build_scenario"]
     epochs, intervals, known, frame, settings, truth, _, _, _ = build()
     # Off-grid IMU timestamps force boundary splitting; constant body readings
     # are independently valid for this fixed-attitude accelerating scenario.
