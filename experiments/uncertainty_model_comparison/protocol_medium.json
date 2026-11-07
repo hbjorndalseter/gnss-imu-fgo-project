@@ -1,7 +1,7 @@
 {
   "protocol": "vce-medium-v1",
   "dataset": "HK-Medium-Urban-1",
-  "status": "Declared 5 Nov 2026 from the frozen VCE spec (D44, D46-D50) before any comparative run. Cells, map sources and the start-validation reading follow docs/decision-briefs/2026-11-05-vce-frozen-spec.md (run list). Change only by a new owner decision. Amended 6 Nov 2026 by D51 (owner decision): VCE solver repaired (safeguarded scoring), stage 1 saves its linearization, a solver check gates the A cells, and the runner refuses non-converged maps. Amended 6 Nov 2026 by D52: max_iterations 1000 (new spec hashes); VCE maps are estimated by the reestimate step on the saved stage-1 linearization into stage1_vce/; unchanged solves may be carried from an earlier root. Amended 6 Nov 2026 by D53 (owner decision, Gate 2, before any accuracy was read): two Medium-only start-sensitivity cells (A-L2-ustart, A-C-ustart) with the converged uniform-relinearized map; carry extended to every solve and VCE output of root vce-medium-v1-a73e53a; the frozen scoring declaration (scoring).",
+  "status": "Declared 5 Nov 2026 from the frozen VCE spec (D44, D46-D50) before any comparative run. Cells, map sources and the start-validation reading follow docs/decision-briefs/2026-11-05-vce-frozen-spec.md (run list). Change only by a new owner decision. Amended 6 Nov 2026 by D51 (owner decision): VCE solver repaired (safeguarded scoring), stage 1 saves its linearization, a solver check gates the A cells, and the runner refuses non-converged maps. Amended 6 Nov 2026 by D52: max_iterations 1000 (new spec hashes); VCE maps are estimated by the reestimate step on the saved stage-1 linearization into stage1_vce/; unchanged solves may be carried from an earlier root. Amended 6 Nov 2026 by D53 (owner decision, Gate 2, before any accuracy was read): two Medium-only start-sensitivity cells (A-L2-ustart, A-C-ustart) with the converged uniform-relinearized map; carry extended to every solve and VCE output of root vce-medium-v1-a73e53a; the frozen scoring declaration (scoring). Amended 7 Nov 2026 by D54 (owner decision, after the D53 scores were read): one diagnostic cell A-L2-ablate (primary map with satellites C27 and G21 replaced by their goGPS variances), its reading rule, and carry of the ustart cells.",
   "vce_specs": {
     "primary": {
       "path": "experiments/uncertainty_model_comparison/configs/vce_primary.json",
@@ -91,6 +91,11 @@
       "config": "experiments/uncertainty_model_comparison/configs/final_cauchy.yaml",
       "map": "uniform_relin",
       "role": "start sensitivity (D53)"
+    },
+    "A-L2-ablate": {
+      "config": "experiments/uncertainty_model_comparison/configs/final_l2.yaml",
+      "map": "primary_ablate",
+      "role": "diagnostic (D54)"
     }
   },
   "matched_settings": {
@@ -180,7 +185,7 @@
     "source": "reestimate step: every stage-1 spec on G-L2/vce_linearization.npz (fingerprint-checked); these are the A-cell maps (D52)"
   },
   "carry": {
-    "decision": "D52, extended by D53",
+    "decision": "D52, extended by D53 and D54",
     "items": [
       "G-L2",
       "U-L2",
@@ -197,7 +202,9 @@
       "solver_check",
       "start_validation/uniform_stage1",
       "start_validation/uniform_relin",
-      "start_validation/result.json"
+      "start_validation/result.json",
+      "A-L2-ustart",
+      "A-C-ustart"
     ],
     "solve_paths": [
       "src",
@@ -312,6 +319,14 @@
       "U4": [
         "A-C",
         "U-C"
+      ],
+      "D1": [
+        "A-L2-ablate",
+        "G-L2"
+      ],
+      "D2": [
+        "A-L2-ablate",
+        "A-L2"
       ]
     },
     "start_reading": {
@@ -321,6 +336,23 @@
     "claim_rule": "Contrast = first cell minus second, horizontal RMSE at the antenna point. 'better' if the paired 95% interval lies entirely below zero at both block lengths, 'worse' if entirely above at both, otherwise 'not_resolved'. No multiplicity correction (five primary contrasts, disclosed). No non-inferiority margin. A headline claim needs the same class on frozen Deep; Medium-only results are development results (D53 G2-2).",
     "credibility_rule": "T2 'more credible': the paired NLL-difference interval lies below zero at both block lengths and the |coverage95 - 0.95| gap is no larger, at the IMU point; reported for the raw (plus truth SD) and residual-scaled variants, and as undetermined if the antenna point disagrees. T1 bands are a legacy diagnostic, not pass/fail. The D37 iterated trigger is retired (D53 G2-3).",
     "cross_check": "Each contrast's RMSE difference from summary.json (nearest-truth scorer, 656 epochs) must agree with the frozen value within 0.1 m; otherwise the contrast is flagged for investigation before reading (D53 G2-1).",
-    "start_rule": "If P1 and P2 keep their class with the ustart cells (S1, S2), the conclusion is robust to the start; otherwise the primary result stands and the dependence is stated. No switching (D53 G2-5)."
+    "start_rule": "If P1 and P2 keep their class with the ustart cells (S1, S2), the conclusion is robust to the start; otherwise the primary result stands and the dependence is stated. No switching (D53 G2-5).",
+    "ablation_reading": {
+      "contrast": "D1",
+      "decision": "D54",
+      "rule": "If D1 (A-L2-ablate - G-L2) is 'better' under the claim rule, the gain is not carried by the dominant tracks alone; if 'not_resolved' or 'worse', the Medium gain rests on the dominant tracks. Diagnostic only (D54)."
+    }
+  },
+  "ablation": {
+    "decision": "D54",
+    "name": "primary_ablate",
+    "from": "primary",
+    "satellites": [
+      "C27",
+      "G21"
+    ],
+    "replacement": "each row's goGPS variance from the G-L2 solve (G-L2/graph.json code_variances_m2, hash-checked against its summary)",
+    "selection": "The two satellites with the largest truth-free share of VCE code weight over the drive (C27 0.54, G21 0.19; agent, 7 Nov), chosen before any ablation result existed (D54).",
+    "source": "Diagnostic only: tests whether the A-L2 gain is carried by the dominant tracks; never replaces A and never runs on Deep (D54)."
   }
 }

@@ -215,3 +215,22 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
 - **G2-6:** both D51 implementation notes are confirmed (scoring-to-scoring reading; estimability criterion).
 
 **Consequence:** the evaluation definition is frozen for Medium and Deep. Next, the agent adds the two ustart cells and the frozen scoring step (tests, smoke) for the owner to run; accuracy is read only through that scoring step.
+
+## D54 / Nov 7 — D34 investigation of the Medium A-cell gain: diagnostics and one ablation cell
+
+**User-accepted in conversation (7 Nov), on the [investigation brief](decision-briefs/2026-11-07-medium-results-investigation.md):** option (c), which includes (b). Recorded after the frozen D53 scores of root `vce-medium-v1-23deeff` were read, and before any ablation result exists.
+
+- **(b) Truth-free diagnostics (agent).** On the scored root:
+  - the effective number of satellites (1/Σw²) and the top-satellite weight share per epoch, canyon/open;
+  - per-constellation mean code residuals in the U, G and A solves (the D32 bug check);
+  - the accelerometer-bias history in A vs G.
+  - The receiver-gap error growth is reported only as a labelled truth diagnostic.
+- **(c) One diagnostic cell, A-L2-ablate:**
+  - the A primary map with every row of satellites C27 and G21 replaced by that row's goGPS variance from the G-L2 solve;
+  - the two satellites were chosen by their truth-free weight share (54% and 19%) before any ablation result existed;
+  - final L2, otherwise identical to A-L2.
+- **Reading rule:**
+  - if A-L2-ablate − G-L2 is "better" under the D53 claim rule, the gain is not carried by those two tracks alone;
+  - if it is "not resolved" or "worse", the report says the Medium gain rests on the dominant tracks.
+  - A-L2-ablate − A-L2 is reported beside it as exploratory.
+  - The cell is a diagnostic: it never replaces A and never runs on Deep. The D53 rules are unchanged.

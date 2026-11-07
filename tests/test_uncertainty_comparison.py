@@ -753,3 +753,82 @@ def test_score_cell_validity_accepts_this_root_and_its_carry_only(tmp_path):
     assert uc.cell_problems(r, "A-L2", a_item, wrong) == [
         "variance map differs from the verified map"
     ]
+
+
+# --- D54: dominant-track ablation ------------------------------------------------------------
+
+ABL_SATS = ("C27", "G21", "E02", "G01")
+
+
+def test_ablate_map_replaces_only_the_named_satellites():
+    vce = maps_from([[0.3, 1.8, 500.0, 70.0]] * 4, ABL_SATS)
+    gogps = maps_from([[27.0, 38.0, 90.0, 110.0]] * 4, ABL_SATS)
+    out, report = uc.ablate_map(vce, gogps, ["C27", "G21"])
+    assert [row["C27"] for row in out] == [27.0] * 4 and out[0]["G21"] == 38.0
+    assert out[0]["E02"] == 500.0 and out[0]["G01"] == 70.0  # untouched
+    assert report["rows_replaced"] == {"C27": 4, "G21": 4}
+    assert report["weight_share_before"] > 0.9 > report["weight_share_after"]
+    with pytest.raises(ValueError, match="support differs"):
+        uc.ablate_map(vce, maps_from([[1, 1, 1]] * 4, ("C27", "G21", "E02")), ["C27"])
+    with pytest.raises(ValueError, match="without rows"):
+        uc.ablate_map(vce, gogps, ["C99"])
+
+
+def test_ablate_step_is_truth_free_verified_and_gated(tmp_path, monkeypatch):
+    root = uc.plan(plan_args(tmp_path, tag="ablate"))
+    native = maps_from([[0.3, 1.8, 500.0, 70.0]] * 5, ABL_SATS)
+    fake_stage1(root, {"primary": native, "r10": native})
+    stage1 = root / "G-L2"
+    stage1.mkdir()
+    gogps = maps_from([[27.0, 38.0, 90.0, 110.0]] * 5, ABL_SATS)
+    (stage1 / "graph.json").write_text(json.dumps({"code_variances_m2": gogps}))
+    (stage1 / "summary.json").write_text(
+        json.dumps({"graph_sha256": uc.sha(stage1 / "graph.json")})
+    )
+    guard_truth(monkeypatch)
+    assert uc.ablate(SimpleNamespace(root=root)) == 0
+    r = uc.Root(root)
+    path = r.verified_map("primary_ablate")
+    assert json.loads(path.read_text())[0]["C27"] == 27.0
+    assert r.spec_of_map("primary_ablate") == "primary"
+    with pytest.raises(FileExistsError):
+        uc.ablate(SimpleNamespace(root=root))  # never overwritten
+    with pytest.raises(SystemExit, match="Solver check not evaluated"):
+        uc.final(SimpleNamespace(root=root, cells=["A-L2-ablate"]))
+    (stage1 / "graph.json").write_text(json.dumps({"code_variances_m2": native}))
+    other = uc.plan(plan_args(tmp_path, tag="ablate-changed"))
+    fake_stage1(other, {"primary": native, "r10": native})
+    (other / "G-L2").mkdir()
+    (other / "G-L2" / "graph.json").write_text(json.dumps({"code_variances_m2": gogps}))
+    (other / "G-L2" / "summary.json").write_text(json.dumps({"graph_sha256": "0" * 64}))
+    with pytest.raises(SystemExit, match="Stage-1 graph changed"):
+        uc.ablate(SimpleNamespace(root=other))
+
+
+def test_carry_follows_a_two_level_chain_of_recorded_commits(tmp_path):
+    try:
+        earlier = uc.git(REPO, "rev-parse", "HEAD~1")
+    except subprocess.CalledProcessError:
+        pytest.skip("shallow clone without a parent commit")
+    rule = uc.load_protocol(REPO, PROTOCOL)["carry"]
+    changed = uc.git(REPO, "diff", "--name-only", earlier, "HEAD", "--", "src", "config").split()
+    if any(c not in rule["may_change"] for c in changed):
+        pytest.skip("parent commit differs in solve-path files")
+    source = make_source_root(tmp_path, "src-chain2")
+    summary = json.loads((source / "U-L2" / "summary.json").read_text())
+    (source / "U-L2" / "summary.json").write_text(json.dumps({**summary, "code_revision": earlier}))
+    # The source carried U-L2 from an intermediate root, which had carried it from `earlier`.
+    (source / "carry.json").write_text(
+        json.dumps(
+            {
+                "source_commit": "c" * 40,
+                "items": {"U-L2": {}},
+                "earlier_run_commits": {"U-L2": earlier},
+            }
+        )
+    )
+    target = uc.plan(plan_args(tmp_path, tag="dst-chain2"))
+    assert uc.carry(SimpleNamespace(root=target, source=source)) == 0
+    assert json.loads((target / "carry.json").read_text())["earlier_run_commits"] == {
+        "U-L2": earlier
+    }

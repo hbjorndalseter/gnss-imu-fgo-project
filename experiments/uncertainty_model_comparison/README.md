@@ -18,6 +18,7 @@ Goal: separate satellite variance modelling from robust loss on Medium, then eva
 | A-L2-norm, A-C-norm | same | primary map rescaled to geometric mean 100 m² | diagnostic (D50) |
 | A-L2-r10, A-C-r10 | same | VCE native, `min_redundancy` 10 | sensitivity (D48) |
 | A-L2-ustart, A-C-ustart | same | converged VCE map from the D49 F uniform start after one relinearization | start sensitivity, Medium only (D53) |
+| A-L2-ablate | `configs/final_l2.yaml` | primary map with C27 and G21 set to their goGPS variances | diagnostic, Medium only (D54) |
 
 - **Frozen specs:** [`configs/vce_primary.json`](configs/vce_primary.json) and [`configs/vce_sensitivity_r10.json`](configs/vce_sensitivity_r10.json); the runner refuses to start if their SHA-256 differs from the values in the protocol (D50).
 - **Stage 1** is the goGPS + quadratic WLS solve with `--vce primary=… --vce r10=…`. The graph is solved once, linearized once, and both specs are estimated on that one linear system. Each VCE report records the same `linearization_sha256`, and the runner refuses a stage 1 where they differ. Its trajectory is the G-L2 cell.
@@ -41,6 +42,8 @@ Goal: separate satellite variance modelling from robust loss on Medium, then eva
   - Each contrast is cross-checked against the `summary.json` scorer within 0.1 m; disagreements are flagged.
   - The start reading compares P1/P2 with S1/S2 (ustart cells).
   - A cell that is missing, not optimized, not from this root or its recorded carry, or not on its verified map is listed as failed and its contrasts as missing; nothing is dropped silently. Smoke roots are refused.
+- **Dominant-track ablation (D54), the `ablate` step:** truth-free. It replaces every row of C27 and G21 in the verified primary map with that row's goGPS variance from the hash-checked G-L2 graph, and writes `maps/primary_ablate.json` and its report (rows replaced, weight share before and after). `score` adds D1 (A-L2-ablate − G-L2) and D2 (A-L2-ablate − A-L2) and the ablation reading.
+- **Mechanism diagnostics (D54 b):** [`mechanism_diagnostics.py`](mechanism_diagnostics.py) reads only `graph.json` files. Per cell it reports the effective number of satellites (1/Σw²), the top-satellite and C27/G21 weight shares (canyon/open), per-constellation code-residual means and the IMU bias states relative to G-L2.
 - **Carry (D53 extension):** every solve and VCE output can be carried from an earlier root. A run made at an earlier commit is accepted only if the source root carried it with that commit recorded, and the solve paths are checked from that commit to HEAD (only the runner and the scoring module may differ).
 - **Uniform-start validation (D49 F):** uniform config with `--vce primary`, then one relinearization (final L2 on that map with `--vce primary` again), then |Δ log θ| against the goGPS primary map over all code rows. The support must be exactly equal. Verdict `start_independent` if the median < 0.1 and p95 < 0.32, otherwise `dependence_disclosed`; the owner decides what follows, and the primary method is not changed.
 
@@ -48,7 +51,18 @@ Goal: separate satellite variance modelling from robust loss on Medium, then eva
 
 Each step refuses to run if HEAD or the protocol file differs from the plan, if the tree is dirty, or if its output exists. Every step is appended to `runs.jsonl` in the root. Final solves score truth after optimization, as every earlier full-sequence run; the VCE maps, the normalization and the start validation never read truth.
 
-**Current flow (D53, continuing from root `vce-medium-v1-a73e53a`).** Everything is carried; only the two ustart cells are solved, then all cells are scored. The truth SD export is in `results/legacy_windowed/medium_provenance/sources/`:
+**Current flow (D54, continuing from root `vce-medium-v1-23deeff`).** Everything is carried (scores are not); the ablation map is written, A-L2-ablate is solved, then every cell is scored again (the D53 numbers must reproduce exactly) and the mechanism diagnostics are written:
+
+```sh
+uv run python -m gnss_imu_fgo.uncertainty_comparison plan --raw data/UrbanNav/HK-Medium-Urban-1/raw --component ../RTKLIB-py --rtklib results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos
+uv run python -m gnss_imu_fgo.uncertainty_comparison carry --root ROOT --source results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-23deeff
+uv run python -m gnss_imu_fgo.uncertainty_comparison ablate --root ROOT
+uv run python -m gnss_imu_fgo.uncertainty_comparison final --root ROOT A-L2-ablate
+uv run python -m gnss_imu_fgo.uncertainty_comparison score --root ROOT --truth data/UrbanNav/HK-Medium-Urban-1/raw/ground_truth/UrbanNav_TST_GT_raw.txt --truth-sd results/legacy_windowed/medium_provenance/sources/UrbanNav_TST_GT_raw_with_std.txt
+uv run python experiments/uncertainty_model_comparison/mechanism_diagnostics.py ROOT
+```
+
+**Previous flow (D53, from root `vce-medium-v1-a73e53a`; done 6 Nov).** The truth SD export is in `results/legacy_windowed/medium_provenance/sources/`:
 
 ```sh
 uv run python -m gnss_imu_fgo.uncertainty_comparison plan --raw data/UrbanNav/HK-Medium-Urban-1/raw --component ../RTKLIB-py --rtklib results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos
@@ -84,7 +98,8 @@ uv run python -m gnss_imu_fgo.uncertainty_comparison status --root ROOT
 - `manifest.json` (written once): commit, hashes, matched-settings result, environment.
 - `runs.jsonl`: append-only log of every step.
 - One directory per cell, each with the full-sequence `summary.json`, `graph.json` and, for full runs, `trajectory.csv`. `G-L2/` also holds `vce_code_variances_{primary,r10}.json`.
-- `maps/primary_normalized.json` and its report.
+- `maps/primary_normalized.json` and `maps/primary_ablate.json` (D54), each with its report.
+- `diagnostics/mechanism.json` (D54 b, truth-free).
 - `reuse_check_<UTC>.json`.
 - `start_validation/{uniform_stage1,uniform_relin,result.json}`.
 - `carry.json` (what was carried, from which commits, with hashes).

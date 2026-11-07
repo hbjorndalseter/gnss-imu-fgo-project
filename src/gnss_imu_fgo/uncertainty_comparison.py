@@ -87,6 +87,8 @@ def load_protocol(repo: Path, path: Path) -> dict:
     maps = {None, *protocol["vce_specs"], protocol["normalized"]["name"]}
     if "start_sensitivity" in protocol:  # D53 G2-5
         maps.add(protocol["start_sensitivity"]["name"])
+    if "ablation" in protocol:  # D54
+        maps.add(protocol["ablation"]["name"])
     for cell, item in cells.items():
         if item["map"] not in maps:
             raise ValueError(f"Cell {cell} uses an undeclared map {item['map']!r}")
@@ -197,6 +199,45 @@ def compare_maps(maps_a, maps_b) -> dict:
         "max_abs_log_ratio": float(np.max(ratios)),
         "fraction_beyond_1_5x": float(np.mean(ratios > np.log(1.5))),
     }
+
+
+def ablate_map(maps, replacement, satellites):
+    """D54: every row of `satellites` takes the replacement map's variance; nothing else moves."""
+    check_maps(maps)
+    check_maps(replacement)
+    if len(maps) != len(replacement):
+        raise ValueError(f"Maps cover {len(maps)} and {len(replacement)} epochs")
+    out, rows = [], dict.fromkeys(satellites, 0)
+
+    def share(rows_, sats):
+        total = 0.0
+        for row in rows_:
+            if row:
+                weight = sum(1 / v for v in row.values())
+                total += sum(1 / row[s] for s in sats if s in row) / weight
+        return total / max(1, sum(1 for row in rows_ if row))
+
+    for t, (row, other) in enumerate(zip(maps, replacement, strict=True)):
+        if set(row) != set(other):
+            raise ValueError(f"Map support differs at epoch {t}: {sorted(set(row) ^ set(other))}")
+        new = dict(row)
+        for sat in satellites:
+            if sat in new:
+                new[sat] = other[sat]
+                rows[sat] += 1
+        out.append(new)
+    if not all(rows.values()):
+        raise ValueError(f"Satellite without rows: {[s for s, n in rows.items() if not n]}")
+    report = {
+        "satellites": list(satellites),
+        "rows_replaced": rows,
+        "weight_share_before": share(maps, satellites),
+        "weight_share_after": share(out, satellites),
+        "geometric_mean_before_m2": geometric_mean(maps),
+        "geometric_mean_after_m2": geometric_mean(out),
+        "label": "diagnostic map (D54), not a method variant",
+    }
+    return out, report
 
 
 def start_verdict(stats: dict, declared: dict) -> str:
@@ -321,8 +362,15 @@ class Root:
         declared = self.protocol.get("start_sensitivity")
         return declared if declared and name == declared["name"] else None
 
+    def derived(self, name: str) -> bool:
+        """Maps derived from the primary map and written to maps/ (D50 normalized, D54 ablation)."""
+        names = {self.protocol["normalized"]["name"]}
+        if "ablation" in self.protocol:
+            names.add(self.protocol["ablation"]["name"])
+        return name in names
+
     def map_path(self, name: str) -> Path:
-        if name == self.protocol["normalized"]["name"]:
+        if self.derived(name):
             return self.path / "maps" / f"{name}.json"
         if self.start_map(name):
             return self.path / self.start_map(name)["map"]
@@ -332,7 +380,7 @@ class Root:
         """Map file whose hash matches the one recorded when it was written."""
         path = self.map_path(name)
         start = self.start_map(name)
-        if name == self.protocol["normalized"]["name"]:
+        if self.derived(name):
             record = self.path / "maps" / f"{name}.report.json"
         elif start:
             if not (self.path / start["requires"]).exists():
@@ -353,7 +401,7 @@ class Root:
             raise SystemExit(f"Map {name} missing or changed: {path}")
         converged = (
             load_json(record).get("source_converged")
-            if name == self.protocol["normalized"]["name"]
+            if self.derived(name)
             else load_json(record).get("vce", {}).get(key, {}).get("converged")
         )
         if converged is not True:
@@ -364,6 +412,8 @@ class Root:
         normalized = self.protocol["normalized"]
         if self.start_map(name):
             return self.start_map(name)["spec"]
+        if "ablation" in self.protocol and name == self.protocol["ablation"]["name"]:
+            return self.protocol["ablation"]["from"]
         return normalized["from"] if name == normalized["name"] else name
 
     def require_solver_check(self, spec: str) -> None:
@@ -512,6 +562,42 @@ def normalize(args) -> int:
             {k: report[k] for k in ("constant", "geometric_mean_after_m2", "rows_below_floor")}
         )
     )
+    return 0
+
+
+def ablate(args) -> int:
+    """D54: the dominant-track ablation map (truth-free)."""
+    root = Root(args.root)
+    root.check_revision()
+    spec = root.protocol["ablation"]
+    source = root.verified_map(spec["from"])
+    stage1 = root.path / root.protocol["stage1"]["cell"]
+    summary = load_json(stage1 / "summary.json")
+    if sha(stage1 / "graph.json") != summary.get("graph_sha256"):
+        raise SystemExit(f"Stage-1 graph changed: {stage1 / 'graph.json'}")
+    gogps = load_json(stage1 / "graph.json").get("code_variances_m2")
+    if not gogps:
+        raise SystemExit("Stage-1 graph holds no goGPS variance map")
+    ablated, report = ablate_map(load_json(source), gogps, spec["satellites"])
+    out = root.path / "maps"
+    out.mkdir(exist_ok=True)
+    target = out / f"{spec['name']}.json"
+    with target.open("x") as handle:
+        handle.write(json.dumps(ablated, allow_nan=False) + "\n")
+    report.update(
+        source_converged=True,  # verified_map refuses a non-converged source
+        source_map=str(source.relative_to(root.path)),
+        source_map_sha256=sha(source),
+        replacement=f"{stage1.name}/graph.json code_variances_m2",
+        replacement_graph_sha256=summary["graph_sha256"],
+        map_sha256=sha(target),
+        commit=root.manifest["commit"],
+        source=spec["source"],
+    )
+    write_new(out / f"{spec['name']}.report.json", report)
+    append_record(root.path, {"step": "ablate", "output": f"maps/{spec['name']}.json"})
+    keys = ("rows_replaced", "weight_share_before", "weight_share_after")
+    print(json.dumps({k: report[k] for k in keys}))
     return 0
 
 
@@ -775,7 +861,9 @@ def carry(args) -> int:
     if (source / "carry.json").exists():
         previous = load_json(source / "carry.json")
         for item in previous.get("items", {}):
-            earlier[item] = previous["source_commit"]
+            earlier[item] = previous.get("earlier_run_commits", {}).get(
+                item, previous["source_commit"]
+            )
     revisions = {}
     items = {}
     for item in rule["items"]:
@@ -1136,6 +1224,7 @@ def main(argv=None) -> None:
     for name, help_text in (
         ("stage1", "goGPS + quadratic WLS solve with --vce primary and r10 (= G-L2)"),
         ("normalize", "write the normalized primary map (D50)"),
+        ("ablate", "write the D54 dominant-track ablation map (truth-free)"),
         ("carry", "D52: copy unchanged solves from an earlier root (--source ROOT)"),
         ("reestimate", "D52: VCE maps for the A cells on the saved stage-1 system"),
         ("solver-check", "D51: frozen and Förstner-only VCE on the saved linearization; verdict"),
@@ -1169,6 +1258,7 @@ def main(argv=None) -> None:
     handlers = {
         "stage1": stage1,
         "normalize": normalize,
+        "ablate": ablate,
         "final": final,
         "check-reuse": check_reuse,
         "solver-check": solver_check,

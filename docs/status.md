@@ -12,21 +12,23 @@
 
 Updated 6 Nov 2026. PR #80 (non-convergence brief) is merged. PR #81 (brief explained further) is open. PRs #81–#84 merged (main `a73e53a`). D52 Medium runs finished and reviewed 6 Nov (no accuracy read); Gate 2 brief on branch `claude/gate2-evaluation-freeze` (handoff below). [Drive planning history](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
 
-## Handoff: Medium scored (7 Nov); D34 investigation decision open
+## Handoff: D54 implemented; owner runs the ablation cell (7 Nov)
 
-**Scored root:** `results/full_sequence/uncertainty_model_comparison/medium/vce-medium-v1-23deeff/` (main `23deeff`).
+**Scored root:** `vce-medium-v1-23deeff` (D53 scores; [results log](../notes/results.md)). The owner chose the [investigation](decision-briefs/2026-11-07-medium-results-investigation.md) option (c) with (b), recorded as [D54](decisions.md#d54--nov-7--d34-investigation-of-the-medium-a-cell-gain-diagnostics-and-one-ablation-cell).
 
-- Horizontal RMSE: A-L2 5.04 m and A-C 4.83 m, against G-L2 8.67 m and G-C 6.48 m. P1–P4 are better and P5 is not resolved; the start reading is robust.
-- No A cell is more credible than its G cell.
-- The receiver-gap outage diagnostic is much worse for A.
-- The gain is carried mostly by two satellite tracks (C27, G21).
-- Full numbers: [results log](../notes/results.md).
+- **(b) done** (agent, truth-free): the A weight acts like 1.8 effective satellites; C27 + G21 carry 95% of it in the canyons. There is no per-system offset. The forward accelerometer bias ranks with the gap error.
+- **(c) implemented** on branch `claude/ablation-and-diagnostics`: the `ablate` step, the A-L2-ablate cell and the D1/D2 reading; tests only.
 
-The A result is below the D34 range, so it is investigated before being believed.
+**After merging, the owner runs** the [current flow](../experiments/uncertainty_model_comparison/README.md#run-owner-on-the-mac-from-the-repository-root-after-merging):
 
-**Owner decides:** the [investigation brief](decision-briefs/2026-11-07-medium-results-investigation.md): (a) none, (b) truth-free diagnostics, or (c) diagnostics plus one pre-declared ablation cell (recommended).
+1. `plan`;
+2. `carry` from `…-23deeff`;
+3. `ablate`;
+4. `final A-L2-ablate` (about 15 min);
+5. `score`;
+6. the mechanism-diagnostics script.
 
-**Next (agent):** the chosen investigation; the Deep adapter (step 3) in parallel, as the critical path to the 15 Nov experiment cutoff. Never read A-cell accuracy from the void roots `vce-medium-v1-305a560` and `…-b866a42`; `…-6819abe` holds only a plan.
+**Then the agent** reads the ablation reading (D1) and checks that every D53 number reproduces. Never read A-cell accuracy from the void roots `vce-medium-v1-305a560` and `…-b866a42`; `…-6819abe` holds only a plan.
 
 - **In parallel:** step 3, the Deep adapter.
 - **Housekeeping:** `results/agent_sync/` holds two small sync bundles (ignored by Git) that the owner can delete. `G-L2/vce_code_variances_*.json` in the active root are the carried non-converged b866a42 maps, unused by any cell. Agent shell notes: the cloud workspace has push access; the owner's Linux VM needs `UV_PROJECT_ENVIRONMENT` set to a VM-local environment; shell calls stop after 3 minutes.
