@@ -38,18 +38,27 @@ def claim_class(intervals, statistic="rmse_difference_m") -> str:
     return "not_resolved"
 
 
-def horizontal_accuracy(err, canyon) -> dict:
+def horizontal_accuracy(err, canyon, quality=None) -> dict:
+    """Horizontal error statistics; canyon/open columns are None without a split (D56 E1),
+    and `quality` adds per-quality-code strata (diagnostic, D56 R1)."""
     norm = np.linalg.norm(err, axis=1)
     rmse = lambda v: float(np.sqrt(np.mean(np.square(v)))) if len(v) else None
-    return {
+    out = {
         "epochs": len(norm),
         "rmse_m": rmse(norm),
         "mean_m": float(np.mean(norm)),
         "median_m": float(np.median(norm)),
         "p95_m": float(np.percentile(norm, 95)),
-        "canyon_rmse_m": rmse(norm[canyon]),
-        "open_rmse_m": rmse(norm[~canyon]),
+        "canyon_rmse_m": None if canyon is None else rmse(norm[canyon]),
+        "open_rmse_m": None if canyon is None else rmse(norm[~canyon]),
     }
+    if quality is not None:
+        quality = np.asarray(quality)
+        out["quality_strata"] = {
+            str(int(q)): {"epochs": int((quality == q).sum()), "rmse_m": rmse(norm[quality == q])}
+            for q in np.unique(quality)
+        }
+    return out
 
 
 def summary_rmse(summary, block) -> float | None:
@@ -57,12 +66,12 @@ def summary_rmse(summary, block) -> float | None:
     return None if metrics is None else float(metrics["horizontal_error_m"]["rmse"])
 
 
-def accuracy(run, summary) -> dict:
+def accuracy(run, summary, *, q_strata=False) -> dict:
     """Frozen accuracy (antenna point) plus the declared secondary and continuity values."""
     ant = run["err"][ACCURACY_POINT]
     up = np.asarray(run["up"][ACCURACY_POINT])
     out = {
-        "frozen": horizontal_accuracy(ant, run["canyon"]),
+        "frozen": horizontal_accuracy(ant, run["canyon"], run["quality"] if q_strata else None),
         "vertical": {
             "mean_up_m": float(np.mean(up)),
             "rmse_up_m": float(np.sqrt(np.mean(up**2))),
@@ -150,8 +159,11 @@ def contrast(run_a, run_b, summary_a, summary_b, scoring) -> dict:
     return out
 
 
-def start_reading(contrasts, scoring) -> dict:
-    """D53 G2-5: do P1/P2 keep their class with the start-sensitivity cells?"""
+def start_reading(contrasts, scoring) -> dict | None:
+    """D53 G2-5: do P1/P2 keep their class with the start-sensitivity cells? None if not
+    declared (Deep runs no start-sensitivity cells)."""
+    if "start_reading" not in scoring:
+        return None
     pairs = {}
     for primary, sensitivity in scoring["start_reading"].items():
         p, s = contrasts.get(primary), contrasts.get(sensitivity)
@@ -200,7 +212,7 @@ def score_cells(runs, summaries, scoring, failed=()) -> dict:
         raise ValueError("Cells are not scored on identical epochs")
     cells = {
         cell: {
-            "accuracy": accuracy(run, summaries[cell]),
+            "accuracy": accuracy(run, summaries[cell], q_strata=bool(scoring.get("q_strata"))),
             "credibility": credibility(run),
             "dropped_without_truth": run["dropped_without_truth"],
         }
@@ -277,7 +289,9 @@ def tables(report) -> str:
             f"{' | '.join(t2)} |"
         )
     reading = report["start_reading"]
-    lines += ["", f"Start reading (D53 G2-5): **{reading['verdict']}**."]
+    lines.append("")
+    if reading:
+        lines.append(f"Start reading (D53 G2-5): **{reading['verdict']}**.")
     if report.get("ablation_reading"):
         lines.append(f"Ablation reading (D54): **{report['ablation_reading']['verdict']}**.")
     if report["cross_check_flagged"]:
