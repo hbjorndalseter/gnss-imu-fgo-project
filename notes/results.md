@@ -2,6 +2,25 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-11-08 · Deep frozen evaluation (D57, owner-run): Cauchy claims replicate, the VCE gain does not
+
+- **Tested:** root `results/full_sequence/uncertainty_model_comparison/deep/vce-deep-v1-d19e05d` at main `d19e05d` (frozen protocol, D57), one chain via `run_frozen_chain.sh`, 7–8 Nov, about 19 h (stage 1 194 min; re-estimates 70 and 84 min; solver-check runs 71–119 min; finals 34–74 min). Scored by the frozen D53 scorer: 1,534 GNSS epochs, none dropped, no failed cells, all cross-checks agree.
+- **Gates:** both VCE specs converged (primary 207 iterations, 144 components; r10 308, 221) and passed the Deep solver check: repaired and Förstner-only maps agree to max |Δ log θ| 8.7e-7 (primary) and 7.6e-5 (r10). The 60-epoch smoke disagreement did not recur on the full drive. Floor occupancy 3 and 4 rows, ceiling 0.
+- **Horizontal RMSE (antenna point):** U-L2 14.14 m, U-C 9.45, G-L2 7.79, G-C 7.33, A-L2 8.92, A-C 8.09; A-L2-norm 8.51, A-C-norm 8.21, A-L2-r10 8.49, A-C-r10 8.51.
+- **Primary contrasts (Deep / Medium class):**
+  - P1 A-L2 − G-L2 +1.13 m [−0.20, +2.48] (30 s): not resolved (Medium better);
+  - P2 A-C − G-C +0.76 m [−0.54, +2.03]: not resolved (Medium better);
+  - P3 U-C − U-L2 −4.70 m: better (Medium better);
+  - P4 G-C − G-L2 −0.45 m [−0.77, −0.20]: better (Medium better);
+  - P5 A-C − A-L2 −0.83 m: better (Medium not resolved).
+- **Claim rule (D53 G2-2), proposed reading (agent; owner to accept):**
+  - **headline claims: P3 and P4.** Cauchy improves accuracy for the uniform and goGPS models on both drives, and is more credible (T2) on both;
+  - **P1, P2:** the Medium VCE gain does not replicate on Deep; on Deep the A cells are, if anything, less accurate than goGPS (point estimates +1.13 and +0.76 m, intervals include zero). The Medium A result stays a development result;
+  - **P5:** a Deep-only "better", no headline.
+- **Credibility:** T2 more credible for P3–P5, not for P1/P2. T1 fails for every cell on both drives (legacy diagnostic): 95% coverage at the IMU point 0.07–0.28 on Deep (Medium 0.14–0.39), so the graph covariances are strongly overconfident throughout.
+- **Exploratory, not claims:** the A cells have smaller median errors than goGPS (A-L2 4.97 vs G-L2 6.10 m; A-C 4.30 vs G-C 5.26) but larger p95 (17.97 vs 13.85; 15.95 vs 14.31). In the Q strata, A-L2 beats G-L2 at Q 1 epochs (5.81 vs 6.16 m; the r10 cells 3.05–3.34 m), while A-C (5.40) trails G-C (4.87) there; at Q 3–5 every A cell is worse than its goGPS counterpart (Q 5, 35 epochs: A-C 15.17 vs G-C 10.72 m). Q is a reference-quality label, not an environment label; the pattern fits, but does not establish, the Medium caveat of concentrated weights failing in harder stretches.
+- **Limits:** one drive per environment; no multiplicity correction (five primary contrasts, disclosed); no reference SDs on Deep (R2).
+
 ## 2026-11-07 · Deep protocol (D56): truth-free 60-epoch smoke of the whole runner chain
 
 - **Tested:** branch `claude/deep-protocol` at `0d9d113`, agent-run on the owner's VM from a scratch Git copy (commit `2ac05f2`); Deep raw files read in place, reference file never opened.
