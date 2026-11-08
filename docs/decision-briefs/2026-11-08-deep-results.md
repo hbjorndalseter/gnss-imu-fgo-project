@@ -58,4 +58,4 @@ The frozen Deep evaluation (D57) ran in root `deep/vce-deep-v1-d19e05d` and was 
 
 **Cost:** agent implementation and tests, then minutes of compute on the owner's VM; no solve.
 
-**Status:** M owner-decided 8 Nov (option (b)); implementation follows this commit.
+**Status:** M owner-decided 8 Nov (option (b), [D58](../decisions.md#d58--nov-8--explanatory-diagnostics-of-the-deep-result-option-b)). Computed afterwards: **not supported** under the declared rule ([results log](../../notes/results.md)).

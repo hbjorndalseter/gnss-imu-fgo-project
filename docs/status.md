@@ -25,7 +25,7 @@ Updated 8 Nov 2026 (Deep frozen evaluation scored). The previous version, with t
 ## Now
 
 1. **Done 8 Nov:** the frozen Deep evaluation (D57) ran in one root, `deep/vce-deep-v1-d19e05d` (about 19 h). It is scored, and the agent has read it ([results log](../notes/results.md)). Proposed reading (agent, owner to accept): **P3 and P4 are headline claims** (Cauchy helps uniform and goGPS, better on both drives); **the Medium VCE gain does not replicate** (P1/P2 not resolved on Deep, point estimates against A); P5 is a Deep-only "better".
-2. **Owner, next:** accept or question the reading, and decide whether to request a time-boxed, truth-free explanation of why the A cells lose in the tails on Deep. That would be explanatory only: it cannot change any class.
+2. **Done 8 Nov:** D58 explanatory diagnostics, declared before computing: weight concentration does **not** explain the Deep A result under the declared rule ([results log](../notes/results.md)). **Owner, next:** accept or question the reading ([brief, section R](decision-briefs/2026-11-08-deep-results.md)).
 3. **Writing:** substantial drafting now; the experiment cutoff (15 Nov) allows only correctness repairs. Chapter plan in the [Drive planning record](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
 
 ## Result roots (owner's machine, outside Git)
