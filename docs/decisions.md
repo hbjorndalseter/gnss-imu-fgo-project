@@ -271,3 +271,11 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
 - From the merge of this record on, `plan` accepts a non-smoke Deep root and `full_sequence` accepts Deep runs that read truth, only under this committed file.
 - No parameter, cell, rule or threshold changes after this point. A genuine defect allows a documented repair and a rerun of every affected cell; a performance-driven change makes Deep development data and ends the independence claim (sprint 03 Gate 3).
 
+## D58 / Nov 8 — explanatory diagnostics of the Deep result (option (b))
+
+**User-chosen in conversation (8 Nov), on the agent's recommendation; recorded in the [Deep results brief](decision-briefs/2026-11-08-deep-results.md) (section M) before any diagnostic was computed.** After the frozen Deep scores were read.
+
+- Truth-free concentration and model checks (M1, M1b) and one labelled truth diagnostic (M2: Spearman ρ between the per-epoch error difference |e_A| − |e_G| and the A top-satellite share, with D53 block-bootstrap intervals), plus the geometry alternative (M3). Deep is read under the declared rule; Medium is context only.
+- Explanatory only: no claim class changes, and nothing feeds back into any method or protocol. No ablation solve (option (c) not chosen).
+- The reading of the frozen result itself (brief section R) remains proposed until the owner accepts it.
+
