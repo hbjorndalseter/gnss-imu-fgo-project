@@ -2,6 +2,15 @@
 
 One short entry per meaningful result: date, tested commit, command, inputs, outcome, limits, and output location under `results/full_sequence/`. Newest first.
 
+## 2026-11-08 · D58 explanatory diagnostics of the Deep result: concentration does not explain it (declared rule)
+
+- **Tested:** `experiments/uncertainty_model_comparison/deep_diagnostics.py` at `c4fff19`, declared in the [Deep results brief](../docs/decision-briefs/2026-11-08-deep-results.md) (committed `917ccd7` before the script existed), run by the agent on the owner's VM: Deep root `vce-deep-v1-d19e05d` with `--verdict`, and Medium `vce-medium-v1-939b71a` as context. Output: `diagnostics/d58.json` in each root.
+- **M2 verdict (Deep, declared rule): not supported.** Spearman ρ between d = |e_A| − |e_G| and the A top-satellite share is 0.11 for both pairs, with intervals including zero (A-L2 vs G-L2 [−0.22, +0.40] at 60 s; A-C vs G-C [−0.24, +0.42]). M3: |ρ(d, admitted satellites)| = 0.14 ≥ 0.11 for the L2 pair, so geometry relates at least as strongly as concentration there (also not resolved).
+- **M1 (truth-free):** A weights are highly concentrated on both drives. Deep A: effective satellites median 2.0 (p10 1.1), top share median 0.68, above 0.5 in 67% of epochs, led by C07 (mean share 0.47) and C08 (0.15). Deep goGPS: 11.4 effective satellites, top share 0.13. Medium A was similar (1.8; 0.73; 61%; C27 0.54, G21 0.19), and there A won.
+- **Reported, not in the rule:** mean d rises across share tertiles for A-L2 (−0.98, +0.69, +0.97 m) but not monotonically for A-C (−1.55, +1.27, +0.51). All 77 of the worst 5% A-C epochs, and 95% of A-L2's, fall in the top tertile (share > 0.92, essentially one satellite). On Medium the corresponding fractions are 0.39–0.45 and ρ is negative (−0.17, −0.21).
+- **M1b:** per-system residual means show the same pattern in goGPS and A cells (GPS mean +4.1 m in G-L2, +2.6 m in A-L2 on Deep; +5.6 / +11.0 m on Medium), so no A-specific model error is indicated. The mean/SE values ignore autocorrelation and are not tests.
+- **Reading (agent, by the declared rule):** concentration does not explain why A falls behind goGPS on Deep. VCE concentrates its weight on one or two tracks on both drives, with opposite outcomes. The descriptive tail coincidence on Deep (A's worst epochs are its single-satellite epochs) is reported, not claimed: the declared statistic was an all-epoch rank correlation, and the tail pattern was not pre-declared as a test. Explanatory only; no class changes (D58).
+
 ## 2026-11-08 · Deep frozen evaluation (D57, owner-run): Cauchy claims replicate, the VCE gain does not
 
 - **Tested:** root `results/full_sequence/uncertainty_model_comparison/deep/vce-deep-v1-d19e05d` at main `d19e05d` (frozen protocol, D57), one chain via `run_frozen_chain.sh`, 7–8 Nov, about 19 h (stage 1 194 min; re-estimates 70 and 84 min; solver-check runs 71–119 min; finals 34–74 min). Scored by the frozen D53 scorer: 1,534 GNSS epochs, none dropped, no failed cells, all cross-checks agree.
@@ -13,7 +22,7 @@ One short entry per meaningful result: date, tested commit, command, inputs, out
   - P3 U-C − U-L2 −4.70 m: better (Medium better);
   - P4 G-C − G-L2 −0.45 m [−0.77, −0.20]: better (Medium better);
   - P5 A-C − A-L2 −0.83 m: better (Medium not resolved).
-- **Claim rule (D53 G2-2), proposed reading (agent; owner to accept):**
+- **Claim rule (D53 G2-2), reading accepted by the owner 8 Nov (D59):**
   - **headline claims: P3 and P4.** Cauchy improves accuracy for the uniform and goGPS models on both drives, and is more credible (T2) on both;
   - **P1, P2:** the Medium VCE gain does not replicate on Deep; on Deep the A cells are, if anything, less accurate than goGPS (point estimates +1.13 and +0.76 m, intervals include zero). The Medium A result stays a development result;
   - **P5:** a Deep-only "better", no headline.
