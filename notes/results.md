@@ -22,7 +22,7 @@ One short entry per meaningful result: date, tested commit, command, inputs, out
   - P3 U-C − U-L2 −4.70 m: better (Medium better);
   - P4 G-C − G-L2 −0.45 m [−0.77, −0.20]: better (Medium better);
   - P5 A-C − A-L2 −0.83 m: better (Medium not resolved).
-- **Claim rule (D53 G2-2), proposed reading (agent; owner to accept):**
+- **Claim rule (D53 G2-2), reading accepted by the owner 8 Nov (D59):**
   - **headline claims: P3 and P4.** Cauchy improves accuracy for the uniform and goGPS models on both drives, and is more credible (T2) on both;
   - **P1, P2:** the Medium VCE gain does not replicate on Deep; on Deep the A cells are, if anything, less accurate than goGPS (point estimates +1.13 and +0.76 m, intervals include zero). The Medium A result stays a development result;
   - **P5:** a Deep-only "better", no headline.

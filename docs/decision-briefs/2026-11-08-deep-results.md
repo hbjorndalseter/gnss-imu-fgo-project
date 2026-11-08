@@ -16,7 +16,7 @@ The frozen Deep evaluation (D57) ran in root `deep/vce-deep-v1-d19e05d` and was 
 | P4: G-C − G-L2 | Does Cauchy help goGPS? | better, −2.19 m | better, −0.45 m | **headline claim** |
 | P5: A-C − A-L2 | Does Cauchy help VCE weighting? | not resolved, −0.22 m | better, −0.83 m | Deep-only result |
 
-**What the reading says, plainly (agent, proposed):**
+**What the reading says, plainly (agent; accepted by the owner, D59):**
 
 1. **Robust loss is the transferable finding.** Replacing the quadratic loss with Cauchy improves horizontal accuracy for both conventional weightings, on both drives, and the Cauchy cells are also more credible by the frozen T2 rule (paired NLL better, coverage gap no larger) on both. Magnitudes differ: on Deep the goGPS gain is 0.45 m, much smaller than the 4.70 m for uniform weighting, which suggests goGPS already captures part of what Cauchy fixes. The report can state P3 and P4 as its headline accuracy claims, with their intervals.
 2. **The VCE-adaptive gain on Medium does not transfer.** On Medium, A beat goGPS by 3.6 m (L2) and 1.7 m (Cauchy), and the D54 checks showed this was not carried by two tracks alone. On Deep the sign reverses (+1.13 and +0.76 m, A worse), though the intervals include zero. The correct statement is that the method has **no demonstrated accuracy advantage over goGPS**, not that it is worse: "not resolved" is not "worse", and no non-inferiority margin was declared, so equivalence cannot be claimed either. The Medium result is reported as a development result that did not replicate. This is what the held-out design exists to catch: Medium had been examined extensively, and the frozen protocol makes the non-replication a clean finding rather than a judgement call.
@@ -28,7 +28,7 @@ The frozen Deep evaluation (D57) ran in root `deep/vce-deep-v1-d19e05d` and was 
 
 **Sources:** D53 G2-2 (claim rule), D57 (freeze), the scores in `deep/vce-deep-v1-d19e05d/scores/` and `medium/vce-medium-v1-939b71a/scores/` (measured), D54 (Medium investigation).
 
-**Status:** open; the owner accepts or questions the reading.
+**Status:** owner-accepted 8 Nov ([D59](../decisions.md#d59--nov-8--reading-of-the-frozen-deep-result)).
 
 ## M: explanatory diagnostics (option (b), owner-chosen 8 Nov)
 
