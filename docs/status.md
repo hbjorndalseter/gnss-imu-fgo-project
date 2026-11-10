@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 8 Nov 2026 (Deep frozen evaluation scored). The previous version, with the step-by-step history of 5–7 Nov, is at [commit 939b71a](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/939b71ab1d8c4b7c9f862f8700398ab19bb7d55f/docs/status.md). History lives in the [results log](../notes/results.md) and the [decisions](decisions.md); this page holds only the current state and the next task.
+Updated 10 Nov 2026 (report phase; repository cleanup D60). The previous version, with the step-by-step history of 5–7 Nov, is at [commit 939b71a](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/939b71ab1d8c4b7c9f862f8700398ab19bb7d55f/docs/status.md). History lives in the [results log](../notes/results.md) and the [decisions](decisions.md); this page holds only the current state and the next task.
 
 ## At a glance
 
@@ -20,13 +20,14 @@ Updated 8 Nov 2026 (Deep frozen evaluation scored). The previous version, with t
   - horizontal RMSE A-L2 8.92 m and A-C 8.09 m, against G-L2 7.79 m and G-C 7.33 m (U-L2 14.14, U-C 9.45);
   - P3, P4, P5 better; P1, P2 not resolved; every cross-check agrees; both VCE specs passed the solver check;
   - coverage is far below nominal for every cell on both drives (T1 fails).
-- **Repository:** cleaned under D55. The legacy windowed runner stays until after Deep.
+- **Repository:** cleaned under D55 and D60. Frozen state: tag `evaluation-frozen` (`4b6011a`). Code that produced none of the frozen results leaves `main` after 15 Nov (D60, separate PR).
 
 ## Now
 
 1. **Done 8 Nov:** the frozen Deep evaluation (D57) ran in one root, `deep/vce-deep-v1-d19e05d` (about 19 h). It is scored, and the agent has read it ([results log](../notes/results.md)). Reading accepted by the owner (D59): **P3 and P4 are headline claims** (Cauchy helps uniform and goGPS, better on both drives); **the Medium VCE gain does not replicate** (P1/P2 not resolved on Deep, point estimates against A); P5 is a Deep-only "better".
 2. **Done 8 Nov:** D58 explanatory diagnostics, declared before computing: weight concentration does **not** explain the Deep A result under the declared rule ([results log](../notes/results.md)).
-3. **Next: writing.** The experiments are complete (sprint 03 Gates 0–3 closed; D59). The [report evidence index](report-evidence.md) maps every claim to its decision, results-log entry and file; the frozen score tables are copied into [notes/scores](../notes/scores/README.md). The report figure script is on PR #97; the owner runs it once on `main` after the merge (command in the [runner README](../experiments/uncertainty_model_comparison/README.md#report-figures)). Substantial drafting now; the experiment cutoff (15 Nov) allows only correctness repairs. Chapter plan in the [Drive planning record](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
+3. **Done 10 Nov:** repository cleanup for the report phase ([D60](decisions.md#d60--nov-10--repository-cleanup-for-the-report-phase)); the report figures were run and copied to the report repository by the owner.
+4. **Next: writing.** The experiments are complete (sprint 03 Gates 0–3 closed; D59). The [report evidence index](report-evidence.md) maps every claim to its decision, results-log entry and file; the frozen score tables are copied into [notes/scores](../notes/scores/README.md). Figures: the [runner README](../experiments/uncertainty_model_comparison/README.md#report-figures). Substantial drafting now; the experiment cutoff (15 Nov) allows only correctness repairs. Chapter plan in the [Drive planning record](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
 
 ## Result roots (owner's machine, outside Git)
 
@@ -39,7 +40,7 @@ Updated 8 Nov 2026 (Deep frozen evaluation scored). The previous version, with t
 | `../deep/vce-deep-v1-d19e05d` | **Scored** frozen Deep evaluation (D57) |
 | `identity-4c2ece5` | D56 solve-input fingerprints (agent); the owner's end-to-end reruns go here too |
 
-Deep, under `results/full_sequence/uncertainty_model_comparison/deep/`: `readiness-4c2ece5` (truth-blind readiness and smokes; never compare its trajectories with truth). `results/agent_transfer/` holds copies the agent used to run branch code on the VM; safe to delete.
+Deep, under `results/full_sequence/uncertainty_model_comparison/deep/`: `readiness-4c2ece5` (truth-blind readiness and smokes; never compare its trajectories with truth). `results/legacy_windowed/medium_provenance/` holds the Medium truth-SD export the scorer reads (`--truth-sd`); the rest of `legacy_windowed/` and `agent_transfer/` were deleted under D60.
 
 ## Resume here
 
