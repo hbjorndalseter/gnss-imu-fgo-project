@@ -136,7 +136,7 @@ def bottom_legend(fig, handles, labels, ncols):
     """One legend under the panels, never on top of data."""
     fig.legend(handles, labels, loc="lower center", ncols=ncols, fontsize=7.5,
                bbox_to_anchor=(0.5, -0.02))  # fmt: skip
-    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    fig.tight_layout(rect=(0, min(0.1, 0.45 / fig.get_figheight()), 1, 1))
 
 
 def gaps(t, max_step=1.5):
