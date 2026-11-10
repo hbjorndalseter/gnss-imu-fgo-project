@@ -16,9 +16,10 @@ Figures (PNG at 300 dpi and PDF), written to a new directory:
 - fig6_trajectories_{medium,deep}: horizontal trajectory (antenna point) of each of the six
   primary cells at the scored epochs, over the full reference trajectory, in a local
   East/North frame at the first reference epoch;
-- fig7_{medium,deep}_{cell}: one map per cell and drive (twelve): the estimate coloured by
-  its horizontal error on one fixed scale for all twelve (0-20 m, darker = larger, clipped
-  above), over the reference.
+- fig7_{medium,deep}_{cell}: one map per cell and drive (twelve): one dot per scored epoch
+  coloured by its horizontal error on one fixed scale for all twelve (0-20 m, darker =
+  larger, clipped above), joined by a thin line, over the reference. Medium is driven twice
+  (two laps of the same loop), so its laps overlap where the errors are small.
 
 Encoding (dataviz reference palette, validated all-pairs for three slots): colour = variance
 family (uniform blue, goGPS orange, VCE aqua), line style or marker fill = loss (L2 solid or
@@ -321,13 +322,14 @@ def fig_cell_maps(plt, name, d, out, written):
         fig, ax = plt.subplots(figsize=(width, height))
         ax.plot(ref_enu[:, 0], ref_enu[:, 1], color=REFERENCE, linewidth=3.0, zorder=1,
                 label="Reference (SPAN, post-processed)")  # fmt: skip
-        joined = np.diff(run["times"]) <= 1.5  # never bridge the excluded receiver gap
+        # Thin neutral line joining consecutive estimates (never across the excluded gap),
+        # one dot per scored epoch coloured by its own horizontal error.
+        joined = np.diff(run["times"]) <= 1.5
         segments = np.stack([enu[:-1], enu[1:]], axis=1)[joined]
-        values = (0.5 * (err[:-1] + err[1:]))[joined]
-        lines = LineCollection(segments, cmap=cmap, norm=norm, linewidths=1.8, zorder=2)
-        lines.set_array(values)
-        ax.add_collection(lines)
-        ax.plot(*ref_enu[0, :2], "o", color=INK, markersize=5, zorder=3, label="Start")
+        ax.add_collection(LineCollection(segments, colors=INK2, linewidths=0.5, zorder=2))
+        dots = ax.scatter(enu[:, 0], enu[:, 1], c=err, cmap=cmap, norm=norm, s=7,
+                          linewidths=0, zorder=3, label="Estimate (one dot per epoch)")  # fmt: skip
+        ax.plot(*ref_enu[0, :2], "o", color=INK, markersize=5, zorder=4, label="Start")
         acc = d["score"]["cells"][cell]["accuracy"]["frozen"]
         ax.set_title(
             f"{name}, {cell} ({cell_label(cell)}): RMSE {acc['rmse_m']:.2f} m, "
@@ -337,10 +339,11 @@ def fig_cell_maps(plt, name, d, out, written):
         ax.set(xlabel="East (m)", ylabel="North (m)")
         ax.set_aspect("equal", adjustable="datalim")
         ax.autoscale_view()
-        bar = fig.colorbar(lines, ax=ax, extend="max", shrink=0.8, pad=0.02)
+        bar = fig.colorbar(dots, ax=ax, extend="max", shrink=0.8, pad=0.02)
         bar.set_label("Horizontal error, antenna point (m)")
         bar.outline.set_visible(False)
-        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncols=2, fontsize=7.5)
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncols=3, fontsize=7.5,
+                  markerscale=2)  # fmt: skip
         fig.tight_layout()
         save(fig, out, f"fig7_{name.lower()}_{cell}", written)
         plt.close(fig)
