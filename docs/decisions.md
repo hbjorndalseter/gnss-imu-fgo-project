@@ -289,3 +289,17 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
 - **Credibility:** T1 fails for every cell on both drives (95% coverage at the IMU point 0.07–0.28 on Deep, 0.05–0.65 on Medium, raw and residual-scaled); no cell is described as calibrated; T2 "more credible" means less overconfident. *Corrected 10 Nov (agent): the Medium range was first given as 0.14–0.39 from five cells only; over all 13 Medium cells and both variants it is 0.05–0.65 (highest: U-C residual-scaled), still below the T1 floor of 0.85 everywhere.*
 - **Explanation:** under the declared D58 rule, weight concentration does not explain the Deep A result; the tail coincidence is descriptive only.
 
+
+## D60 / Nov 10 — repository cleanup for the report phase
+
+**User-accepted in conversation (10 Nov), on the [report-phase cleanup brief](decision-briefs/2026-11-10-report-phase-cleanup.md): "I agree … You go ahead and do the rest."** After D59; experiments complete.
+
+- **Tag first:** `evaluation-frozen` at `4b6011a` is the frozen state the report cites. Windowed-era material is at the tag `legacy-windowed-v1` (`5be4a71`); the branch no longer exists.
+- **Outside Git, done 10 Nov:**
+  - `results/agent_transfer/` deleted (owner);
+  - `results/legacy_windowed/` deleted except `medium_provenance/`, which holds the Medium truth-SD export read by the frozen scorer and must stay at that path;
+  - caches and `.DS_Store` removed; stale branch references pruned;
+  - report figures copied to the report repository (owner).
+  - Void, carried and smoke result roots are kept.
+- **Documentation (this record's PR):** entry documents and the agent rules are rewritten for the report phase.
+- **Code (separate PR, merged only after the 15 Nov cutoff):** the code that produced none of the frozen results leaves `main` with a permalink to the tag; the list is in the brief. This supersedes D55 C2 (a) ("revisit after Deep"). It is not a solve-path change for any frozen result, which the tag preserves; after it, carrying from an existing Medium root is no longer possible.

@@ -3,10 +3,10 @@
 ## Resume with little context
 
 1. Check root, branch, worktree and remote state. Preserve unfinished work. Read [status](docs/status.md) and [README](README.md); then only the task-relevant contracts and acceptance criteria.
-2. Current state belongs in status; scope in the [overview](docs/project-overview.md), implementation in [architecture](docs/architecture.md), model and physical conventions in the contracts, acceptance in the sprints ([01](docs/sprints/01-baseline-readiness.md), historical [02](docs/sprints/02-weighting-comparison.md), active [03](docs/sprints/03-uncertainty-model-comparison.md)), authority in [decisions](docs/decisions.md).
+2. Current state belongs in status; scope in the [overview](docs/project-overview.md), implementation in [architecture](docs/architecture.md), model and physical conventions in the contracts, acceptance in the sprints ([01](docs/sprints/01-baseline-readiness.md), historical [02](docs/sprints/02-weighting-comparison.md), complete [03](docs/sprints/03-uncertainty-model-comparison.md)), authority in [decisions](docs/decisions.md).
 3. **Only [status](docs/status.md#now) assigns current work.** Next-step text elsewhere is historical unless status activates it. Test the simplest explanation first, then do targeted diagnosis only where needed.
 4. New experiments go under [experiments](experiments/README.md), one folder each with its goal, step, command and output location.
-5. Log results in [notes/results.md](notes/results.md). Windowed-era material (13–21 Oct 2026) is at commit `5be4a71` (branch `claude/legacy-windowed-v1`); its frozen evidence log was last on main at `1f25d85`. Consult them only for a specific finding.
+5. Log results in [notes/results.md](notes/results.md). Windowed-era material (13–21 Oct 2026) is at commit `5be4a71` (tag `legacy-windowed-v1`); its frozen evidence log was last on main at `1f25d85`. Consult them only for a specific finding.
 
 ## Where things live (keep the repo slim)
 
@@ -21,6 +21,13 @@ The repo holds what a result depends on and what an auditor needs; everything de
 | Figma ("Dataflow & research") | Figures of the data flow and workflow for the report; user-created, not yet reviewed, may contain errors |
 
 When a repo document grows a narrative (provenance stories, literature tables, superseded results), move it out or replace it with a permalink to the commit that has it. Never delete information without leaving such a pointer.
+
+## Report phase (from 10 Nov 2026)
+
+- **The experiments are complete (D59).** No new experiment, cell, diagnostic or rerun unless the owner asks. Until the 15 Nov cutoff only correctness repairs, each with a decision brief; after that, none.
+- **The frozen state is the tag `evaluation-frozen` (`4b6011a`).** Numbers and claims come from the [report evidence index](docs/report-evidence.md), the [score tables](notes/scores/README.md) and the [results log](notes/results.md), never from memory or a new computation. A claim needs the D59 wording.
+- **The report lives in its own repository (`Project-Assignment`)** with its own rules; this repository supplies evidence, figures (`experiments/uncertainty_model_comparison/report_figures.py`) and methods material (the [VCE derivation](experiments/vce_feasibility/derivation.md), the contracts).
+- **Code removal after the cutoff follows [D60](docs/decisions.md#d60--nov-10--repository-cleanup-for-the-report-phase).** After it, the Medium carry from existing roots no longer applies; reproduce frozen results from the tag.
 
 ## Stay anchored to the research goal
 
