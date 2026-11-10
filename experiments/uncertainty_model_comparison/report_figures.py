@@ -12,7 +12,10 @@ Figures (PNG at 300 dpi and PDF), written to a new directory:
   with the VCE top-satellite weight share in its own panel (no second y-axis);
 - fig4_concentration: effective satellites per epoch (1/sum w^2), U | G | A, Medium | Deep;
 - fig5_coverage: 95% coverage at the IMU point, raw and residual-scaled, nominal 0.95 and the
-  D35 T1 floor 0.85.
+  D35 T1 floor 0.85;
+- fig6_trajectories_{medium,deep}: horizontal trajectory (antenna point) of each of the six
+  primary cells at the scored epochs, over the full reference trajectory, in a local
+  East/North frame at the first reference epoch.
 
 Encoding (dataviz reference palette, validated all-pairs for three slots): colour = variance
 family (uniform blue, goGPS orange, VCE aqua), line style or marker fill = loss (L2 solid or
@@ -39,12 +42,14 @@ from pathlib import Path
 import numpy as np
 
 from gnss_imu_fgo.evaluation import credibility as cred
+from gnss_imu_fgo.evaluation.fused import enu_frame, interpolate_reference
 from gnss_imu_fgo.io.medium import load_ground_truth
 
 PRIMARY = ("U-L2", "U-C", "G-L2", "G-C", "A-L2", "A-C")
 FAMILY = {"U": "Uniform", "G": "goGPS", "A": "VCE-adaptive"}
 COLOR = {"U": "#2a78d6", "G": "#eb6834", "A": "#1baf7a"}  # validated slots 1-3, all pairs
 INK, INK2, GRID, SURFACE = "#0b0b0b", "#52514e", "#e2e1dd", "#ffffff"
+REFERENCE = "#9a9994"  # neutral: the reference is not a series of the comparison
 CONTRASTS = ("P1", "P2", "P3", "P4", "P5")
 LABEL = {
     "P1": "P1  A-L2 − G-L2",
@@ -99,7 +104,7 @@ def load_drive(root: Path, truth_path: Path, canyons):
     score = json.loads((root / "scores" / "score.json").read_text())
     runs = {c: cred.load_run(root / c, truth, None, canyons=canyons) for c in PRIMARY}
     graphs = {c: json.loads((root / c / "graph.json").read_text()) for c in PRIMARY}
-    return {"score": score, "runs": runs, "graphs": graphs}
+    return {"score": score, "runs": runs, "graphs": graphs, "truth": truth}
 
 
 def horizontal(run):
@@ -240,6 +245,52 @@ def fig_concentration(plt, drives, out, written):
     plt.close(fig)
 
 
+def reference_enu(truth):
+    """Full reference trajectory in ECEF and the local East/North frame at its first row."""
+    times = truth.gps_week.to_numpy() * 604800.0 + truth.gps_sow.to_numpy()
+    ecef = np.array([r["ecef_m"] for r in interpolate_reference(truth, times, max_gap_s=1.5)])
+    origin = ecef[0]
+    frame = enu_frame(origin)
+    return times, (ecef - origin) @ frame, origin, frame
+
+
+def fig_trajectories(plt, name, d, out, written):
+    _, ref_enu, origin, frame = reference_enu(d["truth"])
+    fig, axes = plt.subplots(2, 3, figsize=(7.2, 5.4), sharex=True, sharey=True)
+    for col, family in enumerate("UGA"):
+        for row, loss in enumerate(("L2", "C")):
+            cell, ax = f"{family}-{loss}", axes[row, col]
+            graph = d["graphs"][cell]
+            times = np.array([e["gps_s"] for e in graph["epochs"]])
+            ant = np.array([e["antenna_ecef_m"] for e in graph["epochs"]])
+            scored = np.isin(times, d["runs"][cell]["times"])
+            enu = (ant - origin) @ frame
+            ax.plot(ref_enu[:, 0], ref_enu[:, 1], color=REFERENCE, linewidth=2.2, zorder=1)
+            e, n = enu[:, 0].copy(), enu[:, 1].copy()
+            e[~scored], n[~scored] = np.nan, np.nan  # excluded epochs (Medium receiver gap)
+            ax.plot(e, n, linewidth=0.9, zorder=2, **line_style(cell))
+            ax.plot(*ref_enu[0, :2], "o", color=INK, markersize=4, zorder=3)
+            rmse = d["score"]["cells"][cell]["accuracy"]["frozen"]["rmse_m"]
+            ax.set_title(f"{cell}: {cell_label(cell)}\nRMSE {rmse:.2f} m", fontsize=8.5)
+            ax.set_aspect("equal", adjustable="datalim")
+    for ax in axes[1]:
+        ax.set_xlabel("East (m)")
+    for ax in axes[:, 0]:
+        ax.set_ylabel("North (m)")
+    handles = [
+        plt.Line2D(
+            [], [], color=REFERENCE, linewidth=2.2, label="Reference (SPAN, post-processed)"
+        ),
+        plt.Line2D([], [], color=INK2, linewidth=0.9, label="Estimate, L2"),
+        plt.Line2D([], [], color=INK2, linewidth=0.9, linestyle="--", label="Estimate, Cauchy"),
+        plt.Line2D([], [], marker="o", linestyle="", color=INK, markersize=4, label="Start"),
+    ]
+    fig.suptitle(f"{name}: horizontal trajectories, antenna point, scored epochs", fontsize=10)
+    bottom_legend(fig, handles, [h.get_label() for h in handles], ncols=4)
+    save(fig, out, f"fig6_trajectories_{name.lower()}", written)
+    plt.close(fig)
+
+
 def fig_coverage(plt, drives, out, written):
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.8), sharey=True)
     x = np.arange(len(PRIMARY))
@@ -301,6 +352,8 @@ def main(argv=None) -> int:
         fig_timeseries(plt, name, d, args.output, written)
     fig_concentration(plt, drives, args.output, written)
     fig_coverage(plt, drives, args.output, written)
+    for name, d in drives.items():
+        fig_trajectories(plt, name, d, args.output, written)
     try:
         revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     except (subprocess.CalledProcessError, FileNotFoundError):
