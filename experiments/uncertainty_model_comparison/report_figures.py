@@ -256,7 +256,10 @@ def reference_enu(truth):
 
 def fig_trajectories(plt, name, d, out, written):
     _, ref_enu, origin, frame = reference_enu(d["truth"])
-    fig, axes = plt.subplots(2, 3, figsize=(7.2, 5.4), sharex=True, sharey=True)
+    span = np.ptp(ref_enu[:, :2], axis=0) * 1.08
+    panel_w = 7.2 / 3
+    panel_h = min(panel_w * span[1] / span[0], 3.6)  # equal aspect; tall drives get taller panels
+    fig, axes = plt.subplots(2, 3, figsize=(7.2, 2 * panel_h + 1.6), sharex=True, sharey=True)
     for col, family in enumerate("UGA"):
         for row, loss in enumerate(("L2", "C")):
             cell, ax = f"{family}-{loss}", axes[row, col]
@@ -271,7 +274,7 @@ def fig_trajectories(plt, name, d, out, written):
             ax.plot(e, n, linewidth=0.9, zorder=2, **line_style(cell))
             ax.plot(*ref_enu[0, :2], "o", color=INK, markersize=4, zorder=3)
             rmse = d["score"]["cells"][cell]["accuracy"]["frozen"]["rmse_m"]
-            ax.set_title(f"{cell}: {cell_label(cell)}\nRMSE {rmse:.2f} m", fontsize=8.5)
+            ax.set_title(f"{cell_label(cell)}: RMSE {rmse:.2f} m", fontsize=8)
             ax.set_aspect("equal", adjustable="box")
     for ax in axes[1]:
         ax.set_xlabel("East (m)")
