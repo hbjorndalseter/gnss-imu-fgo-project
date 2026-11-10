@@ -48,14 +48,18 @@ def main():
         sc = p["residual_scaled_plus_truth_sd"]
         ranks_raw.append((p["plus_truth_sd"]["mean_nll"], name))
         ranks_scaled.append((sc["mean_nll"], name))
-        print(f"{name:14} {f['k2_code']:8.2f} {f['k2_doppler']:7.2f} {sc['coverage95']:6.3f} "
-              f"{sc['mean_nll']:7.2f} {score['t1_verdict_residual_scaled']:>5}")
+        print(
+            f"{name:14} {f['k2_code']:8.2f} {f['k2_doppler']:7.2f} {sc['coverage95']:6.3f} "
+            f"{sc['mean_nll']:7.2f} {score['t1_verdict_residual_scaled']:>5}"
+        )
     if ranks_raw:
         raw = [n for _, n in sorted(ranks_raw)]
         scaled = [n for _, n in sorted(ranks_scaled)]
         print(f"NLL order raw {raw}, scaled {scaled}")
     print("Frozen baseline (D35 reference): cov95 0.160, mean NLL 57.86, T1 fail.")
-    print("Compare with the expectations declared in the experiment README (investigate if outside).")
+    print(
+        "Compare with the expectations declared in the experiment README (investigate if outside)."
+    )
 
 
 if __name__ == "__main__":

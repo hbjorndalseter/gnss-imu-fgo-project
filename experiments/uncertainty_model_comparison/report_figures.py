@@ -33,6 +33,7 @@ import hashlib
 import json
 import os
 import subprocess
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -282,7 +283,7 @@ def main(argv=None) -> int:
     if args.output.exists():
         raise SystemExit(f"Exists, not overwritten: {args.output}")
     args.output.mkdir(parents=True)
-    os.environ.setdefault("MPLCONFIGDIR", str((args.output / ".mplcache").resolve()))
+    os.environ.setdefault("MPLCONFIGDIR", tempfile.mkdtemp(prefix="mpl-"))
     import matplotlib
 
     matplotlib.use("Agg")
