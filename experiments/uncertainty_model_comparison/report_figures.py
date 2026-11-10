@@ -126,6 +126,20 @@ def with_gaps(t, y, max_step=1.5):
     return np.insert(t, cut, np.nan), np.insert(y, cut, np.nan)
 
 
+def bottom_legend(fig, handles, labels, ncols):
+    """One legend under the panels, never on top of data."""
+    fig.legend(handles, labels, loc="lower center", ncols=ncols, fontsize=7.5,
+               bbox_to_anchor=(0.5, -0.02))  # fmt: skip
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
+
+
+def gaps(t, max_step=1.5):
+    """(start, end) of time jumps longer than max_step (the excluded receiver gap)."""
+    t = np.asarray(t, float)
+    k = np.flatnonzero(np.diff(t) > max_step)
+    return [(t[i], t[i + 1]) for i in k]
+
+
 def save(fig, out: Path, name: str, written: list):
     for ext in ("png", "pdf"):
         path = out / f"{name}.{ext}"
@@ -143,8 +157,7 @@ def fig_cdf(plt, drives, out, written):
             )
         ax.set(title=f"{name} ({len(e)} epochs)", xlabel="Horizontal error (m)", xlim=(0, 30))
     axes[0].set_ylabel("Fraction of epochs ≤ error")
-    axes[1].legend(loc="lower right", fontsize=7.5)
-    fig.tight_layout()
+    bottom_legend(fig, *axes[0].get_legend_handles_labels(), ncols=3)
     save(fig, out, "fig1_error_cdf", written)
     plt.close(fig)
 
@@ -165,20 +178,19 @@ def fig_contrasts(plt, drives, out, written):
                 markerfacecolor=INK if resolved else SURFACE, markeredgewidth=1.5,
             )  # fmt: skip
             ax.annotate(
-                acc["class"].replace("_", " "), (ci[60][1], yi), xytext=(4, 0),
-                textcoords="offset points", va="center", fontsize=7, color=INK2,
+                acc["class"].replace("_", " "), (1.02, yi), xycoords=("axes fraction", "data"),
+                va="center", fontsize=7, color=INK2, annotation_clip=False,
             )  # fmt: skip
         ax.set(title=name, xlabel="Δ horizontal RMSE (m), first − second")
         ax.grid(axis="y", visible=False)
     axes[0].set_yticks(y, [LABEL[k] for k in CONTRASTS])
-    axes[0].set_xlim(right=axes[0].get_xlim()[1] + 1.5)
     fig.text(
         0.01, -0.04,
         "Dot: estimate (filled = interval excludes zero at both block lengths). "
         "Thick bar: 95% interval, 30 s blocks; thin: 60 s blocks.",
         fontsize=7, color=INK2,
     )  # fmt: skip
-    fig.tight_layout()
+    fig.tight_layout(w_pad=4)
     save(fig, out, "fig2_contrasts", written)
     plt.close(fig)
 
@@ -193,7 +205,11 @@ def fig_timeseries(plt, name, d, out, written):
         t, e = with_gaps(run["times"] - t0, horizontal(run))
         axes[0].plot(t, e, label=cell_label(cell), linewidth=1.0, **line_style(cell))
     axes[0].set(ylabel="Horizontal error (m)", title=f"{name}: goGPS and VCE-adaptive cells")
-    axes[0].legend(loc="upper right", ncols=2, fontsize=7.5)
+    for a, b in gaps(d["runs"]["G-L2"]["times"] - t0):
+        for ax in axes:
+            ax.axvspan(a, b, color=GRID, alpha=0.6, linewidth=0)
+        axes[0].text((a + b) / 2, 0.97, "receiver gap\n(excluded)", transform=axes[0].get_xaxis_transform(),
+                     ha="center", va="top", fontsize=7, color=INK2)  # fmt: skip
     graph = d["graphs"]["A-L2"]
     times = np.array([e["gps_s"] for e in graph["epochs"]])
     top = np.array([weights(row)[1] for row in maps_of(graph)])
@@ -201,7 +217,7 @@ def fig_timeseries(plt, name, d, out, written):
     axes[1].plot(t, s, color=COLOR["A"], linewidth=1.0)
     axes[1].set(ylabel="Top-satellite\nweight share", xlabel="Time since first scored epoch (s)")
     axes[1].set_ylim(0, 1)
-    fig.tight_layout()
+    bottom_legend(fig, *axes[0].get_legend_handles_labels(), ncols=4)
     save(fig, out, f"fig3_timeseries_{name.lower()}", written)
     plt.close(fig)
 
@@ -218,8 +234,7 @@ def fig_concentration(plt, drives, out, written):
             )  # fmt: skip
         ax.set(title=name, xlabel="Effective satellites per epoch (1/Σw²)", xlim=(0, None))
     axes[0].set_ylabel("Fraction of epochs ≤ value")
-    axes[1].legend(loc="lower right", fontsize=7.5)
-    fig.tight_layout()
+    bottom_legend(fig, *axes[0].get_legend_handles_labels(), ncols=3)
     save(fig, out, "fig4_concentration", written)
     plt.close(fig)
 
@@ -252,8 +267,7 @@ def fig_coverage(plt, drives, out, written):
         plt.Line2D([], [], marker="o", linestyle="", color=INK2, markerfacecolor=SURFACE,
                    markeredgewidth=1.5, label="residual-scaled"),
     ] + [plt.Line2D([], [], color=COLOR[k], label=v) for k, v in FAMILY.items()]  # fmt: skip
-    axes[1].legend(handles=handles, loc="upper left", fontsize=7)
-    fig.tight_layout()
+    bottom_legend(fig, handles, [h.get_label() for h in handles], ncols=5)
     save(fig, out, "fig5_coverage", written)
     plt.close(fig)
 
