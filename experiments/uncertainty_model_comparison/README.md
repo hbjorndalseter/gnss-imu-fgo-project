@@ -134,7 +134,7 @@ A 60-epoch truth-free smoke of this whole chain (agent, 7 Nov) is at `results/..
 
 ## Report figures
 
-[`report_figures.py`](report_figures.py) draws the report figures (six figures, eight files of each format) from the scored Medium root (`vce-medium-v1-939b71a`) and the frozen Deep root (`vce-deep-v1-d19e05d`). It reads `scores/score.json` and the cells' `graph.json`, and takes per-epoch errors from the frozen scorer's loader, so each plotted error is one the score tables summarize. Nothing is fitted. Run it on `main` with a clean tree (its `manifest.json` records the commit and input hashes):
+[`report_figures.py`](report_figures.py) draws the report figures (20 figures, each as PNG and PDF) from the scored Medium root (`vce-medium-v1-939b71a`) and the frozen Deep root (`vce-deep-v1-d19e05d`). It reads `scores/score.json` and the cells' `graph.json`, and takes per-epoch errors from the frozen scorer's loader, so each plotted error is one the score tables summarize. Nothing is fitted. Run it on `main` with a clean tree (its `manifest.json` records the commit and input hashes):
 
 ```sh
 R=results/full_sequence/uncertainty_model_comparison
@@ -154,6 +154,7 @@ Encoding: colour is the variance family (uniform blue, goGPS orange, VCE-adaptiv
 | `fig4_concentration` | Effective number of satellites per epoch (1/Σw² of the normalized code weights) for uniform, goGPS and VCE-adaptive weighting. |
 | `fig5_coverage` | 95% coverage of the predicted horizontal covariance at the IMU point (raw and residual-scaled), with the nominal 0.95 and the D35 T1 floor 0.85 (legacy diagnostic). Deep has no reference SDs (D56 R2). |
 | `fig6_trajectories_medium`, `fig6_trajectories_deep` | Horizontal trajectories of the six primary cells (antenna point, scored epochs) over the full post-processed SPAN reference, in a local East/North frame at the first reference epoch; panel titles give the frozen horizontal RMSE. At this scale metre-level differences are visible only where errors reach several metres; fig1 and fig3 quantify them. |
+| `fig7_{medium,deep}_{cell}` (twelve) | One map per cell and drive: the estimate (antenna point, scored epochs) coloured by its horizontal error, darker = larger, on one fixed 0–20 m scale shared by all twelve maps (clipped above 20 m), over the post-processed SPAN reference; the title gives the frozen RMSE, median and p95. Medium: no line is drawn across the excluded receiver gap. |
 
 ## Outputs
 
