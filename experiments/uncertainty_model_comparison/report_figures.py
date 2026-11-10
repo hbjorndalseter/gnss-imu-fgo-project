@@ -15,7 +15,10 @@ Figures (PNG at 300 dpi and PDF), written to a new directory:
   D35 T1 floor 0.85;
 - fig6_trajectories_{medium,deep}: horizontal trajectory (antenna point) of each of the six
   primary cells at the scored epochs, over the full reference trajectory, in a local
-  East/North frame at the first reference epoch.
+  East/North frame at the first reference epoch;
+- fig7_{medium,deep}_{cell}: one map per cell and drive (twelve): the estimate coloured by
+  its horizontal error on one fixed scale for all twelve (0-20 m, darker = larger, clipped
+  above), over the reference.
 
 Encoding (dataviz reference palette, validated all-pairs for three slots): colour = variance
 family (uniform blue, goGPS orange, VCE aqua), line style or marker fill = loss (L2 solid or
@@ -50,6 +53,10 @@ FAMILY = {"U": "Uniform", "G": "goGPS", "A": "VCE-adaptive"}
 COLOR = {"U": "#2a78d6", "G": "#eb6834", "A": "#1baf7a"}  # validated slots 1-3, all pairs
 INK, INK2, GRID, SURFACE = "#0b0b0b", "#52514e", "#e2e1dd", "#ffffff"
 REFERENCE = "#9a9994"  # neutral: the reference is not a series of the comparison
+# Sequential blue ramp of the reference palette, steps 250-700 (lightest still visible as a line).
+ERROR_RAMP = ("#86b6ef", "#6da7ec", "#5598e7", "#3987e5", "#2a78d6", "#256abf", "#1c5cab",
+              "#184f95", "#104281", "#0d366b")  # fmt: skip
+ERROR_MAX_M = 20.0
 CONTRASTS = ("P1", "P2", "P3", "P4", "P5")
 LABEL = {
     "P1": "P1  A-L2 − G-L2",
@@ -294,6 +301,51 @@ def fig_trajectories(plt, name, d, out, written):
     plt.close(fig)
 
 
+def fig_cell_maps(plt, name, d, out, written):
+    """One map per cell: estimate coloured by horizontal error, over the reference."""
+    from matplotlib.collections import LineCollection
+    from matplotlib.colors import LinearSegmentedColormap, Normalize
+
+    cmap = LinearSegmentedColormap.from_list("error", ERROR_RAMP)
+    norm = Normalize(0.0, ERROR_MAX_M, clip=True)
+    _, ref_enu, origin, frame = reference_enu(d["truth"])
+    span = np.ptp(ref_enu[:, :2], axis=0) * 1.08
+    width = 7.2
+    height = min(width * 0.86 * span[1] / span[0], 8.5) + 1.0
+    for cell in PRIMARY:
+        run, graph = d["runs"][cell], d["graphs"][cell]
+        by_time = {e["gps_s"]: e for e in graph["epochs"]}
+        ant = np.array([by_time[t]["antenna_ecef_m"] for t in run["times"]])
+        enu = ((ant - origin) @ frame)[:, :2]
+        err = horizontal(run)
+        fig, ax = plt.subplots(figsize=(width, height))
+        ax.plot(ref_enu[:, 0], ref_enu[:, 1], color=REFERENCE, linewidth=3.0, zorder=1,
+                label="Reference (SPAN, post-processed)")  # fmt: skip
+        joined = np.diff(run["times"]) <= 1.5  # never bridge the excluded receiver gap
+        segments = np.stack([enu[:-1], enu[1:]], axis=1)[joined]
+        values = (0.5 * (err[:-1] + err[1:]))[joined]
+        lines = LineCollection(segments, cmap=cmap, norm=norm, linewidths=1.8, zorder=2)
+        lines.set_array(values)
+        ax.add_collection(lines)
+        ax.plot(*ref_enu[0, :2], "o", color=INK, markersize=5, zorder=3, label="Start")
+        acc = d["score"]["cells"][cell]["accuracy"]["frozen"]
+        ax.set_title(
+            f"{name}, {cell} ({cell_label(cell)}): RMSE {acc['rmse_m']:.2f} m, "
+            f"median {acc['median_m']:.2f} m, p95 {acc['p95_m']:.2f} m",
+            fontsize=9,
+        )
+        ax.set(xlabel="East (m)", ylabel="North (m)")
+        ax.set_aspect("equal", adjustable="datalim")
+        ax.autoscale_view()
+        bar = fig.colorbar(lines, ax=ax, extend="max", shrink=0.8, pad=0.02)
+        bar.set_label("Horizontal error, antenna point (m)")
+        bar.outline.set_visible(False)
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncols=2, fontsize=7.5)
+        fig.tight_layout()
+        save(fig, out, f"fig7_{name.lower()}_{cell}", written)
+        plt.close(fig)
+
+
 def fig_coverage(plt, drives, out, written):
     fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.8), sharey=True)
     x = np.arange(len(PRIMARY))
@@ -357,6 +409,7 @@ def main(argv=None) -> int:
     fig_coverage(plt, drives, args.output, written)
     for name, d in drives.items():
         fig_trajectories(plt, name, d, args.output, written)
+        fig_cell_maps(plt, name, d, args.output, written)
     try:
         revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     except (subprocess.CalledProcessError, FileNotFoundError):
