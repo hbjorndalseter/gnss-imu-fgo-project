@@ -272,7 +272,7 @@ def fig_trajectories(plt, name, d, out, written):
             ax.plot(*ref_enu[0, :2], "o", color=INK, markersize=4, zorder=3)
             rmse = d["score"]["cells"][cell]["accuracy"]["frozen"]["rmse_m"]
             ax.set_title(f"{cell}: {cell_label(cell)}\nRMSE {rmse:.2f} m", fontsize=8.5)
-            ax.set_aspect("equal", adjustable="datalim")
+            ax.set_aspect("equal", adjustable="box")
     for ax in axes[1]:
         ax.set_xlabel("East (m)")
     for ax in axes[:, 0]:
