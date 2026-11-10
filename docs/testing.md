@@ -9,10 +9,10 @@ uv sync --locked
 uv run pytest
 uv run ruff check .
 uv run python tools/check_repository_links.py
-uv run python tools/prepared_fusion.py --output results/full_sequence/synthetic_prepared.json
+uv run python tools/synthetic_fusion.py --output results/full_sequence/synthetic_fusion.json
 ```
 
-Expected: all tests, Ruff and the link check pass. The prepared run prints `optimized`, a position error below 0.001 m, a recorded inertial-outage fallback and `repeat_identical: true`. Output paths must be new: the scripts refuse to overwrite an existing file. These are ideal synthetic scenarios; they check mechanics, not real accuracy or calibrated uncertainty.
+Expected: all tests, Ruff and the link check pass. The synthetic run prints three solves (no outage, outage, doubled code sigma) with position errors near machine precision and `repeat_identical_without_runtime: true`. The older prepared-input check (`tools/prepared_fusion.py`) was retired from main under D60 and is at the tag `evaluation-frozen`. Output paths must be new: the scripts refuse to overwrite an existing file. These are ideal synthetic scenarios; they check mechanics, not real accuracy or calibrated uncertainty.
 
 ## External GNSS component
 

@@ -61,7 +61,7 @@ Horizontal RMSE in metres; each case's details and reading are in the [results l
 | BeiDou default | GPS+GAL+BDS / GPS | dataset | 14.55 | 23.42 | 16.36 |
 | `noise_manufacturer_beidou` (covariance failed) | GPS+GAL+BDS / GPS | manufacturer | 13.86 | 12.55 | 13.65 |
 
-All-constellation RTKLIB on the same 656 epochs: 17.38 m. BeiDou verification against C RTKLIB: [`beidou_check/`](beidou_check/README.md).
+All-constellation RTKLIB on the same 656 epochs: 17.38 m. BeiDou verification against C RTKLIB: [`beidou_check/`](https://github.com/hbjorndalseter/gnss-imu-fgo-project/tree/evaluation-frozen/experiments/full_sequence_baseline/beidou_check) (retired from main under D60; kept at the tag `evaluation-frozen`).
 
 ## Limits
 

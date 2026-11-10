@@ -89,7 +89,7 @@ Huber (k = 1.345) and Cauchy (k = 2.3849) on the whitened code residual, on the 
 
 ## Step 4 adaptive cases (declared 4 Nov 2026, before any run, D39)
 
-Residual-history reliability `m` and AR(1) correlation inflation `f` on top of goGPS + Cauchy; cases `adaptive_m`, `adaptive_f`, `adaptive_mf` (proposed) and `adaptive_mf_w61` (window sensitivity). Expectations: 6.0–7.5 m at the GNSS epochs; raw 95% coverage 0.45–0.80 and mean NLL 6–12 for `adaptive_mf`; T1 not expected to pass. Judged by T1, T2 against goGPS + Cauchy (raw) and uniform + Cauchy (scaled), T3, and the D37 trigger. Specification: [experiment](../../experiments/stage_c_adaptive/README.md).
+Residual-history reliability `m` and AR(1) correlation inflation `f` on top of goGPS + Cauchy; cases `adaptive_m`, `adaptive_f`, `adaptive_mf` (proposed) and `adaptive_mf_w61` (window sensitivity). Expectations: 6.0–7.5 m at the GNSS epochs; raw 95% coverage 0.45–0.80 and mean NLL 6–12 for `adaptive_mf`; T1 not expected to pass. Judged by T1, T2 against goGPS + Cauchy (raw) and uniform + Cauchy (scaled), T3, and the D37 trigger. Specification: [experiment](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/evaluation-frozen/experiments/stage_c_adaptive/README.md).
 
 ## Order of work
 
