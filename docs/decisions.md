@@ -286,6 +286,6 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
 - **Headline claims: P3 and P4.** Cauchy loss improves horizontal accuracy for uniform and goGPS weighting on both drives (Deep −4.70 m and −0.45 m; Medium −5.95 m and −2.19 m), and is more credible by T2 on both.
 - **P1, P2: development results that did not replicate.** The Medium VCE gain over goGPS (−3.63 m L2, −1.66 m Cauchy) is not resolved on Deep (+1.13 m, +0.76 m). Wording: no demonstrated accuracy advantage over goGPS; neither "worse" nor "equivalent" (no non-inferiority margin was declared).
 - **P5:** "better" on Deep only (−0.83 m); reported as a Deep result, not a headline.
-- **Credibility:** T1 fails for every cell on both drives (95% coverage 0.07–0.39); no cell is described as calibrated; T2 "more credible" means less overconfident.
+- **Credibility:** T1 fails for every cell on both drives (95% coverage at the IMU point 0.07–0.28 on Deep, 0.05–0.65 on Medium, raw and residual-scaled); no cell is described as calibrated; T2 "more credible" means less overconfident. *Corrected 10 Nov (agent): the Medium range was first given as 0.14–0.39 from five cells only; over all 13 Medium cells and both variants it is 0.05–0.65 (highest: U-C residual-scaled), still below the T1 floor of 0.85 everywhere.*
 - **Explanation:** under the declared D58 rule, weight concentration does not explain the Deep A result; the tail coincidence is descriptive only.
 

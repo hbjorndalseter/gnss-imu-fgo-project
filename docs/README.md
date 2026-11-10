@@ -9,7 +9,7 @@
 | Authority | [decisions](decisions.md); the reasoning before each owner decision: [decision briefs](decision-briefs/README.md) |
 | Results | [results log](../notes/results.md) |
 | Code map | [architecture](architecture.md) |
-| Model contracts | [factor graph](runtime-fusion.md), [GNSS measurement boundary](gnss-adapter.md), [Medium sensors and reference](calibration-contract.md), [Deep input readiness](deep-input-readiness.md), [Deep exposure record](deep-exposure-record.md) |
+| Model contracts | [factor graph](runtime-fusion.md), [GNSS measurement boundary](gnss-adapter.md), [Medium sensors and reference](calibration-contract.md), [Deep input readiness](deep-input-readiness.md), [Deep exposure record](deep-exposure-record.md), [report evidence index](report-evidence.md) |
 | Running things | [testing and commands](testing.md); experiments under [experiments](../experiments/README.md) |
 
 Literature and sources are in Notion, decision notes and report drafts in the owner's Google Drive, and the plan on Miro ([where things live](../AGENTS.md#where-things-live-keep-the-repo-slim)). The research and writing planning record is in [Drive](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
