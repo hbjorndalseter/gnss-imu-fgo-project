@@ -303,3 +303,11 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
   - Void, carried and smoke result roots are kept.
 - **Documentation (this record's PR):** entry documents and the agent rules are rewritten for the report phase.
 - **Code (separate PR, merged only after the 15 Nov cutoff):** the code that produced none of the frozen results leaves `main` with a permalink to the tag; the list is in the brief. This supersedes D55 C2 (a) ("revisit after Deep"). It is not a solve-path change for any frozen result, which the tag preserves; after it, carrying from an existing Medium root is no longer possible.
+
+## D61 / Nov 17 — state frame recorded: fixed local ENU
+
+**Owner request in conversation (17 Nov), after the agent's reasoning: "OK make it a decision entry".** Retrospective: the frame was implemented earlier without a recorded reason. This entry records the reasons for the report; it changes no code, config or result. Brief: [state frame](decision-briefs/2026-11-17-state-frame.md).
+
+- States are expressed in a fixed local ENU tangent frame with its origin at the first converged GPS-only WLS fix (the ordinary F9P RINEX header has no approximate position), non-rotating, with constant gravity 9.81 m/s².
+- Reasons (agent reasoning, recorded at the owner's request): constant gravity in a non-rotating frame matches the preintegration setup (`MakeSharedU`); ENU axes separate horizontal and vertical error, as used in scoring and in the reported covariance; a full local-level navigation frame is not needed for a drive of a few kilometres.
+- Accepted costs: Earth curvature and Earth rotation are neglected. Their effect over the 130 s receiver gap is not quantified (open examiner question; no new experiment under D59).
