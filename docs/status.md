@@ -1,6 +1,6 @@
 # Current execution state
 
-Updated 10 Nov 2026 (report phase; repository cleanup D60). The previous version, with the step-by-step history of 5–7 Nov, is at [commit 939b71a](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/939b71ab1d8c4b7c9f862f8700398ab19bb7d55f/docs/status.md). History lives in the [results log](../notes/results.md) and the [decisions](decisions.md); this page holds only the current state and the next task.
+Updated 18 Nov 2026 (report navigation; no experiment or result changes). The previous version, with the step-by-step history of 5–7 Nov, is at [commit 939b71a](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/939b71ab1d8c4b7c9f862f8700398ab19bb7d55f/docs/status.md). History lives in the [results log](../notes/results.md) and the [decisions](decisions.md); this page holds only the current state and the next task.
 
 ## At a glance
 
@@ -28,6 +28,8 @@ Updated 10 Nov 2026 (report phase; repository cleanup D60). The previous version
 2. **Done 8 Nov:** D58 explanatory diagnostics, declared before computing: weight concentration does **not** explain the Deep A result under the declared rule ([results log](../notes/results.md)).
 3. **Done 10 Nov:** repository cleanup for the report phase ([D60](decisions.md#d60--nov-10--repository-cleanup-for-the-report-phase)); the report figures were run and copied to the report repository by the owner.
 4. **Next: writing.** The experiments are complete (sprint 03 Gates 0–3 closed; D59). The [report evidence index](report-evidence.md) maps every claim to its decision, results-log entry and file; the frozen score tables are copied into [notes/scores](../notes/scores/README.md). Figures: the [runner README](../experiments/uncertainty_model_comparison/README.md#report-figures). Substantial drafting now; the experiment cutoff (15 Nov) allows only correctness repairs. Chapter plan in the [Drive planning record](https://docs.google.com/document/d/1nmiDqrcS3NbdG3-6rtjzY8E-QG2-4bwA0BWhLv3U7oI/edit).
+
+**Local navigation (18 Nov):** [The report navigation guide](local-navigation.md) maps report questions to existing contracts, decisions and evidence, and explains how to locate ignored artifacts. This is a documentation change only; the frozen results, accepted claims and report-only scope are unchanged.
 
 ## Result roots (owner's machine, outside Git)
 

@@ -1,6 +1,6 @@
 # Repository documentation
 
-**Start here:** [status](status.md) (current state and the next task), then the [working rules](../AGENTS.md).
+**Report writing:** [local navigation](local-navigation.md) maps questions to documents and saved evidence, including ignored files. Read [status](status.md#now) (current state and the next task) and the [working rules](../AGENTS.md).
 
 | What | Where |
 | --- | --- |

@@ -29,6 +29,13 @@ When a repo document grows a narrative (provenance stories, literature tables, s
 - **The report lives in its own repository (`Project-Assignment`)** with its own rules; this repository supplies evidence, figures (`experiments/uncertainty_model_comparison/report_figures.py`) and methods material (the [VCE derivation](experiments/vce_feasibility/derivation.md), the contracts).
 - **Code removal after the cutoff follows [D60](docs/decisions.md#d60--nov-10--repository-cleanup-for-the-report-phase).** After it, the Medium carry from existing roots no longer applies; reproduce frozen results from the tag.
 
+## Local report navigation
+
+- Use [local navigation](docs/local-navigation.md) to map a report question to its methods, decisions and saved evidence. The full project is not just the files tracked by Git.
+- For local agents, use the owner-provided experiment checkout and the separate report checkout; confirm the root/revision and check required evidence exists. Do not assume a fresh clone, worktree or old project mirror includes ignored results.
+- Default searches omit ignored files. Inspect relevant `results/`, `data/` or `sources/` paths explicitly (or use scoped `rg --files --hidden --no-ignore`). Load selected evidence, not whole graphs or raw datasets. Missing evidence must be disclosed; never rerun a completed experiment to fill an access gap without the owner asking.
+- Preserve existing documents, historical pointers, raw inputs and frozen outputs. Navigation improvements do not authorize moving, deleting or recomputing evidence.
+
 ## Stay anchored to the research goal
 
 - **The goal is owned by the user.** The research question is the Notion "Working research question" and the [overview](docs/project-overview.md) comparison sequence. Agents do not edit the research question, the Notion reading notes or user-authored Miro content unless asked. Agent-maintained Miro/Notion content is labelled as such.
