@@ -6,6 +6,8 @@ Use UrbanNav HK-Medium-Urban-1 for development. Use HK-Deep for frozen held-out 
 
 ## Comparison sequence
 
+This records the study sequence, now completed through frozen Deep evaluation (D59). It is context for the report, not instructions to run new work; [status](status.md#now) holds the current task.
+
 1. Validate a reproducible constant-variance GNSS/IMU baseline.
 2. Compare uniform, elevation and C/N0 variance models.
 3. Add robust losses as a separate controlled dimension.
@@ -18,6 +20,6 @@ Freeze factors, corrections, initialization, segment and solver settings across 
 
 Literature, reading notes and the source list live in [Notion](https://app.notion.com/p/3d0f72fee97380c1a065d876e8727e77); the plan and timeline to the 16 December 2026 deadline are on the [Miro master plan](https://miro.com/app/board/uXjVHi9FIME=/). The repo owns execution state ([AGENTS.md](../AGENTS.md#where-things-live-keep-the-repo-slim)).
 
-The adaptive model is VCE (D42), specified and frozen by D44–D52; the evaluation is frozen by D53, and the Medium results and their investigation are in the [results log](../notes/results.md) (D54). The active [protocol](sprints/03-uncertainty-model-comparison.md) separates relative weighting from absolute uncertainty scale. Method failure is a research outcome, not failure to complete the project. The owner-owned Notion question remains unchanged.
+The adaptive model is VCE (D42), specified and frozen by D44–D52; the evaluation is frozen by D53, and the Medium results and their investigation are in the [results log](../notes/results.md) (D54). The completed [protocol](sprints/03-uncertainty-model-comparison.md) separates relative weighting from absolute uncertainty scale. Method failure is a research outcome, not failure to complete the project. The owner-owned Notion question remains unchanged.
 
-See [status](status.md) for progress, [architecture](architecture.md) for modules, the sprints for acceptance ([Stage B](sprints/01-baseline-readiness.md), historical [Stage C](sprints/02-weighting-comparison.md), active [revised comparison](sprints/03-uncertainty-model-comparison.md)) and [decisions](decisions.md) for authority.
+See [status](status.md) for progress, [architecture](architecture.md) for modules, the sprints for acceptance ([Stage B](sprints/01-baseline-readiness.md), historical [Stage C](sprints/02-weighting-comparison.md), complete [revised comparison](sprints/03-uncertainty-model-comparison.md)) and [decisions](decisions.md) for authority.

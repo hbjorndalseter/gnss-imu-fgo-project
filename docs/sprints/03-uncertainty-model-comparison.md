@@ -4,7 +4,13 @@ Prepared 5 November 2026; consolidated after the VCE decision. **State (8 Nov): 
 
 ## Question and scope
 
-Operational question, proposed beneath the unchanged owner-owned Notion question: with position accuracy primary and uncertainty credibility secondary, how does residual-history-based satellite uncertainty modelling compare with conventional elevation/C/N0 weighting in tightly coupled low-cost GNSS/IMU FGO, and how does robust loss affect accuracy and position-uncertainty credibility?
+**Accepted comparison (summary, not a replacement for the owner-owned research question):** the six-cell matrix below compares uniform, goGPS and VCE-based adaptive pseudorange variance models under matched L2 and Cauchy losses, with Medium development and frozen Deep evaluation. Accuracy is primary and uncertainty credibility secondary; decisions D42–D53 fix the method and evaluation.
+
+**Earlier proposed wording (historical; retained verbatim):**
+
+> Operational question, proposed beneath the unchanged owner-owned Notion question: with position accuracy primary and uncertainty credibility secondary, how does residual-history-based satellite uncertainty modelling compare with conventional elevation/C/N0 weighting in tightly coupled low-cost GNSS/IMU FGO, and how does robust loss affect accuracy and position-uncertainty credibility?
+
+The residual-history wording above predates the accepted VCE comparison. Use the accepted matrix and decisions when describing the completed study.
 
 Medium is development data already examined extensively. Deep is held-out evaluation only after an exposure audit; if earlier Deep truth-based tuning is found, disclose it and narrow the independence claim. Harsh, cross-receiver transfer, learned models, new sensors and new graph architectures are outside this iteration. No claim of generality across receivers follows from these two drives.
 
@@ -17,6 +23,8 @@ Medium is development data already examined extensively. Deep is held-out evalua
 | VCE-based adaptive (preliminary start weights per D43; any goGPS dependency disclosed) | A-L2 | A-C |
 
 Six cells per dataset, twelve final configurations. Iterative adaptation can require multiple solves per cell. Retain G-C as the strong comparator. Existing elevation-only, C/N0-only and Huber results are context; the D39 goGPS × m × f cases remain historical hybrid evidence, not a standalone adaptive model. Reuse old outputs only after verifying input hashes, code/config semantics, support, solver checks and scorer compatibility; do not rerun unchanged baselines by default.
+
+**Historical execution plan:** Gates 0–3 below are complete. Their imperative instructions and original recommendations are preserved as the pre-execution record, not a current work queue or permission to rerun. Later accepted decisions govern where the original plan was amended.
 
 ## Gate 0: specify before implementing
 
