@@ -4,6 +4,10 @@ Research code for the project assignment *Adaptive Per-Satellite Reliability for
 
 **Current stage (10 Nov 2026): experiments complete; report writing.** The six-cell comparison (uniform / goGPS / VCE-adaptive × L2 / Cauchy) was developed on Medium and evaluated, frozen, on HK-Deep (D53, D57). Headline claims: the Cauchy loss improves horizontal accuracy for uniform and goGPS weighting on both drives; the Medium VCE gain did not replicate on Deep (D59). The frozen state is the tag [`evaluation-frozen`](https://github.com/hbjorndalseter/gnss-imu-fgo-project/tree/evaluation-frozen) (`4b6011a`); cite that in the report. Start writing from the [report evidence index](docs/report-evidence.md); [status](docs/status.md) holds the current task and [decisions](docs/decisions.md) the authority. Only correctness repairs until the experiment cutoff (15 Nov); deadline 16 Dec 2026.
 
+## Reading for the report
+
+Local agents: start with the [navigation guide](docs/local-navigation.md) for a question-to-document map, ignored result locations and targeted search commands. Read [working rules](AGENTS.md) and [current status](docs/status.md#now). Report writing normally needs saved evidence, not environment setup or estimator runs. The commands below are reproduction/development references, not instructions to resume experiments.
+
 ## Start and test
 
 From the repository root, with `uv` installed and Python 3.12:
