@@ -311,3 +311,11 @@ D01–D27 belong to the windowed era (13–21 Oct 2026); their full wording is k
 - States are expressed in a fixed local ENU tangent frame with its origin at the first converged GPS-only WLS fix (the ordinary F9P RINEX header has no approximate position), non-rotating, with constant gravity 9.81 m/s².
 - Reasons (agent reasoning, recorded at the owner's request): constant gravity in a non-rotating frame matches the preintegration setup (`MakeSharedU`); ENU axes separate horizontal and vertical error, as used in scoring and in the reported covariance; a full local-level navigation frame is not needed for a drive of a few kilometres.
 - Accepted costs: Earth curvature and Earth rotation are neglected. Their effect over the 130 s receiver gap is not quantified (open examiner question; no new experiment under D59).
+
+## D62 / Nov 23 — Xsens unit recorded as MTi-30
+
+**Owner decision in conversation (23 Nov): "marked mti 30 as resolved"**, after the agent's evidence in the Method-review follow-up. Resolves the model half of [calibration contract](calibration-contract.md#open-items) open item 2; changes no code, config or result.
+
+- The Xsens unit is recorded as an MTi-30 (AHRS), as the UrbanNav paper (Hsu et al. 2023) states. The README's "MTi-10" is kept as a documented discrepancy, and the report names it.
+- Evidence (agent check, 23 Nov): the recorded `/imu` stream carries a unit-norm orientation quaternion whose heading covers about 820° (unwrapped) over Medium (`imu/xsense_imu_medium_urban1_update.txt`). The Xsens MTi 10-series leaflet (`xsensMti10` in the report bibliography) lists no orientation output for the MTi-10 and yaw only for the MTi-30. This is an inference from the recording and the manufacturer leaflet, not a maintainer confirmation.
+- No effect on the estimator or any frozen result: the IMU noise values come from the dataset calibration file either way (D31), and the attitude seeds already use this AHRS output.
