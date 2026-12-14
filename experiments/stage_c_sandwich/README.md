@@ -62,7 +62,7 @@ Nothing from F enters any weighting or covariance on Medium.
 - **Position view (descriptive, not part of the reading):** per stretch, horizontal RMSE per axis divided by the median predicted horizontal sigma, for the model covariance and `sandwich_track` ("needed inflation").
 - **Expectation:** blindness supported overall, with the RMS ratio between 0.4 and 0.8; based on probe A (residuals carried part of the canyon error but canyon coverage stayed at 0.52) and on `k2_code` = 1.13 for goGPS + Cauchy. Not a threshold.
 
-**Run** (user, locally, clean checkout): `experiments/stage_c_sandwich/run_blindness.sh`, about a minute. Output: `results/full_sequence/stage_c_sandwich/blindness/` (`blindness.json`, `report_<time>.txt`). Code: `src/gnss_imu_fgo/evaluation/blindness.py`, tests `tests/test_blindness.py`.
+**Run** (user, locally, clean checkout; the script and `evaluation/blindness.py` were retired from main under D60 and are at the tag [`evaluation-frozen`](https://github.com/hbjorndalseter/gnss-imu-fgo-project/tree/evaluation-frozen/experiments/stage_c_sandwich)): `experiments/stage_c_sandwich/run_blindness.sh`, about a minute. Output: `results/full_sequence/stage_c_sandwich/blindness/` (`blindness.json`, `report_<time>.txt`). Code: `src/gnss_imu_fgo/evaluation/blindness.py`, tests `tests/test_blindness.py`.
 
 ## 4. Implementation and run guide (probe A implemented 5 Nov 2026)
 

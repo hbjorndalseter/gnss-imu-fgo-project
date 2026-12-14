@@ -10,10 +10,10 @@ From the repository root, with `uv` installed and Python 3.12:
 uv sync --locked
 uv run pytest
 uv run ruff check .
-uv run python tools/prepared_fusion.py --output results/full_sequence/synthetic_prepared.json
+uv run python tools/synthetic_fusion.py --output results/full_sequence/synthetic_fusion.json
 ```
 
-The synthetic command needs no UrbanNav data and exercises IMU slicing, initialization and the GNSS/IMU graph, including an outage. It checks mechanics, not real accuracy. The [testing guide](docs/testing.md) covers the external GNSS component, the RTKLIB reference and troubleshooting.
+The synthetic command needs no UrbanNav data and solves the GNSS/IMU graph on an analytic scenario, with and without a GNSS outage and with doubled code noise. It checks mechanics, not real accuracy. The [testing guide](docs/testing.md) covers the external GNSS component, the RTKLIB reference and troubleshooting.
 
 ## Layout
 

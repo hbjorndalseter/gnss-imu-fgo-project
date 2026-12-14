@@ -5,7 +5,6 @@ from dataclasses import replace
 import gtsam
 import numpy as np
 import pytest
-from test_bootstrap import scenario as rate_scenario
 from test_runtime_fusion import SCENARIO
 
 from gnss_imu_fgo.estimation.doppler import (
@@ -18,18 +17,38 @@ from gnss_imu_fgo.gnss.code_measurement import OMEGA_E, C
 from gnss_imu_fgo.gnss.range_rate import RangeRate, predict_rate
 
 
-def test_rate_prediction_matches_independent_existing_observable_and_derivatives():
-    epochs, truth, _ = rate_scenario()
-    state = truth[0]
-    for old in epochs[0].rates:
-        r = RangeRate(
-            old.satellite,
-            epochs[0].gps_s,
-            old.position_ecef_m,
-            old.velocity_ecef_mps,
-            old.clock_drift_sps,
-            old.observed_rate_mps,
+def rate_scenario(satellites=7):
+    """Independent known-motion range rates at one epoch (analytic, no evaluate_* code).
+
+    Same geometry and observable equation as the former bootstrap fixture (seed 333).
+    """
+    origin = np.array([-2.4e6, 5.4e6, 2.4e6])
+    rng = np.random.default_rng(333)
+    directions = rng.normal(size=(satellites, 3))
+    directions /= np.linalg.norm(directions, axis=1)[:, None]
+    s_all = origin + directions * 2.1e7
+    vs = rng.normal(size=(satellites, 3)) * 1000
+    p, velocity, clock, clock_rate = origin, np.array([10.0, 3.0, 0.2]), 40.0, 3.0
+    rates = []
+    for j in range(satellites):
+        s, drift = s_all[j], 2e-11 * j
+        travel = np.linalg.norm(s - p)
+        los = (s - p) / travel
+        rate = (
+            (vs[j] - velocity) @ los
+            + OMEGA_E
+            / C
+            * (vs[j, 0] * p[1] + s[0] * velocity[1] - vs[j, 1] * p[0] - s[1] * velocity[0])
+            + clock_rate
+            - C * drift
         )
+        rates.append(RangeRate(f"G{j + 1:02}", 1305254000.0, s, vs[j], drift, rate))
+    return rates, np.r_[p, velocity, clock, clock_rate]
+
+
+def test_rate_prediction_matches_independent_existing_observable_and_derivatives():
+    rates, state = rate_scenario()
+    for r in rates:
         value, dp, dv = predict_rate(r, state[:3], state[3:6], state[7])
         assert value == pytest.approx(r.observed_mps, abs=1e-9)
         for axis in range(3):
