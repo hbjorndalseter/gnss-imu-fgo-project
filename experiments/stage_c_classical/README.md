@@ -1,6 +1,6 @@
 # Stage C classical code-noise models (check 1, comparison step 2)
 
-> **Historical (22 Oct 2026).** Reproducible record of the classical-model runs; the goGPS config is the G cells' config in sprint 03. Current work: [status](../../docs/status.md).
+> **Historical (22 Oct 2026).** Reproducible record of the classical-model runs; the goGPS config is the G cells' config in sprint 03.
 
 **Goal:** change only the pseudorange noise model of the frozen D32 graph and measure accuracy (D34 expectations) and uncertainty credibility (D35) against the frozen baseline. **Step:** 2, classical variance models; the `gogps` case is falsification check 1 (D33).
 

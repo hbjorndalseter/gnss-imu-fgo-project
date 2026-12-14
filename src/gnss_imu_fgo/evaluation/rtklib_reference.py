@@ -1,6 +1,6 @@
 """Evaluate an independent RTKLIB single-point solution against UrbanNav truth.
 
-Reports the metrics of the Stage B exit criterion (docs/sprints/01-baseline-readiness.md):
+Reports the metrics of the Stage B exit criterion:
 horizontal RMSE/mean/STD/max, vertical and 3D errors, and availability relative to the
 truth epochs. No physical reference-point correction is applied.
 """

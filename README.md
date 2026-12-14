@@ -1,42 +1,87 @@
-# GNSS/IMU factor graph experiments
+# Tightly coupled GNSS/IMU factor graph: pseudorange weighting and robust losses
 
-Research code for the project assignment *Adaptive Per-Satellite Reliability for GNSS/IMU Factor Graph Optimization*: how conventional, robust and adaptive per-satellite weighting affect accuracy and uncertainty consistency in tightly coupled low-cost GNSS/IMU FGO. Development data: UrbanNav HK-Medium-Urban-1.
+Python code for the NTNU specialization project *Pseudorange Weighting and Robust Losses in Tightly Coupled GNSS/IMU Factor Graphs: Accuracy and Covariance Credibility in Urban Canyons* (TBA4560, 2026) by Hjalmar Bjørndalseter.
 
-**Current stage (10 Nov 2026): experiments complete; report writing.** The six-cell comparison (uniform / goGPS / VCE-adaptive × L2 / Cauchy) was developed on Medium and evaluated, frozen, on HK-Deep (D53, D57). Headline claims: the Cauchy loss improves horizontal accuracy for uniform and goGPS weighting on both drives; the Medium VCE gain did not replicate on Deep (D59). The frozen state is the tag [`evaluation-frozen`](https://github.com/hbjorndalseter/gnss-imu-fgo-project/tree/evaluation-frozen) (`4b6011a`); cite that in the report. Start writing from the [report evidence index](docs/report-evidence.md); [status](docs/status.md) holds the current task and [decisions](docs/decisions.md) the authority. The experiment cutoff (15 Nov) has passed; current work is report writing, with no further experiments unless explicitly requested by the owner. Deadline 16 Dec 2026.
+In city streets, reflected and blocked satellite signals cause large pseudorange errors. This project compares how different ways of weighting those measurements affect the position accuracy of a GNSS/IMU estimator, and whether the uncertainty it reports can be trusted.
 
-## Reading for the report
+## What it does
 
-Local agents: start with the [navigation guide](docs/local-navigation.md) for a question-to-document map, ignored result locations and targeted search commands. Read [working rules](AGENTS.md) and [current status](docs/status.md#now). Report writing normally needs saved evidence, not environment setup or estimator runs. The commands below are reproduction/development references, not instructions to resume experiments.
+The estimator is one offline (batch) factor graph over a whole drive, built on [GTSAM](https://github.com/borglab/gtsam). It fuses:
 
-## Start and test
+- GPS, Galileo and BeiDou pseudorange and Doppler from a u-blox F9P
+- preintegrated measurements from an Xsens IMU
 
-From the repository root, with `uv` installed and Python 3.12:
+Six configurations share the same measurements, factors and solver settings. They differ only in the pseudorange variance model and loss function:
+
+| Variance model | L2 loss | Cauchy loss |
+| --- | --- | --- |
+| Uniform | U-L2 | U-C |
+| goGPS (elevation and C/N0) | G-L2 | G-C |
+| Adaptive, by variance component estimation (VCE) per satellite track | A-L2 | A-C |
+
+The data are two drives from the public [UrbanNav dataset](https://github.com/IPNL-POLYU/UrbanNavDataset). The methods were developed on HK-Medium-Urban-1. All settings and scoring rules were then frozen before evaluation on HK-Deep-Urban-1.
+
+## Results
+
+Horizontal RMSE in metres:
+
+| Configuration | Medium | Deep |
+| --- | ---: | ---: |
+| U-L2 | 13.50 | 14.14 |
+| U-C | 7.55 | 9.45 |
+| G-L2 | 8.67 | 7.79 |
+| G-C | 6.48 | 7.33 |
+| A-L2 | 5.04 | 8.92 |
+| A-C | 4.83 | 8.09 |
+
+- The Cauchy loss lowered the error on both drives, for both uniform and goGPS weighting.
+- VCE weighting showed no demonstrated accuracy advantage over goGPS: its gain on Medium did not repeat on Deep.
+- Every configuration was strongly overconfident. The nominal 95% covariance regions contained the true position in only 7–28% of epochs.
+
+The full score tables, with confidence intervals, are in [notes/scores](notes/scores/README.md).
+
+## Getting started
+
+You need Python 3.12 and [uv](https://docs.astral.sh/uv/). From the repository root:
 
 ```sh
 uv sync --locked
 uv run pytest
-uv run ruff check .
-uv run python tools/prepared_fusion.py --output results/full_sequence/synthetic_prepared.json
+uv run python tools/synthetic_fusion.py --output results/synthetic.json
 ```
 
-The synthetic command needs no UrbanNav data and exercises IMU slicing, initialization and the GNSS/IMU graph, including an outage. It checks mechanics, not real accuracy. The [testing guide](docs/testing.md) covers the external GNSS component, the RTKLIB reference and troubleshooting.
+The last command runs the estimator on a synthetic trajectory, so it needs no dataset. It checks that the code works, not how accurate it is on real data.
 
-## Layout
+## Running on real data
 
-| Location | Responsibility |
+1. Download HK-Medium-Urban-1 or HK-Deep-Urban-1 from [UrbanNav](https://github.com/IPNL-POLYU/UrbanNavDataset) and place the files under `data/UrbanNav/<drive>/raw/`. The [Medium](data/UrbanNav-HK-Medium-Urban-1.manifest.yaml) and [Deep](data/UrbanNav-HK-Deep-Urban-1.manifest.json) manifests list the input files.
+2. Get the pinned revision of RTKLIB-py, which is used for GPS and Galileo orbits, clocks and atmospheric corrections:
+
+   ```sh
+   git clone https://github.com/rtklibexplorer/RTKLIB-py.git ../RTKLIB-py
+   git -C ../RTKLIB-py checkout 5d8968d85902b94e29e5b221e5f7ba35b22ca8a4
+   ```
+
+3. Follow the [baseline guide](experiments/full_sequence_baseline/README.md) for a single solve, or the [comparison guide](experiments/uncertainty_model_comparison/README.md) for all six configurations. The full comparison on Deep took about 19 hours on a laptop.
+
+## Repository layout
+
+| Folder | Contents |
 | --- | --- |
-| `src/gnss_imu_fgo/` | The package: readers, GNSS models, factor graph, initialization, evaluation, real-data runner. See [architecture](docs/architecture.md). |
-| `tests/`, `tools/` | Regression tests; synthetic scenario scripts and the link checker. |
-| `experiments/` | Full-sequence experiments, one folder each. |
-| `config/`, `data/` | Frozen assumptions, noise values, RTKLIB configuration and the Medium/Deep dataset manifests. |
-| `docs/` | Status, scope, decisions and decision briefs, sprints (acceptance), model and sensor contracts, testing ([index](docs/README.md)). |
-| `notes/` | `results.md`, the results log. |
-| `results/` | Local outputs, excluded from Git: `full_sequence/` (all current result roots) and `legacy_windowed/medium_provenance/` (the Medium truth-SD export read by the scorer; keep). |
+| `src/gnss_imu_fgo/` | The Python package: data readers (`io`), measurement models (`gnss`), factor graph and VCE (`estimation`), scoring (`evaluation`) |
+| `experiments/` | One folder per experiment, with configurations and run instructions ([overview](experiments/README.md)) |
+| `config/` | Baseline estimator settings and RTKLIB configuration |
+| `data/` | Dataset manifests. The data itself is not included |
+| `notes/scores/` | Final score tables |
+| `tests/`, `tools/` | Automated tests and helper scripts |
 
-## Data and sources
+The VCE method is derived in [experiments/vce_feasibility/derivation.md](experiments/vce_feasibility/derivation.md).
 
-The [manifest](data/UrbanNav-HK-Medium-Urban-1.manifest.yaml) locates the UrbanNav inputs, which are not in Git. Keep raw observations, IMU, truth and `sources/` immutable; write derived data under `processed/` and reports under `results/`.
+## Limitations
 
-The repository owns execution state and is kept slim: literature lives in Notion, decision notes in Google Drive, the plan on Miro and workflow figures in Figma ([where things live](AGENTS.md#where-things-live-keep-the-repo-slim)).
+- The estimator is offline: it uses the whole drive at once and does not run in real time.
+- The results cover two drives in one city, with one receiver and one IMU.
 
-The windowed-era code, experiments and documentation (13–21 Oct 2026) are preserved at the tag [`legacy-windowed-v1`](https://github.com/hbjorndalseter/gnss-imu-fgo-project/tree/legacy-windowed-v1) (`5be4a71`).
+## Acknowledgements
+
+This project uses the [UrbanNav dataset](https://github.com/IPNL-POLYU/UrbanNavDataset), [GTSAM](https://github.com/borglab/gtsam) and [RTKLIB-py](https://github.com/rtklibexplorer/RTKLIB-py). The BeiDou orbit and clock code follows [RTKLIB](https://github.com/tomojitakasu/RTKLIB).

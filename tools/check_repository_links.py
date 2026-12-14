@@ -7,10 +7,8 @@ errors = []
 count = 0
 for p in [
     Path("README.md"),
-    Path("AGENTS.md"),
-    *Path("docs").rglob("*.md"),
     *Path("experiments").rglob("*.md"),
-    *Path("notes").glob("*.md"),
+    *Path("notes/scores").glob("*.md"),
 ]:
     for m in re.finditer(r"\]\(([^\s)]+)\)", p.read_text()):
         t = m.group(1)

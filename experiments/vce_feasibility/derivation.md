@@ -1,10 +1,10 @@
 # VCE feasibility checkpoint: derivation, estimability, checks and verdict
 
-Bounded checkpoint required by the [handoff](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/939b71ab1d8c4b7c9f862f8700398ab19bb7d55f/docs/vce-handoff.md) (retired by D55) and [D42](../../docs/decisions.md#d42--nov-5--accuracy-first-vce-with-bounded-fallback), with the start-weight amendment [D43](../../docs/decisions.md#d43--nov-5--preliminary-start-weights-assessed-not-fixed). Prepared 5 Nov 2026 on branch `claude/vce-feasibility`. Code: [`estimation/vce.py`](../../src/gnss_imu_fgo/estimation/vce.py); tests: [`tests/test_vce.py`](../../tests/test_vce.py); how to run: [README](README.md). Truth was not read by any check here; synthetic "truth" exists only inside the generator.
+Bounded checkpoint required by D42, with the start-weight amendment D43. Prepared 5 Nov 2026. Code: [`estimation/vce.py`](../../src/gnss_imu_fgo/estimation/vce.py); tests: [`tests/test_vce.py`](../../tests/test_vce.py); how to run: [README](README.md). Truth was not read by any check here; synthetic "truth" exists only inside the generator.
 
 ## 1. Verdict
 
-**Feasible within the accepted two-stage scalar-weight scope**, with three findings the owner must weigh before a comparative batch:
+**Feasible within the accepted two-stage scalar-weight scope**, with three findings to weigh before a comparative batch:
 
 1. **Start weights matter only through the linearization point, and one relinearization removes the dependence.** On the 120 s Medium smoke, single-pass maps from the uniform and goGPS starts differ by more than 1.5× on 18% of code rows. The uniform-start map after one relinearization equals the single-pass goGPS-start map to <0.1% (median), and the goGPS-start map moves only 1.8% (median) when relinearized. Both starts lead to the same joint state/variance fixed point; goGPS starts close to it, uniform does not. A uniform-start candidate that is defensible therefore needs **one bounded relinearization pass**, which changes D42's "no repeated re-solve loop in the initial design". Owner decision (section 9).
 2. **Temporal correlation breaks the precision claims and, at minute scales, the estimates.** VCE assumes independent code errors. With AR(1) errors of ~10 s the estimates scatter 2–5× more than predicted; at ~50 s (the order of the D40 lag on Medium) some components collapse (one 100 m² satellite estimated at 5 m²). The map is still an observation-based weighting, but its per-satellite precision and native scale are not trustworthy. This is a limitation to report, not a stop condition in the handoff.
@@ -71,7 +71,7 @@ Linear position/clock model, 300 epochs, 10 satellites with variances 1…2500 m
 
 Reading: correct and well-calibrated under its assumptions; bias is absorbed as variance; temporal correlation is the main failure mode, and block length trades adaptivity against noise, with correlation making both worse.
 
-## 5. Start weights (owner question, D43)
+## 5. Start weights (D43)
 
 **Theory.** Within one fixed linearization the converged estimate does not depend on the start (unique REML fixed point assumed; synthetic agreement 5e-12). In the two-stage design the start enters through (a) the preliminary nonlinear solution that is linearized, (b) the first iterate and pooling at the start weights, and (c) the matched comparator relationship (a goGPS-start VCE is not independent of goGPS; a uniform-start VCE is).
 
@@ -93,13 +93,13 @@ Reading: correct and well-calibrated under its assumptions; bias is absorbed as 
 | uniform start + one relinearization | approximately (lands on the goGPS result) | yes | 2 LM + 2 VCE |
 | goGPS start + one relinearization | yes, best converged | no | 2 LM + 2 VCE |
 
-The uniform single pass is not a converged estimate and should not be the main candidate. Uniform + one relinearization and goGPS single pass give essentially the same map, so choosing between them by Medium accuracy would compare near-identical maps; the choice is about independence and cost, not performance. *Revised 5 Nov after the owner stated the real-time constraint: the current recommendation is goGPS start, single pass, with a one-off uniform-start validation; see the [decision brief](../../docs/decision-briefs/2026-11-05-vce-design.md). Original text kept below.* Recommendation (proposed, not decided, superseded): **uniform start with one relinearization as the main candidate, with goGPS-start single pass as the disclosed equivalent; declare a truth-free relinearization check (e.g. stop when the median |Δ log θ| between passes is below a frozen bound, at most two extra passes).** Evidence is one 120 s segment.
+The uniform single pass is not a converged estimate and should not be the main candidate. Uniform + one relinearization and goGPS single pass give essentially the same map, so choosing between them by Medium accuracy would compare near-identical maps; the choice is about independence and cost, not performance. *Revised 5 Nov after the real-time constraint was stated: the current recommendation is goGPS start, single pass, with a one-off uniform-start validation. Original text kept below.* Recommendation (proposed, not decided, superseded): **uniform start with one relinearization as the main candidate, with goGPS-start single pass as the disclosed equivalent; declare a truth-free relinearization check (e.g. stop when the median |Δ log θ| between passes is below a frozen bound, at most two extra passes).** Evidence is one 120 s segment.
 
 ## 6. Sparse cost and memory
 
 No dense observation covariance is formed. Per iteration: one sparse factorization of ĀᵀĀ (scipy SuperLU, MMD ordering, as the sandwich code), redundancy numbers from per-epoch blocks of H⁻¹ (unit solves for the columns touched by code rows, chunks of 512), and for scoring/precision Ñ from chunked solves Ā_c H⁻¹ Ā_cᵀ (memory: n_code × 512 doubles per chunk, ~42 MB at 10k code rows).
 
-Measured on this Linux VM: 120 Medium epochs (≈2.3k states, 1,824 code rows) took 25–31 s for VCE (97–114 iterations including pooling passes), against 44–86 s per run for input loading and the nonlinear solve. Extrapolated to the full Medium graph (786 epochs, ≈15k states, ≈10k code rows), using the synthetic scaling ~E^1.5 to E^2 per iteration: about 5–12 s per iteration, 10–30 minutes for stage-1 VCE, beside the ~13–19 min nonlinear solve measured on the owner's Mac. Relinearization doubles this. Not measured on the full sequence. A stochastic trace estimator (Kusche 2003) would lower the per-iteration cost if needed; not required at this size.
+Measured on this Linux VM: 120 Medium epochs (≈2.3k states, 1,824 code rows) took 25–31 s for VCE (97–114 iterations including pooling passes), against 44–86 s per run for input loading and the nonlinear solve. Extrapolated to the full Medium graph (786 epochs, ≈15k states, ≈10k code rows), using the synthetic scaling ~E^1.5 to E^2 per iteration: about 5–12 s per iteration, 10–30 minutes for stage-1 VCE, beside the ~13–19 min nonlinear solve measured on a Mac. Relinearization doubles this. Not measured on the full sequence. A stochastic trace estimator (Kusche 2003) would lower the per-iteration cost if needed; not required at this size.
 
 ## 7. Accepted decisions versus unresolved numerical choices
 
@@ -109,7 +109,7 @@ Measured on this Linux VM: 120 Medium epochs (≈2.3k states, 1,824 code rows) t
 | Quadratic-loss preliminary (not Cauchy, not OLS) | accepted (D42); enforced in code |
 | Preliminary start weights | **decided: goGPS start (D47)**; assessed under D43, evidence in section 5 |
 | Estimator: iterated minimum-variance LS-VCE / REML via Förstner + scoring on one linearization | implemented; frozen with the spec (D49 C stopping rule, D50) |
-| Relinearization passes | **decided: none in the method (D48)**; one owner-run uniform-start validation with a pre-declared reading (D49 F) |
+| Relinearization passes | **decided: none in the method (D48)**; one uniform-start validation with a pre-declared reading (D49 F) |
 | Component definition | **decided: whole track, ending at any epoch dropout (D46, D47)** |
 | `min_redundancy` | **decided: 20 primary, 10 pre-declared sensitivity (D48)**; the smoke used 10 |
 | `floor_m2`, `ceiling_m2` | **decided: 0.04 m² floor, 10⁶ m² non-binding ceiling (D49 A, B)**; the smoke used 0.09 and 10,000 m² as placeholders |
@@ -136,9 +136,9 @@ Measured on this Linux VM: 120 Medium epochs (≈2.3k states, 1,824 code rows) t
 
 Reference solves on the same segment: U-C 14.9% of codes with weight < 0.5, G-C 10.4%; horizontal trajectory difference A-C (uniform start) vs G-C 3.0 m mean, U-C vs G-C 4.4 m. These are differences, not errors. The VCE variances absorb most large residuals that the Cauchy kernel otherwise handles: L2 and Cauchy solutions differ by 2.6 m (uniform start) and 1.8 m (goGPS start) with the VCE map, against 12.0 m for uniform and 4.2 m for goGPS weighting. Pools hold 40% of rows on 120 s; full-sequence tracks are longer, so fewer rows should pool (not measured).
 
-## 9. Questions for the owner before a comparative batch
+## 9. Open questions before a comparative batch
 
-Explained, with options and sources, in the [decision brief](../../docs/decision-briefs/2026-11-05-vce-design.md). All four were decided on 5 Nov (D44, D46–D48); the questions below are kept as asked.
+All four were decided on 5 Nov (D44, D46–D48); the questions below are kept as asked.
 
 1. Main adaptive candidate: uniform start + one relinearization (recommended), goGPS-start single pass, or both declared with one primary?
 2. Is one (or a bounded few) relinearization pass acceptable as an amendment to D42's "no repeated re-solve loop"?
