@@ -1,6 +1,6 @@
 # RTKLIB single-point reference (exit criterion 2)
 
-**Historical experiment (21 Oct 2026), completed Stage B evidence.** Commands and interpretations below describe that experiment. Current graph capabilities are in the [implementation map](../../docs/architecture.md); current report work is in [status](../../docs/status.md#now).
+**Historical experiment (21 Oct 2026), completed Stage B evidence.** Commands and interpretations below describe that experiment.
 
 **Goal:** check our data handling by reproducing the published GNSS-only WLS result for UrbanNav Medium (paper Table 4: u-blox F9P, RMSE 16.67 m, availability 83.61%), and measure how much using all constellations changes GNSS-only accuracy. **Step:** 1, baseline (Stage B).
 
@@ -56,7 +56,7 @@ Same build and settings, varying only `pos1-navsys`:
 
 > After Galileo, BeiDou gives the largest single gain. Our graph supports GPS and Galileo only; adding BeiDou is the highest-value extension, GLONASS the next.
 
-The graph subsequently gained BeiDou support; see the [current GNSS boundary](../../docs/gnss-adapter.md). The quoted extension recommendation is not current work.
+The graph subsequently gained BeiDou support (`src/gnss_imu_fgo/gnss/beidou.py`). The quoted extension recommendation is not current work.
 
 ## Interpretation
 

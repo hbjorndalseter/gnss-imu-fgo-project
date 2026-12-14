@@ -73,7 +73,7 @@ DATASETS = {
         "imu": "imu/xsense_imu_deep_urban1.csv",
         "imu_format": "ros_csv",
         # GPS-UTC on 21 May 2021 (18 leap seconds since 2017); the Deep reference export's
-        # paired UTC/GPST columns agree (docs/deep-input-readiness.md).
+        # paired UTC/GPST columns agree.
         "gps_minus_utc_s": 18,
         "truth": "ground_truth/UrbanNav_whampoa_raw.txt",
         "held_out": True,

@@ -4,7 +4,7 @@
 # one scorer-compatible folder per case -> D35 scoring against goGPS + Cauchy (raw) and
 # uniform + Cauchy (residual-scaled) -> report. Specification: experiments/stage_c_sandwich/.
 #
-# Usage, from the repository root on the user's machine:
+# Usage, from the repository root:
 #   experiments/stage_c_sandwich/run.sh
 # If OUT holds a finished re-solve (base/ with sandwich output) and no scored case yet, the
 # re-solve is reused and only the checks, case folders, scoring and report are redone; an

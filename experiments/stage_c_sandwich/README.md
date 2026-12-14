@@ -1,10 +1,10 @@
 # Stage C probes after step 4: sandwich covariance (A) and residual-blindness diagnostic (F)
 
-> **Historical (4–5 Nov 2026), exploratory (D40).** Kept as separate evidence. Current work: [status](../../docs/status.md).
+> **Historical (4–5 Nov 2026), exploratory (D40).** Kept as separate evidence.
 
 **Goal:** after the negative step 4 result (D39), test two things before deciding how Stage C continues. **Probe A:** does a per-satellite, correlation-aware sandwich covariance on the *unchanged* goGPS + Cauchy estimate make the uncertainty more credible (D35)? **Diagnostic F:** can post-fit residuals see the slow errors that make every model overconfident? **Step:** 4 (adaptive reliability), follow-up; D33 check 3. **Label: exploratory.** Both were designed after seeing step 4 and cannot carry a headline claim before HK-Deep (Stage D).
 
-**Status:** direction chosen by the user in conversation on 4 Nov 2026 (A first, then F, as probes); specification accepted by the user on 5 Nov 2026 ("everything else looks good"), with a request for complete documentation of the theory. **Amended on 5 Nov 2026 before any scoring** ([section 6](#6-amendments-before-any-run-5-nov-2026)): amendments 1–4 (lag rule, sensitivity case, expectations) user-accepted before the run; amendment 5 (identity check) user-accepted after the first run stopped at that check, before anything was scored. **Probe A and diagnostic F run 5 Nov 2026: [results](../../notes/results.md)** (more credible than goGPS + Cauchy, not than scaled uniform + Cauchy; `sandwich_epoch` uninformative by design). **Theory, assumptions and sources for every claim: [method](method.md).** Design rationale, options considered and the decision tree: decision note "Stage C probes after step 4: sandwich covariance and residual-blindness diagnostic" (user's Google Drive, Documentation).
+**Status:** specified on 4–5 Nov 2026 and amended on 5 Nov 2026 before any scoring ([section 6](#6-amendments-before-any-run-5-nov-2026)). **Probe A and diagnostic F run 5 Nov 2026: results** (more credible than goGPS + Cauchy, not than scaled uniform + Cauchy; `sandwich_epoch` uninformative by design). **Theory, assumptions and sources for every claim: [method](method.md).**
 
 ## 1. Why
 
@@ -77,11 +77,11 @@ Nothing from F enters any weighting or covariance on Medium.
 
 ## 5. Outputs
 
-`results/full_sequence/stage_c_sandwich/`: `base/` (the re-solve with `graph.json["sandwich"]`), `checks.json`, one folder per case with `credibility_vs_gogps_cauchy.json` and `credibility_vs_uniform_cauchy_scaled.json`, `uniform_cauchy_scaled/`, `report_<time>.txt`; later `blindness/` (F). All in the user's checkout.
+`results/full_sequence/stage_c_sandwich/`: `base/` (the re-solve with `graph.json["sandwich"]`), `checks.json`, one folder per case with `credibility_vs_gogps_cauchy.json` and `credibility_vs_uniform_cauchy_scaled.json`, `uniform_cauchy_scaled/`, `report_<time>.txt`; later `blindness/` (F).
 
 ## 6. Amendments before any run (5 Nov 2026)
 
-Items 1–4 were found while documenting the theory, before any code ran on the real data, and were accepted by the user before the run ("I trust you for now", 5 Nov 2026). Item 5 followed the first run, which stopped at check 2 before anything was scored; the user chose option "scored epochs only" (5 Nov 2026). Truth-free except where stated.
+Items 1–4 were found while documenting the theory, before any code ran on the real data, and were accepted before the run (5 Nov 2026). Item 5 followed the first run, which stopped at check 2 before anything was scored; the option "scored epochs only" was chosen (5 Nov 2026). Truth-free except where stated.
 
 | # | Item | 4 Nov declaration | Amended | Why |
 | --- | --- | --- | --- | --- |

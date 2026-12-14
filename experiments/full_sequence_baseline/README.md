@@ -4,7 +4,7 @@
 
 ## What runs
 
-`gnss_imu_fgo.full_sequence` with `config/medium_full_sequence.yaml` builds one batch factor graph at 1 Hz from 95594.005 to 96379.005 s GPS (786 epochs; the first F9P epoch precedes IMU support). Model details: [runtime fusion](../../docs/runtime-fusion.md).
+`gnss_imu_fgo.full_sequence` with `config/medium_full_sequence.yaml` builds one batch factor graph at 1 Hz from 95594.005 to 96379.005 s GPS (786 epochs; the first F9P epoch precedes IMU support).
 
 - GPS C1C, Galileo E1 and BeiDou B1I code factors, uniform 10 m sigma, L2; independent receiver clock per epoch and independent Galileo–GPS and BeiDou–GPS offsets.
 - GPS, Galileo and BeiDou Doppler factors, 1 m/s sigma, one clock-rate state per epoch; antenna velocity through the lever arm.
@@ -51,7 +51,7 @@ GNSS-epoch detail for the frozen baseline: mean 10.43, median 6.52, p95 26.74, m
 
 ## Earlier cases (21 Oct 2026, before the freeze)
 
-Horizontal RMSE in metres; each case's details and reading are in the [results log](../../notes/results.md) and the [previous version of this README](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/1f25d855ba8f94f9ff8b505088049c5532f74f73/experiments/full_sequence_baseline/README.md). Configs stay in `configs/` for reproduction.
+Horizontal RMSE in metres; each case's details and reading are in the [previous version of this README](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/1f25d855ba8f94f9ff8b505088049c5532f74f73/experiments/full_sequence_baseline/README.md). Configs stay in `configs/` for reproduction.
 
 | Case | Constellations / Doppler | IMU noise | GNSS epochs (656) | Gap (130) | Full (786) |
 | --- | --- | --- | ---: | ---: | ---: |
@@ -66,6 +66,6 @@ All-constellation RTKLIB on the same 656 epochs: 17.38 m. BeiDou verification ag
 ## Limits
 
 - The accelerometer bias estimate (about −0.3 m/s² on x) likely absorbs attitude/mounting error; the IMU-only gap is sensitive to it.
-- IMU noise semantics are unverified for both sources ([calibration contract](../../docs/calibration-contract.md#imu-noise-d31)). The manufacturer cases' covariance recovery failed (GTSAM indeterminate system); positions kept, failure recorded.
+- IMU noise semantics are unverified for both sources (calibration contract). The manufacturer cases' covariance recovery failed (GTSAM indeterminate system); positions kept, failure recorded.
 - Noise cases were compared with truth on development data; the default is a user decision (D31) justified by provenance, not by score.
 - Height: mean Up about +38 m, also present in plain WLS.

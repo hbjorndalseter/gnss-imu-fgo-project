@@ -1,10 +1,10 @@
 dataset: UrbanNav-HK-Medium-Urban-1
-root: /Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1
+root: data/UrbanNav/HK-Medium-Urban-1
 
 gnss:
   format: RINEX 3.03
   observation_rate_hz: 1 # Nominal epoch spacing; some receivers have missing epochs.
-  navigation_file: /Users/hjalmarbjorndalseter/Programmering/gnss-imu-fgo-project/data/UrbanNav/HK-Medium-Urban-1/raw/gnss/BRDM00DLR_S_20211370000_01D_MN.rnx
+  navigation_file: data/UrbanNav/HK-Medium-Urban-1/raw/gnss/BRDM00DLR_S_20211370000_01D_MN.rnx
   receivers:
     - id: novatel.flexpak6
       observation_file: gnss/UrbanNav-HK-Medium-Urban-1.novatel.flexpak6.obs

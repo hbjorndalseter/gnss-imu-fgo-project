@@ -1,7 +1,7 @@
 """Frozen scoring of the uncertainty-model comparison (D53, sprint 03 Gate 2).
 
-Implements the evaluation the owner froze before any accuracy was read
-(docs/decisions.md D53; declaration in the protocol's `scoring` section):
+Implements the evaluation frozen before any accuracy was read
+(D53; declaration in the protocol's `scoring` section):
 
 - one scorer: `credibility.load_run` (interpolated truth, GNSS epochs only, so the receiver
   gap is excluded) for every accuracy and credibility number; accuracy at the antenna point,

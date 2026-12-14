@@ -3,7 +3,7 @@
 # Runs the declared cases (default: gogps elevation cn0) in parallel, then scores each for
 # accuracy (in summary.json) and credibility against the frozen baseline (D35).
 #
-# Usage, from the repository root on the user's machine:
+# Usage, from the repository root:
 #   experiments/stage_c_classical/run.sh                 # all three cases in parallel
 #   CASES="gogps" experiments/stage_c_classical/run.sh   # one case
 #   PARALLEL=0 experiments/stage_c_classical/run.sh      # one after another

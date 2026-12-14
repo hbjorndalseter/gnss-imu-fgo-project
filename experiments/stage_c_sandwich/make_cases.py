@@ -10,7 +10,7 @@ Checks (README section 2; method.md section 5), each stops the run when it fails
 1. null re-solve: same final cost, positions and GTSAM covariances as PASS0_RUN (exact);
 2. identity: sandwich with model meat equals the GTSAM marginals, relative 1e-6 at the scored
    GNSS epochs (D38 evaluation set); the IMU-only gap epochs are reported and must stay below a
-   1e-4 sanity bound (amendment 5, user-accepted 5 Nov 2026: the gap is badly conditioned and two
+   1e-4 sanity bound (amendment 5, 5 Nov 2026: the gap is badly conditioned and two
    correct solvers agree there only to about 5e-6).
 
 Writes OUT_DIR/<case>/{graph.json, summary.json} with imu_position_covariance_enu_m2 replaced

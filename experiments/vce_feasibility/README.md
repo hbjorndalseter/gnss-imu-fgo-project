@@ -1,8 +1,8 @@
 # VCE feasibility checkpoint
 
-> **Done (5 Nov 2026, sprint 03 Gate 0).** The derivation is the method's reference and draft methods text; the frozen spec is in [the comparison experiment](../uncertainty_model_comparison/README.md). Current work: [status](../../docs/status.md).
+> **Done (5 Nov 2026, sprint 03 Gate 0).** The derivation is the method's reference and draft methods text; the frozen spec is in [the comparison experiment](../uncertainty_model_comparison/README.md).
 
-**Goal:** the bounded VCE feasibility checkpoint of the [handoff](https://github.com/hbjorndalseter/gnss-imu-fgo-project/blob/939b71ab1d8c4b7c9f862f8700398ab19bb7d55f/docs/vce-handoff.md) (retired by D55) (sprint 03 Gate 0): source-backed derivation, satellite-component estimability, synthetic verification, sparse cost and a short truth-free smoke of preliminary solve → VCE map → final L2/Cauchy solves, for the uniform and goGPS starts ([D43](../../docs/decisions.md#d43--nov-5--preliminary-start-weights-assessed-not-fixed)). **Derivation, results and verdict: [derivation.md](derivation.md).** Not a comparative experiment: nothing here scores accuracy, and the smoke spec is not frozen.
+**Goal:** the bounded VCE feasibility checkpoint (sprint 03 Gate 0): source-backed derivation, satellite-component estimability, synthetic verification, sparse cost and a short truth-free smoke of preliminary solve → VCE map → final L2/Cauchy solves, for the uniform and goGPS starts (D43). **Derivation, results and verdict: [derivation.md](derivation.md).** Not a comparative experiment: nothing here scores accuracy, and the smoke spec is not frozen.
 
 **Code:** [`estimation/vce.py`](../../src/gnss_imu_fgo/estimation/vce.py) (estimator, pooling, precision), [`estimation/vce_synthetic.py`](../../src/gnss_imu_fgo/estimation/vce_synthetic.py) (generator), `solve_batch(vce_spec=...)` (output-only stage-1 map), and two runner options in `full_sequence`: `--vce SPEC.json` writes `vce_code_variances.json` beside the run; `--max-epochs N` runs only the first N grid epochs and never reads or scores truth (`truth_read: false`). Tests: `tests/test_vce.py`.
 
@@ -31,8 +31,8 @@ Configs in `configs/` are verbatim copies of the frozen D32 / Stage C configs (`
 
 ## Outputs
 
-`results/full_sequence/vce_feasibility/`: `synthetic/` (one JSON per case and the merged `synthetic.json`), `smoke_N120/` (eight runs and `compare.json`), `smoke_N120_relinearized/`. Runs of 5 Nov 2026 were made by the agent with the user's authorization for the smoke, on this branch's working tree on top of `7673bb4` (runtime sources unchanged in the commit). Results log: [notes/results.md](../../notes/results.md).
+`results/full_sequence/vce_feasibility/`: `synthetic/` (one JSON per case and the merged `synthetic.json`), `smoke_N120/` (eight runs and `compare.json`), `smoke_N120_relinearized/`. Runs of 5 Nov 2026 were made on top of `7673bb4`.
 
 ## Not done here
 
-No full-sequence VCE run, no accuracy or credibility scoring, no Deep inputs. The design questions of derivation.md section 9 were decided on 5 Nov (D44, D46–D48; [brief](../../docs/decision-briefs/2026-11-05-vce-design.md)); the remaining numbers were decided the same day (D49, D50) and the specs are frozen in [uncertainty_model_comparison](../uncertainty_model_comparison/README.md), which also holds the Medium runner.
+No full-sequence VCE run, no accuracy or credibility scoring, no Deep inputs. The design questions of derivation.md section 9 were decided on 5 Nov (D44, D46–D48); the remaining numbers were decided the same day (D49, D50) and the specs are frozen in [uncertainty_model_comparison](../uncertainty_model_comparison/README.md), which also holds the Medium runner.

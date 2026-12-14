@@ -1,6 +1,6 @@
 # Experiments
 
-One folder per experiment. Each README states its goal, the comparison-sequence step it serves, the exact command and where its outputs go (`results/full_sequence/<experiment>/`, outside Git). Outcomes are logged in [notes/results.md](../notes/results.md). [Status](../docs/status.md) is the only work queue; next-step text inside a folder is historical.
+One folder per experiment. Each README states its goal, the comparison-sequence step it serves, the exact command and where its outputs go (`results/full_sequence/<experiment>/`, outside Git). The final scores are in [notes/scores](../notes/scores/README.md). Next-step text inside a folder is historical. Labels such as D53, "sprint" and "Stage" refer to the project's internal decision log, which is not published.
 
 | Folder | Step | State |
 | --- | --- | --- |
@@ -11,4 +11,4 @@ One folder per experiment. Each README states its goal, the comparison-sequence 
 | [credibility_thresholds](credibility_thresholds/README.md), [cioaca_comparison](cioaca_comparison/README.md) | Stage C preparation, literature context | Historical (22 Oct) |
 | [full_sequence_baseline](full_sequence_baseline/README.md), [rtklib_reference](rtklib_reference/README.md) | 1: frozen D32 baseline, RTKLIB reference | Done (Stage B); the baseline config is used by every cell |
 
-The windowed-era experiments were retired on 21 Oct 2026 ([D29](../docs/decisions.md#d29--oct-21--legacy-cleanup-for-full-sequence-work)); they remain at commit `5be4a71` (tag `legacy-windowed-v1`).
+The windowed-era experiments were retired on 21 Oct 2026 (D29); they remain at commit `5be4a71` (tag `legacy-windowed-v1`).

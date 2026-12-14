@@ -26,7 +26,7 @@
 
 ## Command
 
-From the repository root, with the user's checkout providing results and truth (in the cloud, files staged from it):
+From the repository root, with a checkout that has the results and truth files:
 
 ```sh
 uv run python experiments/cioaca_comparison/compare.py \
@@ -38,4 +38,4 @@ uv run python experiments/cioaca_comparison/compare.py \
            nochi2_all=results/full_sequence/rtklib_reference/no_chi2/f9p_all.pos
 ```
 
-Output: JSON on stdout, saved as `results/full_sequence/cioaca_comparison/d32_baseline.json` in the user's checkout. Run by Claude on 22 Oct 2026 in the cloud session on staged copies; reads only the saved trajectory, RTKLIB solutions and truth.
+Output: JSON on stdout, saved as `results/full_sequence/cioaca_comparison/d32_baseline.json`. Run on 22 Oct 2026; reads only the saved trajectory, RTKLIB solutions and truth.

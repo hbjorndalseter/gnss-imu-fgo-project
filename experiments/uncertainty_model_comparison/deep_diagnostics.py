@@ -1,5 +1,5 @@
-"""D58: explanatory diagnostics of the frozen Deep result, as declared in
-docs/decision-briefs/2026-11-08-deep-results.md (section M), before computing.
+"""D58: explanatory diagnostics of the frozen Deep result, declared before
+computing.
 
 - M1 (truth-free): weight concentration per cell from the code-variance map its final solve
   used (effective satellites, top-satellite share), and the two satellites with the largest

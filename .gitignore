@@ -11,8 +11,18 @@
 /results/**
 !/results/.gitkeep
 
-# Synced, read-only ChatGPT project files and local machine state
+# Internal working material, kept locally
+/docs/
+/notes/*
+!/notes/scores/
+/playground/
 /sources/
+
+# Local tool and machine state
+AGENTS.md
+CLAUDE.md
+.claude/
+.codex/
 .DS_Store
 .vscode/*.log
 
